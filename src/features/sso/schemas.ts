@@ -2,6 +2,26 @@ import { z } from "zod";
 
 export const ssoProviderTypeSchema = z.enum(["SAML", "OIDC"]);
 export const ssoStatusSchema = z.enum(["DISABLED", "ACTIVE"]);
+export const ssoDomainInputSchema = z.object({
+  domain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(3)
+    .max(253)
+    .regex(
+      /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
+      "Enter an organisation domain, such as example.com",
+    ),
+});
+export const ssoDomainSchema = z.object({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  domain: z.string(),
+  verificationToken: z.string(),
+  verifiedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
 export const scimTokenStatusSchema = z.enum(["ACTIVE", "REVOKED"]);
 
 export const tenantSsoConfigSchema = z.object({
@@ -18,6 +38,7 @@ export const tenantSsoConfigSchema = z.object({
   allowedDomains: z.array(z.string()).default([]),
   defaultRoleId: z.string().nullable().optional(),
   jitProvisioning: z.boolean().default(true),
+  trustUnverifiedEmail: z.boolean().nullable().optional(),
   spEntityId: z.string().optional().nullable(),
   acsUrl: z.string().optional().nullable(),
   oidcCallbackUrl: z.string().optional().nullable(),
@@ -41,6 +62,7 @@ export const updateTenantSsoConfigSchema = z.object({
   allowedDomains: z.array(z.string().trim().toLowerCase()).default([]),
   defaultRoleId: z.string().uuid().optional().nullable(),
   jitProvisioning: z.boolean().default(true),
+  trustUnverifiedEmail: z.boolean().optional(),
 });
 
 export const testSsoConnectionSchema = z.object({

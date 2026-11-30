@@ -14,20 +14,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   WHATSAPP_SETTINGS_PERMISSIONS,
-  WHATSAPP_SETTINGS_PERMISSIONS,
   WHATSAPP_TAB_PERMISSIONS,
-  WHATSAPP_TAB_PERMISSIONS,
-  type WhatsAppTab,
   type WhatsAppTab,
 } from "@/config/permissions";
-import {
-  hasTenantPermission,
-  hasTenantPermission,
-  TenantPermissionGate,
-  TenantPermissionGate,
-  useTenantContext,
-  useTenantContext,
-} from "@/features/tenants";
+import { hasTenantPermission, TenantPermissionGate, useTenantContext } from "@/features/tenants";
 import { usePersistedTab } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 

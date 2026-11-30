@@ -48,6 +48,7 @@ export function assertSameOrigin(req: Request): Response | null {
  * rate limiter would see EVERY user as the Next.js server's IP.
  */
 export function forwardedHeaders(req: Request): Record<string, string | undefined> {
+  const requestId = req.headers.get("x-request-id");
   const supportHeader = req.headers.get("x-support-session-id");
   const cookieHeader = req.headers.get("cookie") ?? "";
   const cookieMatch = cookieHeader.match(/(?:^|;\s*)support_session_id=([^;]+)/);
@@ -67,7 +68,10 @@ export function forwardedHeaders(req: Request): Record<string, string | undefine
     ?.trim();
 
   return {
-    "x-request-id": req.headers.get("x-request-id") ?? crypto.randomUUID(),
+    "x-request-id":
+      requestId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)
+        ? requestId
+        : crypto.randomUUID(),
     "x-forwarded-for": req.headers.get("x-forwarded-for") ?? undefined,
     "x-forwarded-host": host,
     "x-client-host": host,
