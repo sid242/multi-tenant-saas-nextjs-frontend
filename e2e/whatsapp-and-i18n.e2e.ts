@@ -22,6 +22,12 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
     await page.goto(`${workspace}/settings/integrations/whatsapp`);
     await expect(page).toHaveURL(new RegExp(`${workspace}/settings/integrations/whatsapp$`));
 
+    // Integration credentials and the business workspace are separate surfaces.
+    const workspaceHub = page.getByRole("link", { name: "Open Workspace Hub" });
+    await expect(workspaceHub).toHaveAttribute("href", `${workspace}/whatsapp`);
+    await workspaceHub.click();
+    await expect(page).toHaveURL(new RegExp(`${workspace}/whatsapp(?:\\?.*)?$`));
+
     // Verify WhatsApp page heading
     await expect(page.getByRole("heading", { name: "WhatsApp Business Settings" })).toBeVisible();
 
@@ -44,7 +50,10 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
 
     // 3. Test Template Builder Dialog & Features
     await page.getByRole("tab", { name: "Templates", exact: true }).click();
-    await page.waitForTimeout(500);
+    await expect(page.getByRole("tab", { name: "Templates", exact: true })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
 
     const createTemplateBtn = page.getByRole("button", { name: "Create Template" });
     await expect(createTemplateBtn).toBeVisible();
@@ -80,7 +89,7 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
 
     // Close Dialog
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(400);
+    await expect(page.getByRole("dialog")).not.toBeVisible();
 
     // 4. Test Language Switching to Hindi
     const langBtn = page.getByRole("button", { name: "Change language" });
@@ -92,12 +101,7 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
     await expect(hindiItem).toBeVisible();
     await hindiItem.click();
 
-    // Wait for language update and router refresh
-    await page.waitForTimeout(1000);
-
-    // Verify SSR/HTML attribute
-    const htmlLangHi = await page.getAttribute("html", "lang");
-    expect(htmlLangHi).toBe("hi");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
 
     // Verify sidebar navigation items translated to Hindi
     await expect(page.getByText("डैशबोर्ड").first()).toBeVisible();
@@ -115,10 +119,7 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
     await expect(enItem).toBeVisible();
     await enItem.click();
 
-    await page.waitForTimeout(1000);
-
-    const htmlLangEn = await page.getAttribute("html", "lang");
-    expect(htmlLangEn).toBe("en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     // Verify it switched back to English
     await expect(page.getByText("Dashboard").first()).toBeVisible();

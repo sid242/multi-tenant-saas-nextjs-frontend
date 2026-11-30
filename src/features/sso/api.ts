@@ -1,6 +1,9 @@
+import { z } from "zod";
+
 import { api } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
+import { ssoDomainSchema } from "./schemas";
 import type {
   CreateScimTokenInput,
   CreateScimTokenResponse,
@@ -10,6 +13,25 @@ import type {
   TestSsoConnectionInput,
   UpdateTenantSsoConfigInput,
 } from "./types";
+
+export async function listSsoDomains(tenantId: string, signal?: AbortSignal) {
+  return z
+    .array(ssoDomainSchema)
+    .parse(await api.get<unknown>(`/tenants/${tenantId}/sso/domains`, { signal }));
+}
+export async function claimSsoDomain(tenantId: string, domain: string) {
+  return ssoDomainSchema.parse(
+    await api.post<unknown>(`/tenants/${tenantId}/sso/domains`, { domain }),
+  );
+}
+export async function verifySsoDomain(tenantId: string, domainId: string) {
+  return ssoDomainSchema.parse(
+    await api.post<unknown>(`/tenants/${tenantId}/sso/domains/${domainId}/verify`),
+  );
+}
+export async function removeSsoDomain(tenantId: string, domainId: string) {
+  return api.delete<{ removed: boolean }>(`/tenants/${tenantId}/sso/domains/${domainId}`);
+}
 
 export async function getTenantSsoConfig(
   tenantId: string,

@@ -9,15 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useTenantContext } from "@/features/tenants";
+import { ROUTES } from "@/config/routes";
+import { useTenantHref } from "@/lib/tenancy";
 
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
 import { WhatsAppPhoneNumbersTab } from "./whatsapp-phone-numbers-tab";
 
 export function WhatsAppIntegrationCard() {
-  const { data: context } = useTenantContext();
-  const tenantSlug = context?.tenant?.slug;
-  const workspaceHref = tenantSlug ? `/w/${tenantSlug}/whatsapp` : "/whatsapp";
+  const tenantHref = useTenantHref();
+  const workspaceHref = tenantHref(ROUTES.TENANT_PATHS.WHATSAPP);
 
   const webhookUrl =
     typeof window !== "undefined"

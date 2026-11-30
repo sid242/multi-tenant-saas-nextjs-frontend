@@ -25,6 +25,34 @@ const PASSTHROUGH_HEADERS = [
   "ratelimit-policy",
 ];
 const MAX_BODY_BYTES = 1_000_000; // matches the backend's 1mb JSON limit; uploads go straight to S3
+// Browser-facing resources only. Auth delegates are handled before this allowlist.
+const RESOURCE_PREFIXES = new Set([
+  "users",
+  "files",
+  "tenants",
+  "groups",
+  "rbac",
+  "policies",
+  "leads",
+  "notifications",
+  "search",
+  "platform",
+  "email-templates",
+  "billing",
+  "plans",
+  "developers",
+  "feature-flags",
+  "announcements",
+  "chat",
+  "consent",
+  "feedback",
+  "geo",
+  "addresses",
+  "public",
+  "meta",
+  "whatsapp",
+  "tenant",
+]);
 
 /**
  * Same-origin gateway from the browser to the backend API. It turns the httpOnly access cookie into a
@@ -33,7 +61,23 @@ const MAX_BODY_BYTES = 1_000_000; // matches the backend's 1mb JSON limit; uploa
  */
 async function handler(req: NextRequest, { params }: Ctx) {
   const { path } = (await params) ?? {};
+  // Validate decoded catch-all segments before URL normalization or credential selection.
+  if (
+    !path?.length ||
+    path.some(
+      (segment) =>
+        !segment ||
+        segment === "." ||
+        segment === ".." ||
+        /[/\\%\u0000-\u001f\u007f]/.test(segment),
+    )
+  ) {
+    return errorResponse(404, "NOT_FOUND", "Not found");
+  }
   const upstreamPath = `/${path?.map?.(encodeURIComponent)?.join("/") ?? ""}`;
+  if (new URL(upstreamPath, "http://bff.invalid").pathname !== upstreamPath) {
+    return errorResponse(404, "NOT_FOUND", "Not found");
+  }
 
   // Impersonation handlers
   if (upstreamPath === "/auth/impersonate") {
@@ -57,6 +101,10 @@ async function handler(req: NextRequest, { params }: Ctx) {
   }
   if (upstreamPath === "/platform/auth/logout") {
     return handlePlatformLogoutRequest(req);
+  }
+
+  if (!path?.[0] || !RESOURCE_PREFIXES.has(path[0])) {
+    return errorResponse(404, "NOT_FOUND", "Not found");
   }
 
   if (req?.method !== "GET" && req?.method !== "HEAD") {
@@ -100,12 +148,33 @@ async function handler(req: NextRequest, { params }: Ctx) {
       }
     }
 
-    const arrayBuffer = await req?.arrayBuffer?.();
-    if (arrayBuffer && arrayBuffer.byteLength > MAX_BODY_BYTES) {
-      return errorResponse(413, "PAYLOAD_TOO_LARGE", "Payload too large");
-    }
-    if (arrayBuffer && arrayBuffer.byteLength > 0) {
-      body = new TextDecoder().decode(arrayBuffer);
+    const reader = req.body?.getReader();
+    if (reader) {
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > MAX_BODY_BYTES) {
+            await reader.cancel();
+            return errorResponse(413, "PAYLOAD_TOO_LARGE", "Payload too large");
+          }
+          chunks.push(value);
+        }
+        const bytes = new Uint8Array(size);
+        let offset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        if (size > 0) body = new TextDecoder().decode(bytes);
+      } catch {
+        return errorResponse(400, "BAD_REQUEST", "Unable to read request body");
+      } finally {
+        reader.releaseLock();
+      }
     }
   }
 
@@ -133,8 +202,7 @@ async function handler(req: NextRequest, { params }: Ctx) {
     const value = upstream?.headers?.get?.(name);
     if (value) headers.set(name, value);
   }
-  const setCookie = upstream?.headers?.get?.("set-cookie");
-  if (setCookie) headers.set("set-cookie", setCookie);
+  // Session cookies are managed exclusively by the dedicated authentication handlers.
   return new Response(upstream?.status === 204 ? null : upstream?.body, {
     status: upstream?.status ?? 200,
     headers,

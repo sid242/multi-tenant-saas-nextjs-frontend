@@ -48,6 +48,8 @@ import {
   useUpdateTenantSsoConfig,
 } from "../queries";
 import type { SsoProviderType, SsoStatus, TenantSsoConfig } from "../types";
+import { SsoDomainSettings } from "./sso-domain-settings";
+import { SsoIdentityPolicySettings } from "./sso-identity-policy-settings";
 
 interface SsoFormData {
   providerType: SsoProviderType;
@@ -79,12 +81,16 @@ export function TenantSsoCard() {
   }
 
   return (
-    <TenantSsoCardInner
-      key={ssoConfig?.updatedAt || tenantId || "sso-form"}
-      tenantId={tenantId}
-      ssoConfig={ssoConfig}
-      subscription={subscription ?? undefined}
-    />
+    <div className="space-y-6">
+      {tenantId && <SsoDomainSettings tenantId={tenantId} />}
+      {ssoConfig?.providerType === "OIDC" && <SsoIdentityPolicySettings config={ssoConfig} />}
+      <TenantSsoCardInner
+        key={ssoConfig?.updatedAt || tenantId || "sso-form"}
+        tenantId={tenantId}
+        ssoConfig={ssoConfig}
+        subscription={subscription ?? undefined}
+      />
+    </div>
   );
 }
 

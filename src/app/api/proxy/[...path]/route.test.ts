@@ -19,6 +19,87 @@ describe("BFF Generic Proxy Route & Security Hardening", () => {
     clearResolveCache();
   });
 
+  it.each(["", ".", "..", "%2e%2e", "%252e%252e", "a/b", "a\\b", "a\u0000b"])(
+    "rejects unsafe decoded path segment %j before forwarding credentials",
+    async (segment) => {
+      const req = new NextRequest("http://localhost:3000/api/proxy/files", {
+        headers: { cookie: `${ACCESS_COOKIE}=tenant; ${PLATFORM_STAFF_COOKIE}=staff` },
+      });
+      const res = await GET(req, {
+        params: Promise.resolve({ path: ["files", segment, "auth", "login"] }),
+      });
+      expect(res.status).toBe(404);
+      expect(backendModule.backendFetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["internal", "scim", "unknown"])(
+    "does not expose server-only or unknown prefix %s",
+    async (prefix) => {
+      const req = new NextRequest("http://localhost:3000/api/proxy/files", {
+        headers: { cookie: `${ACCESS_COOKIE}=tenant` },
+      });
+      const res = await GET(req, { params: Promise.resolve({ path: [prefix] }) });
+      expect(res.status).toBe(404);
+      expect(backendModule.backendFetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it("replaces untrusted request IDs with a UUID", async () => {
+    vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(new Response("{}"));
+    const req = new NextRequest("http://localhost:3000/api/proxy/files", {
+      headers: { cookie: `${ACCESS_COOKIE}=tenant`, "x-request-id": "arbitrary-log-content" },
+    });
+    await GET(req, { params: Promise.resolve({ path: ["files"] }) });
+    expect(backendModule.backendFetch).toHaveBeenCalledWith(
+      "/files",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "x-request-id": expect.stringMatching(/^[0-9a-f-]{36}$/),
+        }),
+      }),
+    );
+  });
+
+  it("stops reading a chunked body as soon as it exceeds the byte cap", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(600_000));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const req = new NextRequest("http://localhost:3000/api/proxy/files", {
+      method: "POST",
+      body,
+      duplex: "half",
+      headers: {
+        host: "localhost:3000",
+        origin: "http://localhost:3000",
+        cookie: `${ACCESS_COOKIE}=tenant`,
+      },
+    });
+    const res = await POST(req, { params: Promise.resolve({ path: ["files"] }) });
+    expect(res.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(backendModule.backendFetch).not.toHaveBeenCalled();
+  });
+
+  it("does not forward backend session cookies through the data proxy", async () => {
+    vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(
+      new Response("{}", {
+        headers: { "set-cookie": "access_token=untrusted; HttpOnly" },
+      }),
+    );
+    const req = new NextRequest("http://localhost:3000/api/proxy/files", {
+      headers: { cookie: `${ACCESS_COOKIE}=tenant` },
+    });
+    const res = await GET(req, { params: Promise.resolve({ path: ["files"] }) });
+    expect(res.headers.has("set-cookie")).toBe(false);
+  });
+
   describe("Finding 2: Route-aware credential selection when both cookies are present", () => {
     it("routes /platform/* requests with PLATFORM_STAFF_COOKIE even if ACCESS_COOKIE exists", async () => {
       vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(
