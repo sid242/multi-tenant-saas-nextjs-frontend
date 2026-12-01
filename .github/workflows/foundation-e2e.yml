@@ -51,6 +51,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/foundation_e2e_${{ matrix.modules }}
       REDIS_URL: redis://127.0.0.1:6379
+      # All isolated browser contexts share one loopback IP in this fixture.
+      RATE_LIMIT_MAX: "3000"
       BFF_SHARED_SECRET: local-foundation-browser-fixture-bff
       JWT_ACCESS_SECRET: local-foundation-browser-fixture-access
       JWT_REFRESH_SECRET: local-foundation-browser-fixture-refresh

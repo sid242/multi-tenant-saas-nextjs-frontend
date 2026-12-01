@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { REFRESH_GUARD_COOKIE } from "@/lib/auth/constants";
+import { REFRESH_GUARD_COOKIE, SUPPORT_SESSION_COOKIE } from "@/lib/auth/constants";
 import { applyAuthCookies, clearAuthCookies, setRefreshGuard } from "@/lib/auth/cookies";
 import { safeNextPath, tenantSlugFromPath } from "@/lib/auth/paths";
 import { refreshTokens } from "@/lib/server/refresh";
@@ -15,6 +15,8 @@ export const dynamic = "force-dynamic";
  * POST (fetch from the API client): refreshes and answers 204 / 401.
  */
 export async function GET(req: NextRequest) {
+  if (req.cookies.get(SUPPORT_SESSION_COOKIE)?.value)
+    return errorResponse(401, "SUPPORT_SESSION_EXPIRED", "Support session expired");
   const next = safeNextPath(req.nextUrl.searchParams.get("next"));
   const slug = tenantSlugFromPath(next);
   const loginPath = slug ? `/w/${slug}/login` : "/login";
@@ -36,6 +38,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;
+  if (req.cookies.get(SUPPORT_SESSION_COOKIE)?.value)
+    return errorResponse(401, "SUPPORT_SESSION_EXPIRED", "Support session expired");
 
   const result = await refreshTokens(req);
   if (result.ok) return applyAuthCookies(new NextResponse(null, { status: 204 }), result.tokens);

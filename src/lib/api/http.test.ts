@@ -44,6 +44,16 @@ const failure = async (promise: Promise<unknown>): Promise<unknown> => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("http (authenticated BFF client)", () => {
+  it("does not refresh customer credentials after a support ticket rejection", async () => {
+    const refresh = scripted(() => ({ status: 204 }));
+    axios.defaults.adapter = refresh.adapter;
+    authHttp.defaults.adapter = scripted(() => ({
+      status: 401,
+      data: { error: { code: "SUPPORT_SESSION_EXPIRED", message: "Support session expired" } },
+    })).adapter;
+    expect(await failure(authApi.get("/socket-token"))).toMatchObject({ status: 401 });
+    expect(refresh.calls).toHaveLength(0);
+  });
   it("shares one refresh between a socket reconnect and a normal API request", async () => {
     let releaseRefresh: (() => void) | undefined;
     const refreshGate = new Promise<void>((resolve) => {

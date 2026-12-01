@@ -47,6 +47,9 @@ test("write support access requires a separate workspace owner and browser socke
   await expect(scope).toContainText("Full support administration");
   await page.getByLabel("Approval authority for write access").click();
   await page.getByRole("option", { name: "A workspace owner", exact: true }).click();
+  await expect(page.getByLabel("Approval authority for write access")).toContainText(
+    "A workspace owner",
+  );
   await page.getByLabel(/^Reason and ticket reference/).fill(reason);
   await page.getByRole("button", { name: "Request access", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${PLATFORM_ROUTES.SUPPORT_SESSIONS}$`));

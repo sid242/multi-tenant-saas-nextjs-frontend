@@ -101,6 +101,7 @@ authHttp.interceptors.response.use(
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
+      error.response?.data?.error?.code !== "SUPPORT_SESSION_EXPIRED" &&
       config?.url === "/socket-token" &&
       !config.headers.has(RETRY_HEADER)
     ) {

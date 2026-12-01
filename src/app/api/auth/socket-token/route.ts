@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 
-import { ACCESS_COOKIE } from "@/lib/auth/constants";
+import { ACCESS_COOKIE, SUPPORT_SESSION_COOKIE } from "@/lib/auth/constants";
 import { assertSameOrigin } from "@/lib/server/request";
 import { errorResponse } from "@/lib/server/response";
 import { requestSocketTicket } from "@/lib/server/socket-ticket";
@@ -16,7 +16,12 @@ export async function GET(req: NextRequest) {
   if (blocked) return blocked;
 
   const current = req.cookies.get(ACCESS_COOKIE)?.value;
+  const support = Boolean(req.cookies.get(SUPPORT_SESSION_COOKIE)?.value);
+  const supportExpired = () =>
+    errorResponse(401, "SUPPORT_SESSION_EXPIRED", "Support session expired");
+  if (!current && support) return supportExpired();
   if (!current) return errorResponse(401, "UNAUTHORIZED", "Session expired");
   // The browser shares refreshSession() with normal API calls before retrying this request.
-  return requestSocketTicket(req, current, "tenant");
+  const response = await requestSocketTicket(req, current, "tenant");
+  return support && response.status === 401 ? supportExpired() : response;
 }

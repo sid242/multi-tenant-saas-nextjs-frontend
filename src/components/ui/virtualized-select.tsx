@@ -658,6 +658,7 @@ export function VirtualizedSelect<T extends string | number = string>({
                       id={`${listboxId}-${virtualRow.index}`}
                       aria-disabled={option.disabled || undefined}
                       aria-selected={selected}
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => handleSelect(option)}
                       style={{
                         position: "absolute",
