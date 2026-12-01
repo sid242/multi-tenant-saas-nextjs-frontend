@@ -42,6 +42,12 @@ import type {
   UpdateStaffInput,
 } from "./schemas";
 
+/**
+ * Redeem an emailed, single-use staff recovery token and set a new password.
+ * @param input Recovery token and validated new password.
+ * @returns The password-reset confirmation message.
+ * @throws ApiError if the link is invalid, expired, consumed, or the request fails.
+ */
 export async function completeStaffPasswordReset(
   input: CompleteStaffPasswordResetInput,
 ): Promise<{ message: string }> {
@@ -302,8 +308,19 @@ export async function loginPlatformStaff(
   return platformAuthApi.post<PlatformLoginResult>("/login", credentials);
 }
 
+/**
+ * Prepare authenticator enrollment using the restricted enrollment HttpOnly session cookie.
+ * @returns The manual setup secret and authenticator URI.
+ * @throws ApiError if the enrollment session is missing, expired, or the request fails.
+ */
 export const setupStaffEnrollment = () =>
   platformAuthApi.post<{ secret: string; otpauthUri: string }>("/enroll/setup");
+/**
+ * Finish authenticator enrollment using the restricted enrollment HttpOnly session cookie.
+ * @param input Fresh six-digit authenticator code for the prepared secret.
+ * @returns Single-use recovery codes to store before signing in again.
+ * @throws ApiError if the code or enrollment session is invalid, or the request fails.
+ */
 export const enableStaffEnrollment = (input: { code: string }) =>
   platformAuthApi.post<{ recoveryCodes: string[] }>("/enroll/enable", input);
 

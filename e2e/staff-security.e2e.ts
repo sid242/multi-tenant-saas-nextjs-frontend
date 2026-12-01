@@ -49,7 +49,7 @@ test("staff enrollment is isolated until MFA verification and logout revokes pla
   expect((await page.request.get("/api/proxy/platform/auth/me")).status()).toBe(401);
 });
 
-test("staff reset form clears the URL fragment and rejects invalid or reused recovery links", async ({
+test("staff reset form clears the URL fragment and rejects an invalid recovery link", async ({
   page,
 }) => {
   test.skip(

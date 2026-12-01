@@ -33,21 +33,21 @@ export function StaffEnrollmentForm() {
     defaultValues: { code: "" },
   });
   const pending = setup.isPending || enable.isPending || methods.formState.isSubmitting;
-  const start = async () => {
+  const startAuthenticatorSetup = async () => {
     try {
-      const data = await setup.mutateAsync();
+      const enrollmentDetails = await setup.mutateAsync();
       const QRCode = await import("qrcode");
-      const qr = await QRCode.toDataURL(data.otpauthUri, { width: 192, margin: 2 });
-      setState({ secret: data.secret, qr, recoveryCodes: [], error: null });
+      const qr = await QRCode.toDataURL(enrollmentDetails.otpauthUri, { width: 192, margin: 2 });
+      setState({ secret: enrollmentDetails.secret, qr, recoveryCodes: [], error: null });
     } catch (error) {
       setState((previous) => ({ ...previous, error: getErrorMessage(error) }));
     }
   };
   const submit = async (input: z.infer<typeof codeSchema>) => {
     try {
-      const data = await enable.mutateAsync(input);
+      const enrollmentDetails = await enable.mutateAsync(input);
       methods.reset();
-      setState({ secret: "", qr: "", recoveryCodes: data.recoveryCodes, error: null });
+      setState({ secret: "", qr: "", recoveryCodes: enrollmentDetails.recoveryCodes, error: null });
     } catch (error) {
       setState((previous) => ({ ...previous, error: getErrorMessage(error) }));
     }
@@ -111,7 +111,7 @@ export function StaffEnrollmentForm() {
               Platform staff must use an authenticator app. This enrollment session expires after
               five minutes and provides no platform administration access.
             </p>
-            <Button onClick={start} disabled={pending}>
+            <Button onClick={startAuthenticatorSetup} disabled={pending}>
               {pending ? "Preparing setup…" : "Set up authenticator"}
             </Button>
           </>

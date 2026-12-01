@@ -23,6 +23,8 @@ import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+import { getNextEnabledOptionIndex } from "./virtualized-select.utils";
+
 export interface SelectOption<T = string | number> {
   label: string;
   value: T;
@@ -325,7 +327,7 @@ export function VirtualizedSelect<T extends string | number = string>({
     if (disabled) return;
     const isTrigger = event.target === triggerRef.current;
     if ((event.target as HTMLElement)?.closest?.("button")) return;
-    if (event.key === "Escape" || event.key === "Tab") {
+    if (event.key === "Escape") {
       setIsOpen(false);
       if (event.key === "Escape" && isOpen) {
         event.preventDefault();
@@ -337,19 +339,9 @@ export function VirtualizedSelect<T extends string | number = string>({
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       if (!isTrigger && ["Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      const indices =
-        filteredOptions?.flatMap((option, index) => (option?.disabled ? [] : [index])) ?? [];
-      const position = indices.indexOf(activeIndex);
-      const next =
-        event.key === "Home"
-          ? indices[0]
-          : event.key === "End"
-            ? indices[indices.length - 1]
-            : event.key === "ArrowUp"
-              ? indices[position > 0 ? position - 1 : indices.length - 1]
-              : indices[(position + 1) % indices.length];
-      setMenuState({ isOpen: true, activeIndex: next ?? -1 });
-      if (next !== undefined) rowVirtualizer.scrollToIndex(next);
+      const next = getNextEnabledOptionIndex(filteredOptions, activeIndex, event.key);
+      setMenuState({ isOpen: true, activeIndex: next });
+      if (next >= 0) rowVirtualizer.scrollToIndex(next);
       return;
     }
     if (event.key === "Enter" || (event.key === " " && isTrigger)) {
@@ -400,6 +392,9 @@ export function VirtualizedSelect<T extends string | number = string>({
       ref={assignContainerRef}
       className="relative w-full max-w-full min-w-0"
       onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget?.contains(event.relatedTarget)) setIsOpen(false);
+      }}
     >
       {/* Hidden measurement div for Ant Design style responsive tag calculation */}
       {isMultiSelect && maxTagCount === "responsive" && (
@@ -546,19 +541,7 @@ export function VirtualizedSelect<T extends string | number = string>({
           ) : (
             /* Single Select Display */
             <div className="flex min-w-0 flex-1 items-center overflow-hidden">
-              {isSearchable && isOpen ? (
-                <input
-                  ref={searchInputRef}
-                  id={name ? `${name}-input` : undefined}
-                  name={name}
-                  type="text"
-                  disabled={disabled}
-                  value={searchQuery}
-                  onChange={handleSearchInputChange}
-                  placeholder={searchPlaceholder}
-                  className="placeholder:text-muted-foreground w-full min-w-0 bg-transparent text-sm outline-none"
-                />
-              ) : (selectedOptions?.length ?? 0) > 0 ? (
+              {(selectedOptions?.length ?? 0) > 0 ? (
                 <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                   {selectedOptions?.[0]?.icon}
                   <span className="min-w-0 flex-1 truncate">{selectedOptions?.[0]?.label}</span>
@@ -612,7 +595,12 @@ export function VirtualizedSelect<T extends string | number = string>({
               <div className="relative flex items-center">
                 <Search className="text-muted-foreground pointer-events-none absolute left-2.5 size-4" />
                 <input
+                  ref={searchInputRef}
+                  id={name ? `${name}-input` : undefined}
+                  name={name}
                   type="text"
+                  aria-label={searchPlaceholder}
+                  disabled={disabled}
                   value={searchQuery}
                   onChange={handleSearchInputChange}
                   placeholder={searchPlaceholder}

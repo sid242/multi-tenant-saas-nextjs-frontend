@@ -7,6 +7,9 @@ export const completeStaffPasswordResetSchema = z
       .string()
       .min(12)
       .max(100)
+      .refine((password) => new TextEncoder().encode(password).length <= 72, {
+        message: "Password must be at most 72 UTF-8 bytes",
+      })
       .regex(/[a-z]/, "Include a lowercase letter")
       .regex(/[A-Z]/, "Include an uppercase letter")
       .regex(/[0-9]/, "Include a number")
