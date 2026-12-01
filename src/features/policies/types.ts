@@ -1,7 +1,18 @@
 export type PolicyEffect = "allow" | "deny";
 
 export type ConditionOperator =
-  "$eq" | "$ne" | "$in" | "$nin" | "$gt" | "$gte" | "$lt" | "$lte" | "$contains" | "$startsWith";
+  | "$eq"
+  | "$ne"
+  | "$in"
+  | "$nin"
+  | "$gt"
+  | "$gte"
+  | "$lt"
+  | "$lte"
+  | "$contains"
+  | "$startsWith"
+  | "$isNull"
+  | "$isNotNull";
 
 export interface AttributeCondition {
   attribute: string;

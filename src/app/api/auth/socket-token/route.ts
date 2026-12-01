@@ -1,33 +1,32 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
 
 import { ACCESS_COOKIE } from "@/lib/auth/constants";
 import { applyAuthCookies, clearAuthCookies } from "@/lib/auth/cookies";
 import { refreshTokens } from "@/lib/server/refresh";
 import { assertSameOrigin } from "@/lib/server/request";
 import { errorResponse } from "@/lib/server/response";
-import { resolveClientSocketUrl } from "@/lib/server/socket-url";
+import { requestSocketTicket } from "@/lib/server/socket-ticket";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Socket.IO connects from the browser straight to the backend, so JS needs a token it can't read from
- * the httpOnly cookie. We hand out the current (short-lived) access token, refreshing first if needed.
- * Trade-off: this one token is reachable by page JS. Keep access-token TTL short (15m by default).
+ * Page JavaScript receives only a single-use, 60-second socket ticket.
+ * The underlying API credential stays in httpOnly cookies and server-side storage.
  */
 export async function GET(req: NextRequest) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;
 
-  const url = resolveClientSocketUrl(req);
-  const headers = { "Cache-Control": "no-store" };
-
   const current = req.cookies.get(ACCESS_COOKIE)?.value;
-  if (current) return NextResponse.json({ token: current, url }, { headers });
+  if (current) {
+    const response = await requestSocketTicket(req, current, "tenant");
+    if (response.status !== 401) return response;
+  }
 
   const result = await refreshTokens(req);
   if (result.ok) {
     return applyAuthCookies(
-      NextResponse.json({ token: result.tokens.accessToken, url }, { headers }),
+      await requestSocketTicket(req, result.tokens.accessToken, "tenant"),
       result.tokens,
     );
   }

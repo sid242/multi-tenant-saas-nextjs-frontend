@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 import { errorResponse } from "./response";
 
 /**
@@ -44,9 +46,18 @@ export function assertSameOrigin(req: Request): Response | null {
 }
 
 /**
- * Headers to propagate to the backend. X-Forwarded-For matters: without it the backend's
- * rate limiter would see EVERY user as the Next.js server's IP.
+ * Select from the right of an edge-appended chain, never its caller-controlled prefix.
+ * Zero disables IP forwarding for deployments without a configured trusted ingress.
  */
+export function forwardedClientIp(req: Request): string | undefined {
+  const hops = Number(process.env.CLIENT_IP_TRUSTED_HOPS ?? 0);
+  if (!Number.isInteger(hops) || hops < 1 || hops > 16) return undefined;
+  const chain = req.headers.get("x-forwarded-for")?.split(",");
+  const address = chain?.[chain.length - hops]?.trim();
+  return address && isIP(address) ? address : undefined;
+}
+
+/** Backend identity headers are generated here; browser-supplied x-client-ip is ignored. */
 export function forwardedHeaders(req: Request): Record<string, string | undefined> {
   const requestId = req.headers.get("x-request-id");
   const supportHeader = req.headers.get("x-support-session-id");
@@ -72,7 +83,7 @@ export function forwardedHeaders(req: Request): Record<string, string | undefine
       requestId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)
         ? requestId
         : crypto.randomUUID(),
-    "x-forwarded-for": req.headers.get("x-forwarded-for") ?? undefined,
+    "x-client-ip": forwardedClientIp(req),
     "x-forwarded-host": host,
     "x-client-host": host,
     "user-agent": req.headers.get("user-agent") ?? undefined,

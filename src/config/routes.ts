@@ -21,6 +21,8 @@ export const AUTH_ROUTES = {
 export const PLATFORM_ROUTES = {
   ROOT: "/platform",
   LOGIN: "/platform/login",
+  RESET_PASSWORD: "/platform/reset-password",
+  ENROLL_TWO_FACTOR: "/platform/enroll-2fa",
   DASHBOARD: "/platform/dashboard",
   TENANTS: "/platform/tenants",
   TENANT_NEW: "/platform/tenants/new",
@@ -44,6 +46,7 @@ export const PLATFORM_ROUTES = {
   USERS: "/platform/users",
   AUDIT_LOGS: "/platform/audit-logs",
   SUPPORT_SESSIONS: "/platform/support-sessions",
+  SUPPORT_SESSION_NEW: "/platform/support-sessions/new",
   CHAT: "/platform/chat",
   ACCOUNT: "/platform/account",
   SETTINGS_NOTIFICATIONS: "/platform/settings/notifications",

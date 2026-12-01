@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSidebar } from "@/lib/context/sidebar-context";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { resetAllStores } from "@/lib/stores/reset";
 import { switchWorkspaceOrHandoff } from "@/lib/tenancy/handoff";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,8 @@ const PLAN_BADGES: Record<TenantPlan, "default" | "secondary" | "outline"> = {
 export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps) {
   const sidebar = useSidebar();
   const collapsed = propCollapsed ?? sidebar.collapsed;
-  const { activeTenant, tenants } = useActiveTenant();
+  const { activeTenant, tenants, isLoading } = useActiveTenant();
+  const hydrated = useHydrated();
   const [switchingId, setSwitchingId] = useState<string | null>(null);
 
   const handleSwitch = async (tenant: Tenant) => {
@@ -66,6 +68,7 @@ export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps
         collapsed && "h-10 w-10 justify-center p-0",
       )}
       aria-label="Switch organization"
+      disabled={!hydrated || isLoading || Boolean(switchingId)}
     >
       <TenantLogo variant="icon" tenant={activeTenant} showName={false} className="shrink-0" />
 

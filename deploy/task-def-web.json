@@ -5,23 +5,49 @@
   "cpu": "512",
   "memory": "1024",
   "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
-  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
   "containerDefinitions": [
     {
       "name": "web",
       "image": "PLACEHOLDER",
       "essential": true,
       "stopTimeout": 30,
-      "portMappings": [{ "containerPort": 3000 }],
+      "portMappings": [
+        {
+          "containerPort": 3000
+        }
+      ],
       "environment": [
-        { "name": "NODE_ENV", "value": "production" },
-        { "name": "API_URL", "value": "https://api.example.com/api/v1" },
-        { "name": "SOCKET_URL", "value": "https://api.example.com" },
-        { "name": "NEXT_PUBLIC_APP_BASE_DOMAIN", "value": "example.com" },
-        { "name": "PLATFORM_HOST", "value": "admin.example.com" },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "API_URL",
+          "value": "https://api.example.com/api/v1"
+        },
+        {
+          "name": "SOCKET_URL",
+          "value": "https://api.example.com"
+        },
+        {
+          "name": "NEXT_PUBLIC_APP_BASE_DOMAIN",
+          "value": "example.com"
+        },
+        {
+          "name": "PLATFORM_HOST",
+          "value": "admin.example.com"
+        },
         {
           "name": "CSP_CONNECT_EXTRA",
           "value": "https://my-app-prod-uploads.s3.ap-south-1.amazonaws.com"
+        },
+        {
+          "name": "CLIENT_IP_TRUSTED_HOPS",
+          "value": "1"
         }
       ],
       "secrets": [

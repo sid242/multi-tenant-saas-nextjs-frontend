@@ -98,3 +98,5 @@ export {
   type PlatformRoleKey,
 } from "./permissions";
 export * from "./constants";
+export { StaffPasswordResetForm } from "./components/staff-password-reset-form";
+export { StaffEnrollmentForm } from "./components/staff-enrollment-form";

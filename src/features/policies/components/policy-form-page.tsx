@@ -35,7 +35,7 @@ import type { EvaluationResult } from "../types";
 
 const EFFECT_OPTIONS = [
   { label: "ALLOW — Permit Operation when conditions match", value: "allow" },
-  { label: "DENY — Explicitly Forbid (Overrides all ALLOW policies)", value: "deny" },
+  { label: "DENY — Forbid matching operations at this priority", value: "deny" },
 ];
 
 const CONDITION_PRESETS = [
@@ -387,7 +387,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                 type="number"
                 label="Evaluation Priority"
                 placeholder="0"
-                description="Higher priority policies evaluate earlier in the chain."
+                description="Higher priorities evaluate first. Deny wins within a priority; platform deny policies cannot be overridden."
               />
             </div>
 
@@ -478,6 +478,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
               placeholder='{ "attribute": "resource.assignedMemberId", "operator": "$eq", "value": "actor.memberId" }'
               rows={8}
               className="font-mono text-xs"
+              description='Missing actor values never grant access. Use "$isNull" or "$isNotNull" with value: null for intentional null checks. Empty conditions grant no access.'
               required
             />
           </CardContent>

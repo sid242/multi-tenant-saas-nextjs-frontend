@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { CompleteStaffPasswordResetInput } from "@/config/platform-auth";
 import type {
   CreatePolicyInput,
   ListPoliciesFilter,
@@ -29,6 +30,7 @@ import type {
   ProvisionTenantInput,
   StaffAuthProfile,
   StaffMember,
+  StaffPasswordResetRequest,
   StartSupportSessionInput,
   StartSupportSessionResponse,
   TenantDatabaseItem,
@@ -39,6 +41,12 @@ import type {
   UpdatePlatformTenantSubscriptionInput,
   UpdateStaffInput,
 } from "./schemas";
+
+export async function completeStaffPasswordReset(
+  input: CompleteStaffPasswordResetInput,
+): Promise<{ message: string }> {
+  return platformAuthApi.post<{ message: string }>("/password-reset/complete", input);
+}
 
 export async function enterSupportWorkspace(sessionId: string): Promise<string> {
   const response = await fetch("/api/platform/support-session/enter", {
@@ -169,12 +177,9 @@ export async function activateStaffMember(
 
 export async function resetStaffMemberPassword(
   id: string,
-  newPassword?: string,
-): Promise<{ success: boolean; message: string; temporaryPassword?: string }> {
-  return api.post<{ success: boolean; message: string; temporaryPassword?: string }>(
-    `/platform/staff/${id}/reset-password`,
-    { newPassword },
-  );
+  input: StaffPasswordResetRequest,
+): Promise<{ message: string }> {
+  return api.post<{ message: string }>(`/platform/staff/${id}/reset-password`, input);
 }
 
 // ==========================================
@@ -225,7 +230,9 @@ export async function startSupportSession(
     `/platform/tenants/${input.tenantId}/support-sessions`,
     {
       mode: input?.mode ?? (input?.targetUserId ? "AS_MEMBER" : "TENANT_SCOPED"),
-      scope: input?.scope ?? "FULL",
+      scope: input?.scope ?? "READ_ONLY",
+      approvalId: input?.approvalId,
+      targetMemberId: input?.targetMemberId,
       reason: input.reason,
       durationMinutes: input.durationMinutes,
       targetUserId: input?.targetUserId ? input.targetUserId.trim() : undefined,
@@ -279,6 +286,7 @@ export async function getPlatformAuditLogs(
 // ==========================================
 
 export type PlatformLoginResult =
+  | { enrollmentRequired: true; twoFactorRequired?: false; staff?: never; token?: never }
   | { token: string; staff: StaffAuthProfile; twoFactorRequired?: false }
   | {
       token?: never;
@@ -293,6 +301,11 @@ export async function loginPlatformStaff(
 ): Promise<PlatformLoginResult> {
   return platformAuthApi.post<PlatformLoginResult>("/login", credentials);
 }
+
+export const setupStaffEnrollment = () =>
+  platformAuthApi.post<{ secret: string; otpauthUri: string }>("/enroll/setup");
+export const enableStaffEnrollment = (input: { code: string }) =>
+  platformAuthApi.post<{ recoveryCodes: string[] }>("/enroll/enable", input);
 
 export async function verifyPlatformTwoFactor(input: {
   challengeToken: string;

@@ -133,6 +133,16 @@ describe("Proxy / Middleware Routing Decision Table", () => {
   });
 
   describe("Platform Host Routing", () => {
+    it.each(["/platform/reset-password", "/platform/enroll-2fa"])(
+      "allows the restricted public flow %s without a staff session",
+      async (path) => {
+        const res = await proxy(
+          new NextRequest(`http://example.com${path}`, { headers: { host: "example.com" } }),
+        );
+        expect(res.headers.get("location")).toBeNull();
+        expect(res.status).toBe(200);
+      },
+    );
     it("gates unauthenticated platform staff access to /platform/login?next=...", async () => {
       const req = new NextRequest("http://example.com/platform/tenants", {
         headers: {

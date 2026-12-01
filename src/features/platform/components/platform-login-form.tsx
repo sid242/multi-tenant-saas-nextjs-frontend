@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
@@ -19,8 +20,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { isPlatformLogin, isPlatformPath, safeNextPath } from "@/lib/auth/paths";
@@ -29,12 +28,34 @@ import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { usePlatformLogin, useVerifyPlatformTwoFactor } from "../queries";
 import { platformLoginSchema, type PlatformLoginInput } from "../schemas";
 
+const challengeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(
+      /^(?:[0-9]{6}|[A-Za-z0-9]{10})$/,
+      "Enter a six-digit authenticator code or ten-character recovery code",
+    ),
+});
+
 export function PlatformLoginForm({ next }: { next?: string }) {
   const hydrated = useHydrated();
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [challengeToken, setChallengeToken] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [useRecoveryCode, setUseRecoveryCode] = useState(false);
+  const [{ errorMsg, challengeToken, useRecoveryCode }, setAuthState] = useState<{
+    errorMsg: string | null;
+    challengeToken: string | null;
+    useRecoveryCode: boolean;
+  }>({ errorMsg: null, challengeToken: null, useRecoveryCode: false });
+  const challengeMethods = useForm<z.infer<typeof challengeSchema>>({
+    resolver: zodResolver(challengeSchema),
+    defaultValues: { code: "" },
+  });
+  const setErrorMsg = (errorMsg: string | null) =>
+    setAuthState((previous) => ({ ...previous, errorMsg }));
+  const setChallengeToken = (challengeToken: string | null) =>
+    setAuthState((previous) => ({ ...previous, challengeToken }));
+  const setUseRecoveryCode = (useRecoveryCode: boolean) =>
+    setAuthState((previous) => ({ ...previous, useRecoveryCode }));
+  const setCode = (code: string) => challengeMethods.setValue("code", code);
 
   const { mutateAsync: login, isPending: isLoggingIn } = usePlatformLogin();
   const { mutateAsync: verifyTwoFactor, isPending: isVerifying } = useVerifyPlatformTwoFactor();
@@ -73,14 +94,18 @@ export function PlatformLoginForm({ next }: { next?: string }) {
         return;
       }
 
+      if ("enrollmentRequired" in result && result.enrollmentRequired) {
+        window.location.replace(PLATFORM_ROUTES.ENROLL_TWO_FACTOR);
+        return;
+      }
+
       finishSignIn();
     } catch (err: unknown) {
       setErrorMsg(getErrorMessage(err, "Invalid platform credentials or account suspended"));
     }
   };
 
-  const onVerifyChallenge = async (e: FormEvent) => {
-    e?.preventDefault?.();
+  const onVerifyChallenge = async ({ code }: z.infer<typeof challengeSchema>) => {
     if (!challengeToken || !code.trim()) return;
 
     setErrorMsg(null);
@@ -131,37 +156,28 @@ export function PlatformLoginForm({ next }: { next?: string }) {
           </CardHeader>
 
           <CardContent>
-            <form onSubmit={onVerifyChallenge} className="space-y-4">
+            <FormWrapper
+              methods={challengeMethods}
+              onSubmit={onVerifyChallenge}
+              className="space-y-4"
+            >
               {errorMsg ? (
                 <Alert variant="destructive">
                   <AlertDescription>{errorMsg}</AlertDescription>
                 </Alert>
               ) : null}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="code" className="text-xs font-medium">
-                  {useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
-                </Label>
-                <Input
-                  id="code"
-                  type="text"
-                  autoFocus
-                  placeholder={useRecoveryCode ? "A1B2-C3D4E5" : "••••••"}
-                  value={code}
-                  onChange={(e) => setCode(e?.target?.value ?? "")}
-                  className="text-center font-mono text-base tracking-widest"
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isVerifying || code.trim().length < 6}
-                className="w-full bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 font-medium text-white shadow-md shadow-indigo-500/20 hover:from-indigo-700 hover:to-violet-700"
-              >
-                {isVerifying ? "Verifying…" : "Verify and Access Console"}
-              </Button>
-            </form>
+              <ControlledInput
+                control={challengeMethods.control}
+                name="code"
+                label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
+                autoComplete="one-time-code"
+                disabled={isVerifying}
+                required
+              />
+              <SubmitButton pending={isVerifying} pendingText="Verifying…" className="w-full">
+                Verify and Access Console
+              </SubmitButton>
+            </FormWrapper>
 
             <div className="mt-4 flex flex-col gap-2 text-center">
               <button

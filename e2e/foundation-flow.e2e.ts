@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ACCESS_COOKIE, PLATFORM_STAFF_COOKIE } from "../src/lib/auth/constants";
+import { completeStaffMfa } from "./helpers/staff-mfa";
 
 const staffEmail = process.env.FOUNDATION_STAFF_EMAIL ?? "sid.superadmin@yopmail.com";
 const ownerEmail = process.env.FOUNDATION_OWNER_EMAIL ?? "owner@acme.com";
@@ -22,6 +23,18 @@ async function signIn(
   await page.getByLabel(/email/i).first().fill(email);
   await page.getByLabel(/^password/i).fill(password);
   await page.getByRole("button", { name: submitLabel, exact: true }).click();
+  if (submitLabel === "Authenticate Platform Session") {
+    // Remains compatible with a backend main branch that predates mandatory staff MFA.
+    await expect
+      .poll(
+        async () =>
+          new URL(page.url()).pathname === destination ||
+          (await page.getByLabel("6-Digit Authenticator Code").isVisible()),
+      )
+      .toBe(true);
+    if (await page.getByLabel("6-Digit Authenticator Code").isVisible())
+      await completeStaffMfa(page);
+  }
   await expect(page).toHaveURL(new RegExp(destination + "$"));
 }
 
@@ -235,10 +248,12 @@ test("switching workspaces updates the effective tenant and permissions includin
   await page.goto(workspace + "/files");
   await expect(page.getByRole("button", { name: "Upload Files", exact: true })).toBeVisible();
   const switcher = page.getByRole("button", { name: "Switch organization" });
+  await expect(switcher).toBeEnabled();
   await switcher.press("ArrowDown");
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(switcher).toBeFocused();
+  await expect(switcher).toBeEnabled();
   await switcher.press("ArrowDown");
   await page.getByRole("menuitem", { name: /nexus-global/ }).press("Enter");
   await expect(page).toHaveURL(/\/w\/nexus-global\/dashboard$/);
@@ -256,9 +271,12 @@ test("switching workspaces updates the effective tenant and permissions includin
   await expect(page).toHaveURL(/\/w\/acme-realty\/files$/);
   await expect(page.getByRole("button", { name: "Upload Files", exact: true })).toBeVisible();
 
+  await expect(switcher).toBeEnabled();
   await switcher.press("ArrowDown");
   await page.getByRole("menuitem", { name: /nexus-global/ }).press("Enter");
   await expect(page).toHaveURL(/\/w\/nexus-global\/dashboard$/);
+  await expect(page.getByRole("heading", { name: /^Welcome back,/ })).toBeVisible();
+  await expect(switcher).toBeEnabled();
   await switcher.press("ArrowDown");
   await page.getByRole("menuitem", { name: ownerSlug }).press("Enter");
   await expect(page).toHaveURL(new RegExp(workspace + "/dashboard$"));

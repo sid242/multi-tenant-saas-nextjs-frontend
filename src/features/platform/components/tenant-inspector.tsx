@@ -184,7 +184,7 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
       const res = await startSupportSession({
         tenantId: tenant.id,
         mode: isMember ? "AS_MEMBER" : "TENANT_SCOPED",
-        scope: "FULL",
+        scope: "READ_ONLY",
         targetUserId: modalState.targetMember?.userId,
         reason: modalState.reason.trim(),
         durationMinutes: 30,

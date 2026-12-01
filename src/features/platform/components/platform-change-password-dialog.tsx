@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { getErrorMessage } from "@/lib/api/errors";
 
-import { useChangePlatformPassword } from "../queries";
+import { useChangePlatformPassword, usePlatformLogout } from "../queries";
 import { changePlatformPasswordSchema, type ChangePlatformPasswordInput } from "../schemas";
 
 interface PlatformChangePasswordDialogProps {
@@ -30,6 +30,7 @@ interface PlatformChangePasswordDialogProps {
 
 function PlatformChangePasswordFormInner({ onClose }: { onClose: () => void }) {
   const changePasswordMutation = useChangePlatformPassword();
+  const logout = usePlatformLogout();
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -51,9 +52,8 @@ function PlatformChangePasswordFormInner({ onClose }: { onClose: () => void }) {
       });
       setSuccess(true);
       toast.success("Platform password updated successfully!");
-      setTimeout(() => {
-        onClose();
-      }, 1500);
+      onClose();
+      await logout.mutateAsync();
     } catch (err: unknown) {
       setFormError(getErrorMessage(err, "Failed to change password"));
     }

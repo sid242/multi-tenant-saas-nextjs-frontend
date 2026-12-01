@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Code2, Shield } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -281,7 +281,7 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
                 type="number"
                 label="Evaluation Priority"
                 placeholder="0"
-                description="Higher priority rules evaluate earlier in the chain."
+                description="Platform deny policies are enforced at every priority and cannot be overridden by tenant allow policies."
               />
             </div>
 

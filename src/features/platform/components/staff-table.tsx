@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -74,13 +74,13 @@ import {
   useCreateStaff,
   usePlatformMe,
   usePlatformRoles,
-  useResetStaffPassword,
   useStaffList,
   useSuspendStaff,
   useUpdateStaff,
 } from "../queries";
 import { createStaffSchema, type CreateStaffInput, type StaffMember } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
+import { ResetPasswordDialog } from "./reset-staff-password-dialog";
 
 type StaffColumnId = "member" | "role" | "status" | "lastLogin" | "createdAt" | "actions";
 
@@ -159,6 +159,7 @@ export function StaffTable() {
   const { data: staffMe } = usePlatformMe();
 
   const canUpdateStaff = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.STAFF_UPDATE);
+  const canResetStaff = canUpdateStaff && staffMe?.security?.secureStaffRecovery === true;
   const canSuspendStaff = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.STAFF_SUSPEND);
 
   const filteredStaff = useMemo(() => {
@@ -290,7 +291,9 @@ export function StaffTable() {
                       Change Platform Role
                     </DropdownMenuItem>
                   ) : null}
-                  {canUpdateStaff ? (
+                  {canResetStaff &&
+                  member.id !== staffMe?.id &&
+                  (member.roleKey !== "SUPER_ADMIN" || staffMe?.roleKey === "SUPER_ADMIN") ? (
                     <DropdownMenuItem
                       onClick={() => setModalState({ type: "reset", staff: member })}
                     >
@@ -512,7 +515,7 @@ export function StaffTable() {
       {/* Reset Password Modal */}
       <ResetPasswordDialog
         staff={modalState.type === "reset" ? modalState.staff : null}
-        open={modalState.type === "reset"}
+        open={canResetStaff && modalState.type === "reset"}
         onOpenChange={(open) =>
           setModalState({ type: open ? "reset" : null, staff: open ? modalState.staff : null })
         }
@@ -733,147 +736,6 @@ function ReassignRoleDialog({
             </SubmitButton>
           </DialogFooter>
         </FormWrapper>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ResetPasswordDialog({
-  staff,
-  open,
-  onOpenChange,
-}: {
-  staff: StaffMember | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const [resetState, setResetState] = useState<{
-    newPassword: string;
-    temporaryPassword: string | null;
-    error: string | null;
-  }>({
-    newPassword: "",
-    temporaryPassword: null,
-    error: null,
-  });
-  const { mutateAsync: resetPassword, isPending } = useResetStaffPassword();
-
-  const handleReset = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!staff) return;
-    setResetState((prev) => ({ ...prev, error: null }));
-    try {
-      const res = await resetPassword({
-        id: staff.id,
-        newPassword: resetState.newPassword.trim() ? resetState.newPassword.trim() : undefined,
-      });
-      setResetState((prev) => ({
-        ...prev,
-        temporaryPassword: res?.temporaryPassword ?? prev.newPassword.trim(),
-      }));
-    } catch (err: unknown) {
-      setResetState((prev) => ({
-        ...prev,
-        error: getErrorMessage(err, "Failed to reset password"),
-      }));
-    }
-  };
-
-  const handleClose = () => {
-    setResetState({
-      newPassword: "",
-      temporaryPassword: null,
-      error: null,
-    });
-    onOpenChange(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="border-border/80 rounded-2xl shadow-xl sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="size-5 text-indigo-600 dark:text-indigo-400" />
-            Reset Staff Password
-          </DialogTitle>
-          <DialogDescription className="text-xs">
-            Issue a new password or auto-generate temporary credentials for {staff?.displayName}.
-          </DialogDescription>
-        </DialogHeader>
-
-        {resetState.temporaryPassword ? (
-          <div className="space-y-4 py-2">
-            <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="size-4" />
-              <AlertDescription className="text-xs font-semibold">
-                Password successfully updated!
-              </AlertDescription>
-            </Alert>
-            <div className="border-border bg-muted/40 space-y-1.5 rounded-xl border p-3">
-              <span className="text-muted-foreground font-mono text-[11px] uppercase">
-                Temporary Credentials:
-              </span>
-              <div className="text-foreground bg-background border-border rounded-lg border p-2 font-mono text-sm font-bold select-all">
-                {resetState.temporaryPassword}
-              </div>
-              <p className="text-muted-foreground pt-1 text-[11px]">
-                Please copy and transmit these credentials securely to the staff member.
-              </p>
-            </div>
-            <DialogFooter>
-              <Button type="button" size="sm" className="h-10 rounded-xl" onClick={handleClose}>
-                Done
-              </Button>
-            </DialogFooter>
-          </div>
-        ) : (
-          <form onSubmit={handleReset} className="space-y-4 py-2">
-            {resetState.error ? (
-              <Alert variant="destructive">
-                <AlertDescription>{resetState.error}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            <div className="space-y-1.5">
-              <label className="text-foreground text-xs font-medium">
-                Custom Password (optional)
-              </label>
-              <Input
-                type="text"
-                placeholder="Leave blank to auto-generate random 16-char password"
-                value={resetState.newPassword}
-                onChange={(e) =>
-                  setResetState((prev) => ({ ...prev, newPassword: e?.target?.value ?? "" }))
-                }
-                className="h-10 rounded-xl font-mono text-xs"
-              />
-              <p className="text-muted-foreground text-[11px]">
-                If omitted, a cryptographically secure temporary password will be created
-                automatically.
-              </p>
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-10 rounded-xl"
-                onClick={handleClose}
-              >
-                Cancel
-              </Button>
-              <SubmitButton
-                pending={isPending}
-                pendingText="Resetting..."
-                size="sm"
-                className="h-10 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
-              >
-                Confirm Password Reset
-              </SubmitButton>
-            </DialogFooter>
-          </form>
-        )}
       </DialogContent>
     </Dialog>
   );

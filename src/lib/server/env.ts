@@ -13,6 +13,7 @@ const schema = z.object({
   PLATFORM_HOST: z.string().default("localhost:3001"),
   RESERVED_SUBDOMAINS: z.string().default("www,api,app,admin,platform,auth,static,cdn,mail,status"),
   TRUST_PROXY: z.string().optional().default("false"),
+  CLIENT_IP_TRUSTED_HOPS: z.coerce.number().int().min(0).max(16).default(0),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

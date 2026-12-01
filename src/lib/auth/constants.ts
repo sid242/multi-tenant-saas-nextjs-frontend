@@ -6,4 +6,5 @@ export const REFRESH_GUARD_COOKIE = "refresh_guard";
 export const REFRESH_COOKIE_PATH = "/api/auth";
 export const IMPERSONATOR_BACKUP_COOKIE = "impersonator_token";
 export const PLATFORM_STAFF_COOKIE = "platform_staff_token";
+export const PLATFORM_ENROLLMENT_COOKIE = "platform_enrollment_token";
 export const SUPPORT_SESSION_COOKIE = "support_session_id";

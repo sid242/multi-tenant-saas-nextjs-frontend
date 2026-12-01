@@ -2,6 +2,13 @@ import { z } from "zod";
 
 import { verificationCodeSchema } from "@/lib/auth/verification-code";
 
+export const staffPasswordResetRequestSchema = z.object({
+  reason: z.string().trim().min(10, "Explain the reason in at least 10 characters").max(500),
+  code: z.string().regex(/^\d{6}$/, "Enter a fresh six-digit authenticator code"),
+});
+export type StaffPasswordResetRequest = z.infer<typeof staffPasswordResetRequestSchema>;
+export { completeStaffPasswordResetSchema } from "@/config/platform-auth";
+
 // ==========================================
 // 1. Staff Members
 // ==========================================
@@ -161,7 +168,9 @@ export type PlatformSupportSession = z.infer<typeof supportSessionSchema>;
 export const startSupportSessionSchema = z.object({
   tenantId: z.string().uuid("Valid customer tenant ID required"),
   mode: z.enum(["TENANT_SCOPED", "AS_MEMBER"]).optional(),
-  scope: z.enum(["READ_ONLY", "FULL"]).optional(),
+  scope: z.enum(["READ_ONLY", "ASSIST", "FULL", "FULL_ADMIN"]).optional(),
+  approvalId: z.string().uuid().optional(),
+  targetMemberId: z.string().uuid().optional(),
   targetUserId: z.string().optional(),
   reason: z.string().trim().min(5, "Support reason must be at least 5 characters"),
   ticketRef: z.string().trim().optional(),
@@ -254,6 +263,7 @@ export const changePlatformPasswordSchema = z
 export type ChangePlatformPasswordInput = z.infer<typeof changePlatformPasswordSchema>;
 
 export interface StaffAuthProfile {
+  security?: { secureStaffRecovery?: boolean; mandatoryMfa?: boolean };
   id: string;
   email: string;
   displayName: string;

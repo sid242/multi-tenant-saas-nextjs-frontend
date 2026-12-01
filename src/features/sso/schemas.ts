@@ -35,6 +35,7 @@ export const tenantSsoConfigSchema = z.object({
   oidcClientSecret: z.string().nullable().optional(),
   oidcDiscoveryUrl: z.string().nullable().optional(),
   enforceSso: z.boolean().default(false),
+  enforcedAt: z.string().nullable().optional(),
   allowedDomains: z.array(z.string()).default([]),
   defaultRoleId: z.string().nullable().optional(),
   jitProvisioning: z.boolean().default(true),

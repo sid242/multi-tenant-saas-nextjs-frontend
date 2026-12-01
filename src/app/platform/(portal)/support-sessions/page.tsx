@@ -1,5 +1,6 @@
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate, SupportSessionsTable } from "@/features/platform";
+import { PlatformSupportApprovals } from "@/features/support-approvals";
 
 export const metadata = {
   title: "Audited Customer Support Delegation | Internal Console",
@@ -10,9 +11,24 @@ export const metadata = {
 export default function PlatformSupportSessionsPage() {
   return (
     <PlatformPermissionGate
-      permission={[PLATFORM_PERMISSION_KEYS.SUPPORT_START, PLATFORM_PERMISSION_KEYS.SUPPORT_END]}
+      permission={[
+        PLATFORM_PERMISSION_KEYS.SUPPORT_START,
+        PLATFORM_PERMISSION_KEYS.SUPPORT_END,
+        PLATFORM_PERMISSION_KEYS.SUPPORT_APPROVE,
+      ]}
     >
-      <SupportSessionsTable />
+      <div className="space-y-6">
+        <PlatformPermissionGate
+          permission={[
+            PLATFORM_PERMISSION_KEYS.SUPPORT_START,
+            PLATFORM_PERMISSION_KEYS.SUPPORT_END,
+          ]}
+          hideInsteadOfBanner
+        >
+          <SupportSessionsTable />
+        </PlatformPermissionGate>
+        <PlatformSupportApprovals />
+      </div>
     </PlatformPermissionGate>
   );
 }

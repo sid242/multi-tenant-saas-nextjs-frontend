@@ -79,7 +79,11 @@ export function FormSelect<T extends string | number = string>({
       {label || badge ? (
         <div className="flex items-center justify-between">
           {label ? (
-            <Label htmlFor={fieldId} className={cn(error && "text-destructive", labelClassName)}>
+            <Label
+              id={`${fieldId}-label`}
+              htmlFor={fieldId}
+              className={cn(error && "text-destructive", labelClassName)}
+            >
               {label}
               {required ? <span className="text-destructive ml-1">*</span> : null}
             </Label>
@@ -113,6 +117,7 @@ export function FormSelect<T extends string | number = string>({
         onSearchChange={onSearchChange}
         className={className}
         aria-describedby={describedBy}
+        aria-labelledby={label ? `${fieldId}-label` : undefined}
         {...props}
       />
 
