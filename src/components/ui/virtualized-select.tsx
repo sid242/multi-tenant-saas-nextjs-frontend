@@ -4,6 +4,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -21,6 +22,8 @@ import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+
+import { getNextEnabledOptionIndex } from "./virtualized-select.utils";
 
 export interface SelectOption<T = string | number> {
   label: string;
@@ -71,6 +74,9 @@ export interface VirtualizedSelectProps<T = string | number> {
   error?: boolean;
   id?: string;
   name?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-label"?: string;
   maxHeight?: number;
   itemHeight?: number;
   ref?: Ref<HTMLDivElement>;
@@ -101,11 +107,23 @@ export function VirtualizedSelect<T extends string | number = string>({
   error = false,
   id,
   name,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+  "aria-label": ariaLabel,
   maxHeight = 240,
   itemHeight = 36,
   ref,
 }: VirtualizedSelectProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [menuState, setMenuState] = useState({ isOpen: false, activeIndex: -1 });
+  const { isOpen, activeIndex } = menuState;
+  const generatedId = useId();
+  const listboxId = `${id ?? generatedId}-options`;
+  const setIsOpen = useCallback((value: boolean | ((open: boolean) => boolean)) => {
+    setMenuState((current) => {
+      const open = typeof value === "function" ? value(current.isOpen) : value;
+      return { isOpen: open, activeIndex: open ? current.activeIndex : -1 };
+    });
+  }, []);
   const [internalValue, setInternalValue] = useState<SelectValue<T>>(defaultValue);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -266,7 +284,7 @@ export function VirtualizedSelect<T extends string | number = string>({
   };
 
   const handleSelect = (option: SelectOption<T>) => {
-    if (option?.disabled) return;
+    if (disabled || option?.disabled) return;
 
     if (isMultiSelect) {
       const exists = selectedOptions?.some((item) => item?.value === option?.value);
@@ -302,6 +320,36 @@ export function VirtualizedSelect<T extends string | number = string>({
     setSearchQuery(query);
     onSearchChange?.(query);
     if (!isOpen) setIsOpen(true);
+    setMenuState((current) => ({ ...current, activeIndex: -1 }));
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    const isTrigger = event.target === triggerRef.current;
+    if ((event.target as HTMLElement)?.closest?.("button")) return;
+    if (event.key === "Escape") {
+      setIsOpen(false);
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      if (!isTrigger && ["Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = getNextEnabledOptionIndex(filteredOptions, activeIndex, event.key);
+      setMenuState({ isOpen: true, activeIndex: next });
+      if (next >= 0) rowVirtualizer.scrollToIndex(next);
+      return;
+    }
+    if (event.key === "Enter" || (event.key === " " && isTrigger)) {
+      event.preventDefault();
+      const option = filteredOptions?.[activeIndex];
+      if (isOpen && option) handleSelect(option);
+      else setIsOpen(true);
+    }
   };
 
   const isSelected = (opt: SelectOption<T>) =>
@@ -335,8 +383,19 @@ export function VirtualizedSelect<T extends string | number = string>({
   const visibleOptions = selectedOptions?.slice(0, visibleCount) ?? [];
   const hiddenOptions = selectedOptions?.slice(visibleCount) ?? [];
 
+  useLayoutEffect(() => {
+    if (isOpen && activeIndex >= 0) rowVirtualizer.scrollToIndex(activeIndex);
+  }, [isOpen, activeIndex, rowVirtualizer]);
+
   return (
-    <div ref={assignContainerRef} className="relative w-full max-w-full min-w-0">
+    <div
+      ref={assignContainerRef}
+      className="relative w-full max-w-full min-w-0"
+      onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget?.contains(event.relatedTarget)) setIsOpen(false);
+      }}
+    >
       {/* Hidden measurement div for Ant Design style responsive tag calculation */}
       {isMultiSelect && maxTagCount === "responsive" && (
         <div
@@ -364,6 +423,19 @@ export function VirtualizedSelect<T extends string | number = string>({
       <div
         ref={triggerRef}
         id={id}
+        role="combobox"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-controls={listboxId}
+        aria-activedescendant={
+          isOpen && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined
+        }
+        aria-disabled={disabled}
+        aria-invalid={error || undefined}
         data-invalid={error ? true : undefined}
         onClick={() => {
           if (!disabled) {
@@ -372,7 +444,7 @@ export function VirtualizedSelect<T extends string | number = string>({
           }
         }}
         className={cn(
-          "border-input placeholder:text-muted-foreground flex min-h-9 w-full max-w-full min-w-0 cursor-pointer items-center justify-between overflow-hidden rounded-md border bg-transparent px-2.5 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none",
+          "border-input placeholder:text-muted-foreground flex min-h-10 w-full max-w-full min-w-0 cursor-pointer items-center justify-between overflow-hidden rounded-xl border bg-transparent px-2.5 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none",
           "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
           disabled && "cursor-not-allowed opacity-50",
           error && "border-destructive focus-within:ring-destructive/20",
@@ -469,19 +541,7 @@ export function VirtualizedSelect<T extends string | number = string>({
           ) : (
             /* Single Select Display */
             <div className="flex min-w-0 flex-1 items-center overflow-hidden">
-              {isSearchable && isOpen ? (
-                <input
-                  ref={searchInputRef}
-                  id={name ? `${name}-input` : undefined}
-                  name={name}
-                  type="text"
-                  disabled={disabled}
-                  value={searchQuery}
-                  onChange={handleSearchInputChange}
-                  placeholder={searchPlaceholder}
-                  className="placeholder:text-muted-foreground w-full min-w-0 bg-transparent text-sm outline-none"
-                />
-              ) : (selectedOptions?.length ?? 0) > 0 ? (
+              {(selectedOptions?.length ?? 0) > 0 ? (
                 <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                   {selectedOptions?.[0]?.icon}
                   <span className="min-w-0 flex-1 truncate">{selectedOptions?.[0]?.label}</span>
@@ -520,8 +580,12 @@ export function VirtualizedSelect<T extends string | number = string>({
       {isOpen && (
         <div
           role="listbox"
+          id={listboxId}
+          aria-labelledby={labelledBy}
+          aria-label={ariaLabel}
+          aria-multiselectable={isMultiSelect || undefined}
           className={cn(
-            "bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 absolute z-50 mt-1 w-full min-w-[8rem] overflow-hidden rounded-md border shadow-md",
+            "bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 absolute z-50 mt-1 w-full min-w-32 overflow-hidden rounded-xl border shadow-md",
             popoverClassName,
           )}
         >
@@ -531,7 +595,12 @@ export function VirtualizedSelect<T extends string | number = string>({
               <div className="relative flex items-center">
                 <Search className="text-muted-foreground pointer-events-none absolute left-2.5 size-4" />
                 <input
+                  ref={searchInputRef}
+                  id={name ? `${name}-input` : undefined}
+                  name={name}
                   type="text"
+                  aria-label={searchPlaceholder}
+                  disabled={disabled}
                   value={searchQuery}
                   onChange={handleSearchInputChange}
                   placeholder={searchPlaceholder}
@@ -586,7 +655,10 @@ export function VirtualizedSelect<T extends string | number = string>({
                     <div
                       key={String(option?.value)}
                       role="option"
+                      id={`${listboxId}-${virtualRow.index}`}
+                      aria-disabled={option.disabled || undefined}
                       aria-selected={selected}
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => handleSelect(option)}
                       style={{
                         position: "absolute",
@@ -599,6 +671,7 @@ export function VirtualizedSelect<T extends string | number = string>({
                       className={cn(
                         "hover:bg-accent hover:text-accent-foreground flex cursor-pointer items-center justify-between rounded-sm px-2 py-1.5 text-sm select-none",
                         selected && "bg-accent/60 font-medium",
+                        activeIndex === virtualRow.index && "bg-accent text-accent-foreground",
                         option?.disabled && "pointer-events-none opacity-50",
                       )}
                     >

@@ -2,12 +2,8 @@
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type {
-  CreatePolicyInput,
-  ListPoliciesFilter,
-  Policy,
-  UpdatePolicyInput,
-} from "@/features/policies";
+import { PLATFORM_ROUTES } from "@/config/routes";
+import type { CreatePolicyInput, ListPoliciesFilter, UpdatePolicyInput } from "@/features/policies";
 
 import {
   activateStaffMember,
@@ -25,6 +21,7 @@ import {
   detachPlatformPolicyFromRole,
   disablePlatformTwoFactor,
   enablePlatformTwoFactor,
+  enableStaffEnrollment,
   endSupportSession,
   executeTenantDatabaseOperation,
   getPlatformAuditLogs,
@@ -57,6 +54,7 @@ import {
   revokeStaffInvite,
   rollbackTenantDatabase,
   setupPlatformTwoFactor,
+  setupStaffEnrollment,
   startSupportSession,
   suspendStaffMember,
   suspendTenant,
@@ -80,6 +78,7 @@ import type {
   ListTenantDatabasesQuery,
   PlatformLoginInput,
   ProvisionTenantInput,
+  StaffPasswordResetRequest,
   StartSupportSessionInput,
   UpdatePlatformProfileInput,
   UpdatePlatformRoleInput,
@@ -87,6 +86,13 @@ import type {
   UpdatePlatformTenantSubscriptionInput,
   UpdateStaffInput,
 } from "./schemas";
+
+export function useSetupStaffEnrollment() {
+  return useMutation({ mutationFn: setupStaffEnrollment });
+}
+export function useEnableStaffEnrollment() {
+  return useMutation({ mutationFn: enableStaffEnrollment });
+}
 
 // ==========================================
 // 1. Staff Management Hooks
@@ -162,8 +168,8 @@ export function useActivateStaff() {
 export function useResetStaffPassword() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, newPassword }: { id: string; newPassword?: string }) =>
-      resetStaffMemberPassword(id, newPassword),
+    mutationFn: ({ id, ...input }: { id: string } & StaffPasswordResetRequest) =>
+      resetStaffMemberPassword(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: platformKeys.staff() });
     },
@@ -421,8 +427,7 @@ export function usePlatformLogout() {
     onSuccess: () => {
       queryClient.clear();
       if (typeof window !== "undefined") {
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Hard navigation needed to clear platform session state
-        window.location.assign("/platform/login");
+        window.location.assign(PLATFORM_ROUTES.LOGIN);
       }
     },
   });

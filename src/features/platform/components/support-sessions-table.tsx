@@ -1,27 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircle,
-  Clock,
-  ExternalLink,
-  LifeBuoy,
-  Radio,
-  ShieldCheck,
-  StopCircle,
-  Timer,
-} from "lucide-react";
+import Link from "next/link";
+import { Clock, ExternalLink, LifeBuoy, Radio, ShieldCheck, StopCircle, Timer } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
-import {
-  ControlledInput,
-  ControlledSelect,
-  ControlledTextarea,
-  FormWrapper,
-} from "@/components/molecules/forms";
+import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -45,18 +31,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import { useSearchQueryParams, useTableColumns, type TableColumnDef } from "@/lib/hooks";
 
 import { enterSupportWorkspace } from "../api";
 import { PLATFORM_PERMISSION_KEYS } from "../permissions";
-import { useEndSupportSession, useStartSupportSession, useSupportSessions } from "../queries";
-import {
-  startSupportSessionSchema,
-  type PlatformSupportSession,
-  type StartSupportSessionInput,
-} from "../schemas";
+import { useEndSupportSession, useSupportSessions } from "../queries";
+import { type PlatformSupportSession } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 
 function SessionCountdown({ expiresAt }: { expiresAt: string }) {
@@ -118,7 +101,7 @@ const SUPPORT_SESSION_COLUMN_LABELS: Record<SupportSessionColumnId, string> = {
 
 export function SupportSessionsTable() {
   const [modalState, setModalState] = useState<{
-    type: "initiate" | "terminate" | null;
+    type: "terminate" | null;
     session: PlatformSupportSession | null;
   }>({
     type: null,
@@ -321,11 +304,13 @@ export function SupportSessionsTable() {
           hideInsteadOfBanner
         >
           <Button
-            onClick={() => setModalState({ type: "initiate", session: null })}
+            asChild
             className="h-10 gap-2 rounded-xl bg-emerald-600 text-white shadow-xs hover:bg-emerald-700"
           >
-            <LifeBuoy className="size-4" />
-            Initiate Support Delegation
+            <Link href={PLATFORM_ROUTES.SUPPORT_SESSION_NEW}>
+              <LifeBuoy className="size-4" />
+              Initiate Support Delegation
+            </Link>
           </Button>
         </PlatformPermissionGate>
       </div>
@@ -474,12 +459,6 @@ export function SupportSessionsTable() {
         </CardContent>
       </Card>
 
-      {/* Initiate Session Dialog */}
-      <InitiateSupportSessionDialog
-        open={modalState.type === "initiate"}
-        onOpenChange={(open) => setModalState({ type: open ? "initiate" : null, session: null })}
-      />
-
       {/* Terminate Session Dialog */}
       <TerminateSessionDialog
         session={modalState.type === "terminate" ? modalState.session : null}
@@ -492,144 +471,6 @@ export function SupportSessionsTable() {
         }
       />
     </div>
-  );
-}
-
-function InitiateSupportSessionDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const [formError, setFormError] = useState<string | null>(null);
-  const { mutateAsync: startSession, isPending } = useStartSupportSession();
-
-  const methods = useForm<StartSupportSessionInput>({
-    resolver: zodResolver(startSupportSessionSchema),
-    defaultValues: {
-      tenantId: "",
-      targetUserId: "",
-      ticketRef: "",
-      reason: "",
-      durationMinutes: 30,
-    },
-  });
-
-  const durationOptions = [
-    { label: "15 minutes (Quick Diagnosis)", value: "15" },
-    { label: "30 minutes (Standard Support)", value: "30" },
-    { label: "60 minutes (Deep Troubleshooting)", value: "60" },
-    { label: "120 minutes (Emergency Incident)", value: "120" },
-  ];
-
-  const onSubmit = async (values: StartSupportSessionInput) => {
-    setFormError(null);
-    try {
-      await startSession({
-        tenantId: values.tenantId.trim(),
-        mode: values.targetUserId?.trim() ? "AS_MEMBER" : "TENANT_SCOPED",
-        targetUserId: values.targetUserId?.trim() || undefined,
-        ticketRef: values.ticketRef?.trim() || undefined,
-        reason: values.reason.trim(),
-        durationMinutes: Number(values.durationMinutes),
-      });
-      methods.reset();
-      onOpenChange(false);
-    } catch (err: unknown) {
-      setFormError(getErrorMessage(err, "Failed to initiate support session"));
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border/80 rounded-2xl shadow-xl sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <LifeBuoy className="size-5 text-emerald-500" />
-            Initiate Customer Support Delegation
-          </DialogTitle>
-          <DialogDescription className="text-xs">
-            This action grants temporary, audited customer tenant access to investigate tickets.
-          </DialogDescription>
-        </DialogHeader>
-
-        <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4 py-2">
-          {formError ? (
-            <Alert variant="destructive">
-              <AlertDescription>{formError}</AlertDescription>
-            </Alert>
-          ) : null}
-
-          <ControlledInput
-            name="tenantId"
-            label="Customer Tenant ID (UUID)"
-            placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-            required
-            className="h-10 rounded-xl font-mono text-xs"
-          />
-
-          <ControlledInput
-            name="targetUserId"
-            label="Target User ID (Optional Impersonation)"
-            placeholder="Leave empty for workspace-level support, or enter target user UUID"
-            className="h-10 rounded-xl font-mono text-xs"
-          />
-
-          <ControlledInput
-            name="ticketRef"
-            label="Support Ticket Reference (Optional)"
-            placeholder="e.g. TICKET-9421 or INC-1042"
-            className="h-10 rounded-xl font-mono text-xs"
-          />
-
-          <ControlledTextarea
-            name="reason"
-            label="Justification / Support Ticket Ref"
-            placeholder="Describe ticket reference (e.g. TICKET-9421: Investigating data export failure)"
-            required
-            className="h-20 resize-none rounded-xl text-xs"
-          />
-
-          <ControlledSelect
-            name="durationMinutes"
-            label="Access Duration Window"
-            placeholder="Select duration"
-            options={durationOptions}
-            returnPrimitiveValue
-            required
-          />
-
-          <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-[11px] text-amber-500">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Session initiation is logged to the Platform Compliance Audit Trail with your staff
-              identity and IP address.
-            </span>
-          </div>
-
-          <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-10 rounded-xl"
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <SubmitButton
-              pending={isPending}
-              pendingText="Authorizing..."
-              size="sm"
-              className="h-10 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
-            >
-              Start Audited Session
-            </SubmitButton>
-          </DialogFooter>
-        </FormWrapper>
-      </DialogContent>
-    </Dialog>
   );
 }
 

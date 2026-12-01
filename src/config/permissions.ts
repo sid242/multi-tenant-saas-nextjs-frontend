@@ -163,6 +163,9 @@ export const PLATFORM_PERMISSION_KEYS = {
   TENANTS_DELETE: "tenants:delete",
 
   SUPPORT_START: "tenant_support:start",
+  SUPPORT_APPROVE: "tenant_support:approve",
+  SUPPORT_WRITE: "tenant_support:write",
+  SUPPORT_IMPERSONATE: "tenant_support:impersonate",
   SUPPORT_END: "tenant_support:end",
 
   BILLING_READ: "billing:read",

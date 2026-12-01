@@ -338,7 +338,12 @@ export async function proxy(req: NextRequest) {
     }
 
     // 3d. Platform staff console gate
-    if (isPlatformPath(pathname)) {
+    if (
+      isPlatformPath(pathname) &&
+      ![PLATFORM_ROUTES.RESET_PASSWORD, PLATFORM_ROUTES.ENROLL_TWO_FACTOR].some(
+        (route) => route === pathname,
+      )
+    ) {
       if (isPlatformLogin(pathname)) {
         if (hasPlatformStaff) {
           const next = req?.nextUrl?.searchParams?.get?.("next");

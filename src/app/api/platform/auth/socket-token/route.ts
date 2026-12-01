@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
 
 import { PLATFORM_STAFF_COOKIE } from "@/lib/auth/constants";
 import { assertSameOrigin } from "@/lib/server/request";
 import { errorResponse } from "@/lib/server/response";
-import { resolveClientSocketUrl } from "@/lib/server/socket-url";
+import { requestSocketTicket } from "@/lib/server/socket-ticket";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +19,5 @@ export async function GET(req: NextRequest) {
     return errorResponse(401, "UNAUTHORIZED", "Platform staff authentication required");
   }
 
-  return NextResponse.json(
-    { token, url: resolveClientSocketUrl(req) },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  return requestSocketTicket(req, token, "platform");
 }

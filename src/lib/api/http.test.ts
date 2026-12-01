@@ -2,7 +2,7 @@ import axios, { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig }
 import { describe, expect, it } from "vitest";
 
 import { ApiError, isCanceledError } from "./errors";
-import { api, http } from "./http";
+import { api, authApi, authHttp, http } from "./http";
 
 type Reply = { status: number; data?: unknown; headers?: Record<string, string> };
 
@@ -44,6 +44,65 @@ const failure = async (promise: Promise<unknown>): Promise<unknown> => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("http (authenticated BFF client)", () => {
+  it("does not refresh customer credentials after a support ticket rejection", async () => {
+    const refresh = scripted(() => ({ status: 204 }));
+    axios.defaults.adapter = refresh.adapter;
+    authHttp.defaults.adapter = scripted(() => ({
+      status: 401,
+      data: { error: { code: "SUPPORT_SESSION_EXPIRED", message: "Support session expired" } },
+    })).adapter;
+    expect(await failure(authApi.get("/socket-token"))).toMatchObject({ status: 401 });
+    expect(refresh.calls).toHaveLength(0);
+  });
+  it("shares one refresh between a socket reconnect and a normal API request", async () => {
+    let releaseRefresh: (() => void) | undefined;
+    const refreshGate = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
+    const refresh = scripted(async () => {
+      await refreshGate;
+      return { status: 204 };
+    });
+    axios.defaults.adapter = refresh.adapter;
+    const replyAfterRefresh = (config: InternalAxiosRequestConfig): Reply =>
+      config.headers.has("x-auth-retry")
+        ? { status: 200, data: { ok: true } }
+        : { status: 401, data: { error: { code: "UNAUTHORIZED", message: "expired" } } };
+    const normalApi = scripted(replyAfterRefresh);
+    const socket = scripted(replyAfterRefresh);
+    http.defaults.adapter = normalApi.adapter;
+    authHttp.defaults.adapter = socket.adapter;
+    const requests = Promise.all([api.get("/files"), authApi.get("/socket-token")]);
+    await sleep(20);
+    expect(refresh.calls).toEqual(["POST /api/auth/refresh"]);
+    releaseRefresh?.();
+    await expect(requests).resolves.toEqual([{ ok: true }, { ok: true }]);
+    expect(normalApi.calls).toHaveLength(2);
+    expect(socket.calls).toHaveLength(2);
+    expect(refresh.calls).toHaveLength(1);
+  });
+
+  it("does not refresh recursively for a rejected socket ticket or unrelated auth calls", async () => {
+    const refresh = scripted(() => ({ status: 204 }));
+    axios.defaults.adapter = refresh.adapter;
+    const socket = scripted(() => ({ status: 401 }));
+    authHttp.defaults.adapter = socket.adapter;
+    expect(await failure(authApi.get("/socket-token"))).toMatchObject({ status: 401 });
+    expect(refresh.calls).toHaveLength(1);
+    expect(socket.calls).toHaveLength(2);
+    expect(await failure(authApi.post("/login", {}))).toMatchObject({ status: 401 });
+    expect(refresh.calls).toHaveLength(1);
+  });
+
+  it.each([401, 503])("keeps socket retries bounded when refresh returns %s", async (status) => {
+    const refresh = scripted(() => ({ status }));
+    axios.defaults.adapter = refresh.adapter;
+    const socket = scripted(() => ({ status: 401 }));
+    authHttp.defaults.adapter = socket.adapter;
+    expect(await failure(authApi.get("/socket-token"))).toMatchObject({ status: 401 });
+    expect(socket.calls).toHaveLength(1);
+    expect(refresh.calls).toHaveLength(1);
+  });
   it("returns response data and tags every request with a unique x-request-id", async () => {
     const ids: unknown[] = [];
     http.defaults.adapter = scripted((config) => {

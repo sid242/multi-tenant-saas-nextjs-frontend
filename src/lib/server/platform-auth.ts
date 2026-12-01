@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
 
-import { PLATFORM_STAFF_COOKIE } from "@/lib/auth/constants";
+import { PLATFORM_ENROLLMENT_COOKIE, PLATFORM_STAFF_COOKIE } from "@/lib/auth/constants";
 import { applyPlatformStaffCookie, clearPlatformStaffCookie } from "@/lib/auth/cookies";
 
 import { backendFetch } from "./backend";
@@ -45,6 +45,7 @@ export async function handlePlatformLoginRequest(req: NextRequest): Promise<Resp
     staff?: unknown;
     token?: string;
     twoFactorRequired?: boolean;
+    enrollmentRequired?: boolean;
     challengeToken?: string;
     method?: string;
     error?: unknown;
@@ -52,6 +53,7 @@ export async function handlePlatformLoginRequest(req: NextRequest): Promise<Resp
       staff?: unknown;
       token?: string;
       twoFactorRequired?: boolean;
+      enrollmentRequired?: boolean;
       challengeToken?: string;
       method?: string;
     };
@@ -98,6 +100,20 @@ export async function handlePlatformLoginRequest(req: NextRequest): Promise<Resp
   }
 
   // 3. Return sanitized staff information and write httpOnly cookie
+  if (authData?.enrollmentRequired) {
+    const res = NextResponse.json(
+      { enrollmentRequired: true },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+    res.cookies.set(PLATFORM_ENROLLMENT_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/platform/auth/enroll",
+      maxAge: 5 * 60,
+    });
+    return clearPlatformStaffCookie(res);
+  }
   const res = NextResponse.json(
     { staff: authData?.staff },
     { status: upstream.status, headers: { "Cache-Control": "no-store" } },
@@ -176,13 +192,23 @@ export async function handlePlatformLogoutRequest(req: NextRequest): Promise<Res
   const staffToken = req.cookies.get(PLATFORM_STAFF_COOKIE)?.value;
   if (staffToken) {
     try {
-      await backendFetch("/platform/auth/logout", {
+      const upstream = await backendFetch("/platform/auth/logout", {
         method: "POST",
         token: staffToken,
         headers: forwardedHeaders(req),
       });
+      if (!upstream.ok && upstream.status !== 401)
+        return errorResponse(
+          503,
+          "UPSTREAM_UNAVAILABLE",
+          "Sign-out could not be confirmed. Please retry.",
+        );
     } catch {
-      // Ignore upstream failure during logout, clear local cookie regardless
+      return errorResponse(
+        503,
+        "UPSTREAM_UNAVAILABLE",
+        "Sign-out could not be confirmed. Please retry.",
+      );
     }
   }
 

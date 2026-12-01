@@ -11,7 +11,7 @@ import { refreshSession } from "./refresh";
  *
  *   http      -> /api/proxy/*   authenticated data calls (cookie -> Bearer happens in the Next.js BFF)
  *                               401 => refresh once (single-flight) => retry once => else /login
- *   authHttp  -> /api/auth/*    login / register / logout / socket-token (no refresh logic)
+ *   authHttp  -> /api/auth/*    socket-token shares the same refresh; other auth calls never refresh
  *
  * Server components and route handlers do NOT use these; they use backendFetch (lib/server/backend.ts).
  */
@@ -96,7 +96,21 @@ http.interceptors.response.use(
 export const authHttp = createInstance("/api/auth");
 authHttp.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
+  async (error: unknown) => {
+    const config = axios.isAxiosError(error) ? error.config : undefined;
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      error.response?.data?.error?.code !== "SUPPORT_SESSION_EXPIRED" &&
+      config?.url === "/socket-token" &&
+      !config.headers.has(RETRY_HEADER)
+    ) {
+      const outcome = await refreshSession();
+      if (outcome === "ok") {
+        config.headers.set(RETRY_HEADER, "1");
+        return authHttp.request(config);
+      }
+    }
     throw toApiError(error);
   },
 );

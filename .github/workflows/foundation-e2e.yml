@@ -51,6 +51,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/foundation_e2e_${{ matrix.modules }}
       REDIS_URL: redis://127.0.0.1:6379
+      # All isolated browser contexts share one loopback IP in this fixture.
+      RATE_LIMIT_MAX: "3000"
       BFF_SHARED_SECRET: local-foundation-browser-fixture-bff
       JWT_ACCESS_SECRET: local-foundation-browser-fixture-access
       JWT_REFRESH_SECRET: local-foundation-browser-fixture-refresh
@@ -81,9 +83,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: sid242/nodejs-backend
-          ref: ${{ inputs.backend_ref || 'main' }}
+          ref: ${{ inputs.backend_ref || vars.FOUNDATION_BACKEND_REF || 'main' }}
           path: backend
           persist-credentials: false
+      - name: Pair matching backend branch when available
+        if: github.event_name == 'pull_request' && !inputs.backend_ref && !vars.FOUNDATION_BACKEND_REF
+        working-directory: backend
+        env:
+          FRONTEND_HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          if git ls-remote --exit-code --heads origin "refs/heads/$FRONTEND_HEAD_BRANCH" >/dev/null; then
+            git fetch --depth=1 origin "refs/heads/$FRONTEND_HEAD_BRANCH"
+            git checkout --detach FETCH_HEAD
+          fi
+      - name: Record paired backend commit
+        working-directory: backend
+        run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -103,6 +118,9 @@ jobs:
           if [[ -f src/scripts/foundation-e2e-fixtures.ts ]]; then
             node --import tsx src/scripts/foundation-e2e-fixtures.ts
             echo "FOUNDATION_EXTENDED_FIXTURES=true" >> "$GITHUB_ENV"
+            if [[ -f src/modules/platform/staff-tokens.ts ]]; then
+              echo "FOUNDATION_STAFF_SECURITY_FIXTURES=true" >> "$GITHUB_ENV"
+            fi
           else
             node --import tsx src/db/migrate-all.ts
             node --import tsx src/db/seed/demo.ts
