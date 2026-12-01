@@ -29,6 +29,15 @@ export async function requestSocketTicket(
     );
     if (upstream.status === 401 || upstream.status === 403)
       return errorResponse(401, "UNAUTHORIZED", "Session expired");
+    if (upstream.status === 429) {
+      const retryAfter = upstream.headers.get("Retry-After");
+      return errorResponse(
+        429,
+        "RATE_LIMITED",
+        "Too many realtime requests. Please try again later.",
+        retryAfter ? { "Retry-After": retryAfter } : undefined,
+      );
+    }
     if (!upstream.ok)
       return errorResponse(503, "UPSTREAM_UNAVAILABLE", "Realtime service temporarily unavailable");
     const result = ticketResponseSchema.safeParse(await upstream.json());

@@ -42,3 +42,21 @@ it("fails closed when ticket issuance is unavailable without returning the API c
   expect(response.status).toBe(503);
   expect(await response.text()).not.toContain("private-api-credential");
 });
+
+it("preserves rate limiting and retry guidance without exposing the credential", async () => {
+  vi.mocked(backendFetch).mockResolvedValue(
+    new Response(null, {
+      status: 429,
+      headers: { "Retry-After": "60" },
+    }),
+  );
+  const response = await requestSocketTicket(
+    new NextRequest("http://localhost/api/auth/socket-token"),
+    "private-api-credential",
+    "tenant",
+  );
+  expect(response.status).toBe(429);
+  expect(response.headers.get("Retry-After")).toBe("60");
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+  expect(await response.json()).toMatchObject({ error: { code: "RATE_LIMITED" } });
+});
