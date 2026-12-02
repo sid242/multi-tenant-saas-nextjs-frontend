@@ -25,7 +25,10 @@
     "braces": "^3.0.3",
     "tinypool": "^2.2.0",
     "dompurify": "^3.4.17",
-    "follow-redirects": "^1.16.2"
+    "follow-redirects": "^1.16.2",
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.0",
