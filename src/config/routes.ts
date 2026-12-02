@@ -70,6 +70,8 @@ export const TENANT_PATHS = {
   GROUP_DETAIL: (id: string) => `/groups/${id}` as const,
   GROUP_EDIT: (id: string) => `/groups/${id}/edit` as const,
   TEAM: "/team",
+  MEMBER_ADDRESSES: (memberId: string) =>
+    `/team/${encodeURIComponent(memberId)}/addresses` as const,
   BILLING: "/billing",
   BRANDING: "/branding",
   AUDIT_LOGS: "/audit-logs",

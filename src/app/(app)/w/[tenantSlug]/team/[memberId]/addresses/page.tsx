@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { TENANT_PATHS } from "@/config/routes";
+import { AddressBook } from "@/features/addresses";
+import {
+  hasTenantPermission,
+  TenantPermissionGate,
+  useActiveTenant,
+  useTenantContext,
+} from "@/features/tenants";
+import { useTenantHref } from "@/lib/tenancy";
+
+export default function MemberAddressesPage() {
+  const params = useParams<{ memberId: string }>();
+  const href = useTenantHref();
+  const { activeTenantId } = useActiveTenant();
+  const { data: context } = useTenantContext(activeTenantId);
+  const canWrite = hasTenantPermission(
+    context?.permissions,
+    TENANT_PERMISSIONS.MEMBER_ADDRESSES_UPDATE,
+  );
+  return (
+    <TenantPermissionGate permission={TENANT_PERMISSIONS.MEMBER_ADDRESSES_READ}>
+      <div className="space-y-6">
+        <Button asChild variant="outline">
+          <Link href={href(TENANT_PATHS.TEAM)}>
+            <ArrowLeft className="size-4" />
+            Back to team
+          </Link>
+        </Button>
+        <h1 className="text-2xl font-semibold text-balance">Member addresses</h1>
+        {params?.memberId && (
+          <AddressBook
+            scope={{ kind: "member", memberId: params.memberId }}
+            canWrite={canWrite}
+            canDelete={canWrite}
+          />
+        )}
+      </div>
+    </TenantPermissionGate>
+  );
+}

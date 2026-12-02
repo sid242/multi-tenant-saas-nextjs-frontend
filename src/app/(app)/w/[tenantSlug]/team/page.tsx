@@ -1,20 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { GitFork, ListFilter, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { PageHeader } from "@/components/molecules/page-header";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { AddressBook } from "@/features/addresses";
+import { TENANT_PATHS } from "@/config/routes";
 import { useTenantSubscription } from "@/features/plans";
 import { useTenantRoles } from "@/features/rbac";
 import {
@@ -39,8 +33,11 @@ import {
   useUpdateMemberRole,
   type TenantMember,
 } from "@/features/tenants";
+import { useTenantHref } from "@/lib/tenancy";
 
 export default function TeamPage() {
+  const router = useRouter();
+  const tenantHref = useTenantHref();
   const { activeTenant, activeTenantId } = useActiveTenant();
   const { data: tenantContext } = useTenantContext(activeTenantId);
   const permissions = tenantContext?.permissions;
@@ -51,7 +48,10 @@ export default function TeamPage() {
     TENANT_PERMISSIONS.MEMBERS_UPDATE,
   ]);
   const canRemoveMembers = hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_DELETE);
-  const canUpdateMembers = hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_UPDATE);
+  const canReadMemberAddresses = hasTenantPermission(
+    permissions,
+    TENANT_PERMISSIONS.MEMBER_ADDRESSES_READ,
+  );
   const { data: members = [], isLoading } = useTenantMembers(activeTenantId);
   const { data: subscription } = useTenantSubscription();
   const { data: tenantRoles = [] } = useTenantRoles(activeTenantId);
@@ -68,7 +68,6 @@ export default function TeamPage() {
   const [drawerMember, setDrawerMember] = useState<TenantMember | null>(null);
   const [offboardTarget, setOffboardTarget] = useState<TenantMember | null>(null);
   const [transferTarget, setTransferTarget] = useState<{ id: string; name: string } | null>(null);
-  const [addressMember, setAddressMember] = useState<{ id: string; name: string } | null>(null);
 
   const handleExportMembers = async () => {
     if (!activeTenantId) return;
@@ -219,7 +218,9 @@ export default function TeamPage() {
             onTransferOwnership={(id, name) => setTransferTarget({ id, name })}
             onResendInvite={canInvite ? handleInvite : undefined}
             onManageAddresses={
-              canUpdateMembers ? (id, name) => setAddressMember({ id, name }) : undefined
+              canReadMemberAddresses
+                ? (id) => router.push(tenantHref(TENANT_PATHS.MEMBER_ADDRESSES(id)))
+                : undefined
             }
             isCurrentUserOwner={isCurrentUserOwner}
             canManageRoles={canManageRoles}
@@ -273,35 +274,14 @@ export default function TeamPage() {
             setOffboardTarget(m);
           }}
           onManageAddresses={
-            canUpdateMembers ? (id, name) => setAddressMember({ id, name }) : undefined
+            canReadMemberAddresses
+              ? (id) => router.push(tenantHref(TENANT_PATHS.MEMBER_ADDRESSES(id)))
+              : undefined
           }
           canManageRoles={canManageRoles}
           canRemoveMembers={canRemoveMembers}
           roles={tenantRoles}
         />
-
-        <Dialog
-          open={Boolean(addressMember)}
-          onOpenChange={(open) => !open && setAddressMember(null)}
-        >
-          <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Member Addresses: {addressMember?.name}</DialogTitle>
-              <DialogDescription>
-                Manage physical locations and verified addresses for this team member.
-              </DialogDescription>
-            </DialogHeader>
-            {addressMember && (
-              <AddressBook
-                scope={{ kind: "member", memberId: addressMember.id }}
-                title="Member Addresses"
-                description={`Physical locations for ${addressMember.name}`}
-                canWrite={canUpdateMembers}
-                canDelete={canUpdateMembers}
-              />
-            )}
-          </DialogContent>
-        </Dialog>
       </div>
     </TenantPermissionGate>
   );
