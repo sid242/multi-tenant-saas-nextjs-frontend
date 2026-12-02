@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AddressBook } from "@/features/addresses";
+import { WorkspaceAddressBook } from "@/features/addresses";
 import { WorkspaceDataCard } from "@/features/privacy";
 import { TENANT_PERMISSIONS, TenantPermissionGate, TenantSettingsCard } from "@/features/tenants";
 
@@ -14,11 +14,7 @@ export default function WorkspaceSettingsPage() {
       <div className="space-y-6">
         <TenantSettingsCard />
         <TenantPermissionGate permission={TENANT_PERMISSIONS.ADDRESSES_READ} hideInsteadOfBanner>
-          <AddressBook
-            scope={{ kind: "workspace" }}
-            title="Workspace Addresses"
-            description="Physical office locations, branches, and registered business addresses."
-          />
+          <WorkspaceAddressBook />
         </TenantPermissionGate>
         <WorkspaceDataCard />
       </div>

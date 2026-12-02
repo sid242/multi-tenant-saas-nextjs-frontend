@@ -135,9 +135,7 @@ export const getLoginHistory = (page = 1, limit = 10, signal?: AbortSignal) =>
     totalPages: number;
   }>(`/login-history?page=${page}&limit=${limit}`, { signal });
 
-export const impersonateUser = (
-  userId: string,
-  reason = "Administrative support and investigation",
-) => authApi.post<{ ok: boolean }>("/impersonate", { targetUserId: userId, reason });
+export const impersonateUser = (userId: string, reason: string) =>
+  authApi.post<{ ok: boolean }>("/impersonate", { targetUserId: userId, reason });
 
 export const stopImpersonation = () => authApi.post<{ ok: boolean }>("/stop-impersonate");

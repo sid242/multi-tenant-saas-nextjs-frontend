@@ -14,6 +14,8 @@ export const TENANT_PERMISSIONS = {
   BILLING_READ: "billing:read",
 
   // Members & Teams
+  MEMBER_ADDRESSES_READ: "member-addresses:read",
+  MEMBER_ADDRESSES_UPDATE: "member-addresses:update",
   MEMBERS_READ: "members:read",
   MEMBERS_INVITE: "members:invite",
   MEMBERS_UPDATE: "members:update",
