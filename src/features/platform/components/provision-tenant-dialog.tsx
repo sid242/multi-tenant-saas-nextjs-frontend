@@ -197,7 +197,7 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
                     {copied ? "Copied" : "Copy"}
                   </Button>
                   <Button size="sm" variant="outline" asChild className="gap-1.5">
-                    <a href={provisionResult.inviteUrl} target="_blank" rel="noreferrer">
+                    <a href={provisionResult.inviteUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="size-3.5" />
                     </a>
                   </Button>

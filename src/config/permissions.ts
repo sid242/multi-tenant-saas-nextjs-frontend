@@ -29,6 +29,20 @@ export const TENANT_PERMISSIONS = {
   GROUPS_MANAGE_MEMBERS: "groups:manage-members",
   GROUPS_ASSIGN_ROLES: "groups:assign-roles",
 
+  // Organization, Shifts, Member Scopes & Reporting Hierarchy
+  DEPARTMENTS_READ: "departments:read",
+  DEPARTMENTS_CREATE: "departments:create",
+  DEPARTMENTS_UPDATE: "departments:update",
+  DEPARTMENTS_DELETE: "departments:delete",
+  SHIFTS_READ: "shifts:read",
+  SHIFTS_CREATE: "shifts:create",
+  SHIFTS_UPDATE: "shifts:update",
+  SHIFTS_DELETE: "shifts:delete",
+  MEMBER_SCOPES_READ: "member-scopes:read",
+  MEMBER_SCOPES_UPDATE: "member-scopes:update",
+  HIERARCHY_READ: "hierarchy:read",
+  HIERARCHY_UPDATE: "hierarchy:update",
+
   // Dynamic RBAC Roles & PBAC Policies
   ROLES_READ: "roles:read",
   ROLES_CREATE: "roles:create",

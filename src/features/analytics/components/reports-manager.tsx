@@ -368,7 +368,7 @@ export function ReportsManager() {
                             <a
                               href={run.downloadUrl}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               download
                               className="text-primary inline-flex items-center gap-1"
                             >

@@ -66,6 +66,8 @@ export const TENANT_PATHS = {
   CHAT: "/chat",
   ROLES: "/roles",
   GROUPS: "/groups",
+  ORG: "/org",
+  HIERARCHY: "/hierarchy",
   GROUP_NEW: "/groups/new",
   GROUP_DETAIL: (id: string) => `/groups/${id}` as const,
   GROUP_EDIT: (id: string) => `/groups/${id}/edit` as const,

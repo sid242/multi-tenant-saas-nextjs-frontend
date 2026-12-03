@@ -50,3 +50,13 @@ export async function updateTenantAuditPolicy(
 ): Promise<TenantAuditPolicy> {
   return api.put<TenantAuditPolicy>(`/tenants/${tenantId}/audit/policy`, input);
 }
+
+export interface VerifyAuditChainResult {
+  verified: boolean;
+  totalChecked: number;
+  error?: string;
+}
+
+export async function verifyTenantAuditChain(tenantId: string): Promise<VerifyAuditChainResult> {
+  return api.get<VerifyAuditChainResult>(`/tenants/${tenantId}/audit/verify`);
+}

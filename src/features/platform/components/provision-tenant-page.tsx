@@ -243,7 +243,7 @@ export function ProvisionTenantPage() {
                     {copied ? "Copied" : "Copy Invitation Link"}
                   </Button>
                   <Button type="button" variant="outline" asChild className="gap-1.5 shadow-2xs">
-                    <a href={provisionResult.inviteUrl} target="_blank" rel="noreferrer">
+                    <a href={provisionResult.inviteUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="size-3.5" /> Test Link
                     </a>
                   </Button>

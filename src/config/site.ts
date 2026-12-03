@@ -69,6 +69,18 @@ export const navSections: NavSection[] = [
             permission: TENANT_PERMISSIONS.GROUPS_READ,
           },
           {
+            title: "Departments & Shifts",
+            href: "/org",
+            icon: "users",
+            permission: [TENANT_PERMISSIONS.DEPARTMENTS_READ, TENANT_PERMISSIONS.SHIFTS_READ],
+          },
+          {
+            title: "Org Hierarchy",
+            href: "/hierarchy",
+            icon: "users",
+            permission: TENANT_PERMISSIONS.HIERARCHY_READ,
+          },
+          {
             title: "Roles & Permissions",
             href: "/roles",
             icon: "shield-check",

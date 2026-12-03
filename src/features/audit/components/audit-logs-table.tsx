@@ -38,8 +38,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getErrorMessage } from "@/lib/api/errors";
 
-import { exportTenantAuditLogs } from "../api";
+import { exportTenantAuditLogs, verifyTenantAuditChain } from "../api";
 import { useTenantAuditLogs } from "../queries";
 import type { AuditLog, AuditLogsFilter } from "../types";
 
@@ -72,19 +73,16 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
   const handleVerifyChain = async () => {
     setIsVerifying(true);
     try {
-      const res = await fetch(`/api/v1/tenants/${tenantId}/audit/verify`);
-      const payload = await res.json().catch(() => null);
-      if (payload?.data?.verified) {
+      const result = await verifyTenantAuditChain(tenantId);
+      if (result?.verified) {
         toast.success(
-          `Cryptographic Audit Chain Verified: ${payload.data.totalChecked} records validated without tampering.`,
+          `Cryptographic Audit Chain Verified: ${result.totalChecked} records validated without tampering.`,
         );
       } else {
-        toast.error(
-          payload?.data?.error || "Audit chain verification detected potential tampering",
-        );
+        toast.error(result?.error || "Audit chain verification detected potential tampering");
       }
-    } catch {
-      toast.error("Failed to verify cryptographic audit chain");
+    } catch (verifyError) {
+      toast.error(getErrorMessage(verifyError) || "Failed to verify cryptographic audit chain");
     } finally {
       setIsVerifying(false);
     }
