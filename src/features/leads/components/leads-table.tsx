@@ -33,8 +33,9 @@ import {
 } from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
-import { hasTenantPermission, useActiveTenant, useTenantContext } from "@/features/tenants";
+import { useActiveTenant } from "@/features/tenants";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
+import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
 import { useDeleteLead, useLeads } from "../queries";
@@ -55,16 +56,15 @@ const STATUS_VARIANTS: Record<
 export function LeadsTable() {
   const tenantHref = useTenantHref();
   const { activeTenant } = useActiveTenant();
-  const { data: context } = useTenantContext(activeTenant?.id ?? null);
   const [search, setSearch] = useState("");
 
   const { data, isLoading, error } = useLeads({ search: search || undefined });
   const deleteMutation = useDeleteLead();
 
   const isForbidden = error instanceof ApiError && error.status === 403;
-  const canCreate = hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.LEADS_CREATE);
-  const canEdit = hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.LEADS_UPDATE);
-  const canDelete = hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.LEADS_DELETE);
+  const canCreate = useCan("leads", "create", activeTenant?.id);
+  const canEdit = useCan("leads", "update", activeTenant?.id);
+  const canDelete = useCan("leads", "delete", activeTenant?.id);
   const showActions = canEdit || canDelete;
   const columnCount = showActions ? 6 : 5;
 

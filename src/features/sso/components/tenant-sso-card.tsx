@@ -436,7 +436,7 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
                       <a
                         href={ssoConfig.metadataUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="text-primary text-[11px] hover:underline"
                       >
                         View SP Metadata XML

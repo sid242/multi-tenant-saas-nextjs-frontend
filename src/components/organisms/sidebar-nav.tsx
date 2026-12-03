@@ -79,8 +79,8 @@ function hasActiveDescendant(item: NavItem, pathname: string): boolean {
 }
 
 function checkPermission(item: NavItem, userPermissions?: string[]): boolean {
-  if (!userPermissions) return true;
   if (!item.permission) return true;
+  if (!userPermissions) return false;
   if (userPermissions.includes("*")) return true;
   if (Array.isArray(item.permission)) {
     return item.permission.some((p) => userPermissions.includes(p));
