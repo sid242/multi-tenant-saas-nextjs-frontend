@@ -529,3 +529,20 @@ shared/dedicated acceptance matrix. See the backend
   major version 3 and adds no Node engine or peer requirement. Unrelated lockfile
   metadata is preserved. The production audit now passes its high-severity gate;
   five moderate transitive advisories remain separately tracked by npm audit.
+
+### 4 December CI/CD action revision repair
+
+Backend [PR #40](https://github.com/sid242/nodejs-backend/pull/40) passed its PR
+checks and was merged. Its
+[main deployment run](https://github.com/sid242/nodejs-backend/actions/runs/47265054346)
+then failed during job setup because four AWS action SHA pins did not exist.
+No AWS deployment step ran in that attempt.
+
+Corrected the action pins in both repositories to the verified commit behind
+each existing release tag (annotated tags were peeled with `git ls-remote`):
+configure-aws-credentials v4.0.2, amazon-ecr-login v2.0.1,
+amazon-ecs-render-task-definition v1.2.0 and
+amazon-ecs-deploy-task-definition v2.1.2. Action versions, permissions, production
+environment gates and deployment commands are unchanged. This repairs action
+resolution; production deployment acceptance still requires the corrected
+workflow to run after merge.
