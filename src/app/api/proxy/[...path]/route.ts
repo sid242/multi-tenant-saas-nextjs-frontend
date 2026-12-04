@@ -31,6 +31,7 @@ const RESOURCE_PREFIXES = new Set([
   "files",
   "tenants",
   "groups",
+  "org",
   "rbac",
   "policies",
   "leads",

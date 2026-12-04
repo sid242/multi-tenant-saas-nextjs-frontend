@@ -84,6 +84,21 @@ describe("BFF Generic Proxy Route & Security Hardening", () => {
     expect(backendModule.backendFetch).not.toHaveBeenCalled();
   });
 
+  it("forwards /org/hierarchy through the allow-listed proxy", async () => {
+    vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(
+      new Response("[]", { status: 200 }),
+    );
+    const req = new NextRequest("http://localhost:3000/api/proxy/org/hierarchy", {
+      headers: { cookie: `${ACCESS_COOKIE}=tenant` },
+    });
+    const response = await GET(req, { params: Promise.resolve({ path: ["org", "hierarchy"] }) });
+    expect(response.status).toBe(200);
+    expect(backendModule.backendFetch).toHaveBeenCalledWith(
+      "/org/hierarchy",
+      expect.objectContaining({ token: "tenant", method: "GET" }),
+    );
+  });
+
   it("replaces untrusted request IDs with a UUID", async () => {
     vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(new Response("{}"));
     const req = new NextRequest("http://localhost:3000/api/proxy/files", {
