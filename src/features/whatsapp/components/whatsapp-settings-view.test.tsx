@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useTenantContext } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 
 import { WhatsAppSettingsView } from "./whatsapp-settings-view";
+
+vi.mock("@/lib/auth/capabilities", () => ({ useCan: vi.fn() }));
+beforeEach(() => vi.mocked(useCan).mockReturnValue(true));
 
 vi.mock("@/features/tenants", () => {
   const useTenantContext = vi.fn();
@@ -50,6 +54,18 @@ it("opens the first allowed tab for a campaign reader who cannot read the busine
 
 it("restricts direct settings access when the member has no WhatsApp read permission", () => {
   const html = renderSettings([TENANT_PERMISSIONS.TENANTS_UPDATE]);
+  expect(html).toContain("Access Restricted");
+  expect(html).not.toContain('role="tablist"');
+});
+
+it("hides governed tabs when read RBAC exists without resource policy access", () => {
+  vi.mocked(useCan).mockReturnValue(false);
+  const html = renderSettings([
+    TENANT_PERMISSIONS.WHATSAPP_CAMPAIGN_READ,
+    TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_READ,
+    TENANT_PERMISSIONS.WHATSAPP_CONVERSATION_READ,
+    TENANT_PERMISSIONS.WHATSAPP_MESSAGE_READ,
+  ]);
   expect(html).toContain("Access Restricted");
   expect(html).not.toContain('role="tablist"');
 });

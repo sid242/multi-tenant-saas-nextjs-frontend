@@ -45,7 +45,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import {
   useDeleteTemplateMutation,
@@ -57,12 +59,28 @@ import type { WhatsAppTemplate } from "../types";
 import { WhatsAppTemplateBuilderDialog } from "./whatsapp-template-builder-dialog";
 
 export function WhatsAppTemplatesTab() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<string>("ALL");
-  const [builderOpen, setBuilderOpen] = useState(false);
-  const [editingTemplate, setEditingTemplate] = useState<WhatsAppTemplate | null>(null);
-  const [viewingTemplate, setViewingTemplate] = useState<WhatsAppTemplate | null>(null);
-  const [deletingTemplate, setDeletingTemplate] = useState<WhatsAppTemplate | null>(null);
+  const [filters, setFilters] = useState({ search: "", category: "ALL" });
+  const { search, category } = filters;
+  const [dialog, setDialog] = useState<
+    { kind: "create" } | { kind: "edit" | "view" | "delete"; template: WhatsAppTemplate } | null
+  >(null);
+  const editingTemplate = dialog?.kind === "edit" ? dialog?.template : null;
+  const viewingTemplate = dialog?.kind === "view" ? dialog?.template : null;
+  const deletingTemplate = dialog?.kind === "delete" ? dialog?.template : null;
+  const canWrite = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_WRITE);
+  const deletePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_DELETE);
+  const submitPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_SUBMIT);
+  const createAllowed = useCan("whatsapp-templates", "create");
+  const updateAllowed = useCan("whatsapp-templates", "update");
+  const deleteAllowed = useCan("whatsapp-templates", "delete");
+  const submitAllowed = useCan("whatsapp-templates", "submit");
+  const syncAllowed = useCan("whatsapp-templates", "sync");
+  const accountAllowed = useCan("whatsapp-accounts", "read");
+  const canCreate = canWrite && createAllowed && accountAllowed;
+  const canUpdate = canWrite && updateAllowed;
+  const canDelete = deletePermission && deleteAllowed;
+  const canSubmit = submitPermission && submitAllowed;
+  const canSync = canWrite && syncAllowed && accountAllowed;
 
   const { data, isLoading } = useQuery(
     whatsAppTemplatesQueryOptions({
@@ -78,6 +96,7 @@ export function WhatsAppTemplatesTab() {
   const templates: WhatsAppTemplate[] = data?.items ?? [];
 
   const handleSync = async () => {
+    if (!canSync) return;
     try {
       const res = await syncMutation.mutateAsync();
       toast.success(`Synchronized ${res.count} templates from Meta`);
@@ -87,6 +106,7 @@ export function WhatsAppTemplatesTab() {
   };
 
   const handleSubmit = async (tpl: WhatsAppTemplate) => {
+    if (!canSubmit || tpl?.canSubmit !== true) return;
     try {
       await submitMutation.mutateAsync(tpl.id);
       toast.success(`Template '${tpl.name}' submitted to Meta for approval`);
@@ -96,11 +116,11 @@ export function WhatsAppTemplatesTab() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deletingTemplate) return;
+    if (!canDelete || deletingTemplate?.canDelete !== true) return;
     try {
       await deleteMutation.mutateAsync(deletingTemplate.id);
       toast.success(`Template '${deletingTemplate.name}' deleted`);
-      setDeletingTemplate(null);
+      setDialog(null);
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to delete template"));
     }
@@ -147,27 +167,25 @@ export function WhatsAppTemplatesTab() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSync}
-              disabled={syncMutation.isPending}
-            >
-              <RefreshCwIcon
-                className={`mr-2 h-3.5 w-3.5 ${syncMutation.isPending ? "animate-spin" : ""}`}
-              />
-              Sync Meta
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingTemplate(null);
-                setBuilderOpen(true);
-              }}
-            >
-              <PlusIcon className="mr-1.5 h-4 w-4" />
-              Create Template
-            </Button>
+            {canSync && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSync}
+                disabled={syncMutation.isPending}
+              >
+                <RefreshCwIcon
+                  className={`mr-2 h-3.5 w-3.5 ${syncMutation.isPending ? "animate-spin" : ""}`}
+                />
+                Sync Meta
+              </Button>
+            )}
+            {canCreate && (
+              <Button size="sm" onClick={() => setDialog({ kind: "create" })}>
+                <PlusIcon className="mr-1.5 h-4 w-4" />
+                Create Template
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -178,12 +196,17 @@ export function WhatsAppTemplatesTab() {
               <Input
                 placeholder="Search templates..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) =>
+                  setFilters((current) => ({ ...current, search: e?.target?.value }))
+                }
                 className="pl-8 text-sm"
               />
             </div>
             <div className="flex w-full items-center gap-2 md:w-auto">
-              <Select value={category} onValueChange={setCategory}>
+              <Select
+                value={category}
+                onValueChange={(category) => setFilters((current) => ({ ...current, category }))}
+              >
                 <SelectTrigger className="w-40 text-xs">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
@@ -205,10 +228,12 @@ export function WhatsAppTemplatesTab() {
           ) : templates.length === 0 ? (
             <div className="space-y-3 rounded-lg border border-dashed p-8 text-center">
               <p className="text-muted-foreground text-sm">No templates found matching criteria.</p>
-              <Button size="sm" onClick={() => setBuilderOpen(true)}>
-                <PlusIcon className="mr-1 h-3.5 w-3.5" />
-                Create your first template
-              </Button>
+              {canCreate && (
+                <Button size="sm" onClick={() => setDialog({ kind: "create" })}>
+                  <PlusIcon className="mr-1 h-3.5 w-3.5" />
+                  Create your first template
+                </Button>
+              )}
             </div>
           ) : (
             <Table>
@@ -245,25 +270,25 @@ export function WhatsAppTemplatesTab() {
                           variant="ghost"
                           className="h-7 w-7"
                           title="View template"
-                          onClick={() => setViewingTemplate(tpl)}
+                          onClick={() => setDialog({ kind: "view", template: tpl })}
                         >
                           <EyeIcon className="h-3.5 w-3.5" />
                         </Button>
-                        {tpl.status !== "SUBMITTED" && tpl.status !== "PENDING" && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            title="Edit template"
-                            onClick={() => {
-                              setEditingTemplate(tpl);
-                              setBuilderOpen(true);
-                            }}
-                          >
-                            <PencilIcon className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                        {tpl.status === "DRAFT" && (
+                        {canUpdate &&
+                          tpl?.canUpdate === true &&
+                          tpl.status !== "SUBMITTED" &&
+                          tpl.status !== "PENDING" && (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7"
+                              title="Edit template"
+                              onClick={() => setDialog({ kind: "edit", template: tpl })}
+                            >
+                              <PencilIcon className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        {canSubmit && tpl?.canSubmit === true && tpl.status === "DRAFT" && (
                           <Button
                             size="sm"
                             variant="outline"
@@ -275,16 +300,18 @@ export function WhatsAppTemplatesTab() {
                             Submit
                           </Button>
                         )}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="text-destructive hover:text-destructive h-7 w-7"
-                          title="Delete template"
-                          onClick={() => setDeletingTemplate(tpl)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          <Trash2Icon className="h-3.5 w-3.5" />
-                        </Button>
+                        {canDelete && tpl?.canDelete === true && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive h-7 w-7"
+                            title="Delete template"
+                            onClick={() => setDialog({ kind: "delete", template: tpl })}
+                            disabled={deleteMutation.isPending}
+                          >
+                            <Trash2Icon className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -296,10 +323,13 @@ export function WhatsAppTemplatesTab() {
       </Card>
 
       <WhatsAppTemplateBuilderDialog
-        open={builderOpen}
+        open={
+          dialog?.kind === "create"
+            ? canCreate
+            : !!editingTemplate && canUpdate && editingTemplate?.canUpdate === true
+        }
         onOpenChange={(open) => {
-          setBuilderOpen(open);
-          if (!open) setEditingTemplate(null);
+          if (!open) setDialog(null);
         }}
         template={editingTemplate}
       />
@@ -308,7 +338,7 @@ export function WhatsAppTemplatesTab() {
       <Dialog
         open={!!viewingTemplate}
         onOpenChange={(open) => {
-          if (!open) setViewingTemplate(null);
+          if (!open) setDialog(null);
         }}
       >
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
@@ -380,7 +410,7 @@ export function WhatsAppTemplatesTab() {
                             return (
                               <div
                                 key={cIdx}
-                                className="min-w-[180px] rounded-lg border bg-white p-2 text-[11px] shadow-xs dark:bg-zinc-800"
+                                className="min-w-45 rounded-lg border bg-white p-2 text-[11px] shadow-xs dark:bg-zinc-800"
                               >
                                 <div className="bg-muted text-muted-foreground mb-1.5 flex h-14 items-center justify-center rounded text-[10px]">
                                   Card #{cIdx + 1} Media
@@ -399,32 +429,30 @@ export function WhatsAppTemplatesTab() {
           )}
 
           <DialogFooter>
-            {viewingTemplate &&
+            {canUpdate &&
+              viewingTemplate?.canUpdate === true &&
               viewingTemplate.status !== "SUBMITTED" &&
               viewingTemplate.status !== "PENDING" && (
                 <Button
                   variant="outline"
                   onClick={() => {
-                    const tpl = viewingTemplate;
-                    setViewingTemplate(null);
-                    setEditingTemplate(tpl);
-                    setBuilderOpen(true);
+                    setDialog({ kind: "edit", template: viewingTemplate });
                   }}
                 >
                   <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
                   Edit Template
                 </Button>
               )}
-            <Button onClick={() => setViewingTemplate(null)}>Close</Button>
+            <Button onClick={() => setDialog(null)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog
-        open={!!deletingTemplate}
+        open={canDelete && deletingTemplate?.canDelete === true}
         onOpenChange={(open) => {
-          if (!open) setDeletingTemplate(null);
+          if (!open) setDialog(null);
         }}
       >
         <DialogContent className="sm:max-w-[425px]">
@@ -438,7 +466,7 @@ export function WhatsAppTemplatesTab() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeletingTemplate(null)}>
+            <Button variant="outline" onClick={() => setDialog(null)}>
               Cancel
             </Button>
             <Button

@@ -20,6 +20,7 @@ import { PLATFORM_ROUTES } from "@/config/routes";
 import { usePlatformRoles, useStaffList } from "@/features/platform";
 import { DEFAULT_ROLES, useTenantRoles } from "@/features/rbac";
 import { useActiveTenant, useTenantMembers, useTenants } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 
 import {
   useAddPlatformGroupMembers,
@@ -48,6 +49,11 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
   const isTenant = scope === "TENANT";
   const { activeTenant, activeTenantId: rawTenantId } = useActiveTenant({ enabled: isTenant });
   const activeTenantId = rawTenantId ?? undefined;
+  const policyAllows = useCan(
+    "groups",
+    isEdit ? "update" : "create",
+    isTenant ? (activeTenantId ?? null) : null,
+  );
 
   // Queries for edit mode
   const { data: tenantGroup, isLoading: loadingTenantGroup } = useTenantGroup(
@@ -58,6 +64,7 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
     !isTenant ? groupId : undefined,
   );
   const existingGroup = isTenant ? tenantGroup : platformGroup;
+  const canMutate = !isTenant || (policyAllows && (!isEdit || tenantGroup?.canUpdate === true));
   const isLoadingExisting = isEdit && (isTenant ? loadingTenantGroup : loadingPlatformGroup);
 
   // Mutations
@@ -265,6 +272,13 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
     );
   }
 
+  if (!canMutate)
+    return (
+      <div role="alert" className="space-y-2">
+        <h1 className="text-2xl font-semibold text-balance">Access restricted</h1>
+        <p>Your workspace policy does not allow this group operation.</p>
+      </div>
+    );
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-20">
       {/* Top Navigation & Breadcrumb */}

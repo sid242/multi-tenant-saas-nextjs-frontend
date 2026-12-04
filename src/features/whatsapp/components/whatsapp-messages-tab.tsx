@@ -35,7 +35,9 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import {
   useSendTemplateMessageMutation,
@@ -48,6 +50,17 @@ import type { WhatsAppMessage } from "../types";
 import { resolveTemplateMessageDisplay } from "../utils/template-render";
 
 export function WhatsAppMessagesTab() {
+  const sendPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_MESSAGE_SEND);
+  const sendPolicy = useCan("whatsapp-conversations", "reply");
+  const accountAllowed = useCan("whatsapp-accounts", "read");
+  const contactAllowed = useCan("whatsapp-contacts", "read");
+  const contactPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_CONTACT_READ);
+  const canSend =
+    sendPermission && sendPolicy && accountAllowed && contactAllowed && contactPermission;
+  const templatePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_READ);
+  const templatePolicy = useCan("whatsapp-templates", "read");
+  const canUseTemplates = templatePermission && templatePolicy;
+  const phonePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_READ);
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<"template" | "text">("template");
 
@@ -66,8 +79,14 @@ export function WhatsAppMessagesTab() {
     isLoading,
     refetch,
   } = useQuery(whatsAppMessagesQueryOptions({ limit: 100 }));
-  const { data: phoneNumbers = [] } = useQuery(whatsAppPhoneNumbersQueryOptions());
-  const { data: templatesData } = useQuery(whatsAppTemplatesQueryOptions({ status: "APPROVED" }));
+  const { data: phoneNumbers = [] } = useQuery({
+    ...whatsAppPhoneNumbersQueryOptions(),
+    enabled: canSend && phonePermission,
+  });
+  const { data: templatesData } = useQuery({
+    ...whatsAppTemplatesQueryOptions({ status: "APPROVED" }),
+    enabled: canUseTemplates,
+  });
   const templates = templatesData?.items ?? [];
   const selectedTemplate = templates.find((t) => t.id === selectedTemplateId);
 
@@ -75,7 +94,7 @@ export function WhatsAppMessagesTab() {
   const sendTextMutation = useSendTextMessageMutation();
 
   const handleSend = async () => {
-    if (!to.trim()) return;
+    if (!canSend || !to.trim() || (composerMode === "template" && !canUseTemplates)) return;
     setSendError(null);
 
     try {
@@ -196,10 +215,19 @@ export function WhatsAppMessagesTab() {
               <RefreshCwIcon className="h-4 w-4" />
               Refresh
             </Button>
-            <Button size="sm" onClick={() => setComposerOpen(true)} className="gap-1.5">
-              <SendIcon className="h-4 w-4" />
-              Compose Message
-            </Button>
+            {canSend && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setComposerMode(canUseTemplates ? "template" : "text");
+                  setComposerOpen(true);
+                }}
+                className="gap-1.5"
+              >
+                <SendIcon className="h-4 w-4" />
+                Compose Message
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent>
@@ -269,7 +297,7 @@ export function WhatsAppMessagesTab() {
       </Card>
 
       {/* Composer Dialog */}
-      <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
+      <Dialog open={composerOpen && canSend} onOpenChange={setComposerOpen}>
         <DialogContent className="sm:max-w-[560px]">
           <DialogHeader>
             <DialogTitle>Send WhatsApp Message</DialogTitle>
@@ -287,7 +315,7 @@ export function WhatsAppMessagesTab() {
                 className="w-full"
               >
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="template">Approved Template</TabsTrigger>
+                  {canUseTemplates && <TabsTrigger value="template">Approved Template</TabsTrigger>}
                   <TabsTrigger value="text">Direct Text (24h Window)</TabsTrigger>
                 </TabsList>
               </Tabs>

@@ -1,8 +1,41 @@
 import { describe, expect, it } from "vitest";
 
-import { hasPbacCapability, hasPermissionKey, type CapabilitiesPayload } from "../capabilities";
+import {
+  hasPbacCapability,
+  hasPermissionKey,
+  hasResourceCapability,
+  type CapabilitiesPayload,
+} from "../capabilities";
 
 describe("capabilities helpers (Task N5)", () => {
+  it("does not let coarse RBAC override a denied resource policy", () => {
+    const caps: CapabilitiesPayload = {
+      tenantId: "t",
+      memberId: "m",
+      roles: ["MEMBER"],
+      permissions: ["files:update"],
+      pbac: { files: { update: false } },
+    };
+    expect(hasResourceCapability(caps, "files", "update")).toBe(false);
+    expect(
+      hasResourceCapability({ ...caps, pbac: { files: { update: "OWN" } } }, "files", "update"),
+    ).toBe(true);
+    expect(hasResourceCapability(undefined, "files", "read")).toBe(false);
+    for (const resource of [
+      "whatsapp-templates",
+      "whatsapp-campaigns",
+      "email-templates",
+      "reports",
+    ]) {
+      expect(
+        hasResourceCapability(
+          { ...caps, permissions: [`${resource}:read`], pbac: {} },
+          resource,
+          "read",
+        ),
+      ).toBe(false);
+    }
+  });
   it("fails closed when permissions are undefined", () => {
     expect(hasPermissionKey(undefined, "leads:read")).toBe(false);
     expect(hasPermissionKey(undefined, ["leads:read", "leads:create"])).toBe(false);

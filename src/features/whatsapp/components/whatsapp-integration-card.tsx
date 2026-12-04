@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
@@ -17,12 +19,20 @@ import { WhatsAppPhoneNumbersTab } from "./whatsapp-phone-numbers-tab";
 
 export function WhatsAppIntegrationCard() {
   const tenantHref = useTenantHref();
+  const permission = usePermission([
+    TENANT_PERMISSIONS.WHATSAPP_ACCOUNT_READ,
+    TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_READ,
+  ]);
+  const policy = useCan("whatsapp-accounts", "read");
   const workspaceHref = tenantHref(ROUTES.TENANT_PATHS.WHATSAPP);
 
   const webhookUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/api/v1/whatsapp/webhook`
       : "https://your-domain.com/api/v1/whatsapp/webhook";
+
+  if (!permission || !policy)
+    return <p role="status">Access Restricted: you cannot view WhatsApp integration settings.</p>;
 
   return (
     <div className="space-y-6">

@@ -5,6 +5,13 @@ export type EmailDeliveryStatus =
 export type EmailSuppressionReason = "BOUNCE" | "COMPLAINT" | "UNSUBSCRIBE" | "MANUAL";
 
 export interface EmailTemplate {
+  createdByMemberId?: string | null;
+  updatedByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canSend?: boolean;
   id: string;
   tenantId: string;
   name: string;
@@ -49,6 +56,8 @@ export interface EmailTemplateListResponse {
 }
 
 export interface CreateEmailTemplateInput {
+  departmentId?: string | null;
+  shiftId?: string | null;
   name: string;
   slug?: string;
   locale?: string;

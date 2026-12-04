@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { z } from "zod";
 
 import { ACCESS_COOKIE, PLATFORM_STAFF_COOKIE } from "../src/lib/auth/constants";
 import { completeStaffMfa } from "./helpers/staff-mfa";
@@ -370,6 +371,24 @@ async function openReadOnlySupportWorkspace(page: Page) {
 test("read-only support access ends without ending the staff session", async ({ page }) => {
   test.skip(!pairedFixtures, "Requires the companion support lifecycle contract");
   const { banner } = await openReadOnlySupportWorkspace(page);
+  const capabilitiesResponse = await page.request.get("/api/proxy/me/capabilities");
+  expect(capabilitiesResponse.ok()).toBe(true);
+  const capabilities = z
+    .object({
+      data: z.object({
+        roles: z.array(z.string()),
+        pbac: z.object({
+          files: z.object({ create: z.boolean(), update: z.boolean(), share: z.boolean() }),
+        }),
+      }),
+    })
+    .parse(await capabilitiesResponse.json());
+  expect(capabilities.data.roles).toEqual(["SUPPORT"]);
+  expect(capabilities.data.pbac.files).toEqual({ create: false, update: false, share: false });
+  await page.goto(workspace + "/files");
+  await expect(page.getByRole("heading", { name: "Files & Storage" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upload Files", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New Folder", exact: true })).toHaveCount(0);
   await banner.getByRole("button", { name: "Exit Support Session" }).click();
   await expect(page).toHaveURL(/\/platform\/support-sessions$/);
   const cookies = await page.context().cookies();
@@ -394,4 +413,76 @@ test("the browser returns to the platform when the support expiry timer fires", 
       data: { sessionId },
     });
   }
+});
+
+test("tenant owner creates a report through the controlled form without invoking an export provider", async ({
+  page,
+}) => {
+  await signIn(page, workspace + "/login", ownerEmail, workspace + "/dashboard");
+  await page.goto(workspace + "/analytics?tab=reports");
+  await page.getByRole("button", { name: "New Report", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Create Report Definition" });
+  const name = `Browser policy report ${Date.now()}`;
+  await dialog.getByLabel("Report Name").fill(name);
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const row = page.getByRole("row").filter({ hasText: name });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button", { name: "Run Now", exact: true })).toBeVisible();
+});
+
+test("tenant viewer cannot open template creation or report export controls", async ({ page }) => {
+  await signIn(page, workspace + "/login", viewerEmail, workspace + "/dashboard");
+  await page.goto(workspace + "/email-templates");
+  await expect(page.getByRole("link", { name: "New Email Template", exact: true })).toHaveCount(0);
+  await page.goto(workspace + "/email-templates/new");
+  await expect(page.getByRole("heading", { name: "Access Restricted", exact: true })).toBeVisible();
+  await page.goto(workspace + "/analytics?tab=reports");
+  await expect(page.getByRole("button", { name: "New Report", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Run Now", exact: true })).toHaveCount(0);
+});
+
+test("tenant owner changes WhatsApp phone settings through controlled forms", async ({ page }) => {
+  test.skip(!pairedFixtures, "Requires the guarded WhatsApp phone fixtures");
+  await signIn(page, workspace + "/login", ownerEmail, workspace + "/dashboard");
+  await page.goto(workspace + "/whatsapp?tab=phone-numbers");
+  const first = page.getByRole("row").filter({ hasText: "+15550001111" });
+  const second = page.getByRole("row").filter({ hasText: "+15550002222" });
+  await expect(second).toBeVisible();
+  await second.getByRole("button", { name: "Set Default", exact: true }).click();
+  await expect(second.getByText("Default", { exact: true })).toBeVisible();
+  const toggle = second.getByRole("switch");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(toggle).toBeEnabled();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await first.getByRole("button", { name: "Set Default", exact: true }).click();
+  await expect(first.getByText("Default", { exact: true })).toBeVisible();
+});
+
+test("tenant viewer reads WhatsApp connection details without mutation controls", async ({
+  page,
+}) => {
+  test.skip(!pairedFixtures, "Requires the guarded WhatsApp phone fixtures");
+  await signIn(page, workspace + "/login", viewerEmail, workspace + "/dashboard");
+  await page.goto(workspace + "/settings/integrations/whatsapp");
+  await expect(page.getByText("Foundation fixture account", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Disconnect Account", exact: true })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("switch")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Set Default", exact: true })).toHaveCount(0);
+  const response = await page.request.get("/api/proxy/tenant/whatsapp/phone-numbers");
+  expect(response.ok()).toBe(true);
+  const phones = z
+    .object({ data: z.array(z.object({ id: z.string() })) })
+    .parse(await response.json());
+  const id = phones.data[0]?.id;
+  expect(id).toBeTruthy();
+  const denied = await page.request.patch(`/api/proxy/tenant/whatsapp/phone-numbers/${id}`, {
+    headers: { origin: new URL(page.url()).origin },
+    data: { isEnabled: false },
+  });
+  expect(denied.status()).toBe(403);
 });

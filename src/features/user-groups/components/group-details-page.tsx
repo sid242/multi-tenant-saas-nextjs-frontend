@@ -41,7 +41,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PLATFORM_ROUTES } from "@/config/routes";
+import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import {
   hasPlatformPermission,
   PLATFORM_PERMISSION_KEYS,
@@ -55,6 +55,8 @@ import {
   useTenantContext,
   useTenantMembers,
 } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
+import { useTenantHref } from "@/lib/tenancy";
 
 import {
   useAddPlatformGroupMembers,
@@ -95,20 +97,23 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
   const isTenant = scope === "TENANT";
   const { activeTenant, activeTenantId: rawTenantId } = useActiveTenant({ enabled: isTenant });
   const activeTenantId = rawTenantId ?? undefined;
+  const tenantHref = useTenantHref();
+  const policyUpdate = useCan("groups", "update", isTenant ? activeTenantId : null);
+  const policyDelete = useCan("groups", "delete", isTenant ? activeTenantId : null);
 
   // Permissions
   const { data: tenantContext } = useTenantContext(isTenant ? activeTenantId : undefined);
   const { data: platformStaff } = usePlatformMe({ enabled: !isTenant });
 
-  const canEdit = isTenant
+  const hasEditPermission = isTenant
     ? hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.GROUPS_UPDATE)
     : hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.GROUPS_UPDATE);
 
-  const canArchive = isTenant
+  const hasArchivePermission = isTenant
     ? hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.GROUPS_DELETE)
     : hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.GROUPS_DELETE);
 
-  const canManageMembers = isTenant
+  const hasManageMembersPermission = isTenant
     ? hasTenantPermission(
         tenantContext?.permissions ?? [],
         TENANT_PERMISSIONS.GROUPS_MANAGE_MEMBERS,
@@ -127,6 +132,13 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
 
   const group = isTenant ? tenantGroup : platformGroup;
   const isLoading = isTenant ? loadingTenantGroup : loadingPlatformGroup;
+  const canEdit =
+    hasEditPermission && (!isTenant || (policyUpdate && tenantGroup?.canUpdate === true));
+  const canArchive =
+    hasArchivePermission && (!isTenant || (policyDelete && tenantGroup?.canDelete === true));
+  const canManageMembers =
+    hasManageMembersPermission &&
+    (!isTenant || (policyUpdate && tenantGroup?.canManageMembers === true));
 
   // Group Members Query
   const { data: tenantMembersData, isLoading: loadingTenantMembers } = useTenantGroupMembers(
@@ -203,18 +215,11 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
   const [memberSearch, setMemberSearch] = useState("");
 
   const defaultBackHref =
-    backHref ??
-    (scope === "TENANT"
-      ? activeTenant?.slug
-        ? `/w/${activeTenant.slug}/groups`
-        : "/groups"
-      : PLATFORM_ROUTES.GROUPS);
+    backHref ?? (scope === "TENANT" ? tenantHref(TENANT_PATHS.GROUPS) : PLATFORM_ROUTES.GROUPS);
 
   const editHref =
     scope === "TENANT"
-      ? activeTenant?.slug
-        ? `/w/${activeTenant.slug}/groups/${groupId}/edit`
-        : `/groups/${groupId}/edit`
+      ? tenantHref(TENANT_PATHS.GROUP_EDIT(groupId))
       : PLATFORM_ROUTES.GROUP_EDIT(groupId);
 
   const filteredMembers = useMemo(() => {
@@ -289,15 +294,20 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
 
   // Group Role Bindings, Policies & Contributed Permissions
   const canAssignRoles = isTenant
-    ? hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.GROUPS_ASSIGN_ROLES)
+    ? policyUpdate &&
+      tenantGroup?.canAssignRoles === true &&
+      hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.GROUPS_ASSIGN_ROLES)
     : hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.GROUPS_UPDATE) ||
       hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.ROLES_MANAGE);
 
   const canAssignPolicies = isTenant
-    ? hasTenantPermission(
+    ? policyUpdate &&
+      tenantGroup?.canAssignPolicies === true &&
+      (hasTenantPermission(
         tenantContext?.permissions ?? [],
         TENANT_PERMISSIONS.GROUPS_ASSIGN_ROLES,
-      ) || hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.POLICIES_UPDATE)
+      ) ||
+        hasTenantPermission(tenantContext?.permissions ?? [], TENANT_PERMISSIONS.POLICIES_UPDATE))
     : hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.GROUPS_UPDATE) ||
       hasPlatformPermission(platformStaff, PLATFORM_PERMISSION_KEYS.ROLES_MANAGE);
 

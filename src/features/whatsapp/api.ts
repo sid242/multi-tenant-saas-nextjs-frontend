@@ -16,13 +16,15 @@ import type {
 export const getWhatsAppAccount = (signal?: AbortSignal) =>
   api.get<WhatsAppAccount | null>("/tenant/whatsapp/accounts", { signal });
 
-export const createOnboardingSession = () =>
+export const createOnboardingSession = (wabaId?: string) =>
   api.post<{ state: string; appId?: string; configId?: string; graphVersion: string }>(
     "/tenant/whatsapp/onboarding/session",
-    {},
+    wabaId ? { wabaId } : {},
   );
 
 export const completeOnboarding = (data: {
+  departmentId?: string | null;
+  shiftId?: string | null;
   state: string;
   code?: string;
   accessToken?: string;

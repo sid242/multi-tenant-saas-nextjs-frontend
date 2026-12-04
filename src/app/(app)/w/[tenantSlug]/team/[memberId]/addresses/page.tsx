@@ -14,9 +14,13 @@ import {
   useActiveTenant,
   useTenantContext,
 } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
 export default function MemberAddressesPage() {
+  const policyCreate = useCan("addresses", "create");
+  const policyUpdate = useCan("addresses", "update");
+  const policyDelete = useCan("addresses", "delete");
   const params = useParams<{ memberId: string }>();
   const href = useTenantHref();
   const { activeTenantId } = useActiveTenant();
@@ -38,8 +42,9 @@ export default function MemberAddressesPage() {
         {params?.memberId && (
           <AddressBook
             scope={{ kind: "member", memberId: params.memberId }}
-            canWrite={canWrite}
-            canDelete={canWrite}
+            canCreate={canWrite && policyCreate}
+            canUpdate={canWrite && policyUpdate}
+            canDelete={canWrite && policyDelete}
           />
         )}
       </div>

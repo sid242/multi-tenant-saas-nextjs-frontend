@@ -49,6 +49,7 @@ import {
   useTenantContext,
 } from "@/features/tenants";
 import type { FileFolderRecord } from "@/lib/api/types";
+import { useCan } from "@/lib/auth/capabilities";
 import { useSearchQueryParams } from "@/lib/hooks";
 
 interface FolderModalState {
@@ -66,9 +67,16 @@ export default function FilesPage() {
 
 function WorkspaceFiles() {
   const { activeTenant } = useActiveTenant();
+  const policyCreate = useCan("files", "create", activeTenant?.id ?? null);
+  const policyUpdate = useCan("files", "update", activeTenant?.id ?? null);
+  const policyDelete = useCan("files", "delete", activeTenant?.id ?? null);
   const { data: context } = useTenantContext(activeTenant?.id ?? null);
-  const canWrite = hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.FILES_UPLOAD);
-  const canDelete = hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.FILES_DELETE);
+  const canWrite =
+    policyCreate && hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.FILES_UPLOAD);
+  const canUpdate =
+    policyUpdate && hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.FILES_UPDATE);
+  const canDelete =
+    policyDelete && hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.FILES_DELETE);
 
   const { get, setParam } = useSearchQueryParams();
   const activeFolderId = get("folder") || null;
@@ -225,9 +233,11 @@ function WorkspaceFiles() {
           })}
         </div>
 
-        {activeFolder && (canWrite || canDelete) ? (
+        {activeFolder &&
+        ((canUpdate && activeFolder.canUpdate === true) ||
+          (canDelete && activeFolder.canDelete === true)) ? (
           <div className="flex items-center gap-1.5">
-            {canWrite && (
+            {canUpdate && activeFolder?.canUpdate === true && (
               <>
                 <Button
                   variant="ghost"
@@ -251,7 +261,7 @@ function WorkspaceFiles() {
               </>
             )}
 
-            {canDelete && (
+            {canDelete && activeFolder?.canDelete === true && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -303,7 +313,8 @@ function WorkspaceFiles() {
                     </span>
                   </div>
 
-                  {(canWrite || canDelete) && (
+                  {((canUpdate && folder.canUpdate === true) ||
+                    (canDelete && folder.canDelete === true)) && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                         <Button
@@ -324,7 +335,7 @@ function WorkspaceFiles() {
                           <FolderOpen className="mr-2 size-3.5" />
                           Open
                         </DropdownMenuItem>
-                        {canWrite && (
+                        {canUpdate && folder.canUpdate === true && (
                           <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
@@ -335,7 +346,7 @@ function WorkspaceFiles() {
                             Rename
                           </DropdownMenuItem>
                         )}
-                        {canWrite && (
+                        {canUpdate && folder.canUpdate === true && (
                           <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
@@ -346,8 +357,11 @@ function WorkspaceFiles() {
                             Move
                           </DropdownMenuItem>
                         )}
-                        {canWrite && canDelete && <DropdownMenuSeparator />}
-                        {canDelete && (
+                        {canUpdate &&
+                          folder.canUpdate === true &&
+                          canDelete &&
+                          folder.canDelete === true && <DropdownMenuSeparator />}
+                        {canDelete && folder.canDelete === true && (
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
                             onClick={(e) => {
@@ -383,7 +397,7 @@ function WorkspaceFiles() {
       {/* Rename Folder Dialog */}
       <RenameFolderDialog
         folder={folderModal.folder ?? null}
-        open={canWrite && folderModal.mode === "rename"}
+        open={canUpdate && folderModal.folder?.canUpdate === true && folderModal.mode === "rename"}
         onOpenChange={(open) => !open && setFolderModal({ mode: null })}
       />
 
@@ -391,13 +405,13 @@ function WorkspaceFiles() {
       <MoveFolderDialog
         folder={folderModal.folder ?? null}
         allFolders={folders}
-        open={canWrite && folderModal.mode === "move"}
+        open={canUpdate && folderModal.folder?.canUpdate === true && folderModal.mode === "move"}
         onOpenChange={(open) => !open && setFolderModal({ mode: null })}
       />
 
       {/* Delete Folder Confirmation Dialog */}
       <ConfirmDialog
-        open={canDelete && folderModal.mode === "delete"}
+        open={canDelete && folderModal.folder?.canDelete === true && folderModal.mode === "delete"}
         onOpenChange={(open) => !open && setFolderModal({ mode: null })}
         title={`Delete folder "${folderModal.folder?.name}"?`}
         description="This will permanently delete the folder and its subfolders. Files inside will NOT be deleted; they will be moved to Root (All Files)."

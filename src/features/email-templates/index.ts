@@ -6,7 +6,7 @@ export * from "./queries";
 export * from "./components/variable-helper";
 export * from "./components/device-preview";
 export * from "./components/template-editor-dialog";
-export * from "./components/template-studio";
+export { TemplateStudioAccess as TemplateStudio } from "./components/template-studio-access";
 export * from "./components/test-send-dialog";
 export * from "./components/templates-table";
 export * from "./components/version-history-drawer";

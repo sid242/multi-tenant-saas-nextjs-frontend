@@ -21,7 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TENANT_PATHS } from "@/config/routes";
+import { useActiveTenant } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
 import { useCreateLead, useLead, useUpdateLead } from "../queries";
@@ -59,12 +61,16 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
   const router = useRouter();
   const tenantHref = useTenantHref();
   const isEditing = Boolean(leadId);
+  const { activeTenant } = useActiveTenant();
+  const policyCreate = useCan("leads", "create", activeTenant?.id);
+  const policyUpdate = useCan("leads", "update", activeTenant?.id);
 
   const [formError, setFormError] = useState<string | null>(null);
 
   const { data: lead, isLoading: leadLoading } = useLead(leadId ?? "");
   const createMutation = useCreateLead();
   const updateMutation = useUpdateLead();
+  const canMutate = isEditing ? policyUpdate && lead?.canUpdate === true : policyCreate;
 
   const methods = useForm<CreateLeadFormValues>({
     resolver: zodResolver(createLeadSchema),
@@ -75,8 +81,8 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
       company: "",
       status: "new",
       value: 0,
-      departmentId: "sales-enterprise",
-      regionId: "apac",
+      departmentId: "",
+      regionId: "",
       assignedMemberId: "",
       isConfidential: false,
       notes: "",
@@ -93,8 +99,8 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
         company: lead.company ?? "",
         status: lead.status ?? "new",
         value: lead.value ?? 0,
-        departmentId: lead.departmentId ?? "sales-enterprise",
-        regionId: lead.regionId ?? "apac",
+        departmentId: lead.departmentId ?? "",
+        regionId: lead.regionId ?? "",
         assignedMemberId: lead.assignedMemberId ?? "",
         isConfidential: lead.isConfidential ?? false,
         notes: lead.notes ?? "",
@@ -103,12 +109,14 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
   }, [isEditing, lead, methods]);
 
   const onSubmit = async (values: CreateLeadFormValues) => {
+    if (!canMutate) return;
     setFormError(null);
     try {
       if (isEditing && leadId) {
         await updateMutation.mutateAsync({
           leadId,
           input: {
+            expectedVersion: lead?.version ?? undefined,
             name: values.name.trim(),
             email: values.email.trim(),
             phone: values.phone?.trim() || undefined,
@@ -117,8 +125,10 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             value: Number(values.value ?? 0),
             departmentId: values.departmentId || undefined,
             regionId: values.regionId || undefined,
-            assignedMemberId: values.assignedMemberId?.trim() || null,
-            isConfidential: Boolean(values.isConfidential),
+            assignedMemberId:
+              lead?.canReassign === true ? values.assignedMemberId?.trim() || null : undefined,
+            isConfidential:
+              lead?.canSetConfidential === true ? Boolean(values.isConfidential) : undefined,
             notes: values.notes?.trim() || undefined,
           },
         });
@@ -156,6 +166,17 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
         <Skeleton className="h-64 w-full rounded-2xl" />
         <Skeleton className="h-48 w-full rounded-2xl" />
       </div>
+    );
+  }
+
+  if (!canMutate) {
+    return (
+      <Alert>
+        <AlertDescription>
+          Access Restricted: you do not have permission to{" "}
+          {isEditing ? "update this lead" : "create leads"}.
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -259,6 +280,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             <ControlledSelect
               control={methods.control}
               name="status"
+              returnPrimitiveValue
               label="Pipeline Status"
               options={STATUS_OPTIONS}
               required
@@ -267,19 +289,21 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
               control={methods.control}
               name="value"
               type="number"
-              label="Deal Value (USD $)"
+              label={`Deal Value (minor units${lead?.currency ? `, ${lead.currency}` : ""})`}
               placeholder="0"
             />
             <ControlledSelect
               control={methods.control}
               name="departmentId"
-              label="Assigned Department"
+              returnPrimitiveValue
+              label="Department Label"
               options={DEPARTMENT_OPTIONS}
             />
             <ControlledSelect
               control={methods.control}
               name="regionId"
-              label="Geographical Region"
+              returnPrimitiveValue
+              label="Region Label"
               options={REGION_OPTIONS}
             />
           </CardContent>
@@ -306,7 +330,8 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             <ControlledInput
               control={methods.control}
               name="assignedMemberId"
-              label="Assigned Team Member (User / Member UUID)"
+              label="Assigned Team Member (Member UUID)"
+              disabled={isEditing && lead?.canReassign !== true}
               placeholder="e.g. 11111111-1111-1111-1111-111111111111"
               description="Policy condition 'actor.memberId == resource.assignedMemberId' evaluates against this field."
             />
@@ -320,6 +345,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                   <ControlledSwitch
                     control={methods.control}
                     name="isConfidential"
+                    disabled={isEditing && lead?.canSetConfidential !== true}
                     label="Confidential Record (Strict Security Policy)"
                     description="When enabled, only actors holding policies that permit confidential records can view or edit this lead."
                   />

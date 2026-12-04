@@ -34,6 +34,7 @@ import {
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useCan } from "@/lib/auth/capabilities";
 
 import {
   useCancelCampaignMutation,
@@ -58,19 +59,27 @@ export function WhatsAppCampaignsTab() {
     { kind: "create" } | { kind: "schedule"; id: string } | null
   >(null);
   const { data: context } = useTenantContext();
+  const createAllowed = useCan("whatsapp-campaigns", "create");
+  const manageAllowed = useCan("whatsapp-campaigns", "manage");
+  const templatesAllowed = useCan("whatsapp-templates", "read");
+  const accountAllowed = useCan("whatsapp-accounts", "read");
+  const contactsAllowed = useCan("whatsapp-contacts", "read");
   const canCreate =
+    createAllowed &&
+    accountAllowed &&
+    contactsAllowed &&
+    hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.WHATSAPP_CONTACT_READ) &&
+    templatesAllowed &&
     hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.WHATSAPP_CAMPAIGN_WRITE) &&
     hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_READ);
   const canSelectSender = hasTenantPermission(
     context?.permissions,
     TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_READ,
   );
-  const canManage = hasTenantPermission(
-    context?.permissions,
-    TENANT_PERMISSIONS.WHATSAPP_CAMPAIGN_MANAGE,
-  );
+  const canManage =
+    manageAllowed &&
+    hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.WHATSAPP_CAMPAIGN_MANAGE);
   const createOpen = dialog?.kind === "create" && canCreate;
-  const scheduleOpen = dialog?.kind === "schedule" && canManage;
   const createForm = useForm<CreateCampaignFormValues>({
     resolver: zodResolver(createCampaignSchema),
     defaultValues: { name: "", templateId: "", phoneNumberId: DEFAULT_SENDER, recipients: "" },
@@ -83,6 +92,10 @@ export function WhatsAppCampaignsTab() {
     isError,
     refetch,
   } = useQuery(whatsAppCampaignsQueryOptions());
+  const scheduleOpen =
+    dialog?.kind === "schedule" &&
+    canManage &&
+    campaigns?.some((campaign) => campaign?.id === dialog?.id && campaign?.canManage === true);
   const templatesQuery = useQuery({
     ...whatsAppTemplatesQueryOptions({ status: "APPROVED" }),
     enabled: createOpen,
@@ -118,6 +131,7 @@ export function WhatsAppCampaignsTab() {
   });
 
   const createCampaign = async (values: CreateCampaignFormValues) => {
+    if (!canCreate) return;
     try {
       await createMutation.mutateAsync({
         name: values?.name,
@@ -137,7 +151,7 @@ export function WhatsAppCampaignsTab() {
   };
 
   const scheduleCampaign = async ({ scheduledAt }: { scheduledAt: string }) => {
-    if (dialog?.kind !== "schedule") return;
+    if (dialog?.kind !== "schedule" || !scheduleOpen) return;
     try {
       await scheduleMutation.mutateAsync({
         id: dialog?.id,
@@ -290,7 +304,7 @@ export function WhatsAppCampaignsTab() {
                     </TableCell>
                     {canManage && (
                       <TableCell className="space-x-2 text-right">
-                        {camp.status === "DRAFT" && (
+                        {camp?.canManage === true && camp.status === "DRAFT" && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -304,18 +318,19 @@ export function WhatsAppCampaignsTab() {
                             Launch / Schedule
                           </Button>
                         )}
-                        {(camp.status === "SCHEDULED" || camp.status === "DRAFT") && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={cancelMutation?.isPending}
-                            onClick={() => cancelMutation.mutate(camp.id)}
-                            className="text-destructive hover:text-destructive h-8 gap-1"
-                          >
-                            <BanIcon className="h-3.5 w-3.5" />
-                            Cancel
-                          </Button>
-                        )}
+                        {camp?.canManage === true &&
+                          (camp.status === "SCHEDULED" || camp.status === "DRAFT") && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={cancelMutation?.isPending}
+                              onClick={() => cancelMutation.mutate(camp.id)}
+                              className="text-destructive hover:text-destructive h-8 gap-1"
+                            >
+                              <BanIcon className="h-3.5 w-3.5" />
+                              Cancel
+                            </Button>
+                          )}
                       </TableCell>
                     )}
                   </TableRow>

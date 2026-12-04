@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircleIcon,
@@ -9,7 +10,9 @@ import {
   RefreshCwIcon,
   UnlinkIcon,
 } from "lucide-react";
+import { useForm } from "react-hook-form";
 
+import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,8 +24,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import { createOnboardingSession } from "../api";
 import {
@@ -30,55 +35,64 @@ import {
   useDisconnectAccountMutation,
   whatsAppAccountQueryOptions,
 } from "../queries";
+import { connectAccountSchema, type ConnectAccountFormValues } from "../schemas";
 
 export function WhatsAppAccountTab() {
-  const { data: account, isLoading, refetch } = useQuery(whatsAppAccountQueryOptions());
+  const readPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_ACCOUNT_READ);
+  const readPolicy = useCan("whatsapp-accounts", "read");
+  const writePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_ACCOUNT_MANAGE);
+  const writePolicy = useCan("whatsapp-accounts", "update");
+  const createPolicy = useCan("whatsapp-accounts", "create");
+  const canRead = readPermission && readPolicy;
+  const {
+    data: account,
+    isLoading,
+    refetch,
+  } = useQuery({ ...whatsAppAccountQueryOptions(), enabled: canRead });
   const completeMutation = useCompleteOnboardingMutation();
   const disconnectMutation = useDisconnectAccountMutation();
 
-  const [connectModalOpen, setConnectModalOpen] = useState(false);
-  const [wabaId, setWabaId] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [accessToken, setAccessToken] = useState("");
-  const [isSubmittingConnect, setIsSubmittingConnect] = useState(false);
-  const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
+  const [dialog, setDialog] = useState<"connect" | "disconnect" | null>(null);
+  const methods = useForm<ConnectAccountFormValues>({
+    resolver: zodResolver(connectAccountSchema),
+    defaultValues: { wabaId: "", displayName: "", accessToken: "" },
+  });
+  const canManage = writePermission && writePolicy && account?.canManage === true;
+  const canConnect =
+    writePermission && (account ? writePolicy && account?.canManage === true : createPolicy);
 
   const isConnected = account?.connectionStatus === "CONNECTED";
 
-  const handleConnect = async () => {
-    if (!wabaId || !accessToken) return;
-    setIsSubmittingConnect(true);
+  const handleConnect = async (values: ConnectAccountFormValues) => {
+    if (!canConnect) return;
     try {
       // 1. Request a single-use onboarding session state/nonce from backend
-      const session = await createOnboardingSession();
+      const session = await createOnboardingSession(values?.wabaId);
       // 2. Submit onboarding completion with the validated session state
       await completeMutation.mutateAsync({
         state: session.state,
-        wabaId,
-        displayName: displayName || "WhatsApp Business",
-        accessToken,
+        wabaId: values?.wabaId,
+        displayName: values?.displayName,
+        accessToken: values?.accessToken,
       });
-      setConnectModalOpen(false);
-      setWabaId("");
-      setDisplayName("");
-      setAccessToken("");
-    } catch {
-      // Error handled by query/toast
-    } finally {
-      setIsSubmittingConnect(false);
+      setDialog(null);
+      methods.reset();
+    } catch (error) {
+      methods.setError("root", { message: getErrorMessage(error) });
     }
   };
 
   const handleDisconnect = async () => {
-    if (!account) return;
+    if (!canManage || !account) return;
     try {
       await disconnectMutation.mutateAsync(account.id);
-      setDisconnectModalOpen(false);
+      setDialog(null);
     } catch {
       // Error handled by query/toast
     }
   };
 
+  if (!canRead) return <p role="status">Access Restricted: you cannot view WhatsApp accounts.</p>;
   if (isLoading) {
     return (
       <Card>
@@ -156,10 +170,12 @@ export function WhatsAppAccountTab() {
                 No WhatsApp Business Account connected to this workspace. Connect your Meta Business
                 assets to get started.
               </p>
-              <Button onClick={() => setConnectModalOpen(true)}>
-                <LinkIcon className="mr-2 h-4 w-4" />
-                Connect WhatsApp Account
-              </Button>
+              {canConnect && (
+                <Button onClick={() => setDialog("connect")}>
+                  <LinkIcon className="mr-2 h-4 w-4" />
+                  Connect WhatsApp Account
+                </Button>
+              )}
             </div>
           )}
 
@@ -169,10 +185,12 @@ export function WhatsAppAccountTab() {
                 <RefreshCwIcon className="mr-2 h-3.5 w-3.5" />
                 Refresh Status
               </Button>
-              <Button variant="destructive" size="sm" onClick={() => setDisconnectModalOpen(true)}>
-                <UnlinkIcon className="mr-2 h-3.5 w-3.5" />
-                Disconnect Account
-              </Button>
+              {canManage && (
+                <Button variant="destructive" size="sm" onClick={() => setDialog("disconnect")}>
+                  <UnlinkIcon className="mr-2 h-3.5 w-3.5" />
+                  Disconnect Account
+                </Button>
+              )}
             </div>
           )}
         </CardContent>
@@ -180,13 +198,11 @@ export function WhatsAppAccountTab() {
 
       {/* Connect Modal */}
       <Dialog
-        open={connectModalOpen}
+        open={dialog === "connect" && canConnect}
         onOpenChange={(open) => {
-          setConnectModalOpen(open);
           if (!open) {
-            setAccessToken("");
-            setWabaId("");
-            setDisplayName("");
+            setDialog(null);
+            methods.reset();
           }
         }}
       >
@@ -197,64 +213,63 @@ export function WhatsAppAccountTab() {
               Enter your Meta WhatsApp Business Account credentials to integrate with the Cloud API.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label htmlFor="wabaId">WhatsApp Business Account ID (WABA ID)</Label>
-              <Input
-                id="wabaId"
-                placeholder="e.g. 109823487654321"
-                value={wabaId}
-                onChange={(e) => setWabaId(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="displayName">Business Display Name</Label>
-              <Input
-                id="displayName"
-                placeholder="e.g. Acme Realty Support"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="token">System User Access Token</Label>
-              <Input
-                id="token"
-                type="password"
-                placeholder="EAAG..."
-                value={accessToken}
-                onChange={(e) => setAccessToken(e.target.value)}
-              />
-              <p className="text-muted-foreground text-xs">
-                Your token is encrypted using AES-256-GCM envelope encryption and never exposed to
-                the frontend.
+          <FormWrapper methods={methods} onSubmit={handleConnect}>
+            <ControlledInput
+              name="wabaId"
+              label="WhatsApp Business Account ID (WABA ID)"
+              placeholder="e.g. 109823487654321"
+            />
+            <ControlledInput
+              name="displayName"
+              label="Business Display Name"
+              placeholder="e.g. Acme Realty Support"
+            />
+            <ControlledInput
+              name="accessToken"
+              label="System User Access Token"
+              type="password"
+              autoComplete="off"
+              placeholder="EAAG..."
+            />
+            <p className="text-muted-foreground text-xs">
+              Your access token is stored securely and is never returned in account details.
+            </p>
+            {methods?.formState?.errors?.root?.message && (
+              <p role="alert" className="text-destructive text-sm">
+                {methods?.formState?.errors?.root?.message}
               </p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setConnectModalOpen(false);
-                setAccessToken("");
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleConnect}
-              disabled={
-                isSubmittingConnect || completeMutation.isPending || !wabaId || !accessToken
-              }
-            >
-              {isSubmittingConnect || completeMutation.isPending ? "Connecting..." : "Connect"}
-            </Button>
-          </DialogFooter>
+            )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setDialog(null);
+                  methods.reset();
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={methods?.formState?.isSubmitting || completeMutation?.isPending}
+              >
+                {methods?.formState?.isSubmitting || completeMutation?.isPending
+                  ? "Connecting..."
+                  : "Connect"}
+              </Button>
+            </DialogFooter>
+          </FormWrapper>
         </DialogContent>
       </Dialog>
 
       {/* Disconnect Modal */}
-      <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
+      <Dialog
+        open={dialog === "disconnect" && canManage}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Disconnect WhatsApp Account?</DialogTitle>
@@ -264,7 +279,7 @@ export function WhatsAppAccountTab() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDisconnectModalOpen(false)}>
+            <Button variant="outline" onClick={() => setDialog(null)}>
               Cancel
             </Button>
             <Button

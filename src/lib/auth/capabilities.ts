@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api/http";
+import { useTenantUrl } from "@/lib/tenancy/context";
 
 export type PbacCapabilityLevel =
   boolean | "ALL" | "OWN" | "ASSIGNED" | "TEAM" | "DEPARTMENT" | "SHIFT" | "GEO" | "SCOPED";
@@ -24,8 +25,9 @@ export async function fetchMyCapabilities(signal?: AbortSignal): Promise<Capabil
 }
 
 export function useCapabilities(tenantId?: string | null, enabled = true) {
+  const tenantUrl = useTenantUrl();
   return useQuery({
-    queryKey: capabilitiesQueryKey(tenantId),
+    queryKey: capabilitiesQueryKey(tenantId ?? tenantUrl?.slug),
     queryFn: ({ signal }) => fetchMyCapabilities(signal),
     enabled: enabled && tenantId !== null,
     staleTime: 60_000,
@@ -62,9 +64,38 @@ export function usePermission(required: string | string[], tenantId?: string | n
 
 export function useCan(resource: string, action: string, tenantId?: string | null): boolean {
   const { data } = useCapabilities(tenantId);
+  return hasResourceCapability(data, resource, action);
+}
+
+/** Governed resources require PBAC in addition to each surface's separate RBAC gate. */
+export function hasResourceCapability(
+  data: CapabilitiesPayload | undefined,
+  resource: string,
+  action: string,
+): boolean {
   if (!data) return false;
-  const rbacKey = `${resource}:${action}`;
-  const hasRbac = hasPermissionKey(data.permissions, rbacKey);
-  if (hasRbac) return true;
-  return hasPbacCapability(data, resource, action);
+  if (
+    [
+      "leads",
+      "files",
+      "groups",
+      "addresses",
+      "reports",
+      "email-templates",
+      "whatsapp-templates",
+      "whatsapp-campaigns",
+      "whatsapp-conversations",
+      "whatsapp-usage",
+      "whatsapp-accounts",
+      "whatsapp-contacts",
+      "analytics",
+      "activity",
+      "usage",
+    ].includes(resource)
+  )
+    return hasPbacCapability(data, resource, action);
+  return (
+    hasPermissionKey(data.permissions, `${resource}:${action}`) ||
+    hasPbacCapability(data, resource, action)
+  );
 }

@@ -82,6 +82,10 @@ export type ReportFormat = "CSV" | "JSON";
 export type ReportRunStatus = "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
 
 export interface ReportDefinition {
+  createdByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canRun?: boolean;
   id: string;
   tenantId: string;
   name: string;
@@ -111,6 +115,8 @@ export interface ReportRun {
 }
 
 export interface CreateReportDefinitionInput {
+  departmentId?: string | null;
+  shiftId?: string | null;
   name: string;
   type: ReportType;
   filters?: Record<string, unknown>;

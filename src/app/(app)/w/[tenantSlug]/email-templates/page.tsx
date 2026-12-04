@@ -6,8 +6,10 @@ import { HistoryIcon, MailIcon, PlusIcon, ShieldAlertIcon } from "lucide-react";
 import { PageHeader } from "@/components/molecules/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TENANT_PATHS } from "@/config/routes";
 import { DeliveryLogsTable, SuppressionsTable, TemplatesTable } from "@/features/email-templates";
-import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
+import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
@@ -15,6 +17,8 @@ const EMAIL_TABS = ["templates", "delivery-logs", "suppressions"] as const;
 
 export default function EmailTemplatesPage() {
   const tenantHref = useTenantHref();
+  const { activeTenantId } = useActiveTenant();
+  const canCreate = useCan("email-templates", "create", activeTenantId);
   const [activeTab, setActiveTab] = usePersistedTab({
     defaultTab: "templates",
     allowedTabs: EMAIL_TABS,
@@ -22,24 +26,29 @@ export default function EmailTemplatesPage() {
   });
 
   return (
-    <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_READ}>
+    <TenantPermissionGate permission={TENANT_PERMISSIONS.EMAIL_TEMPLATES_READ}>
       <div className="space-y-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <PageHeader
             title="Email Templates & Delivery"
             description="Create, customize, and manage responsive email templates, monitor delivery logs, and manage recipient suppressions."
           />
-          <TenantPermissionGate
-            permission={TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE}
-            hideInsteadOfBanner
-          >
-            <Button asChild className="h-10 shrink-0 gap-2 rounded-xl px-4 font-semibold shadow-xs">
-              <Link href={tenantHref("/email-templates/new")}>
-                <PlusIcon className="size-4" />
-                <span>New Email Template</span>
-              </Link>
-            </Button>
-          </TenantPermissionGate>
+          {canCreate && (
+            <TenantPermissionGate
+              permission={TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE}
+              hideInsteadOfBanner
+            >
+              <Button
+                asChild
+                className="h-10 shrink-0 gap-2 rounded-xl px-4 font-semibold shadow-xs"
+              >
+                <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_NEW)}>
+                  <PlusIcon className="size-4" />
+                  <span>New Email Template</span>
+                </Link>
+              </Button>
+            </TenantPermissionGate>
+          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

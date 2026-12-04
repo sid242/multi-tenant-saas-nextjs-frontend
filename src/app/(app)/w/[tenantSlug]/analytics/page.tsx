@@ -6,20 +6,39 @@ import { PageHeader } from "@/components/molecules/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ActivityFeedTimeline, AnalyticsKpiCards, ReportsManager } from "@/features/analytics";
 import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
 
 const ANALYTICS_TABS = ["overview", "activity", "reports"] as const;
 
 export default function AnalyticsPage() {
   const { activeTenant } = useActiveTenant();
+  const overviewPolicy = useCan("analytics", "read", activeTenant?.id ?? null);
+  const activityPolicy = useCan("activity", "read", activeTenant?.id ?? null);
+  const canOverview =
+    usePermission(TENANT_PERMISSIONS.ANALYTICS_READ, activeTenant?.id ?? null) && overviewPolicy;
+  const canActivity =
+    usePermission(TENANT_PERMISSIONS.ACTIVITY_READ, activeTenant?.id ?? null) && activityPolicy;
+  const policyReports = useCan("reports", "read", activeTenant?.id ?? null);
+  const canReports =
+    usePermission(TENANT_PERMISSIONS.REPORTS_READ, activeTenant?.id ?? null) && policyReports;
+  const allowedTabs = ANALYTICS_TABS.filter(
+    (tab) => ({ overview: canOverview, activity: canActivity, reports: canReports })[tab],
+  );
   const [activeTab, setActiveTab] = usePersistedTab({
     defaultTab: "overview",
-    allowedTabs: ANALYTICS_TABS,
+    allowedTabs,
     storageKey: "analytics_active_tab",
   });
 
   return (
-    <TenantPermissionGate permission={TENANT_PERMISSIONS.ANALYTICS_READ}>
+    <TenantPermissionGate
+      permission={[
+        TENANT_PERMISSIONS.ANALYTICS_READ,
+        TENANT_PERMISSIONS.ACTIVITY_READ,
+        TENANT_PERMISSIONS.REPORTS_READ,
+      ]}
+    >
       <div className="grid min-w-0 gap-6">
         <PageHeader
           title="Analytics & Reports"
@@ -28,31 +47,43 @@ export default function AnalyticsPage() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-muted/70 border-border/50 border">
-            <TabsTrigger value="overview" className="gap-2 text-xs">
-              <BarChart3 className="size-3.5" />
-              Overview & Metrics
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="gap-2 text-xs">
-              <Activity className="size-3.5" />
-              Activity Feed
-            </TabsTrigger>
-            <TabsTrigger value="reports" className="gap-2 text-xs">
-              <FileSpreadsheet className="size-3.5" />
-              Reports & Exports
-            </TabsTrigger>
+            {canOverview && (
+              <TabsTrigger value="overview" className="gap-2 text-xs">
+                <BarChart3 className="size-3.5" />
+                Overview & Metrics
+              </TabsTrigger>
+            )}
+            {canActivity && (
+              <TabsTrigger value="activity" className="gap-2 text-xs">
+                <Activity className="size-3.5" />
+                Activity Feed
+              </TabsTrigger>
+            )}
+            {canReports && (
+              <TabsTrigger value="reports" className="gap-2 text-xs">
+                <FileSpreadsheet className="size-3.5" />
+                Reports & Exports
+              </TabsTrigger>
+            )}
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6 outline-none">
-            <AnalyticsKpiCards />
-          </TabsContent>
+          {canOverview && (
+            <TabsContent value="overview" className="space-y-6 outline-none">
+              <AnalyticsKpiCards />
+            </TabsContent>
+          )}
 
-          <TabsContent value="activity" className="space-y-6 outline-none">
-            <ActivityFeedTimeline />
-          </TabsContent>
+          {canActivity && (
+            <TabsContent value="activity" className="space-y-6 outline-none">
+              <ActivityFeedTimeline />
+            </TabsContent>
+          )}
 
-          <TabsContent value="reports" className="space-y-6 outline-none">
-            <ReportsManager />
-          </TabsContent>
+          {canReports && (
+            <TabsContent value="reports" className="space-y-6 outline-none">
+              <ReportsManager />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </TenantPermissionGate>

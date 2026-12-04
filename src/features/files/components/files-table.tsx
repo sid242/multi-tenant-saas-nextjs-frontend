@@ -47,6 +47,7 @@ import {
 import { hasTenantPermission, TENANT_PERMISSIONS, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import type { FileRecord } from "@/lib/api/types";
+import { useCan } from "@/lib/auth/capabilities";
 import { formatBytes, formatDate } from "@/lib/format";
 import {
   useDebouncedCallback,
@@ -93,14 +94,17 @@ interface FilesTableProps {
 }
 
 export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {}) {
+  const policyUpdate = useCan("files", "update");
+  const policyDelete = useCan("files", "delete");
   useFileRealtime();
   const retryScan = useRetryFileScan();
   const { data: tenantContext } = useTenantContext();
-  const canDelete = hasTenantPermission(
-    tenantContext?.permissions,
-    TENANT_PERMISSIONS.FILES_DELETE,
-  );
-  const canWrite = hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.FILES_UPLOAD);
+  const canDelete =
+    policyDelete &&
+    hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.FILES_DELETE);
+  const canWrite =
+    policyUpdate &&
+    hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.FILES_UPDATE);
 
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
   const [searchInput, setSearchInput] = useState<string>(() => get("q") ?? "");
@@ -251,7 +255,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
             >
               <DownloadIcon className="size-4" />
             </Button>
-            {canWrite && file.scanStatus === "FAILED" && (
+            {canWrite && file.canUpdate === true && file.scanStatus === "FAILED" && (
               <Button
                 size="sm"
                 variant="outline"
@@ -267,7 +271,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
                 Retry scan
               </Button>
             )}
-            {canWrite && (
+            {canWrite && file.canUpdate === true && (
               <Button
                 size="icon"
                 variant="ghost"
@@ -282,7 +286,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
                 <FolderInput className="size-4" />
               </Button>
             )}
-            {canDelete ? (
+            {canDelete && file.canDelete === true ? (
               <Button
                 size="icon"
                 variant="ghost"

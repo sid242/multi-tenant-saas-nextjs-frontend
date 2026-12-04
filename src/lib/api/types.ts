@@ -17,6 +17,10 @@ export type FileScanStatus = "PENDING" | "CLEAN" | "INFECTED" | "SKIPPED" | "FAI
 export type FileVisibility = "PRIVATE" | "TENANT" | "PUBLIC_LINK";
 
 export interface FileFolderRecord {
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  departmentId?: string | null;
+  shiftId?: string | null;
   id: string;
   name: string;
   parentId?: string | null;
@@ -58,6 +62,12 @@ export interface StorageStats {
 }
 
 export interface FileRecord {
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canShare?: boolean;
+  ownerMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
   id: string;
   key: string;
   filename: string;

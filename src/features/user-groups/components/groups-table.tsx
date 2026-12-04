@@ -252,17 +252,24 @@ export function GroupsTable({
                             <DropdownMenuItem asChild>
                               <Link href={detailHref(group)} className="cursor-pointer">
                                 <Users className="mr-2 h-4 w-4" />
-                                {canManageMembers ? "Manage Members" : "View Members"}
+                                {canManageMembers &&
+                                (group.scope === "PLATFORM" || group.canManageMembers === true)
+                                  ? "Manage Members"
+                                  : "View Members"}
                               </Link>
                             </DropdownMenuItem>
                           ) : onManageMembersClick ? (
                             <DropdownMenuItem onClick={() => onManageMembersClick(group)}>
                               <Users className="mr-2 h-4 w-4" />
-                              {canManageMembers ? "Manage Members" : "View Members"}
+                              {canManageMembers &&
+                              (group.scope === "PLATFORM" || group.canManageMembers === true)
+                                ? "Manage Members"
+                                : "View Members"}
                             </DropdownMenuItem>
                           ) : null}
 
                           {canEdit &&
+                            (group.scope === "PLATFORM" || group.canUpdate === true) &&
                             !isArchived &&
                             (editHref ? (
                               <DropdownMenuItem asChild>
@@ -278,18 +285,21 @@ export function GroupsTable({
                               </DropdownMenuItem>
                             ) : null)}
 
-                          {canArchive && !isArchived && onArchiveClick && (
-                            <>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => onArchiveClick(group)}
-                                className="text-destructive focus:text-destructive"
-                              >
-                                <Archive className="mr-2 h-4 w-4" />
-                                Archive Group
-                              </DropdownMenuItem>
-                            </>
-                          )}
+                          {canArchive &&
+                            (group.scope === "PLATFORM" || group.canDelete === true) &&
+                            !isArchived &&
+                            onArchiveClick && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => onArchiveClick(group)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Archive className="mr-2 h-4 w-4" />
+                                  Archive Group
+                                </DropdownMenuItem>
+                              </>
+                            )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

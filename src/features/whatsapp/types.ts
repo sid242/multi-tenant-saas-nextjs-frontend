@@ -1,4 +1,9 @@
 export interface WhatsAppAccount {
+  createdByMemberId?: string | null;
+  updatedByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canManage?: boolean;
   id: string;
   tenantId: string;
   wabaId: string;
@@ -18,6 +23,7 @@ export interface WhatsAppAccount {
 }
 
 export interface WhatsAppPhoneNumber {
+  canManage?: boolean;
   id: string;
   tenantId: string;
   businessAccountId: string;
@@ -49,6 +55,12 @@ export interface TemplateComponentInput {
 }
 
 export interface WhatsAppTemplate {
+  departmentId?: string | null;
+  shiftId?: string | null;
+  createdByMemberId?: string | null;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canSubmit?: boolean;
   id: string;
   tenantId: string;
   businessAccountId: string;
@@ -110,6 +122,12 @@ export interface WhatsAppContactConsent {
 }
 
 export interface WhatsAppConversation {
+  createdByMemberId?: string | null;
+  assignedMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canReply?: boolean;
+  canAssign?: boolean;
   id: string;
   tenantId: string;
   phoneNumberId: string;
@@ -152,6 +170,10 @@ export interface WhatsAppMessage {
 }
 
 export interface WhatsAppCampaign {
+  departmentId?: string | null;
+  shiftId?: string | null;
+  createdByMemberId?: string | null;
+  canManage?: boolean;
   id: string;
   tenantId: string;
   name: string;
