@@ -2,6 +2,7 @@ import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { ACCESS_COOKIE } from "@/lib/auth/constants";
 import { applyAuthCookies } from "@/lib/auth/cookies";
 
 import { backendFetch } from "./backend";
@@ -28,8 +29,10 @@ export async function handleCredentials(
 
   let upstream: Response;
   try {
+    const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
     upstream = await backendFetch(backendPath, {
       method: "POST",
+      token: accessToken,
       json: body,
       headers: forwardedHeaders(req),
     });
@@ -42,6 +45,9 @@ export async function handleCredentials(
     accessToken?: string;
     refreshToken?: string;
     twoFactorRequired?: boolean;
+    requiresLogin?: boolean;
+    emailVerificationRequired?: boolean;
+    message?: string;
     challengeToken?: string;
     method?: string;
     memberships?: unknown[];
@@ -51,6 +57,9 @@ export async function handleCredentials(
       accessToken?: string;
       refreshToken?: string;
       twoFactorRequired?: boolean;
+      requiresLogin?: boolean;
+      emailVerificationRequired?: boolean;
+      message?: string;
       challengeToken?: string;
       method?: string;
       memberships?: unknown[];
@@ -69,6 +78,29 @@ export async function handleCredentials(
       },
       {
         status: 200,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  // Intercept invitation acceptance requiring existing-user login (B3)
+  if (upstream.ok && authData?.requiresLogin) {
+    return NextResponse.json(authData, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  // Intercept registration pending email verification (B9)
+  if (upstream.ok && authData?.emailVerificationRequired) {
+    return NextResponse.json(
+      {
+        user: authData.user,
+        emailVerificationRequired: true,
+        message: authData.message,
+      },
+      {
+        status: upstream.status,
         headers: { "Cache-Control": "no-store" },
       },
     );

@@ -11,6 +11,8 @@ import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCountdown, useSearchQueryParams } from "@/lib/hooks";
@@ -20,7 +22,9 @@ import { requestEmailVerificationSchema, type RequestEmailVerificationValues } f
 
 export function VerifyEmailView({ token: propToken }: { token?: string }) {
   const { get } = useSearchQueryParams();
-  const token = propToken ?? get("token") ?? undefined;
+  const [manualToken, setManualToken] = useState("");
+  const [submittedToken, setSubmittedToken] = useState<string | undefined>(undefined);
+  const token = submittedToken ?? propToken ?? get("token") ?? undefined;
   const [resendSuccess, setResendSuccess] = useState(false);
   const [backendMsg, setBackendMsg] = useState<string | null>(null);
   const verifyMutation = useVerifyEmail();
@@ -238,6 +242,29 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
           </SubmitButton>
         </FormWrapper>
       )}
+
+      <div className="border-border/60 grid gap-2 border-t pt-3">
+        <Label htmlFor="manual-verify-token" className="text-xs font-medium">
+          Already have a verification token?
+        </Label>
+        <div className="flex gap-2">
+          <Input
+            id="manual-verify-token"
+            value={manualToken}
+            onChange={(e) => setManualToken(e.target.value)}
+            placeholder="Paste verification token"
+            className="text-xs"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!manualToken.trim()}
+            onClick={() => setSubmittedToken(manualToken.trim())}
+          >
+            Verify
+          </Button>
+        </div>
+      </div>
 
       <div className="pt-2 text-center">
         <Link

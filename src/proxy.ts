@@ -246,13 +246,16 @@ export async function proxy(req: NextRequest) {
     }
 
     // 2e. Unauthenticated and protected path on domain host -> /login?next=...
-    const isDomainAuthPage =
-      pathname === "/login" ||
-      pathname === "/register" ||
-      pathname === "/forgot-password" ||
-      pathname === "/reset-password";
+    const isDomainLoginOrRegister =
+      pathname === "/login" || pathname === "/register" || pathname === "/forgot-password";
+    const isDomainPublicAuthPage =
+      isDomainLoginOrRegister ||
+      pathname === "/reset-password" ||
+      pathname === "/verify-email" ||
+      pathname === "/magic-link" ||
+      pathname === "/accept-invite";
 
-    if (!isDomainAuthPage && !hasAccess) {
+    if (!isDomainPublicAuthPage && !hasAccess) {
       const target = hasRefresh
         ? `/api/auth/refresh?next=${encodeURIComponent(pathname + search)}`
         : `/login?next=${encodeURIComponent(pathname + search)}`;
@@ -260,7 +263,7 @@ export async function proxy(req: NextRequest) {
     }
 
     // 2f. Authenticated and path is login / register -> /dashboard
-    if (isDomainAuthPage && hasAccess) {
+    if (isDomainLoginOrRegister && hasAccess) {
       return NextResponse.redirect(new URL("/dashboard", req?.url));
     }
 

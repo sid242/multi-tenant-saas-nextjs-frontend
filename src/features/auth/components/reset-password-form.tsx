@@ -68,6 +68,15 @@ export function ResetPasswordForm({ token }: { token: string }) {
         </Alert>
       ) : null}
 
+      {!token ? (
+        <ControlledInput
+          name="token"
+          label="Reset Token"
+          placeholder="Paste the reset token from your email"
+          required
+        />
+      ) : null}
+
       <ControlledInput
         name="newPassword"
         label="New Password"

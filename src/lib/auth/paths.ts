@@ -26,10 +26,10 @@ export const PROTECTED_PREFIXES = [
   "/audit-logs",
   "/w",
 ] as const;
-export const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/accept-invite"] as const;
+export const AUTH_PAGES = ["/login", "/register", "/forgot-password"] as const;
 
 export function isTenantAuthPath(pathname: string): boolean {
-  return /^\/w\/[^/]+\/(login|register|forgot-password|reset-password|accept-invite)$/.test(
+  return /^\/w\/[^/]+\/(login|register|forgot-password|reset-password|verify-email|magic-link|accept-invite)$/.test(
     pathname,
   );
 }
@@ -77,7 +77,8 @@ export const isProtectedPath = (pathname: string): boolean => {
 };
 
 export const isAuthPage = (pathname: string): boolean =>
-  (AUTH_PAGES as readonly string[]).includes(pathname) || isTenantAuthPath(pathname);
+  (AUTH_PAGES as readonly string[]).includes(pathname) ||
+  /^\/w\/[^/]+\/(login|register|forgot-password)$/.test(pathname);
 
 export const isPlatformPath = (pathname: string) =>
   pathname === PLATFORM_PREFIX || pathname.startsWith(`${PLATFORM_PREFIX}/`);

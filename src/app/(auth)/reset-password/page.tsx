@@ -22,16 +22,7 @@ export default async function ResetPasswordPage({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {tokenString ? (
-          <ResetPasswordForm token={tokenString} />
-        ) : (
-          <div className="py-4 text-center">
-            <p className="text-destructive text-sm font-medium">Invalid or missing reset token.</p>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Please request a new password reset link.
-            </p>
-          </div>
-        )}
+        <ResetPasswordForm token={tokenString} />
       </CardContent>
     </Card>
   );

@@ -2,12 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { ACCESS_COOKIE } from "@/lib/auth/constants";
 import { backendFetch } from "@/lib/server/backend";
-import { forwardedHeaders } from "@/lib/server/request";
+import { assertSameOrigin, forwardedHeaders } from "@/lib/server/request";
 import { errorResponse } from "@/lib/server/response";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  const blocked = assertSameOrigin(req);
+  if (blocked) return blocked;
+
   const token = req.cookies.get(ACCESS_COOKIE)?.value;
   if (!token) return errorResponse(401, "UNAUTHORIZED", "Not signed in");
 

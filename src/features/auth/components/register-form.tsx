@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { MailCheckIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/errors";
 import { resetAllStores } from "@/lib/stores/reset";
 
@@ -22,6 +25,7 @@ export function RegisterForm({
 } = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const methods = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
@@ -30,9 +34,13 @@ export function RegisterForm({
   const mutation = useMutation({
     mutationFn: register,
     meta: { silent: true },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient?.clear?.();
       resetAllStores();
+      if (data?.emailVerificationRequired) {
+        setRegisteredEmail(data?.user?.email || variables.email);
+        return;
+      }
       const targetPath = targetTenant?.slug
         ? `/w/${targetTenant.slug}/dashboard`
         : "/select-workspace";
@@ -40,6 +48,31 @@ export function RegisterForm({
       router?.refresh?.();
     },
   });
+
+  if (registeredEmail) {
+    return (
+      <div className="grid gap-4 py-2 text-center">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+          <MailCheckIcon className="size-6" />
+        </div>
+        <div className="grid gap-1">
+          <h3 className="text-base font-semibold">Check your email</h3>
+          <p className="text-muted-foreground text-xs leading-relaxed">
+            We sent a verification link to <span className="font-medium">{registeredEmail}</span>.
+            Verify your email before signing in.
+          </p>
+        </div>
+        <div className="grid gap-2 pt-2">
+          <Button asChild className="w-full">
+            <Link href="/verify-email">Enter verification token</Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/login">Back to Sign In</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <FormWrapper

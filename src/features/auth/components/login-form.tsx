@@ -148,7 +148,12 @@ export function LoginForm({
                 style={{ borderRadius: "var(--radius)" }}
                 disabled={busy}
                 onClick={() => {
-                  if (ssoLoginUrl) {
+                  if (
+                    ssoLoginUrl &&
+                    (ssoLoginUrl.startsWith("http://") ||
+                      ssoLoginUrl.startsWith("https://") ||
+                      ssoLoginUrl.startsWith("/api/auth/sso/"))
+                  ) {
                     window.location.href = ssoLoginUrl;
                   } else {
                     handleSsoLogin();

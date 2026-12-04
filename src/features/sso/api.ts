@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { api } from "@/lib/api/http";
+import { api, authApi } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
 import { ssoDomainSchema } from "./schemas";
@@ -89,7 +89,7 @@ export async function revokeScimToken(
 }
 
 export async function lookupSso(email: string): Promise<SsoLookupResponse> {
-  return api.post<SsoLookupResponse>("/auth/sso/lookup", { email });
+  return authApi.post<SsoLookupResponse>("/sso/lookup", { email });
 }
 
 export async function initiateSso(params: {
@@ -99,5 +99,5 @@ export async function initiateSso(params: {
   returnTo?: string;
 }): Promise<{ redirectUrl: string; providerType: string }> {
   const qs = buildQueryString(params);
-  return api.get<{ redirectUrl: string; providerType: string }>(`/auth/sso/initiate${qs}`);
+  return authApi.get<{ redirectUrl: string; providerType: string }>(`/sso/initiate${qs}`);
 }
