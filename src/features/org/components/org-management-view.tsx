@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2Icon, ClockIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Building2Icon, ClockIcon, PlusIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 
 import { Can } from "@/components/auth/can";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +35,7 @@ import {
   useDepartments,
   useShifts,
 } from "../queries";
+import { MemberScopesPanel } from "./member-scopes-panel";
 
 export function OrgManagementView() {
   const { data: departments = [], isLoading: deptsLoading } = useDepartments();
@@ -102,6 +103,10 @@ export function OrgManagementView() {
           <TabsTrigger value="shifts" className="gap-2">
             <ClockIcon className="h-4 w-4" />
             Shifts ({shifts.length})
+          </TabsTrigger>
+          <TabsTrigger value="scopes" className="gap-2">
+            <ShieldCheckIcon className="h-4 w-4" />
+            Member Scopes
           </TabsTrigger>
         </TabsList>
 
@@ -332,6 +337,12 @@ export function OrgManagementView() {
               </Table>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="scopes" className="space-y-4">
+          <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_READ}>
+            <MemberScopesPanel />
+          </Can>
         </TabsContent>
       </Tabs>
     </div>

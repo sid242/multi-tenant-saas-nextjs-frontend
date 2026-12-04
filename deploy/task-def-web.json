@@ -14,6 +14,25 @@
       "name": "web",
       "image": "PLACEHOLDER",
       "essential": true,
+      "readonlyRootFilesystem": true,
+      "linuxParameters": {
+        "initProcessEnabled": true,
+        "capabilities": {
+          "drop": ["ALL"]
+        }
+      },
+      "mountPoints": [
+        {
+          "sourceVolume": "tmp",
+          "containerPath": "/tmp",
+          "readOnly": false
+        },
+        {
+          "sourceVolume": "next-cache",
+          "containerPath": "/app/.next/cache",
+          "readOnly": false
+        }
+      ],
       "stopTimeout": 30,
       "portMappings": [
         {
@@ -48,6 +67,10 @@
         {
           "name": "CLIENT_IP_TRUSTED_HOPS",
           "value": "1"
+        },
+        {
+          "name": "TRUST_PROXY",
+          "value": "true"
         }
       ],
       "secrets": [
@@ -71,6 +94,14 @@
           "awslogs-stream-prefix": "web"
         }
       }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "tmp"
+    },
+    {
+      "name": "next-cache"
     }
   ]
 }

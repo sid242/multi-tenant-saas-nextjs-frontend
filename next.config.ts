@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SHOW_DEV_TOKENS === "true") {
+  throw new Error("NEXT_PUBLIC_SHOW_DEV_TOKENS must not be enabled in production builds.");
+}
+
 function getAllowedDevOrigins(): string[] {
   const explicit = (process.env.ALLOWED_DEV_ORIGINS ?? "")
     .split(",")
@@ -52,6 +56,7 @@ const nextConfig: NextConfig = {
             : []),
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           ...(process.env.NODE_ENV === "production"
             ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]
             : []),

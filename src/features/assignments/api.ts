@@ -1,0 +1,25 @@
+"use client";
+
+import { api } from "@/lib/api/http";
+
+import type { AssignmentInput, EntityAssignmentRecord } from "./types";
+
+export async function listEntityAssignees(
+  entityType: string,
+  entityId: string,
+  signal?: AbortSignal,
+): Promise<EntityAssignmentRecord[]> {
+  const data = await api.get<EntityAssignmentRecord[]>(
+    `/org/assignments/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}`,
+    { signal },
+  );
+  return Array.isArray(data) ? data : [];
+}
+
+export async function assignEntity(input: AssignmentInput): Promise<EntityAssignmentRecord> {
+  return api.post<EntityAssignmentRecord>("/org/assignments", input);
+}
+
+export async function unassignEntity(input: AssignmentInput): Promise<{ removed: boolean }> {
+  return api.delete<{ removed: boolean }>("/org/assignments", { data: input });
+}

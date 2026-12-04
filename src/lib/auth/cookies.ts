@@ -17,7 +17,10 @@ export interface Tokens {
 const now = () => Math.floor(Date.now() / 1000);
 
 function baseOptions() {
-  const secure = process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false";
+  if (process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE === "false") {
+    throw new Error("COOKIE_SECURE=false is forbidden in production.");
+  }
+  const secure = process.env.NODE_ENV === "production";
   return { httpOnly: true, secure, sameSite: "lax" as const };
 }
 

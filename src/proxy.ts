@@ -120,14 +120,9 @@ function buildCsp(nonce: string, rawHost?: string | null): string {
     ...extraOrigins,
   ];
 
-  const storageMedia = [
-    "'self'",
-    "blob:",
-    "data:",
-    ...unlayerDomains,
-    "https://s3.amazonaws.com",
-    ...extraOrigins,
-  ];
+  const s3Origin = process.env.CSP_S3_ORIGIN || "https://s3.amazonaws.com";
+  const storageMedia = ["'self'", "blob:", "data:", ...unlayerDomains, s3Origin, ...extraOrigins];
+  const frameStorageMedia = ["'self'", "blob:", ...unlayerDomains, s3Origin, ...extraOrigins];
 
   const scriptDirectives = isDev
     ? `'self' 'unsafe-inline' 'unsafe-eval' https://editor.unlayer.com https://*.unlayer.com https://checkout.razorpay.com`
@@ -144,9 +139,9 @@ function buildCsp(nonce: string, rawHost?: string | null): string {
     "font-src 'self' data: https://editor.unlayer.com https://*.unlayer.com https://fonts.gstatic.com",
     `connect-src ${connect.join(" ")}`,
     `media-src ${storageMedia.join(" ")}`,
-    `frame-src 'self' https://editor.unlayer.com https://*.unlayer.com https://api.razorpay.com https://checkout.razorpay.com ${storageMedia.join(" ")}`,
+    `frame-src 'self' https://editor.unlayer.com https://*.unlayer.com https://api.razorpay.com https://checkout.razorpay.com ${frameStorageMedia.join(" ")}`,
     "worker-src 'self' blob:",
-    `object-src 'self' blob: ${storageMedia.join(" ")}`,
+    "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     ...(isDev ? [] : ["frame-ancestors 'none'"]),
