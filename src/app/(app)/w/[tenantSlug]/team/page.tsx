@@ -33,6 +33,7 @@ import {
   useUpdateMemberRole,
   type TenantMember,
 } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
 export default function TeamPage() {
@@ -42,12 +43,21 @@ export default function TeamPage() {
   const { data: tenantContext } = useTenantContext(activeTenantId);
   const permissions = tenantContext?.permissions;
   const isCurrentUserOwner = Boolean(tenantContext?.membership?.roles?.includes("OWNER"));
-  const canInvite = hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_INVITE);
-  const canManageRoles = hasTenantPermission(permissions, [
-    TENANT_PERMISSIONS.ROLES_ASSIGN,
-    TENANT_PERMISSIONS.MEMBERS_UPDATE,
-  ]);
-  const canRemoveMembers = hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_DELETE);
+  const canCreateMemberPolicy = useCan("members", "create", activeTenantId);
+  const canUpdateMemberPolicy = useCan("members", "update", activeTenantId);
+  const canDeleteMemberPolicy = useCan("members", "delete", activeTenantId);
+  const canExportMemberPolicy = useCan("members", "export", activeTenantId);
+  const canInvite =
+    hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_INVITE) && canCreateMemberPolicy;
+  const canManageRoles =
+    hasTenantPermission(permissions, [
+      TENANT_PERMISSIONS.ROLES_ASSIGN,
+      TENANT_PERMISSIONS.MEMBERS_UPDATE,
+    ]) && canUpdateMemberPolicy;
+  const canRemoveMembers =
+    hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_DELETE) && canDeleteMemberPolicy;
+  const canExportMembers =
+    hasTenantPermission(permissions, TENANT_PERMISSIONS.MEMBERS_READ) && canExportMemberPolicy;
   const canReadMemberAddresses = hasTenantPermission(
     permissions,
     TENANT_PERMISSIONS.MEMBER_ADDRESSES_READ,
@@ -223,7 +233,7 @@ export default function TeamPage() {
             onRemoveMember={handleRemove}
             onOffboardMember={(member) => setOffboardTarget(member)}
             onSelectMember={(member) => setDrawerMember(member)}
-            onExportMembers={handleExportMembers}
+            onExportMembers={canExportMembers ? handleExportMembers : undefined}
             onTransferOwnership={(id, name) => setTransferTarget({ id, name })}
             onResendInvite={canInvite ? handleInvite : undefined}
             onManageAddresses={

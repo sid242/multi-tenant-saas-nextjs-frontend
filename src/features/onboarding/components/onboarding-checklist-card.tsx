@@ -18,19 +18,37 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { useOnboardingOverview, useSkipStep, useUpdateStepProgress } from "../queries";
 
 export function OnboardingChecklistCard() {
   const { activeTenantId } = useActiveTenant();
+  const canReadRbac = usePermission(TENANT_PERMISSIONS.ONBOARDING_READ, activeTenantId);
+  const canReadPolicy = useCan("onboarding", "read", activeTenantId);
+  const canRead = canReadRbac && canReadPolicy;
+  const canUpdateRbac = usePermission(TENANT_PERMISSIONS.ONBOARDING_UPDATE, activeTenantId);
+  const canUpdatePolicy = useCan("onboarding", "update", activeTenantId);
+  const canUpdate = canUpdateRbac && canUpdatePolicy;
   const tenantHref = useTenantHref();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const { data: overview, isLoading, error } = useOnboardingOverview(activeTenantId);
+  const {
+    data: overview,
+    isLoading,
+    error,
+  } = useOnboardingOverview(activeTenantId, {
+    enabled: canRead,
+  });
   const skipMutation = useSkipStep(activeTenantId);
   const updateMutation = useUpdateStepProgress(activeTenantId);
+
+  if (!canRead) {
+    return null;
+  }
 
   if (isLoading) {
     return <Skeleton className="h-44 w-full rounded-xl" />;
@@ -133,15 +151,17 @@ export function OnboardingChecklistCard() {
                   <div className="flex shrink-0 items-center gap-1">
                     {!isDone && !isSkipped && (
                       <>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={skipMutation.isPending}
-                          onClick={() => skipMutation.mutate(step.key)}
-                          className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[10px]"
-                        >
-                          Skip
-                        </Button>
+                        {canUpdate && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={skipMutation.isPending}
+                            onClick={() => skipMutation.mutate(step.key)}
+                            className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[10px]"
+                          >
+                            Skip
+                          </Button>
+                        )}
                         <Button
                           asChild
                           variant="secondary"
@@ -154,7 +174,7 @@ export function OnboardingChecklistCard() {
                         </Button>
                       </>
                     )}
-                    {isSkipped && (
+                    {isSkipped && canUpdate && (
                       <Button
                         variant="ghost"
                         size="sm"

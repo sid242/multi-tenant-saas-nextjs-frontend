@@ -171,6 +171,18 @@ export interface WhatsAppMessage {
   createdAt: string;
 }
 
+export interface WhatsAppAttachment {
+  id: string;
+  tenantId: string;
+  messageId: string;
+  providerMediaId?: string | null;
+  mimeType: string;
+  filename: string;
+  sizeBytes?: number | null;
+  storageKey: string;
+  createdAt: string;
+}
+
 export interface WhatsAppCampaign {
   departmentId?: string | null;
   shiftId?: string | null;

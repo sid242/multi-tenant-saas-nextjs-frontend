@@ -29,6 +29,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import { useDebouncedCallback } from "@/lib/hooks";
 
@@ -48,6 +51,10 @@ const STATUS_BADGES: Record<
 };
 
 export function DeliveryLogsTable() {
+  const { activeTenantId } = useActiveTenant();
+  const canReadLogsRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_READ, activeTenantId);
+  const canReadLogsPolicy = useCan("email-delivery-logs", "read", activeTenantId);
+  const canReadLogs = canReadLogsRbac && canReadLogsPolicy;
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -60,12 +67,23 @@ export function DeliveryLogsTable() {
     setPage(1);
   }, 250);
 
-  const { data, isLoading, refetch, isRefetching } = useEmailDeliveryLogs({
-    page,
-    limit,
-    status: statusFilter === "ALL" ? undefined : (statusFilter as EmailDeliveryStatus),
-    to: debouncedSearch || undefined,
-  });
+  const { data, isLoading, refetch, isRefetching } = useEmailDeliveryLogs(
+    {
+      page,
+      limit,
+      status: statusFilter === "ALL" ? undefined : (statusFilter as EmailDeliveryStatus),
+      to: debouncedSearch || undefined,
+    },
+    { enabled: canReadLogs },
+  );
+
+  if (!canReadLogs) {
+    return (
+      <div className="text-muted-foreground bg-card rounded-xl border p-8 text-center text-sm">
+        Your workspace role or policy does not grant access to email delivery logs.
+      </div>
+    );
+  }
 
   const messages = data?.messages ?? [];
   const total = data?.total ?? 0;

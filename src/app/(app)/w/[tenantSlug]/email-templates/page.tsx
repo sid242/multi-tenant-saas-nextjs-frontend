@@ -19,9 +19,16 @@ export default function EmailTemplatesPage() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();
   const canCreate = useCan("email-templates", "create", activeTenantId);
+  const canViewLogs = useCan("email-delivery-logs", "read", activeTenantId);
+  const canViewSuppressions = useCan("email-suppressions", "read", activeTenantId);
+  const allowedTabs = [
+    "templates",
+    ...(canViewLogs ? (["delivery-logs"] as const) : []),
+    ...(canViewSuppressions ? (["suppressions"] as const) : []),
+  ] as const;
   const [activeTab, setActiveTab] = usePersistedTab({
     defaultTab: "templates",
-    allowedTabs: EMAIL_TABS,
+    allowedTabs: allowedTabs.length > 0 ? allowedTabs : EMAIL_TABS,
     storageKey: "email_templates_active_tab",
   });
 
@@ -57,27 +64,35 @@ export default function EmailTemplatesPage() {
               <MailIcon className="size-4" />
               <span>Templates</span>
             </TabsTrigger>
-            <TabsTrigger value="delivery-logs" className="gap-2">
-              <HistoryIcon className="size-4" />
-              <span>Delivery Logs</span>
-            </TabsTrigger>
-            <TabsTrigger value="suppressions" className="gap-2">
-              <ShieldAlertIcon className="size-4" />
-              <span>Suppressions</span>
-            </TabsTrigger>
+            {canViewLogs && (
+              <TabsTrigger value="delivery-logs" className="gap-2">
+                <HistoryIcon className="size-4" />
+                <span>Delivery Logs</span>
+              </TabsTrigger>
+            )}
+            {canViewSuppressions && (
+              <TabsTrigger value="suppressions" className="gap-2">
+                <ShieldAlertIcon className="size-4" />
+                <span>Suppressions</span>
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="templates" className="mt-4">
             <TemplatesTable />
           </TabsContent>
 
-          <TabsContent value="delivery-logs" className="mt-4">
-            <DeliveryLogsTable />
-          </TabsContent>
+          {canViewLogs && (
+            <TabsContent value="delivery-logs" className="mt-4">
+              <DeliveryLogsTable />
+            </TabsContent>
+          )}
 
-          <TabsContent value="suppressions" className="mt-4">
-            <SuppressionsTable />
-          </TabsContent>
+          {canViewSuppressions && (
+            <TabsContent value="suppressions" className="mt-4">
+              <SuppressionsTable />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </TenantPermissionGate>

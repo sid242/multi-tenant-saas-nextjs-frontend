@@ -10,12 +10,12 @@ export const onboardingKeys = {
   overview: (tenantId: string) => [...onboardingKeys.all, "overview", tenantId] as const,
 };
 
-export function useOnboardingOverview(tenantId?: string | null) {
+export function useOnboardingOverview(tenantId?: string | null, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: onboardingKeys.overview(tenantId ?? ""),
     queryFn: () =>
       tenantId ? api.getOnboardingOverview(tenantId) : Promise.reject(new Error("No tenantId")),
-    enabled: Boolean(tenantId),
+    enabled: Boolean(tenantId) && (options?.enabled ?? true),
     staleTime: 30 * 1000,
   });
 }

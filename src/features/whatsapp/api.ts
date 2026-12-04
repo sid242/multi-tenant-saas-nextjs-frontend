@@ -2,6 +2,7 @@ import { api } from "@/lib/api/http";
 
 import type {
   WhatsAppAccount,
+  WhatsAppAttachment,
   WhatsAppCampaign,
   WhatsAppContact,
   WhatsAppContactConsent,
@@ -107,6 +108,49 @@ export const sendWhatsAppTextMessage = (data: {
   to: string;
   text: string;
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/text", data);
+
+export const presignWhatsAppAttachment = (data: {
+  conversationId?: string;
+  to?: string;
+  mimeType: string;
+  filename: string;
+  sizeBytes: number;
+}) =>
+  api.post<{
+    id: string;
+    key: string;
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    uploadUrl: string;
+    fields: Record<string, string>;
+  }>("/tenant/whatsapp/messages/attachments/presign", data);
+
+export const sendWhatsAppMediaMessage = (data: {
+  phoneNumberId?: string;
+  to: string;
+  media: {
+    type: "image" | "document" | "video" | "audio" | "sticker";
+    id?: string;
+    link?: string;
+    attachmentKey?: string;
+    caption?: string;
+    filename?: string;
+  };
+}) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/media", data);
+
+export const getWhatsAppMessageAttachments = (messageId: string, signal?: AbortSignal) =>
+  api.get<WhatsAppAttachment[]>(`/tenant/whatsapp/messages/${messageId}/attachments`, { signal });
+
+export const getWhatsAppAttachmentDownloadUrl = (
+  messageId: string,
+  attachmentId: string,
+  signal?: AbortSignal,
+) =>
+  api.get<{ downloadUrl: string; attachment: WhatsAppAttachment; expiresIn: number }>(
+    `/tenant/whatsapp/messages/${messageId}/attachments/${attachmentId}/download`,
+    { signal },
+  );
 
 export const getWhatsAppMessages = (
   params?: { conversationId?: string; contactId?: string; limit?: number },

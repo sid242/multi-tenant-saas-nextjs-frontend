@@ -167,7 +167,6 @@ export function SettingsNav() {
       icon: Code2Icon,
       active: normalizedPathname === "/settings/developer",
       visible:
-        hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE) ||
         hasTenantPermission(permissions, TENANT_PERMISSIONS.API_KEYS_READ) ||
         hasTenantPermission(permissions, TENANT_PERMISSIONS.WEBHOOKS_READ),
     },

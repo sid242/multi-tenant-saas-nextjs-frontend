@@ -45,7 +45,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 
 import { useApiKeys, useCreateApiKey, useRevokeApiKey, useRotateApiKey } from "../queries";
@@ -55,8 +57,16 @@ import type { ApiKeyItem } from "../types";
 export function ApiKeysCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;
+  const canReadRbac = usePermission(TENANT_PERMISSIONS.API_KEYS_READ, tenantId);
+  const canReadPolicy = useCan("api-keys", "read", tenantId);
+  const canRead = canReadRbac && canReadPolicy;
+  const canManageRbac = usePermission(TENANT_PERMISSIONS.API_KEYS_MANAGE, tenantId);
+  const canCreatePolicy = useCan("api-keys", "create", tenantId);
+  const canCreate = canManageRbac && canCreatePolicy;
+  const canRotatePolicy = useCan("api-keys", "update", tenantId);
+  const canRevokePolicy = useCan("api-keys", "delete", tenantId);
 
-  const { data, isLoading } = useApiKeys(tenantId);
+  const { data, isLoading } = useApiKeys(tenantId, { enabled: canRead });
   const createMutation = useCreateApiKey(tenantId);
   const rotateMutation = useRotateApiKey(tenantId);
   const revokeMutation = useRevokeApiKey(tenantId);
@@ -150,17 +160,23 @@ export function ApiKeysCard() {
               Manage developer access tokens for integrating programmatic agents and services.
             </CardDescription>
           </div>
-          <Button
-            size="sm"
-            onClick={() => setCreateDialogOpen(true)}
-            className="gap-1.5 self-start sm:self-auto"
-          >
-            <PlusIcon className="size-3.5" />
-            Generate New Key
-          </Button>
+          {canCreate && (
+            <Button
+              size="sm"
+              onClick={() => setCreateDialogOpen(true)}
+              className="gap-1.5 self-start sm:self-auto"
+            >
+              <PlusIcon className="size-3.5" />
+              Generate New Key
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {!canRead ? (
+            <div className="text-muted-foreground py-8 text-center text-xs">
+              Your workspace role or policy does not grant access to API keys.
+            </div>
+          ) : isLoading ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
               Loading API keys...
             </div>
@@ -174,15 +190,17 @@ export function ApiKeysCard() {
                 Generate an API key to authenticate requests against the public <code>/v1</code>{" "}
                 REST API.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCreateDialogOpen(true)}
-                className="mt-4 gap-1.5"
-              >
-                <PlusIcon className="size-3.5" />
-                Create your first key
-              </Button>
+              {canCreate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCreateDialogOpen(true)}
+                  className="mt-4 gap-1.5"
+                >
+                  <PlusIcon className="size-3.5" />
+                  Create your first key
+                </Button>
+              )}
             </div>
           ) : (
             <div className="border-border/50 overflow-x-auto rounded-md border">
@@ -228,30 +246,41 @@ export function ApiKeysCard() {
                         {formatDate(key.createdAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="size-7">
-                              <MoreVerticalIcon className="size-3.5" />
-                              <span className="sr-only">Actions</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-36">
-                            <DropdownMenuItem
-                              onClick={() => setConfirmRotateKey(key)}
-                              className="gap-2 text-xs"
-                            >
-                              <RefreshCwIcon className="size-3.5" />
-                              Rotate Key
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setConfirmRevokeKey(key)}
-                              className="text-destructive focus:text-destructive gap-2 text-xs"
-                            >
-                              <Trash2Icon className="size-3.5" />
-                              Revoke Key
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        {(() => {
+                          const canRotateRow = canManageRbac && (key?.canRotate ?? canRotatePolicy);
+                          const canRevokeRow = canManageRbac && (key?.canRevoke ?? canRevokePolicy);
+                          if (!canRotateRow && !canRevokeRow) return null;
+                          return (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="size-7">
+                                  <MoreVerticalIcon className="size-3.5" />
+                                  <span className="sr-only">Actions</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-36">
+                                {canRotateRow && (
+                                  <DropdownMenuItem
+                                    onClick={() => setConfirmRotateKey(key)}
+                                    className="gap-2 text-xs"
+                                  >
+                                    <RefreshCwIcon className="size-3.5" />
+                                    Rotate Key
+                                  </DropdownMenuItem>
+                                )}
+                                {canRevokeRow && (
+                                  <DropdownMenuItem
+                                    onClick={() => setConfirmRevokeKey(key)}
+                                    className="text-destructive focus:text-destructive gap-2 text-xs"
+                                  >
+                                    <Trash2Icon className="size-3.5" />
+                                    Revoke Key
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          );
+                        })()}
                       </TableCell>
                     </TableRow>
                   ))}

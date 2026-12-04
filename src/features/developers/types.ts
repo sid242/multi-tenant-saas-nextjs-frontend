@@ -1,5 +1,10 @@
 export interface ApiKeyItem {
   id: string;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  createdByMemberId?: string | null;
+  canRotate?: boolean;
+  canRevoke?: boolean;
   name: string;
   prefix: string;
   scopes: string[];
@@ -31,6 +36,12 @@ export interface RotatedApiKeyResult {
 
 export interface WebhookEndpointItem {
   id: string;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  createdByMemberId?: string | null;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canManage?: boolean;
   url: string;
   description: string | null;
   events: string[];
