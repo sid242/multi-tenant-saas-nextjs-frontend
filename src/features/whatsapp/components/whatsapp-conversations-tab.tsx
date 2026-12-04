@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircleIcon,
@@ -10,11 +11,12 @@ import {
   SendIcon,
   UserIcon,
 } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 
+import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -23,8 +25,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useSocket, useSocketEvent } from "@/features/realtime";
 import { useActiveTenant } from "@/features/tenants";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import { whatsappKeys } from "../keys";
 import {
@@ -33,13 +38,24 @@ import {
   whatsAppConversationsQueryOptions,
   whatsAppTemplatesQueryOptions,
 } from "../queries";
+import { replyConversationSchema, type ReplyConversationFormValues } from "../schemas";
 import type { WhatsAppMessage } from "../types";
 import { resolveTemplateMessageDisplay } from "../utils/template-render";
 
 export function WhatsAppConversationsTab() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
-  const [replyText, setReplyText] = useState("");
+  const replyForm = useForm<ReplyConversationFormValues>({
+    resolver: zodResolver(replyConversationSchema),
+    defaultValues: { text: "" },
+  });
+  const replyText = useWatch({ control: replyForm?.control, name: "text" });
+  const replyPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_CONVERSATION_REPLY);
+  const replyPolicy = useCan("whatsapp-conversations", "reply");
+  const contactPolicy = useCan("whatsapp-contacts", "read");
+  const contactPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_CONTACT_READ);
+  const templatePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_READ);
+  const templatePolicy = useCan("whatsapp-templates", "read");
 
   const { data: conversations = [], isLoading: isLoadingConversations } = useQuery(
     whatsAppConversationsQueryOptions(statusFilter === "all" ? undefined : statusFilter),
@@ -48,11 +64,21 @@ export function WhatsAppConversationsTab() {
   const selectedConversation =
     conversations.find((c) => c.id === selectedConversationId) || conversations[0];
   const activeConversationId = selectedConversation?.id;
+  useEffect(() => replyForm.reset({ text: "" }), [activeConversationId, replyForm]);
+  const canReply =
+    replyPermission &&
+    replyPolicy &&
+    contactPolicy &&
+    contactPermission &&
+    selectedConversation?.canReply === true;
 
   const { data: messages = [], isLoading: isLoadingMessages } = useQuery(
     whatsAppConversationMessagesQueryOptions(activeConversationId),
   );
-  const { data: templatesData } = useQuery(whatsAppTemplatesQueryOptions());
+  const { data: templatesData } = useQuery({
+    ...whatsAppTemplatesQueryOptions(),
+    enabled: templatePermission && templatePolicy,
+  });
   const templates = templatesData?.items ?? [];
 
   const replyMutation = useReplyConversationMutation(activeConversationId || "");
@@ -71,11 +97,11 @@ export function WhatsAppConversationsTab() {
   }, [socket, activeTenant?.id]);
 
   // Real-time inbound messages: instantly refresh conversations and active thread
-  useSocketEvent("whatsapp:message:received", (payload) => {
+  useSocketEvent("whatsapp:message:received", () => {
     queryClient.invalidateQueries({ queryKey: whatsappKeys.conversations() });
-    if (payload.conversationId) {
+    if (activeConversationId) {
       queryClient.invalidateQueries({
-        queryKey: whatsappKeys.conversationMessages(payload.conversationId),
+        queryKey: whatsappKeys.conversationMessages(activeConversationId),
       });
     }
   });
@@ -90,13 +116,13 @@ export function WhatsAppConversationsTab() {
     queryClient.invalidateQueries({ queryKey: whatsappKeys.messages() });
   });
 
-  const handleSendReply = async () => {
-    if (!replyText.trim() || !activeConversationId) return;
+  const handleSendReply = async (values: ReplyConversationFormValues) => {
+    if (!canReply || !values?.text?.trim() || !activeConversationId) return;
     try {
-      await replyMutation.mutateAsync(replyText.trim());
-      setReplyText("");
-    } catch {
-      // Error handled by mutation
+      await replyMutation.mutateAsync(values?.text?.trim());
+      replyForm.reset();
+    } catch (error) {
+      replyForm.setError("root", { message: getErrorMessage(error) });
     }
   };
 
@@ -121,7 +147,7 @@ export function WhatsAppConversationsTab() {
               window.
             </CardDescription>
           </div>
-          <div className="w-[180px]">
+          <div className="w-45">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="h-9">
                 <SelectValue placeholder="Filter status" />
@@ -137,7 +163,7 @@ export function WhatsAppConversationsTab() {
         </div>
       </CardHeader>
 
-      <div className="grid h-[640px] grid-cols-1 md:grid-cols-12">
+      <div className="grid h-160 grid-cols-1 md:grid-cols-12">
         {/* Left pane: Conversation List */}
         <div className="flex flex-col border-r md:col-span-4 lg:col-span-4">
           <div className="overflow-y-auto">
@@ -161,7 +187,10 @@ export function WhatsAppConversationsTab() {
                   <button
                     key={conv.id}
                     type="button"
-                    onClick={() => setSelectedConversationId(conv.id)}
+                    onClick={() => {
+                      setSelectedConversationId(conv.id);
+                      replyForm.reset();
+                    }}
                     className={`hover:bg-muted/50 w-full border-b p-4 text-left transition-colors ${
                       isSelected ? "bg-muted/80" : ""
                     }`}
@@ -359,38 +388,43 @@ export function WhatsAppConversationsTab() {
               <Separator />
 
               {/* Footer Reply Composer */}
-              <div className="bg-card p-4">
-                {isWindowActive ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSendReply();
-                    }}
-                    className="flex gap-2"
-                  >
-                    <Input
-                      placeholder="Type a WhatsApp reply..."
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      disabled={replyMutation.isPending}
-                      className="flex-1"
-                    />
-                    <Button type="submit" disabled={replyMutation.isPending || !replyText.trim()}>
-                      <SendIcon className="h-4 w-4" />
-                      <span className="sr-only">Send reply</span>
-                    </Button>
-                  </form>
-                ) : (
-                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">
-                    <p className="font-medium">Meta 24-Hour Customer Service Window has expired.</p>
-                    <p className="mt-0.5">
-                      You cannot send free-form text messages. Send an approved template message
-                      from the <strong>Compose &amp; Logs</strong> tab to re-open the conversation
-                      window.
-                    </p>
-                  </div>
-                )}
-              </div>
+              {canReply && (
+                <div className="bg-card p-4">
+                  {isWindowActive ? (
+                    <FormWrapper
+                      methods={replyForm}
+                      onSubmit={handleSendReply}
+                      className="flex items-end gap-2 space-y-0"
+                    >
+                      <ControlledInput
+                        name="text"
+                        label="Reply"
+                        placeholder="Type a WhatsApp reply..."
+                        disabled={replyMutation.isPending}
+                        className="flex-1"
+                      />
+                      <Button type="submit" disabled={replyMutation.isPending || !replyText.trim()}>
+                        <SendIcon className="h-4 w-4" />
+                        <span className="sr-only">Send reply</span>
+                      </Button>
+                      {replyForm?.formState?.errors?.root?.message && (
+                        <p role="alert">{replyForm?.formState?.errors?.root?.message}</p>
+                      )}
+                    </FormWrapper>
+                  ) : (
+                    <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">
+                      <p className="font-medium">
+                        Meta 24-Hour Customer Service Window has expired.
+                      </p>
+                      <p className="mt-0.5">
+                        You cannot send free-form text messages. Send an approved template message
+                        from the <strong>Compose &amp; Logs</strong> tab to re-open the conversation
+                        window.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <div className="text-muted-foreground flex h-full items-center justify-center p-8 text-center text-sm">

@@ -24,6 +24,8 @@ export interface AddressBookProps {
   title?: string;
   description?: string;
   canWrite?: boolean;
+  canCreate?: boolean;
+  canUpdate?: boolean;
   canDelete?: boolean;
 }
 
@@ -32,6 +34,8 @@ export function AddressBook({
   title = "Addresses",
   description = "Manage physical locations, billing, and shipping destinations.",
   canWrite = true,
+  canCreate = canWrite,
+  canUpdate = canWrite,
   canDelete = true,
 }: AddressBookProps) {
   const { data: addresses, isLoading } = useAddresses(scope);
@@ -82,7 +86,7 @@ export function AddressBook({
           </CardDescription>
         </div>
 
-        {canWrite && !isFormOpen && (
+        {canCreate && !isFormOpen && (
           <Button type="button" size="sm" onClick={handleOpenAdd}>
             <Plus className="mr-1.5 h-4 w-4" />
             Add Address
@@ -92,7 +96,7 @@ export function AddressBook({
 
       <CardContent className="space-y-6">
         {/* Inline Form Section (Replaces modal popup) */}
-        {isFormOpen && (
+        {isFormOpen && (editingAddress ? canUpdate : canCreate) && (
           <div className="border-border/80 bg-muted/20 rounded-2xl border p-5">
             <div className="flex items-center justify-between pb-4">
               <div>
@@ -132,7 +136,7 @@ export function AddressBook({
             <p className="text-muted-foreground mt-1 max-w-sm text-xs">
               Add your first address to maintain standardized verified administrative boundaries.
             </p>
-            {canWrite && (
+            {canCreate && (
               <Button
                 type="button"
                 variant="outline"
@@ -151,10 +155,18 @@ export function AddressBook({
               <AddressCard
                 key={addr.id}
                 address={addr}
-                onEdit={canWrite ? () => handleEdit(addr) : undefined}
-                onDelete={canDelete ? () => deleteMutation.mutateAsync(addr.id) : undefined}
+                onEdit={
+                  canUpdate && (scope.kind === "me" || addr.canUpdate === true)
+                    ? () => handleEdit(addr)
+                    : undefined
+                }
+                onDelete={
+                  canDelete && (scope.kind === "me" || addr.canDelete === true)
+                    ? () => deleteMutation.mutateAsync(addr.id)
+                    : undefined
+                }
                 onSetDefault={
-                  canWrite && !addr.isDefault
+                  canUpdate && (scope.kind === "me" || addr.canUpdate === true) && !addr.isDefault
                     ? () => setDefaultMutation.mutateAsync(addr.id)
                     : undefined
                 }

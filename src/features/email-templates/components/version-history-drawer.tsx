@@ -20,6 +20,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import { sanitizeEmailHtml } from "@/lib/sanitize-email-html";
 
@@ -33,6 +35,12 @@ interface VersionHistoryDrawerProps {
 }
 
 export function VersionHistoryDrawer({ template, open, onOpenChange }: VersionHistoryDrawerProps) {
+  const policyUpdate = useCan("email-templates", "update", template?.tenantId ?? null);
+  const canWrite = usePermission(
+    TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE,
+    template?.tenantId ?? null,
+  );
+  const canRollback = canWrite && policyUpdate && template?.canUpdate === true;
   const { data: versions, isLoading } = useTemplateVersions(template?.id);
   const rollbackMutation = useRollbackTemplateVersion({
     onSuccess: () => onOpenChange(false),
@@ -41,7 +49,7 @@ export function VersionHistoryDrawer({ template, open, onOpenChange }: VersionHi
   const [previewVersion, setPreviewVersion] = useState<EmailTemplateVersion | null>(null);
 
   const handleRollback = (ver: EmailTemplateVersion) => {
-    if (!template) return;
+    if (!template || !canRollback) return;
     if (
       confirm(
         `Are you sure you want to rollback to Version ${ver.version}? A new snapshot of the current template will be preserved.`,
@@ -123,16 +131,18 @@ export function VersionHistoryDrawer({ template, open, onOpenChange }: VersionHi
                         >
                           Preview
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-primary hover:text-primary h-7 gap-1 px-2 text-xs"
-                          disabled={rollbackMutation.isPending}
-                          onClick={() => handleRollback(ver)}
-                        >
-                          <RotateCcwIcon className="size-3" />
-                          <span>Rollback</span>
-                        </Button>
+                        {canRollback && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-primary hover:text-primary h-7 gap-1 px-2 text-xs"
+                            disabled={rollbackMutation.isPending}
+                            onClick={() => handleRollback(ver)}
+                          >
+                            <RotateCcwIcon className="size-3" />
+                            <span>Rollback</span>
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>

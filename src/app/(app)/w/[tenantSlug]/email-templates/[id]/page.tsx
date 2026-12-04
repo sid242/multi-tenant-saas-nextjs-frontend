@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { TENANT_PATHS } from "@/config/routes";
 import {
   CATEGORY_LABELS,
   DevicePreview,
@@ -35,6 +36,7 @@ import {
   TenantPermissionGate,
   useTenantContext,
 } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
@@ -59,14 +61,21 @@ export default function EmailTemplateDetailPage() {
   const deleteMutation = useDeleteEmailTemplate();
 
   const { data: tenantContext } = useTenantContext();
-  const canWrite = hasTenantPermission(
-    tenantContext?.permissions,
-    TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE,
-  );
-  const canDelete = hasTenantPermission(
-    tenantContext?.permissions,
-    TENANT_PERMISSIONS.EMAIL_TEMPLATES_DELETE,
-  );
+  const policyUpdate = useCan("email-templates", "update", template?.tenantId ?? null);
+  const policySend = useCan("email-templates", "send", template?.tenantId ?? null);
+  const policyDelete = useCan("email-templates", "delete", template?.tenantId ?? null);
+  const canWrite =
+    hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE) &&
+    policyUpdate &&
+    template?.canUpdate === true;
+  const canSend =
+    hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE) &&
+    policySend &&
+    template?.canSend === true;
+  const canDelete =
+    hasTenantPermission(tenantContext?.permissions, TENANT_PERMISSIONS.EMAIL_TEMPLATES_DELETE) &&
+    policyDelete &&
+    template?.canDelete === true;
 
   if (isLoading) {
     return (
@@ -93,7 +102,7 @@ export default function EmailTemplateDetailPage() {
           </p>
         </div>
         <Button variant="outline" size="sm" asChild className="gap-2 shadow-2xs">
-          <Link href={tenantHref("/email-templates")}>
+          <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATES)}>
             <ArrowLeftIcon className="size-4" />
             <span>Return to Templates</span>
           </Link>
@@ -107,7 +116,7 @@ export default function EmailTemplateDetailPage() {
       try {
         await deleteMutation.mutateAsync(template.id);
         toast.success(`Template "${template.name}" deleted`);
-        router.push(tenantHref("/email-templates"));
+        router.push(tenantHref(TENANT_PATHS.EMAIL_TEMPLATES));
       } catch {
         toast.error("Failed to delete template");
       }
@@ -147,7 +156,7 @@ export default function EmailTemplateDetailPage() {
           className="text-muted-foreground flex items-center gap-1.5 text-xs"
         >
           <Link
-            href={tenantHref("/email-templates")}
+            href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATES)}
             className="hover:text-foreground flex items-center gap-1 font-medium transition-colors"
           >
             <ArrowLeftIcon className="size-3.5" />
@@ -221,28 +230,32 @@ export default function EmailTemplateDetailPage() {
 
             {/* Action Toolbar: Responsive Stacking */}
             <div className="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
-              {canWrite && (
+              {(canWrite || canSend) && (
                 <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setModalState({ isTestSendOpen: true })}
-                    className="hover:border-primary/50 flex-1 gap-1.5 text-xs font-medium shadow-2xs sm:flex-initial"
-                  >
-                    <SendIcon className="text-primary size-3.5" />
-                    <span>Test Send</span>
-                  </Button>
+                  {canSend && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setModalState({ isTestSendOpen: true })}
+                      className="hover:border-primary/50 flex-1 gap-1.5 text-xs font-medium shadow-2xs sm:flex-initial"
+                    >
+                      <SendIcon className="text-primary size-3.5" />
+                      <span>Test Send</span>
+                    </Button>
+                  )}
 
-                  <Button
-                    size="sm"
-                    asChild
-                    className="flex-1 gap-1.5 text-xs font-semibold shadow-xs sm:flex-initial"
-                  >
-                    <Link href={tenantHref(`/email-templates/${template?.id}/edit`)}>
-                      <EditIcon className="size-3.5" />
-                      <span>Edit in Studio</span>
-                    </Link>
-                  </Button>
+                  {canWrite && (
+                    <Button
+                      size="sm"
+                      asChild
+                      className="flex-1 gap-1.5 text-xs font-semibold shadow-xs sm:flex-initial"
+                    >
+                      <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_EDIT(template?.id ?? ""))}>
+                        <EditIcon className="size-3.5" />
+                        <span>Edit in Studio</span>
+                      </Link>
+                    </Button>
+                  )}
                 </>
               )}
 

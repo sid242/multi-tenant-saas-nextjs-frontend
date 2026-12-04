@@ -18,6 +18,7 @@ import {
   type WhatsAppTab,
 } from "@/config/permissions";
 import { hasTenantPermission, TenantPermissionGate, useTenantContext } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 
@@ -79,8 +80,25 @@ export function WhatsAppSettingsView() {
 function WhatsAppSettingsTabs() {
   const { t } = useTranslation();
   const { data: context } = useTenantContext();
+  const templatesAllowed = useCan("whatsapp-templates", "read");
+  const campaignsAllowed = useCan("whatsapp-campaigns", "read");
+  const conversationsAllowed = useCan("whatsapp-conversations", "read");
+  const usageAllowed = useCan("whatsapp-usage", "read");
+  const accountsAllowed = useCan("whatsapp-accounts", "read");
+  const policyAllows = (tab: WhatsAppTab) =>
+    tab === "templates"
+      ? templatesAllowed
+      : tab === "campaigns"
+        ? campaignsAllowed
+        : tab === "conversations" || tab === "messages"
+          ? conversationsAllowed
+          : tab === "usage"
+            ? usageAllowed
+            : tab === "account" || tab === "overview" || tab === "phone-numbers"
+              ? accountsAllowed
+              : true;
   const canAccess = (tab: WhatsAppTab) =>
-    hasTenantPermission(context?.permissions, WHATSAPP_TAB_PERMISSIONS[tab]);
+    hasTenantPermission(context?.permissions, WHATSAPP_TAB_PERMISSIONS[tab]) && policyAllows(tab);
   const visibleTabs = tabs.filter((tab) => canAccess(tab?.id));
   const allowedTabIds = visibleTabs.map((t) => t.id);
 
@@ -95,7 +113,12 @@ function WhatsAppSettingsTabs() {
     setActiveTab(value as WhatsAppTab);
   };
 
-  if (!activeTab || visibleTabs.length === 0) return null;
+  if (!activeTab || visibleTabs.length === 0)
+    return (
+      <p role="status">
+        Access Restricted: no WhatsApp sections are available for your current permissions.
+      </p>
+    );
 
   return (
     <div className="space-y-6">

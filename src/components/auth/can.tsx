@@ -33,12 +33,12 @@ export function Can({
     return <>{fallback}</>;
   }
 
-  let allowed = false;
+  let allowed = Boolean(permission || (resource && action));
   if (permission) {
     allowed = hasPermissionKey(data.permissions, permission);
   }
-  if (!allowed && resource && action) {
-    allowed = hasPbacCapability(data, resource, action);
+  if (resource && action) {
+    allowed = allowed && hasPbacCapability(data, resource, action);
   }
 
   return <>{allowed ? children : fallback}</>;

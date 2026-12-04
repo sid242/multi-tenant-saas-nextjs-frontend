@@ -4,6 +4,13 @@ export type GroupScope = "PLATFORM" | "TENANT";
 export type GroupStatus = "ACTIVE" | "ARCHIVED";
 
 export interface UserGroup {
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canManageMembers?: boolean;
+  canAssignRoles?: boolean;
+  canAssignPolicies?: boolean;
+  departmentId?: string | null;
+  shiftId?: string | null;
   id: string;
   name: string;
   slug: string;

@@ -14,6 +14,7 @@ import {
   useActiveTenant,
   useTenantContext,
 } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 
 import { useArchiveTenantGroup, useTenantGroups } from "../queries";
 import type { GroupFilters, UserGroup } from "../types";
@@ -21,6 +22,9 @@ import { GroupStatsCards } from "./group-stats-cards";
 import { GroupsTable } from "./groups-table";
 
 export function TenantGroupsManager() {
+  const policyCreate = useCan("groups", "create");
+  const policyUpdate = useCan("groups", "update");
+  const policyDelete = useCan("groups", "delete");
   const { activeTenant, activeTenantId: rawTenantId } = useActiveTenant();
   const activeTenantId = rawTenantId ?? undefined;
   const { data: context } = useTenantContext(activeTenantId);
@@ -55,13 +59,14 @@ export function TenantGroupsManager() {
   const [groupToArchive, setGroupToArchive] = useState<UserGroup | null>(null);
 
   // Permissions check
-  const canCreate = hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_CREATE);
-  const canEdit = hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_UPDATE);
-  const canArchive = hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_DELETE);
-  const canManageMembers = hasTenantPermission(
-    permissions,
-    TENANT_PERMISSIONS.GROUPS_MANAGE_MEMBERS,
-  );
+  const canCreate =
+    policyCreate && hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_CREATE);
+  const canEdit =
+    policyUpdate && hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_UPDATE);
+  const canArchive =
+    policyDelete && hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_DELETE);
+  const canManageMembers =
+    policyUpdate && hasTenantPermission(permissions, TENANT_PERMISSIONS.GROUPS_MANAGE_MEMBERS);
 
   const createHref = activeTenant?.slug ? `/w/${activeTenant.slug}/groups/new` : "/groups/new";
 

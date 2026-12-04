@@ -1,12 +1,14 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, PhoneIcon, ShieldCheckIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
 
+import { ControlledSwitch, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -15,20 +17,28 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import { useUpdatePhoneNumberMutation, whatsAppPhoneNumbersQueryOptions } from "../queries";
+import { phoneNumberSettingsSchema, type PhoneNumberSettingsValues } from "../schemas";
+import type { WhatsAppPhoneNumber } from "../types";
 
 export function WhatsAppPhoneNumbersTab() {
-  const { data: numbers = [], isLoading } = useQuery(whatsAppPhoneNumbersQueryOptions());
-  const updateMutation = useUpdatePhoneNumberMutation();
+  const readPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_READ);
+  const writePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_MANAGE);
+  const readPolicy = useCan("whatsapp-accounts", "read");
+  const writePolicy = useCan("whatsapp-accounts", "update");
+  const canRead = readPermission && readPolicy;
+  const canManage = writePermission && writePolicy;
+  const { data: numbers = [], isLoading } = useQuery({
+    ...whatsAppPhoneNumbersQueryOptions(),
+    enabled: canRead,
+  });
 
-  const handleToggleEnabled = (id: string, current: boolean) => {
-    updateMutation.mutate({ id, data: { isEnabled: !current } });
-  };
-
-  const handleSetDefault = (id: string) => {
-    updateMutation.mutate({ id, data: { isDefault: true } });
-  };
+  if (!canRead)
+    return <p role="status">Access Restricted: you cannot view WhatsApp phone numbers.</p>;
 
   if (isLoading) {
     return (
@@ -103,31 +113,10 @@ export function WhatsAppPhoneNumbersTab() {
                   <TableCell className="text-muted-foreground text-xs">
                     {phone.messagingLimit || "TIER_1K"}
                   </TableCell>
-                  <TableCell>
-                    {phone.isDefault ? (
-                      <Badge className="bg-primary/10 text-primary border-primary/20">
-                        <CheckIcon className="mr-1 h-3 w-3" />
-                        Default
-                      </Badge>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs"
-                        onClick={() => handleSetDefault(phone.id)}
-                        disabled={updateMutation.isPending}
-                      >
-                        Set Default
-                      </Button>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={phone.isEnabled}
-                      onCheckedChange={() => handleToggleEnabled(phone.id, phone.isEnabled)}
-                      disabled={updateMutation.isPending}
-                    />
-                  </TableCell>
+                  <PhoneManagementCells
+                    phone={phone}
+                    canManage={canManage && phone?.canManage === true}
+                  />
                 </TableRow>
               ))}
             </TableBody>
@@ -135,5 +124,78 @@ export function WhatsAppPhoneNumbersTab() {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function PhoneManagementCells({
+  phone,
+  canManage,
+}: {
+  phone: WhatsAppPhoneNumber;
+  canManage: boolean;
+}) {
+  const updateMutation = useUpdatePhoneNumberMutation();
+  const methods = useForm<PhoneNumberSettingsValues>({
+    resolver: zodResolver(phoneNumberSettingsSchema),
+    values: { isEnabled: phone?.isEnabled, isDefault: phone?.isDefault },
+  });
+  const formId = `whatsapp-phone-${phone?.id}`;
+  const save = async (values: PhoneNumberSettingsValues) => {
+    if (!canManage) return;
+    try {
+      await updateMutation.mutateAsync({ id: phone?.id, data: values });
+      methods.reset(values);
+    } catch (error) {
+      methods.reset({ isEnabled: phone?.isEnabled, isDefault: phone?.isDefault });
+      methods.setError("root", { message: getErrorMessage(error) });
+    }
+  };
+  return (
+    <>
+      <TableCell>
+        {phone?.isDefault ? (
+          <Badge className="bg-primary/10 text-primary border-primary/20">
+            <CheckIcon className="mr-1 h-3 w-3" />
+            Default
+          </Badge>
+        ) : canManage ? (
+          <Button
+            type="submit"
+            form={formId}
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs"
+            disabled={updateMutation?.isPending}
+            onClick={() => methods.setValue("isDefault", true)}
+          >
+            Set Default
+          </Button>
+        ) : (
+          "—"
+        )}
+      </TableCell>
+      <TableCell>
+        {canManage ? (
+          <FormWrapper id={formId} methods={methods} onSubmit={save} className="space-y-1">
+            <ControlledSwitch
+              name="isEnabled"
+              id={`${formId}-enabled`}
+              aria-label={`Enabled ${phone?.displayPhoneNumber}`}
+              disabled={updateMutation?.isPending}
+              handleChange={() => {
+                void methods.handleSubmit(save)();
+              }}
+            />
+            {methods?.formState?.errors?.root?.message && (
+              <p role="alert" className="text-destructive text-xs">
+                {methods?.formState?.errors?.root?.message}
+              </p>
+            )}
+          </FormWrapper>
+        ) : (
+          <Badge variant="outline">{phone?.isEnabled ? "Enabled" : "Disabled"}</Badge>
+        )}
+      </TableCell>
+    </>
   );
 }

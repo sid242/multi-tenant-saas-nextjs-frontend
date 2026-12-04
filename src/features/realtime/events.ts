@@ -115,21 +115,8 @@ export interface ServerToClientEvents {
     actorId: string;
     online: boolean;
   }) => void;
-  "whatsapp:message:received": (payload: {
-    conversationId: string;
-    messageId?: string;
-    phoneNumberId?: string;
-    direction?: string;
-    messageType?: string;
-    createdAt?: string;
-    unreadCount?: number;
-    contact?: { id: string; name?: string; phoneNumber?: string };
-  }) => void;
-  "whatsapp:status:updated": (payload: {
-    messageId: string;
-    providerMessageId?: string;
-    status: string;
-  }) => void;
+  "whatsapp:message:received": (payload: { tenantId: string; invalidated: true }) => void;
+  "whatsapp:status:updated": (payload: { tenantId: string; invalidated: true }) => void;
 }
 
 export interface ClientToServerEvents {

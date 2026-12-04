@@ -113,9 +113,7 @@ export function useUpdatePhoneNumberMutation() {
       id: string;
       data: { isEnabled?: boolean; isDefault?: boolean };
     }) => api.updateWhatsAppPhoneNumber(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: whatsappKeys.phoneNumbers() });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: whatsappKeys.phoneNumbers() }),
   });
 }
 

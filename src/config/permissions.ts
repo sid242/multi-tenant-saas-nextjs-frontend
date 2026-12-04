@@ -65,7 +65,9 @@ export const TENANT_PERMISSIONS = {
 
   // File Storage (supports both files:write and files:upload)
   FILES_READ: "files:read",
-  FILES_UPLOAD: "files:write",
+  FILES_UPLOAD: "files:create",
+  FILES_UPDATE: "files:update",
+  FILES_SHARE: "files:share",
   FILES_DELETE: "files:delete",
 
   // Audit Logs & Access Simulator

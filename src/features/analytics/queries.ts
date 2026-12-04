@@ -79,12 +79,9 @@ export function useCreateReportDefinition(tenantId?: string | null) {
       if (!tenantId) throw new Error("Missing active tenant");
       return api.createReportDefinition(tenantId, input);
     },
-    onSuccess: (newDefinition: ReportDefinition) => {
+    onSuccess: async () => {
       if (!tenantId) return;
-      queryClient.setQueryData<ReportDefinition[]>(
-        analyticsKeys.reportDefinitions(tenantId),
-        (old) => (old ? [newDefinition, ...old] : [newDefinition]),
-      );
+      await queryClient.invalidateQueries({ queryKey: analyticsKeys.reportDefinitions(tenantId) });
     },
   });
 }

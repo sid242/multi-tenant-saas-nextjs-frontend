@@ -127,6 +127,11 @@ jobs:
           fi
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
+      - name: Build production frontend for browser acceptance
+        working-directory: frontend
+        env:
+          NODE_ENV: production
+        run: npm run build
       - name: Start both applications and run browser tests
         shell: bash
         run: |
@@ -143,7 +148,7 @@ jobs:
           ) > "$log_dir/worker.log" 2>&1 &
           worker_pid=$!
           cd frontend
-          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3001 > "$log_dir/web.log" 2>&1 &
+          env NODE_ENV=production node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > "$log_dir/web.log" 2>&1 &
           web_pid=$!
           trap 'kill "$api_pid" "$worker_pid" "$web_pid" 2>/dev/null || true' EXIT
 

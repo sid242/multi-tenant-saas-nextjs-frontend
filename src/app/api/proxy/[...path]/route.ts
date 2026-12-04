@@ -103,7 +103,9 @@ async function handler(req: NextRequest, { params }: Ctx) {
     return handlePlatformLogoutRequest(req);
   }
 
-  if (!path?.[0] || !RESOURCE_PREFIXES.has(path[0])) {
+  const isCapabilitiesRead =
+    upstreamPath === "/me/capabilities" && ["GET", "HEAD"].includes(req.method);
+  if (!isCapabilitiesRead && (!path?.[0] || !RESOURCE_PREFIXES.has(path[0]))) {
     return errorResponse(404, "NOT_FOUND", "Not found");
   }
 

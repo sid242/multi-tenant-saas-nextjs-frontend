@@ -48,7 +48,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { hasTenantPermission, TENANT_PERMISSIONS, useTenantContext } from "@/features/tenants";
+import { TENANT_PATHS } from "@/config/routes";
+import {
+  hasTenantPermission,
+  TENANT_PERMISSIONS,
+  useActiveTenant,
+  useTenantContext,
+} from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import {
   useDebouncedCallback,
@@ -100,6 +107,11 @@ export function TemplatesTable() {
   const [versionDrawerTemplate, setVersionDrawerTemplate] = useState<EmailTemplate | null>(null);
 
   const { data: tenantContext } = useTenantContext();
+  const { activeTenantId } = useActiveTenant();
+  const policyUpdate = useCan("email-templates", "update", activeTenantId);
+  const policyCreate = useCan("email-templates", "create", activeTenantId);
+  const policySend = useCan("email-templates", "send", activeTenantId);
+  const policyDelete = useCan("email-templates", "delete", activeTenantId);
   const canWrite = hasTenantPermission(
     tenantContext?.permissions,
     TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE,
@@ -108,6 +120,7 @@ export function TemplatesTable() {
     tenantContext?.permissions,
     TENANT_PERMISSIONS.EMAIL_TEMPLATES_DELETE,
   );
+  const canCreate = canWrite && policyCreate;
 
   const syncSearchParam = useDebouncedCallback((val: string) => {
     setParams({ q: val.trim() || null, page: null }, { mode: "replace", scroll: false });
@@ -169,6 +182,7 @@ export function TemplatesTable() {
   const deleteMutation = useDeleteEmailTemplate();
 
   const handleTestSend = (tpl: EmailTemplate) => {
+    if (!canWrite || !policySend || tpl?.canSend !== true) return;
     setTestSendModal({ isOpen: true, template: tpl });
   };
 
@@ -225,7 +239,7 @@ export function TemplatesTable() {
         return (
           <TableCell key={colId} className="font-medium">
             <Link
-              href={tenantHref(`/email-templates/${tpl?.id}`)}
+              href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_DETAIL(tpl?.id ?? ""))}
               className="group flex flex-col focus:outline-none"
             >
               <div className="flex flex-wrap items-center gap-1.5">
@@ -327,13 +341,15 @@ export function TemplatesTable() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44 text-xs">
                 <DropdownMenuItem
-                  onClick={() => router.push(tenantHref(`/email-templates/${tpl?.id}`))}
+                  onClick={() =>
+                    router.push(tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_DETAIL(tpl?.id ?? "")))
+                  }
                   className="gap-2"
                 >
                   <EyeIcon className="text-muted-foreground size-3.5" />
                   <span>View &amp; Preview</span>
                 </DropdownMenuItem>
-                {canWrite && (
+                {canWrite && policySend && tpl?.canSend === true && (
                   <DropdownMenuItem onClick={() => handleTestSend(tpl)} className="gap-2">
                     <SendIcon className="text-primary size-3.5" />
                     <span>Test Send</span>
@@ -343,16 +359,18 @@ export function TemplatesTable() {
                   <HistoryIcon className="text-muted-foreground size-3.5" />
                   <span>Version History</span>
                 </DropdownMenuItem>
-                {canWrite && (
+                {canWrite && policyUpdate && tpl?.canUpdate === true && (
                   <DropdownMenuItem
-                    onClick={() => router.push(tenantHref(`/email-templates/${tpl?.id}/edit`))}
+                    onClick={() =>
+                      router.push(tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_EDIT(tpl?.id ?? "")))
+                    }
                     className="gap-2"
                   >
                     <EditIcon className="text-muted-foreground size-3.5" />
                     <span>Edit in Studio</span>
                   </DropdownMenuItem>
                 )}
-                {canDelete && (
+                {canDelete && policyDelete && tpl?.canDelete === true && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -511,9 +529,9 @@ export function TemplatesTable() {
                 <RotateCcwIcon className="size-3.5" />
                 <span>Reset Filters</span>
               </Button>
-            ) : canWrite ? (
+            ) : canCreate ? (
               <Button asChild variant="outline" size="sm" className="mt-2 gap-1.5 rounded-xl">
-                <Link href={tenantHref("/email-templates/new")}>
+                <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_NEW)}>
                   <PlusIcon className="size-3.5" />
                   <span>Create Template</span>
                 </Link>

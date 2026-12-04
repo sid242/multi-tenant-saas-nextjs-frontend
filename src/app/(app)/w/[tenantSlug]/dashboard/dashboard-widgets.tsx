@@ -20,6 +20,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { useTenantSubscription } from "@/features/plans";
 import { hasTenantPermission, useActiveTenant, useTenantContext } from "@/features/tenants";
+import { useCan } from "@/lib/auth/capabilities";
 import { formatMinorCurrency } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
@@ -141,8 +142,11 @@ export function DashboardQuickActions() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();
   const { data: context } = useTenantContext(activeTenantId);
-  const actions = shortcuts.filter(({ permission }) =>
-    hasTenantPermission(context?.permissions, permission),
+  const canCreateFiles = useCan("files", "create", activeTenantId);
+  const actions = shortcuts.filter(
+    ({ permission }) =>
+      hasTenantPermission(context?.permissions, permission) &&
+      (permission !== TENANT_PERMISSIONS.FILES_UPLOAD || canCreateFiles),
   );
 
   if (!actions.length) return null;

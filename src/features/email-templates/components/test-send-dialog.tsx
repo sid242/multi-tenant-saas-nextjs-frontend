@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import { STANDARD_VARIABLES } from "../constants";
 import { useTestSendEmailTemplate } from "../queries";
@@ -152,7 +154,12 @@ function TestSendDialogContent({
 }
 
 export function TestSendDialog({ template, open, onOpenChange }: TestSendDialogProps) {
-  if (!template || !open) return null;
+  const policySend = useCan("email-templates", "send", template?.tenantId ?? null);
+  const canWrite = usePermission(
+    TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE,
+    template?.tenantId ?? null,
+  );
+  if (!template || !open || !policySend || !canWrite || template?.canSend !== true) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

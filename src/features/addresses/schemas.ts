@@ -77,6 +77,8 @@ export type AddressInput = z.infer<typeof addressSchema>;
 export type AddressFormValues = z.input<typeof addressSchema>;
 
 export interface Address extends AddressInput {
+  canUpdate?: boolean;
+  canDelete?: boolean;
   id: string;
   ownerType: "USER" | "TENANT" | "MEMBER";
   ownerId: string;

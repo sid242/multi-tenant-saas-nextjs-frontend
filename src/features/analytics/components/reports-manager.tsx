@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, FileSpreadsheet, Loader2, Play, Plus, RefreshCw } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
+import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,15 +19,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -33,7 +28,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDateTime } from "@/lib/format";
 
 import {
@@ -42,54 +40,71 @@ import {
   useReportRuns,
   useTriggerReportRun,
 } from "../queries";
-import type { ReportFormat, ReportType } from "../types";
+
+const reportSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  type: z.enum(["MEMBERS", "AUDIT", "USAGE", "FILES", "BILLING", "SECURITY"]),
+  format: z.enum(["CSV", "JSON"]),
+});
+type ReportValues = z.infer<typeof reportSchema>;
 
 export function ReportsManager() {
   const { activeTenantId } = useActiveTenant();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [reportName, setReportName] = useState("");
-  const [reportType, setReportType] = useState<ReportType>("MEMBERS");
-  const [reportFormat, setReportFormat] = useState<ReportFormat>("CSV");
+  const methods = useForm<ReportValues>({
+    resolver: zodResolver(reportSchema),
+    defaultValues: { name: "", type: "MEMBERS", format: "CSV" },
+  });
+  const policyRead = useCan("reports", "read", activeTenantId);
+  const policyCreate = useCan("reports", "create", activeTenantId);
+  const policyExport = useCan("reports", "export", activeTenantId);
+  const canRead = usePermission(TENANT_PERMISSIONS.REPORTS_READ, activeTenantId) && policyRead;
+  const canCreate =
+    usePermission(TENANT_PERMISSIONS.REPORTS_CREATE, activeTenantId) && policyCreate;
+  const canRun = usePermission(TENANT_PERMISSIONS.REPORTS_RUN, activeTenantId) && policyExport;
 
   const {
     data: definitions = [],
     isLoading: isDefLoading,
     refetch: refetchDefs,
-  } = useReportDefinitions(activeTenantId);
+  } = useReportDefinitions(canRead ? activeTenantId : null);
 
   const {
     data: runs = [],
     isLoading: isRunsLoading,
     refetch: refetchRuns,
-  } = useReportRuns(activeTenantId);
+  } = useReportRuns(canRead ? activeTenantId : null);
 
   const createDefMutation = useCreateReportDefinition(activeTenantId);
   const triggerRunMutation = useTriggerReportRun(activeTenantId);
 
-  const handleCreateDefinition = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reportName.trim()) return;
-
+  const handleCreateDefinition = async (values: ReportValues) => {
+    if (!canCreate) return;
+    methods.clearErrors("root");
     try {
-      await createDefMutation.mutateAsync({
-        name: reportName.trim(),
-        type: reportType,
-        format: reportFormat,
-      });
-      setReportName("");
+      await createDefMutation.mutateAsync(values);
+      methods.reset();
       setIsCreateOpen(false);
-    } catch {
-      // error handled by react query
+    } catch (error) {
+      methods.setError("root", { message: getErrorMessage(error, "Could not create the report") });
     }
   };
 
   const handleRunReport = async (definitionId: string) => {
+    if (
+      !canRun ||
+      definitions?.find((definition) => definition.id === definitionId)?.canRun !== true
+    )
+      return;
     try {
       await triggerRunMutation.mutateAsync(definitionId);
     } catch {
       // error handled by react query
     }
   };
+
+  if (!canRead)
+    return <p role="status">Access Restricted: you do not have permission to view reports.</p>;
 
   return (
     <div className="space-y-6">
@@ -113,116 +128,84 @@ export function ReportsManager() {
             >
               <RefreshCw className="mr-1 size-3.5" /> Refresh
             </Button>
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="h-8 text-xs">
-                  <Plus className="mr-1 size-3.5" /> New Report
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <form onSubmit={handleCreateDefinition}>
-                  <DialogHeader>
-                    <DialogTitle className="text-base">Create Report Definition</DialogTitle>
-                    <DialogDescription className="text-xs">
-                      Define a dataset and format for recurring or on-demand export.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="report-name" className="text-xs">
-                        Report Name
-                      </Label>
-                      <Input
-                        id="report-name"
-                        placeholder="e.g. Monthly Member Roster"
-                        value={reportName}
-                        onChange={(e) => setReportName(e.target.value)}
+            {canCreate && (
+              <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-8 text-xs">
+                    <Plus className="mr-1 size-3.5" /> New Report
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <FormWrapper methods={methods} onSubmit={handleCreateDefinition}>
+                    <DialogHeader>
+                      <DialogTitle className="text-base">Create Report Definition</DialogTitle>
+                      <DialogDescription className="text-xs">
+                        Define a dataset and format for recurring or on-demand export.
+                      </DialogDescription>
+                    </DialogHeader>
+                    {methods.formState.errors.root?.message && (
+                      <p role="alert" className="text-destructive text-sm">
+                        {methods.formState.errors.root.message}
+                      </p>
+                    )}
+                    <div className="grid gap-4 py-4">
+                      <ControlledInput
+                        control={methods.control}
+                        name="name"
+                        label="Report Name"
                         required
-                        className="h-8 text-xs"
+                      />
+                      <ControlledSelect
+                        control={methods.control}
+                        name="type"
+                        returnPrimitiveValue
+                        label="Data Source / Module"
+                        options={[
+                          { label: "Workspace Members", value: "MEMBERS" },
+                          { label: "Audit Logs", value: "AUDIT" },
+                          { label: "Usage Rollup", value: "USAGE" },
+                          { label: "File Registry", value: "FILES" },
+                          { label: "Invoices", value: "BILLING" },
+                          { label: "Security Posture", value: "SECURITY" },
+                        ]}
+                      />
+                      <ControlledSelect
+                        control={methods.control}
+                        name="format"
+                        returnPrimitiveValue
+                        label="Export Format"
+                        options={[
+                          { label: "CSV", value: "CSV" },
+                          { label: "JSON", value: "JSON" },
+                        ]}
                       />
                     </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="report-type" className="text-xs">
-                        Data Source / Module
-                      </Label>
-                      <Select
-                        value={reportType}
-                        onValueChange={(val) => setReportType(val as ReportType)}
+                    <DialogFooter>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsCreateOpen(false)}
+                        className="text-xs"
                       >
-                        <SelectTrigger id="report-type" className="h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="MEMBERS" className="text-xs">
-                            Workspace Members
-                          </SelectItem>
-                          <SelectItem value="AUDIT" className="text-xs">
-                            Audit Logs & Security
-                          </SelectItem>
-                          <SelectItem value="USAGE" className="text-xs">
-                            Usage Rollup & Meters
-                          </SelectItem>
-                          <SelectItem value="FILES" className="text-xs">
-                            Cloud File Registry
-                          </SelectItem>
-                          <SelectItem value="BILLING" className="text-xs">
-                            Invoices & Charges
-                          </SelectItem>
-                          <SelectItem value="SECURITY" className="text-xs">
-                            Security Posture
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="report-format" className="text-xs">
-                        Export Format
-                      </Label>
-                      <Select
-                        value={reportFormat}
-                        onValueChange={(val) => setReportFormat(val as ReportFormat)}
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={createDefMutation.isPending}
+                        className="text-xs"
                       >
-                        <SelectTrigger id="report-format" className="h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="CSV" className="text-xs">
-                            CSV (Spreadsheet)
-                          </SelectItem>
-                          <SelectItem value="JSON" className="text-xs">
-                            JSON (Structured Data)
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsCreateOpen(false)}
-                      className="text-xs"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={createDefMutation.isPending || !reportName.trim()}
-                      className="text-xs"
-                    >
-                      {createDefMutation.isPending && (
-                        <Loader2 className="mr-1.5 size-3 animate-spin" />
-                      )}
-                      Create
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
+                        {createDefMutation.isPending && (
+                          <Loader2 className="mr-1.5 size-3 animate-spin" />
+                        )}
+                        Create
+                      </Button>
+                    </DialogFooter>
+                  </FormWrapper>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </CardHeader>
         <CardContent>
@@ -234,8 +217,7 @@ export function ReportsManager() {
             </div>
           ) : definitions?.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-xs">
-              No report definitions configured. Click &quot;New Report&quot; to configure your first
-              export.
+              No report definitions are visible in your current workspace scope.
             </p>
           ) : (
             <div className="border-border/60 overflow-hidden rounded-md border">
@@ -269,20 +251,22 @@ export function ReportsManager() {
                         {formatDateTime(def.createdAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          disabled={triggerRunMutation.isPending}
-                          onClick={() => handleRunReport(def.id)}
-                          className="h-7 px-2.5 text-xs"
-                        >
-                          {triggerRunMutation.isPending ? (
-                            <Loader2 className="mr-1 size-3 animate-spin" />
-                          ) : (
-                            <Play className="text-primary fill-primary mr-1 size-3" />
-                          )}
-                          Run Now
-                        </Button>
+                        {canRun && def.canRun === true && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={triggerRunMutation.isPending}
+                            onClick={() => handleRunReport(def.id)}
+                            className="h-7 px-2.5 text-xs"
+                          >
+                            {triggerRunMutation.isPending ? (
+                              <Loader2 className="mr-1 size-3 animate-spin" />
+                            ) : (
+                              <Play className="text-primary fill-primary mr-1 size-3" />
+                            )}
+                            Run Now
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -358,7 +342,7 @@ export function ReportsManager() {
                         {run.finishedAt ? formatDateTime(run.finishedAt) : "In progress..."}
                       </TableCell>
                       <TableCell className="text-right">
-                        {run.downloadUrl ? (
+                        {canRun && run.downloadUrl ? (
                           <Button
                             asChild
                             variant="outline"

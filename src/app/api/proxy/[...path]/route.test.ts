@@ -45,6 +45,45 @@ describe("BFF Generic Proxy Route & Security Hardening", () => {
     },
   );
 
+  it("forwards the exact capabilities read using the tenant cookie", async () => {
+    vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(
+      new Response("{}", { status: 200 }),
+    );
+    const req = new NextRequest("http://localhost:3000/api/proxy/me/capabilities", {
+      headers: { cookie: `${ACCESS_COOKIE}=tenant; ${PLATFORM_STAFF_COOKIE}=staff` },
+    });
+    const response = await GET(req, { params: Promise.resolve({ path: ["me", "capabilities"] }) });
+    expect(response.status).toBe(200);
+    expect(backendModule.backendFetch).toHaveBeenCalledWith(
+      "/me/capabilities",
+      expect.objectContaining({ token: "tenant", method: "GET" }),
+    );
+  });
+
+  it.each(["other", "capabilities/extra"])(
+    "keeps other me endpoints closed: %s",
+    async (suffix) => {
+      const req = new NextRequest(`http://localhost:3000/api/proxy/me/${suffix}`, {
+        headers: { cookie: `${ACCESS_COOKIE}=tenant` },
+      });
+      const response = await GET(req, {
+        params: Promise.resolve({ path: ["me", ...suffix.split("/")] }),
+      });
+      expect(response.status).toBe(404);
+      expect(backendModule.backendFetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it("does not expose capability mutations", async () => {
+    const req = new NextRequest("http://localhost:3000/api/proxy/me/capabilities", {
+      method: "POST",
+      headers: { cookie: `${ACCESS_COOKIE}=tenant`, origin: "http://localhost:3000" },
+    });
+    const response = await POST(req, { params: Promise.resolve({ path: ["me", "capabilities"] }) });
+    expect(response.status).toBe(404);
+    expect(backendModule.backendFetch).not.toHaveBeenCalled();
+  });
+
   it("replaces untrusted request IDs with a UUID", async () => {
     vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(new Response("{}"));
     const req = new NextRequest("http://localhost:3000/api/proxy/files", {

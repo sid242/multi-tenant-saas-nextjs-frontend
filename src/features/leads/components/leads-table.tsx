@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  DollarSignIcon,
   Edit2Icon,
   LockIcon,
   MoreHorizontalIcon,
@@ -174,8 +173,8 @@ export function LeadsTable() {
                     </TableCell>
                     <TableCell className="font-medium">
                       <div className="flex items-center text-sm">
-                        <DollarSignIcon className="text-muted-foreground mr-0.5 h-3.5 w-3.5" />
-                        {lead.value.toLocaleString()}
+                        {lead.value.toLocaleString()} {lead.currency ?? ""}
+                        <span className="text-muted-foreground ml-1 text-xs">minor units</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-xs">
@@ -198,7 +197,7 @@ export function LeadsTable() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            {canEdit && (
+                            {canEdit && lead.canUpdate === true && (
                               <DropdownMenuItem asChild>
                                 <Link
                                   href={tenantHref(TENANT_PATHS.LEAD_EDIT(lead.id))}
@@ -209,8 +208,11 @@ export function LeadsTable() {
                                 </Link>
                               </DropdownMenuItem>
                             )}
-                            {canEdit && canDelete && <DropdownMenuSeparator />}
-                            {canDelete && (
+                            {canEdit &&
+                              lead.canUpdate === true &&
+                              canDelete &&
+                              lead.canDelete === true && <DropdownMenuSeparator />}
+                            {canDelete && lead.canDelete === true && (
                               <DropdownMenuItem
                                 onClick={() => handleDelete(lead)}
                                 className="text-destructive focus:text-destructive cursor-pointer gap-2"

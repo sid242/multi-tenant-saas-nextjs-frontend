@@ -1,6 +1,19 @@
 export type LeadStatus = "new" | "contacted" | "qualified" | "proposal" | "won" | "lost";
 
 export interface Lead {
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canReassign?: boolean;
+  canSetConfidential?: boolean;
+  departmentScopeId?: string | null;
+  shiftId?: string | null;
+  stateGeoId?: number | null;
+  districtGeoId?: number | null;
+  localityGeoId?: number | null;
+  currency?: string | null;
+  version?: number | null;
+  createdByMemberId?: string | null;
+  updatedByMemberId?: string | null;
   id: string;
   tenantId: string;
   name: string;
@@ -21,6 +34,12 @@ export interface Lead {
 }
 
 export interface CreateLeadInput {
+  departmentScopeId?: string | null;
+  shiftId?: string | null;
+  stateGeoId?: number | null;
+  districtGeoId?: number | null;
+  localityGeoId?: number | null;
+  currency?: string;
   name: string;
   email: string;
   phone?: string;
@@ -35,6 +54,13 @@ export interface CreateLeadInput {
 }
 
 export interface UpdateLeadInput {
+  departmentScopeId?: string | null;
+  shiftId?: string | null;
+  stateGeoId?: number | null;
+  districtGeoId?: number | null;
+  localityGeoId?: number | null;
+  currency?: string;
+  expectedVersion?: number;
   name?: string;
   email?: string;
   phone?: string;

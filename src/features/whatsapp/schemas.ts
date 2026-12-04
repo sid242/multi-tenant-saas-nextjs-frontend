@@ -8,6 +8,11 @@ export const connectAccountSchema = z.object({
 });
 
 export type ConnectAccountFormValues = z.infer<typeof connectAccountSchema>;
+export const phoneNumberSettingsSchema = z.object({
+  isEnabled: z.boolean(),
+  isDefault: z.boolean(),
+});
+export type PhoneNumberSettingsValues = z.infer<typeof phoneNumberSettingsSchema>;
 
 export const templateButtonSchema = z.object({
   id: z.string().optional(),
