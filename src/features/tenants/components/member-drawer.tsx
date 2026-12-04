@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
-import { Briefcase, Calendar, Mail, MapPin, Shield, UserMinus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Briefcase, Calendar, Clock, Mail, MapPin, Shield, UserMinus } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -36,7 +37,11 @@ interface MemberDrawerProps {
   onOpenChange: (open: boolean) => void;
   member: TenantMember | null;
   tenantId?: string;
-  onRoleChange?: (memberId: string, newRole: string) => void;
+  onRoleChange?: (
+    memberId: string,
+    newRole: string,
+    options?: { validFrom?: string | null; validTo?: string | null },
+  ) => void;
   onOffboardMember?: (member: TenantMember) => void;
   onManageAddresses?: (memberId: string, memberName: string) => void;
   canManageRoles?: boolean;
@@ -58,6 +63,11 @@ export function MemberDrawer({
 }: MemberDrawerProps) {
   const { activeTenantId } = useActiveTenant();
   const effectiveTenantId = tenantId ?? member?.tenantId ?? activeTenantId ?? "";
+  const [roleDraft, setRoleDraft] = useState<{
+    memberId: string;
+    role: string;
+    validTo: string;
+  } | null>(null);
 
   const availableRoleOptions = useMemo(() => {
     if (roles && roles.length > 0) {
@@ -77,6 +87,14 @@ export function MemberDrawer({
   if (!member) return null;
 
   const currentRole = member.role ?? "MEMBER";
+  const existingValidTo = member.roles?.find((r) => Boolean(r?.validTo))?.validTo ?? null;
+  const activeDraftRole = roleDraft?.memberId === member.id ? roleDraft.role : currentRole;
+  const activeDraftValidTo =
+    roleDraft?.memberId === member.id
+      ? roleDraft.validTo
+      : existingValidTo
+        ? existingValidTo.slice(0, 16)
+        : "";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -254,28 +272,101 @@ export function MemberDrawer({
               </div>
 
               {canManageRoles && onRoleChange && member.role !== "OWNER" ? (
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-muted-foreground text-[11px] font-medium">
-                    Change Member Role
-                  </label>
-                  <Select value={currentRole} onValueChange={(val) => onRoleChange(member.id, val)}>
-                    <SelectTrigger className="h-9 text-xs">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableRoleOptions.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-2.5 pt-1">
+                  <div className="space-y-1">
+                    <label className="text-muted-foreground text-[11px] font-medium">
+                      Change Member Role
+                    </label>
+                    <Select
+                      value={activeDraftRole}
+                      onValueChange={(val) =>
+                        setRoleDraft({
+                          memberId: member.id,
+                          role: val,
+                          validTo: activeDraftValidTo,
+                        })
+                      }
+                    >
+                      <SelectTrigger className="h-9 text-xs">
+                        <SelectValue placeholder="Select role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableRoleOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-muted-foreground flex items-center gap-1 text-[11px] font-medium">
+                      <Clock className="size-3" /> Temporary Expiration (Optional)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="datetime-local"
+                        value={activeDraftValidTo}
+                        onChange={(e) =>
+                          setRoleDraft({
+                            memberId: member.id,
+                            role: activeDraftRole,
+                            validTo: e.target.value,
+                          })
+                        }
+                        className="h-8 text-xs"
+                      />
+                      {activeDraftValidTo && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 text-[11px]"
+                          onClick={() =>
+                            setRoleDraft({
+                              memberId: member.id,
+                              role: activeDraftRole,
+                              validTo: "",
+                            })
+                          }
+                        >
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-8 w-full text-xs"
+                    disabled={
+                      activeDraftRole === currentRole &&
+                      activeDraftValidTo === (existingValidTo ? existingValidTo.slice(0, 16) : "")
+                    }
+                    onClick={() => {
+                      const validToIso = activeDraftValidTo
+                        ? new Date(activeDraftValidTo).toISOString()
+                        : null;
+                      onRoleChange(member.id, activeDraftRole, { validTo: validToIso });
+                    }}
+                  >
+                    Save Role Assignment
+                  </Button>
                 </div>
               ) : (
-                <div className="pt-1">
-                  <Badge variant="outline" className="px-2.5 py-1 text-xs font-semibold">
-                    {member.role}
-                  </Badge>
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="px-2.5 py-1 text-xs font-semibold">
+                      {member.role}
+                    </Badge>
+                    {existingValidTo && (
+                      <Badge variant="secondary" className="px-2 py-0.5 text-[10px]">
+                        Expires {formatDate(existingValidTo)}
+                      </Badge>
+                    )}
+                  </div>
                   {member.role === "OWNER" && (
                     <p className="text-muted-foreground mt-1 text-[11px]">
                       Primary owner of this organization. Ownership must be transferred before role

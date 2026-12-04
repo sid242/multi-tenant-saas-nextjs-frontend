@@ -22,6 +22,7 @@ export interface Lead {
   company: string | null;
   status: LeadStatus;
   value: number; // in cents / minor currency units
+  valueMinor?: number;
   departmentId: string | null;
   regionId: string | null;
   assignedMemberId: string | null;
@@ -46,6 +47,7 @@ export interface CreateLeadInput {
   company?: string;
   status?: LeadStatus;
   value?: number;
+  valueMinor?: number;
   departmentId?: string;
   regionId?: string;
   assignedMemberId?: string;
@@ -67,6 +69,7 @@ export interface UpdateLeadInput {
   company?: string;
   status?: LeadStatus;
   value?: number;
+  valueMinor?: number;
   departmentId?: string;
   regionId?: string;
   assignedMemberId?: string | null;

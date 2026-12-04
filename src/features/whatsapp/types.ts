@@ -17,6 +17,8 @@ export interface WhatsAppAccount {
     | "RESTRICTED"
     | "DISCONNECTED"
     | "ERROR";
+  tokenExpiresAt?: string | null;
+  tokenExpiringSoon?: boolean;
   connectedAt?: string | null;
   disconnectedAt?: string | null;
   createdAt: string;

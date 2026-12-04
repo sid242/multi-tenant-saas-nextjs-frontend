@@ -35,6 +35,7 @@ export interface TenantAuditPolicy {
   exportAllowed: boolean;
   complianceFramework: string;
   lastArchivedAt: string | null;
+  updatedByMemberId?: string | null;
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;

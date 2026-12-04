@@ -10,6 +10,12 @@ export const tenantSchema = z.object({
   canonicalBase: z.string().url().optional(),
   plan: tenantPlanSchema.default("PRO"),
   logoUrl: z.string().nullable().optional(),
+  legalName: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  timezone: z.string().optional(),
+  locale: z.string().optional(),
+  currency: z.string().optional(),
+  supportEmail: z.string().nullable().optional(),
   createdAt: z.string(),
 });
 export type Tenant = z.infer<typeof tenantSchema>;
@@ -156,6 +162,19 @@ export const tenantMemberSchema = z.object({
   email: z.string(),
   status: z.enum(["ACTIVE", "INVITED", "SUSPENDED", "REMOVED"]).default("ACTIVE"),
   role: z.string().default("MEMBER"),
+  roles: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        description: z.string().nullable().optional(),
+        validFrom: z.string().nullable().optional(),
+        validTo: z.string().nullable().optional(),
+        grantedByMemberId: z.string().nullable().optional(),
+        createdAt: z.string().optional(),
+      }),
+    )
+    .optional(),
   memberCode: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   jobTitle: z.string().nullable().optional(),
@@ -200,6 +219,8 @@ export type AddMemberInput = z.infer<typeof addMemberSchema>;
 
 export const updateMemberRoleSchema = z.object({
   role: z.string().min(1, "Role is required"),
+  validFrom: z.string().datetime().nullable().optional(),
+  validTo: z.string().datetime().nullable().optional(),
 });
 export type UpdateMemberRoleInput = z.infer<typeof updateMemberRoleSchema>;
 
