@@ -53,6 +53,13 @@ export function MemberScopesPanel() {
   });
   const { data: departments = [] } = useDepartments();
   const { data: shifts = [] } = useShifts();
+  const { data: countries = [] } = useQuery({
+    queryKey: ["geo", "countries"],
+    queryFn: async ({ signal }) => {
+      const data = await api.get<GeoItem[]>("/geo/countries", { signal });
+      return Array.isArray(data) ? data : [];
+    },
+  });
   const { data: states = [] } = useQuery({
     queryKey: ["geo", "states"],
     queryFn: async ({ signal }) => {
@@ -69,7 +76,21 @@ export function MemberScopesPanel() {
   const [draftDeptIds, setDraftDeptIds] = React.useState<string[] | null>(null);
   const [draftShiftIds, setDraftShiftIds] = React.useState<string[] | null>(null);
   const [draftGeoScopes, setDraftGeoScopes] = React.useState<GeoScopeItem[] | null>(null);
+  const [selectedCountryId, setSelectedCountryId] = React.useState<string>("");
   const [selectedStateId, setSelectedStateId] = React.useState<string>("");
+  const [selectedDistrictId, setSelectedDistrictId] = React.useState<string>("");
+
+  const { data: districts = [] } = useQuery({
+    queryKey: ["geo", "districts", selectedStateId],
+    queryFn: async ({ signal }) => {
+      const data = await api.get<GeoItem[]>(
+        `/geo/children?parentId=${encodeURIComponent(selectedStateId)}&level=3`,
+        { signal },
+      );
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: Boolean(selectedStateId),
+  });
 
   const deptIds = draftDeptIds ?? scopes?.departmentIds ?? [];
   const shiftIds = draftShiftIds ?? scopes?.shiftIds ?? [];
@@ -83,7 +104,13 @@ export function MemberScopesPanel() {
     setSelectedStateId("");
   };
 
-  const stateNameById = React.useMemo(() => new Map(states.map((s) => [s.id, s.name])), [states]);
+  const geoNameById = React.useMemo(() => {
+    const map = new Map<number, string>();
+    for (const c of countries) map.set(c.id, `Country: ${c.name}`);
+    for (const s of states) map.set(s.id, `State: ${s.name}`);
+    for (const d of districts) map.set(d.id, `District: ${d.name}`);
+    return map;
+  }, [countries, states, districts]);
 
   const toggleItem = (
     list: string[],
@@ -93,12 +120,12 @@ export function MemberScopesPanel() {
     setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   };
 
-  const handleAddGeoScope = () => {
-    const geoEntityId = Number(selectedStateId);
+  const handleAddGeoScope = (geoLevel: number, rawId: string, reset: () => void) => {
+    const geoEntityId = Number(rawId);
     if (!geoEntityId) return;
-    if (geoScopes.some((g) => g.geoLevel === 2 && g.geoEntityId === geoEntityId)) return;
-    setDraftGeoScopes([...geoScopes, { geoLevel: 2, geoEntityId, includeChildren: true }]);
-    setSelectedStateId("");
+    if (geoScopes.some((g) => g.geoLevel === geoLevel && g.geoEntityId === geoEntityId)) return;
+    setDraftGeoScopes([...geoScopes, { geoLevel, geoEntityId, includeChildren: true }]);
+    reset();
   };
 
   const handleSave = async () => {
@@ -193,10 +220,44 @@ export function MemberScopesPanel() {
             <div className="space-y-2">
               <Label className="text-sm font-medium">Geographic Regions</Label>
               <div className="space-y-3 rounded-md border p-3">
+                {countries.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="Country (e.g. All India)..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {countries.map((c) => (
+                          <SelectItem key={c.id} value={String(c.id)}>
+                            {c.name} (All)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        handleAddGeoScope(1, selectedCountryId, () => setSelectedCountryId(""))
+                      }
+                      disabled={!selectedCountryId}
+                    >
+                      <PlusIcon className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-2">
-                  <Select value={selectedStateId} onValueChange={setSelectedStateId}>
+                  <Select
+                    value={selectedStateId}
+                    onValueChange={(val) => {
+                      setSelectedStateId(val);
+                      setSelectedDistrictId("");
+                    }}
+                  >
                     <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="Add state / region..." />
+                      <SelectValue placeholder="State (e.g. Gujarat)..." />
                     </SelectTrigger>
                     <SelectContent>
                       {states.map((s) => (
@@ -210,12 +271,42 @@ export function MemberScopesPanel() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={handleAddGeoScope}
+                    onClick={() =>
+                      handleAddGeoScope(2, selectedStateId, () => setSelectedStateId(""))
+                    }
                     disabled={!selectedStateId}
                   >
                     <PlusIcon className="h-3.5 w-3.5" />
                   </Button>
                 </div>
+
+                {selectedStateId && (
+                  <div className="flex items-center gap-2">
+                    <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="District / City (e.g. Ahmedabad)..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {districts.map((d) => (
+                          <SelectItem key={d.id} value={String(d.id)}>
+                            {d.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        handleAddGeoScope(3, selectedDistrictId, () => setSelectedDistrictId(""))
+                      }
+                      disabled={!selectedDistrictId}
+                    >
+                      <PlusIcon className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-1.5">
                   {geoScopes.length === 0 ? (
@@ -228,7 +319,9 @@ export function MemberScopesPanel() {
                         className="gap-1"
                       >
                         <GlobeIcon className="h-3 w-3" />
-                        <span>{stateNameById.get(g.geoEntityId) ?? `Geo #${g.geoEntityId}`}</span>
+                        <span>
+                          {geoNameById.get(g.geoEntityId) ?? `L${g.geoLevel} #${g.geoEntityId}`}
+                        </span>
                         <button
                           type="button"
                           onClick={() =>
