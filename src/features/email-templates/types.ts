@@ -95,6 +95,9 @@ export interface EmailMessageRecord {
   tenantId: string;
   templateId?: string | null;
   templateSlug?: string | null;
+  createdByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
   to: string;
   subject: string;
   status: EmailDeliveryStatus;
@@ -128,6 +131,10 @@ export interface DeliveryLogsResponse {
 export interface EmailSuppressionRecord {
   id: string;
   tenantId: string;
+  createdByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canDelete?: boolean;
   email: string;
   reason: EmailSuppressionReason;
   details?: string | null;

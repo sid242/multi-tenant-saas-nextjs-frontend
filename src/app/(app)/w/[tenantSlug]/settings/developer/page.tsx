@@ -10,11 +10,7 @@ export const metadata: Metadata = {
 export default function TenantDeveloperSettingsPage() {
   return (
     <TenantPermissionGate
-      permission={[
-        TENANT_PERMISSIONS.TENANTS_UPDATE,
-        TENANT_PERMISSIONS.API_KEYS_READ,
-        TENANT_PERMISSIONS.WEBHOOKS_READ,
-      ]}
+      permission={[TENANT_PERMISSIONS.API_KEYS_READ, TENANT_PERMISSIONS.WEBHOOKS_READ]}
     >
       <div className="space-y-6">
         <ApiKeysCard />

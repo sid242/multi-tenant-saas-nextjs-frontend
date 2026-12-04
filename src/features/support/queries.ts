@@ -22,12 +22,16 @@ export const supportKeys = {
   platformFeedback: () => [...supportKeys.all, "platform", "feedback"] as const,
 };
 
-export function useTenantTickets(tenantId?: string | null, status?: string) {
+export function useTenantTickets(
+  tenantId?: string | null,
+  status?: string,
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: supportKeys.tickets(tenantId ?? "", status),
     queryFn: () =>
       tenantId ? api.listTenantTickets(tenantId, status) : Promise.reject(new Error("No tenantId")),
-    enabled: Boolean(tenantId),
+    enabled: Boolean(tenantId) && (options?.enabled ?? true),
     staleTime: 30 * 1000,
   });
 }

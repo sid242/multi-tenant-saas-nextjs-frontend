@@ -31,6 +31,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import { useDebouncedCallback } from "@/lib/hooks";
 
@@ -38,6 +41,15 @@ import { useCreateSuppression, useDeleteSuppression, useEmailSuppressions } from
 import type { EmailSuppressionReason } from "../types";
 
 export function SuppressionsTable() {
+  const { activeTenantId } = useActiveTenant();
+  const canReadRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_READ, activeTenantId);
+  const canReadPolicy = useCan("email-suppressions", "read", activeTenantId);
+  const canRead = canReadRbac && canReadPolicy;
+  const canCreateRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE, activeTenantId);
+  const canCreatePolicy = useCan("email-suppressions", "create", activeTenantId);
+  const canCreate = canCreateRbac && canCreatePolicy;
+  const canDeleteRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_DELETE, activeTenantId);
+  const canDeletePolicy = useCan("email-suppressions", "delete", activeTenantId);
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [search, setSearch] = useState("");
@@ -54,11 +66,14 @@ export function SuppressionsTable() {
     setPage(1);
   }, 250);
 
-  const { data, isLoading, refetch, isRefetching } = useEmailSuppressions({
-    page,
-    limit,
-    search: debouncedSearch || undefined,
-  });
+  const { data, isLoading, refetch, isRefetching } = useEmailSuppressions(
+    {
+      page,
+      limit,
+      search: debouncedSearch || undefined,
+    },
+    { enabled: canRead },
+  );
 
   const createMutation = useCreateSuppression({
     onSuccess: () => {
@@ -94,6 +109,14 @@ export function SuppressionsTable() {
     }
   };
 
+  if (!canRead) {
+    return (
+      <div className="text-muted-foreground bg-card rounded-xl border p-8 text-center text-sm">
+        Your workspace role or policy does not grant access to email suppressions.
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {/* Header / Actions Bar */}
@@ -123,10 +146,12 @@ export function SuppressionsTable() {
             <span>Refresh</span>
           </Button>
 
-          <Button size="sm" className="h-9 gap-1.5 px-3" onClick={() => setIsAddModalOpen(true)}>
-            <PlusIcon className="size-4" />
-            <span>Add Suppression</span>
-          </Button>
+          {canCreate && (
+            <Button size="sm" className="h-9 gap-1.5 px-3" onClick={() => setIsAddModalOpen(true)}>
+              <PlusIcon className="size-4" />
+              <span>Add Suppression</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -178,14 +203,16 @@ export function SuppressionsTable() {
                     {formatDate(sup.createdAt)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-destructive hover:text-destructive size-7"
-                      onClick={() => handleDelete(sup.id, sup.email)}
-                    >
-                      <Trash2Icon className="size-4" />
-                    </Button>
+                    {canDeleteRbac && (sup?.canDelete ?? canDeletePolicy) ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-destructive hover:text-destructive size-7"
+                        onClick={() => handleDelete(sup.id, sup.email)}
+                      >
+                        <Trash2Icon className="size-4" />
+                      </Button>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               ))

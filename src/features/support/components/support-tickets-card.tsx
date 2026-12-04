@@ -41,7 +41,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDateTime } from "@/lib/format";
 
 import {
@@ -54,6 +56,14 @@ import type { TicketCategory, TicketPriority } from "../types";
 
 export function SupportTicketsCard() {
   const { activeTenantId } = useActiveTenant();
+  const canReadRbac = usePermission(TENANT_PERMISSIONS.SUPPORT_READ, activeTenantId);
+  const canReadPolicy = useCan("support-tickets", "read", activeTenantId);
+  const canRead = canReadRbac && canReadPolicy;
+  const canCreateRbac = usePermission(TENANT_PERMISSIONS.SUPPORT_CREATE, activeTenantId);
+  const canCreatePolicy = useCan("support-tickets", "create", activeTenantId);
+  const canCreate = canCreateRbac && canCreatePolicy;
+  const canReplyRbac = usePermission(TENANT_PERMISSIONS.SUPPORT_REPLY, activeTenantId);
+  const canReplyPolicy = useCan("support-tickets", "reply", activeTenantId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
 
@@ -66,7 +76,13 @@ export function SupportTicketsCard() {
   // Reply message state
   const [replyText, setReplyText] = useState("");
 
-  const { data: tickets = [], isLoading, refetch } = useTenantTickets(activeTenantId);
+  const {
+    data: tickets = [],
+    isLoading,
+    refetch,
+  } = useTenantTickets(activeTenantId, undefined, {
+    enabled: canRead,
+  });
 
   const { data: ticketDetails, isLoading: isDetailsLoading } = useTicketDetails(
     activeTenantId,
@@ -129,134 +145,138 @@ export function SupportTicketsCard() {
             <Button variant="outline" size="sm" onClick={() => refetch()} className="h-8 text-xs">
               <RefreshCw className="mr-1 size-3.5" /> Refresh
             </Button>
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="h-8 text-xs">
-                  <Plus className="mr-1 size-3.5" /> New Ticket
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[480px]">
-                <form onSubmit={handleCreate}>
-                  <DialogHeader>
-                    <DialogTitle className="text-base">Submit Support Ticket</DialogTitle>
-                    <DialogDescription className="text-xs">
-                      Describe the issue you are experiencing. Diagnostics will be automatically
-                      attached.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-3.5 py-4">
-                    <div className="space-y-1">
-                      <Label htmlFor="subject" className="text-xs">
-                        Subject
-                      </Label>
-                      <Input
-                        id="subject"
-                        placeholder="Brief summary of the issue"
-                        value={subject}
-                        onChange={(e) => setSubject(e.target.value)}
-                        required
-                        className="h-8 text-xs"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5">
+            {canCreate && (
+              <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-8 text-xs">
+                    <Plus className="mr-1 size-3.5" /> New Ticket
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[480px]">
+                  <form onSubmit={handleCreate}>
+                    <DialogHeader>
+                      <DialogTitle className="text-base">Submit Support Ticket</DialogTitle>
+                      <DialogDescription className="text-xs">
+                        Describe the issue you are experiencing. Diagnostics will be automatically
+                        attached.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-3.5 py-4">
                       <div className="space-y-1">
-                        <Label htmlFor="category" className="text-xs">
-                          Category
+                        <Label htmlFor="subject" className="text-xs">
+                          Subject
                         </Label>
-                        <Select
-                          value={category}
-                          onValueChange={(val) => setCategory(val as TicketCategory)}
-                        >
-                          <SelectTrigger id="category" className="h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="GENERAL" className="text-xs">
-                              General Inquiry
-                            </SelectItem>
-                            <SelectItem value="TECHNICAL" className="text-xs">
-                              Technical / API
-                            </SelectItem>
-                            <SelectItem value="BILLING" className="text-xs">
-                              Plans & Billing
-                            </SelectItem>
-                            <SelectItem value="SECURITY" className="text-xs">
-                              Security & Access
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Input
+                          id="subject"
+                          placeholder="Brief summary of the issue"
+                          value={subject}
+                          onChange={(e) => setSubject(e.target.value)}
+                          required
+                          className="h-8 text-xs"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <Label htmlFor="category" className="text-xs">
+                            Category
+                          </Label>
+                          <Select
+                            value={category}
+                            onValueChange={(val) => setCategory(val as TicketCategory)}
+                          >
+                            <SelectTrigger id="category" className="h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="GENERAL" className="text-xs">
+                                General Inquiry
+                              </SelectItem>
+                              <SelectItem value="TECHNICAL" className="text-xs">
+                                Technical / API
+                              </SelectItem>
+                              <SelectItem value="BILLING" className="text-xs">
+                                Plans & Billing
+                              </SelectItem>
+                              <SelectItem value="SECURITY" className="text-xs">
+                                Security & Access
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label htmlFor="priority" className="text-xs">
+                            Priority
+                          </Label>
+                          <Select
+                            value={priority}
+                            onValueChange={(val) => setPriority(val as TicketPriority)}
+                          >
+                            <SelectTrigger id="priority" className="h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="LOW" className="text-xs">
+                                Low (Minor)
+                              </SelectItem>
+                              <SelectItem value="MEDIUM" className="text-xs">
+                                Medium (Standard)
+                              </SelectItem>
+                              <SelectItem value="HIGH" className="text-xs">
+                                High (Degraded)
+                              </SelectItem>
+                              <SelectItem value="URGENT" className="text-xs">
+                                Urgent (Outage)
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
 
                       <div className="space-y-1">
-                        <Label htmlFor="priority" className="text-xs">
-                          Priority
+                        <Label htmlFor="description" className="text-xs">
+                          Details
                         </Label>
-                        <Select
-                          value={priority}
-                          onValueChange={(val) => setPriority(val as TicketPriority)}
-                        >
-                          <SelectTrigger id="priority" className="h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="LOW" className="text-xs">
-                              Low (Minor)
-                            </SelectItem>
-                            <SelectItem value="MEDIUM" className="text-xs">
-                              Medium (Standard)
-                            </SelectItem>
-                            <SelectItem value="HIGH" className="text-xs">
-                              High (Degraded)
-                            </SelectItem>
-                            <SelectItem value="URGENT" className="text-xs">
-                              Urgent (Outage)
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Textarea
+                          id="description"
+                          placeholder="Please include error messages, steps to reproduce, or affected resources."
+                          rows={4}
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          required
+                          className="text-xs"
+                        />
                       </div>
                     </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor="description" className="text-xs">
-                        Details
-                      </Label>
-                      <Textarea
-                        id="description"
-                        placeholder="Please include error messages, steps to reproduce, or affected resources."
-                        rows={4}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        required
+                    <DialogFooter>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsCreateOpen(false)}
                         className="text-xs"
-                      />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsCreateOpen(false)}
-                      className="text-xs"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={createMutation.isPending || !subject.trim() || !description.trim()}
-                      className="text-xs"
-                    >
-                      {createMutation.isPending && (
-                        <Loader2 className="mr-1.5 size-3 animate-spin" />
-                      )}
-                      Submit Ticket
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={
+                          createMutation.isPending || !subject.trim() || !description.trim()
+                        }
+                        className="text-xs"
+                      >
+                        {createMutation.isPending && (
+                          <Loader2 className="mr-1.5 size-3 animate-spin" />
+                        )}
+                        Submit Ticket
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </CardHeader>
         <CardContent>
@@ -399,29 +419,31 @@ export function SupportTicketsCard() {
             </div>
           )}
 
-          {ticketDetails?.ticket?.status !== "CLOSED" && (
-            <form onSubmit={handleSendReply} className="flex gap-2 border-t pt-3">
-              <Textarea
-                placeholder="Type a message or response..."
-                rows={2}
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                className="resize-none text-xs"
-              />
-              <Button
-                type="submit"
-                size="sm"
-                disabled={addMessageMutation.isPending || !replyText.trim()}
-                className="h-8 self-end text-xs"
-              >
-                {addMessageMutation.isPending ? (
-                  <Loader2 className="size-3 animate-spin" />
-                ) : (
-                  <Send className="size-3.5" />
-                )}
-              </Button>
-            </form>
-          )}
+          {ticketDetails?.ticket?.status !== "CLOSED" &&
+            canReplyRbac &&
+            (ticketDetails?.ticket?.canReply ?? canReplyPolicy) && (
+              <form onSubmit={handleSendReply} className="flex gap-2 border-t pt-3">
+                <Textarea
+                  placeholder="Type a message or response..."
+                  rows={2}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  className="resize-none text-xs"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={addMessageMutation.isPending || !replyText.trim()}
+                  className="h-8 self-end text-xs"
+                >
+                  {addMessageMutation.isPending ? (
+                    <Loader2 className="size-3 animate-spin" />
+                  ) : (
+                    <Send className="size-3.5" />
+                  )}
+                </Button>
+              </form>
+            )}
         </SheetContent>
       </Sheet>
     </div>

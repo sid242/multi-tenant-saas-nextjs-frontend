@@ -343,7 +343,8 @@ export function TeamMembersList({
                         value={currentRole}
                         onValueChange={(val) => onRoleChange(member.id, val)}
                         disabled={
-                          !canManageRoles || (member?.role === "OWNER" && !isCurrentUserOwner)
+                          !(canManageRoles && (member?.canAssignRole ?? true)) ||
+                          (member?.role === "OWNER" && !isCurrentUserOwner)
                         }
                       >
                         <SelectTrigger
@@ -363,83 +364,91 @@ export function TeamMembersList({
                     );
                   })()}
 
-                  {canRemoveMembers ||
-                  (isCurrentUserOwner && member?.role !== "OWNER") ||
-                  (member?.status === "INVITED" && onResendInvite) ? (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          aria-label={`Actions for ${member.name}`}
-                        >
-                          <MoreVerticalIcon className="size-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel className="text-xs">Member Actions</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {onSelectMember && (
-                          <DropdownMenuItem
-                            className="gap-2 text-xs"
-                            onClick={() => onSelectMember(member)}
+                  {(() => {
+                    const canDeleteRow = canRemoveMembers && (member?.canDelete ?? true);
+                    const hasDropdownAction =
+                      Boolean(onSelectMember) ||
+                      Boolean(onManageAddresses) ||
+                      canDeleteRow ||
+                      (isCurrentUserOwner && member?.role !== "OWNER") ||
+                      (member?.status === "INVITED" && Boolean(onResendInvite));
+                    if (!hasDropdownAction) return null;
+                    return (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-8"
+                            aria-label={`Actions for ${member.name}`}
                           >
-                            <Eye className="size-3.5" /> View Profile & Details
-                          </DropdownMenuItem>
-                        )}
-                        {onManageAddresses ? (
-                          <DropdownMenuItem
-                            className="gap-2 text-xs"
-                            onClick={() => onManageAddresses(member.id, member.name)}
-                          >
-                            <MapPin className="size-3.5" /> Addresses
-                          </DropdownMenuItem>
-                        ) : null}
-                        {member?.status === "INVITED" && onResendInvite ? (
-                          <DropdownMenuItem
-                            className="gap-2 text-xs"
-                            onClick={() => onResendInvite(member.email, member.role)}
-                          >
-                            <RefreshCw className="size-3.5" /> Resend Invite
-                          </DropdownMenuItem>
-                        ) : null}
-                        {isCurrentUserOwner &&
-                          member?.role !== "OWNER" &&
-                          member?.status === "ACTIVE" &&
-                          onTransferOwnership && (
+                            <MoreVerticalIcon className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel className="text-xs">Member Actions</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          {onSelectMember && (
                             <DropdownMenuItem
-                              className="gap-2 text-xs text-amber-600 focus:text-amber-600 dark:text-amber-400"
-                              onClick={() => onTransferOwnership(member.id, member.name)}
+                              className="gap-2 text-xs"
+                              onClick={() => onSelectMember(member)}
                             >
-                              <ShieldAlert className="size-3.5" /> Transfer Ownership
+                              <Eye className="size-3.5" /> View Profile & Details
                             </DropdownMenuItem>
                           )}
-                        {canRemoveMembers &&
-                          member?.status === "ACTIVE" &&
-                          member?.role !== "OWNER" &&
-                          onOffboardMember && (
+                          {onManageAddresses ? (
                             <DropdownMenuItem
-                              className="gap-2 text-xs text-amber-600 focus:text-amber-600 dark:text-amber-400"
-                              onClick={() => onOffboardMember(member)}
+                              className="gap-2 text-xs"
+                              onClick={() => onManageAddresses(member.id, member.name)}
                             >
-                              <UserMinus className="size-3.5" /> Offboard Member
+                              <MapPin className="size-3.5" /> Addresses
+                            </DropdownMenuItem>
+                          ) : null}
+                          {member?.status === "INVITED" && onResendInvite ? (
+                            <DropdownMenuItem
+                              className="gap-2 text-xs"
+                              onClick={() => onResendInvite(member.email, member.role)}
+                            >
+                              <RefreshCw className="size-3.5" /> Resend Invite
+                            </DropdownMenuItem>
+                          ) : null}
+                          {isCurrentUserOwner &&
+                            member?.role !== "OWNER" &&
+                            member?.status === "ACTIVE" &&
+                            onTransferOwnership && (
+                              <DropdownMenuItem
+                                className="gap-2 text-xs text-amber-600 focus:text-amber-600 dark:text-amber-400"
+                                onClick={() => onTransferOwnership(member.id, member.name)}
+                              >
+                                <ShieldAlert className="size-3.5" /> Transfer Ownership
+                              </DropdownMenuItem>
+                            )}
+                          {canDeleteRow &&
+                            member?.status === "ACTIVE" &&
+                            member?.role !== "OWNER" &&
+                            onOffboardMember && (
+                              <DropdownMenuItem
+                                className="gap-2 text-xs text-amber-600 focus:text-amber-600 dark:text-amber-400"
+                                onClick={() => onOffboardMember(member)}
+                              >
+                                <UserMinus className="size-3.5" /> Offboard Member
+                              </DropdownMenuItem>
+                            )}
+                          {canDeleteRow && (
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive gap-2 text-xs"
+                              onClick={() => onRemoveMember(member.id, member.name)}
+                            >
+                              <Trash2Icon className="size-3.5" />{" "}
+                              {member?.status === "INVITED"
+                                ? "Revoke Invitation"
+                                : "Remove from Organization"}
                             </DropdownMenuItem>
                           )}
-                        {canRemoveMembers && (
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive gap-2 text-xs"
-                            onClick={() => onRemoveMember(member.id, member.name)}
-                          >
-                            <Trash2Icon className="size-3.5" />{" "}
-                            {member?.status === "INVITED"
-                              ? "Revoke Invitation"
-                              : "Remove from Organization"}
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ) : null}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    );
+                  })()}
                 </div>
               </div>
             ))}

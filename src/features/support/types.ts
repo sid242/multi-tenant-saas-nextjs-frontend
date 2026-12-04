@@ -13,6 +13,11 @@ export interface SupportTicket {
   status: TicketStatus;
   category: TicketCategory;
   assigneeStaffId?: string | null;
+  createdByMemberId?: string | null;
+  departmentId?: string | null;
+  shiftId?: string | null;
+  canReply?: boolean;
+  canUpdate?: boolean;
   metadata?: Record<string, unknown>;
   resolvedAt?: string | null;
   createdAt: string;

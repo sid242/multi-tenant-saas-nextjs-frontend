@@ -15,12 +15,12 @@ import type {
 
 // ─── API Keys Queries & Mutations ────────────────────────────────────────────
 
-export function useApiKeys(tenantId?: string) {
+export function useApiKeys(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: developerKeys.apiKeys(tenantId),
     queryFn: () =>
       tenantId ? api.listApiKeys(tenantId) : Promise.resolve({ items: [], total: 0 }),
-    enabled: Boolean(tenantId),
+    enabled: Boolean(tenantId) && (options?.enabled ?? true),
   });
 }
 
@@ -80,12 +80,12 @@ export function useRevokeApiKey(tenantId?: string) {
 
 // ─── Webhooks Queries & Mutations ────────────────────────────────────────────
 
-export function useWebhookEndpoints(tenantId?: string) {
+export function useWebhookEndpoints(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: developerKeys.webhooks(tenantId),
     queryFn: () =>
       tenantId ? api.listWebhookEndpoints(tenantId) : Promise.resolve({ items: [], total: 0 }),
-    enabled: Boolean(tenantId),
+    enabled: Boolean(tenantId) && (options?.enabled ?? true),
   });
 }
 

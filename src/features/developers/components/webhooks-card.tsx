@@ -54,7 +54,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 
 import {
@@ -76,8 +78,17 @@ import type { WebhookEndpointItem } from "../types";
 export function WebhooksCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;
+  const canReadRbac = usePermission(TENANT_PERMISSIONS.WEBHOOKS_READ, tenantId);
+  const canReadPolicy = useCan("webhooks", "read", tenantId);
+  const canRead = canReadRbac && canReadPolicy;
+  const canManageRbac = usePermission(TENANT_PERMISSIONS.WEBHOOKS_MANAGE, tenantId);
+  const canCreatePolicy = useCan("webhooks", "create", tenantId);
+  const canCreate = canManageRbac && canCreatePolicy;
+  const canManagePolicy = useCan("webhooks", "manage", tenantId);
+  const canUpdatePolicy = useCan("webhooks", "update", tenantId);
+  const canDeletePolicy = useCan("webhooks", "delete", tenantId);
 
-  const { data, isLoading } = useWebhookEndpoints(tenantId);
+  const { data, isLoading } = useWebhookEndpoints(tenantId, { enabled: canRead });
   const createMutation = useCreateWebhookEndpoint(tenantId);
   const deleteMutation = useDeleteWebhookEndpoint(tenantId);
   const rotateSecretMutation = useRotateWebhookSecret(tenantId);
@@ -181,17 +192,23 @@ export function WebhooksCard() {
               workspace.
             </CardDescription>
           </div>
-          <Button
-            size="sm"
-            onClick={() => setCreateDialogOpen(true)}
-            className="gap-1.5 self-start sm:self-auto"
-          >
-            <PlusIcon className="size-3.5" />
-            Add Endpoint
-          </Button>
+          {canCreate && (
+            <Button
+              size="sm"
+              onClick={() => setCreateDialogOpen(true)}
+              className="gap-1.5 self-start sm:self-auto"
+            >
+              <PlusIcon className="size-3.5" />
+              Add Endpoint
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {!canRead ? (
+            <div className="text-muted-foreground py-8 text-center text-xs">
+              Your workspace role or policy does not grant access to webhook endpoints.
+            </div>
+          ) : isLoading ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
               Loading webhook endpoints...
             </div>
@@ -205,15 +222,17 @@ export function WebhooksCard() {
                 Set up an HTTPS endpoint to receive HMAC-signed event notifications when members,
                 files, or billing change.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCreateDialogOpen(true)}
-                className="mt-4 gap-1.5"
-              >
-                <PlusIcon className="size-3.5" />
-                Add your first endpoint
-              </Button>
+              {canCreate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCreateDialogOpen(true)}
+                  className="mt-4 gap-1.5"
+                >
+                  <PlusIcon className="size-3.5" />
+                  Add your first endpoint
+                </Button>
+              )}
             </div>
           ) : (
             <div className="border-border/50 overflow-x-auto rounded-md border">
@@ -284,45 +303,61 @@ export function WebhooksCard() {
                         {formatDate(endpoint.createdAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="size-7">
-                              <MoreVerticalIcon className="size-3.5" />
-                              <span className="sr-only">Actions</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuItem
-                              onClick={() => setSelectedEndpointForDeliveries(endpoint)}
-                              className="gap-2 text-xs"
-                            >
-                              <WebhookIcon className="size-3.5" />
-                              View Deliveries
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => handleSendTest(endpoint)}
-                              disabled={sendTestMutation.isPending}
-                              className="gap-2 text-xs"
-                            >
-                              <SendIcon className="size-3.5" />
-                              Send Test Ping
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => handleRotateSecret(endpoint)}
-                              className="gap-2 text-xs"
-                            >
-                              <KeyRoundIcon className="size-3.5" />
-                              Rotate Secret
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setConfirmDeleteEndpoint(endpoint)}
-                              className="text-destructive focus:text-destructive gap-2 text-xs"
-                            >
-                              <Trash2Icon className="size-3.5" />
-                              Delete Endpoint
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        {(() => {
+                          const canSendTestRow =
+                            canManageRbac && (endpoint?.canManage ?? canManagePolicy);
+                          const canRotateRow =
+                            canManageRbac && (endpoint?.canUpdate ?? canUpdatePolicy);
+                          const canDeleteRow =
+                            canManageRbac && (endpoint?.canDelete ?? canDeletePolicy);
+                          return (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="size-7">
+                                  <MoreVerticalIcon className="size-3.5" />
+                                  <span className="sr-only">Actions</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-40">
+                                <DropdownMenuItem
+                                  onClick={() => setSelectedEndpointForDeliveries(endpoint)}
+                                  className="gap-2 text-xs"
+                                >
+                                  <WebhookIcon className="size-3.5" />
+                                  View Deliveries
+                                </DropdownMenuItem>
+                                {canSendTestRow && (
+                                  <DropdownMenuItem
+                                    onClick={() => handleSendTest(endpoint)}
+                                    disabled={sendTestMutation.isPending}
+                                    className="gap-2 text-xs"
+                                  >
+                                    <SendIcon className="size-3.5" />
+                                    Send Test Ping
+                                  </DropdownMenuItem>
+                                )}
+                                {canRotateRow && (
+                                  <DropdownMenuItem
+                                    onClick={() => handleRotateSecret(endpoint)}
+                                    className="gap-2 text-xs"
+                                  >
+                                    <KeyRoundIcon className="size-3.5" />
+                                    Rotate Secret
+                                  </DropdownMenuItem>
+                                )}
+                                {canDeleteRow && (
+                                  <DropdownMenuItem
+                                    onClick={() => setConfirmDeleteEndpoint(endpoint)}
+                                    className="text-destructive focus:text-destructive gap-2 text-xs"
+                                  >
+                                    <Trash2Icon className="size-3.5" />
+                                    Delete Endpoint
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          );
+                        })()}
                       </TableCell>
                     </TableRow>
                   ))}

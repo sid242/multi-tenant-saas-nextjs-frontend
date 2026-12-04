@@ -136,18 +136,26 @@ export function useRollbackTemplateVersion(options?: { onSuccess?: () => void })
 }
 
 // Delivery Logs
-export function useEmailDeliveryLogs(params?: ListDeliveryLogsParams) {
+export function useEmailDeliveryLogs(
+  params?: ListDeliveryLogsParams,
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: emailTemplatesKeys.deliveryLogs(params as Record<string, unknown>),
     queryFn: ({ signal }) => listDeliveryLogs(params, signal),
+    enabled: options?.enabled ?? true,
   });
 }
 
 // Suppressions
-export function useEmailSuppressions(params?: ListSuppressionsParams) {
+export function useEmailSuppressions(
+  params?: ListSuppressionsParams,
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: emailTemplatesKeys.suppressions(params as Record<string, unknown>),
     queryFn: ({ signal }) => listSuppressions(params, signal),
+    enabled: options?.enabled ?? true,
   });
 }
 

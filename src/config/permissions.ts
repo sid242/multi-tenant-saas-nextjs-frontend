@@ -88,10 +88,12 @@ export const TENANT_PERMISSIONS = {
   EMAIL_TEMPLATES_DELETE: "email-templates:delete",
 
   // Developers, API Keys & Webhooks
-  API_KEYS_READ: "api-keys:read",
-  API_KEYS_WRITE: "api-keys:write",
+  API_KEYS_READ: "api_keys:read",
+  API_KEYS_WRITE: "api_keys:manage",
+  API_KEYS_MANAGE: "api_keys:manage",
   WEBHOOKS_READ: "webhooks:read",
-  WEBHOOKS_WRITE: "webhooks:write",
+  WEBHOOKS_WRITE: "webhooks:manage",
+  WEBHOOKS_MANAGE: "webhooks:manage",
 
   // Analytics, Usage & Reports
   ANALYTICS_READ: "analytics:read",
