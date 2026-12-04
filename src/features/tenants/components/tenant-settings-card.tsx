@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2Icon, LayersIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react";
+import { Building2Icon, GlobeIcon, LayersIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,8 +20,10 @@ import { Switch } from "@/components/ui/switch";
 import {
   useActiveTenant,
   useTenantModules,
+  useTenantSettings,
   useToggleTenantModule,
   useUpdateTenant,
+  useUpdateTenantSettings,
   type TenantModule,
   type TenantPlan,
 } from "@/features/tenants";
@@ -34,6 +36,15 @@ interface TenantSettingsFormState {
   allowSupportAccess: boolean;
 }
 
+interface WorkspacePreferencesFormState {
+  legalName: string;
+  supportEmail: string;
+  country: string;
+  timezone: string;
+  locale: string;
+  currency: string;
+}
+
 const TENANT_PLAN_SELECT_OPTIONS: Array<{ value: TenantPlan; label: string }> = [
   { value: "FREE", label: "Free Tier (Community)" },
   { value: "PRO", label: "Pro Tier (Growth & Collaboration)" },
@@ -43,6 +54,10 @@ const TENANT_PLAN_SELECT_OPTIONS: Array<{ value: TenantPlan; label: string }> = 
 export function TenantSettingsCard() {
   const { activeTenant, activeTenantId } = useActiveTenant();
   const updateTenantMutation = useUpdateTenant(activeTenantId ?? "");
+  const { data: workspaceSettings, isLoading: settingsLoading } = useTenantSettings(
+    activeTenantId ?? "",
+  );
+  const updateSettingsMutation = useUpdateTenantSettings(activeTenantId ?? "");
   const { data: modules = [], isLoading: modulesLoading } = useTenantModules(activeTenantId);
   const toggleModuleMutation = useToggleTenantModule(activeTenantId ?? "");
 
@@ -53,6 +68,33 @@ export function TenantSettingsCard() {
     allowSupportAccess:
       (activeTenant as unknown as { allowSupportAccess?: boolean })?.allowSupportAccess ?? true,
   });
+  const [prefsDraft, setPrefsDraft] = useState<Partial<WorkspacePreferencesFormState>>({});
+  const prefsState: WorkspacePreferencesFormState = {
+    legalName: prefsDraft.legalName ?? workspaceSettings?.legalName ?? "",
+    supportEmail: prefsDraft.supportEmail ?? workspaceSettings?.supportEmail ?? "",
+    country: prefsDraft.country ?? workspaceSettings?.country ?? "US",
+    timezone: prefsDraft.timezone ?? workspaceSettings?.timezone ?? "UTC",
+    locale: prefsDraft.locale ?? workspaceSettings?.locale ?? "en-US",
+    currency: prefsDraft.currency ?? workspaceSettings?.currency ?? "USD",
+  };
+
+  const handleSavePreferences = async () => {
+    if (!activeTenantId) return;
+    try {
+      await updateSettingsMutation.mutateAsync({
+        legalName: prefsState.legalName.trim() || null,
+        supportEmail: prefsState.supportEmail.trim() || null,
+        country: prefsState.country.trim() || "US",
+        timezone: prefsState.timezone.trim() || "UTC",
+        locale: prefsState.locale.trim() || "en-US",
+        currency: (prefsState.currency.trim() || "USD").toUpperCase(),
+      });
+      setPrefsDraft({});
+      toast.success("Workspace regional and legal preferences updated!");
+    } catch {
+      toast.error("Failed to update workspace preferences.");
+    }
+  };
 
   const handleUpdate = async () => {
     if (!formState.orgName.trim() || !activeTenantId) return;
@@ -160,6 +202,133 @@ export function TenantSettingsCard() {
         tenantId={activeTenantId ?? ""}
         currentSlug={activeTenant?.slug ?? ""}
       />
+
+      <Card className="border-border/80 rounded-2xl shadow-xs">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <GlobeIcon className="text-primary size-4" /> Regional, Legal &amp; Contact Preferences
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Canonical workspace settings for legal entity identity, locale, timezone, and currency.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="legal-name-input" className="text-muted-foreground text-xs font-medium">
+              Legal Entity Name
+            </Label>
+            <Input
+              id="legal-name-input"
+              value={prefsState.legalName}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({ ...prev, legalName: e?.target?.value ?? "" }))
+              }
+              disabled={settingsLoading}
+              placeholder="e.g. Acme Corporation Pvt. Ltd."
+              className="border-border/80 h-10 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label
+              htmlFor="support-email-input"
+              className="text-muted-foreground text-xs font-medium"
+            >
+              Workspace Support Email
+            </Label>
+            <Input
+              id="support-email-input"
+              type="email"
+              value={prefsState.supportEmail}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({ ...prev, supportEmail: e?.target?.value ?? "" }))
+              }
+              disabled={settingsLoading}
+              placeholder="support@company.com"
+              className="border-border/80 h-10 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="country-input" className="text-muted-foreground text-xs font-medium">
+              Country
+            </Label>
+            <Input
+              id="country-input"
+              value={prefsState.country}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({ ...prev, country: e?.target?.value ?? "" }))
+              }
+              disabled={settingsLoading}
+              placeholder="US"
+              className="border-border/80 h-10 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="timezone-input" className="text-muted-foreground text-xs font-medium">
+              Timezone
+            </Label>
+            <Input
+              id="timezone-input"
+              value={prefsState.timezone}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({ ...prev, timezone: e?.target?.value ?? "" }))
+              }
+              disabled={settingsLoading}
+              placeholder="UTC"
+              className="border-border/80 h-10 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="locale-input" className="text-muted-foreground text-xs font-medium">
+              Locale
+            </Label>
+            <Input
+              id="locale-input"
+              value={prefsState.locale}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({ ...prev, locale: e?.target?.value ?? "" }))
+              }
+              disabled={settingsLoading}
+              placeholder="en-US"
+              className="border-border/80 h-10 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="currency-input" className="text-muted-foreground text-xs font-medium">
+              Currency (ISO-4217)
+            </Label>
+            <Input
+              id="currency-input"
+              maxLength={3}
+              value={prefsState.currency}
+              onChange={(e) =>
+                setPrefsDraft((prev) => ({
+                  ...prev,
+                  currency: (e?.target?.value ?? "").toUpperCase(),
+                }))
+              }
+              disabled={settingsLoading}
+              placeholder="USD"
+              className="border-border/80 h-10 rounded-xl font-mono text-xs uppercase"
+            />
+          </div>
+
+          <div className="flex justify-end pt-2 sm:col-span-2">
+            <Button
+              onClick={handleSavePreferences}
+              disabled={updateSettingsMutation.isPending || settingsLoading || !activeTenantId}
+              className="h-10 gap-2 rounded-xl text-xs shadow-xs"
+            >
+              <SparklesIcon className="size-3.5" />
+              {updateSettingsMutation.isPending ? "Saving…" : "Save Preferences"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card className="border-border/80 rounded-2xl shadow-xs">
         <CardHeader>

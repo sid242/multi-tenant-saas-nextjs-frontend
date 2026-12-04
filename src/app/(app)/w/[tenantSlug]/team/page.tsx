@@ -136,10 +136,19 @@ export default function TeamPage() {
     }
   };
 
-  const handleRoleChange = async (memberId: string, newRole: string) => {
+  const handleRoleChange = async (
+    memberId: string,
+    newRole: string,
+    options?: { validFrom?: string | null; validTo?: string | null },
+  ) => {
     if (!activeTenantId) return;
     try {
-      await updateRoleMutation.mutateAsync({ memberId, role: newRole });
+      await updateRoleMutation.mutateAsync({
+        memberId,
+        role: newRole,
+        ...(options?.validFrom !== undefined ? { validFrom: options.validFrom } : {}),
+        ...(options?.validTo !== undefined ? { validTo: options.validTo } : {}),
+      });
       toast.success("Member role updated successfully.");
     } catch {
       toast.error("Failed to update role.");

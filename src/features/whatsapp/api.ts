@@ -133,10 +133,15 @@ export const getWhatsAppConversationMessages = (conversationId: string, signal?:
 export const replyToWhatsAppConversation = (conversationId: string, text: string) =>
   api.post<WhatsAppMessage>(`/tenant/whatsapp/conversations/${conversationId}/reply`, { text });
 
-export const assignWhatsAppConversation = (conversationId: string, staffId: string | null) =>
-  api.patch<WhatsAppConversation>(`/tenant/whatsapp/conversations/${conversationId}/assignment`, {
-    staffId,
-  });
+export const assignWhatsAppConversation = (
+  conversationId: string,
+  assigneeId: string | null,
+  options?: { asMemberId?: boolean },
+) =>
+  api.patch<WhatsAppConversation>(
+    `/tenant/whatsapp/conversations/${conversationId}/assignment`,
+    options?.asMemberId ? { assignedMemberId: assigneeId } : { staffId: assigneeId },
+  );
 
 export const getWhatsAppCampaigns = (signal?: AbortSignal) =>
   api.get<WhatsAppCampaign[]>("/tenant/whatsapp/campaigns", { signal });

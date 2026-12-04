@@ -358,19 +358,38 @@ export function useOffboardTenantMember(
 
 export function useUpdateMemberRole(
   tenantId: string,
-  options?: MutationOverrides<void, { memberId: string; role: string }>,
+  options?: MutationOverrides<
+    void,
+    { memberId: string; role: string; validFrom?: string | null; validTo?: string | null }
+  >,
 ) {
   const queryClient = useQueryClient();
 
   return useAppMutation(
     {
-      mutationFn: ({ memberId, role }: { memberId: string; role: string }) =>
-        updateTenantMemberRole(tenantId, memberId, role),
-      onSuccess: (_: void, { memberId, role }: { memberId: string; role: string }) => {
+      mutationFn: ({
+        memberId,
+        role,
+        validFrom,
+        validTo,
+      }: {
+        memberId: string;
+        role: string;
+        validFrom?: string | null;
+        validTo?: string | null;
+      }) => updateTenantMemberRole(tenantId, memberId, role, { validFrom, validTo }),
+      onSuccess: (
+        _: void,
+        {
+          memberId,
+          role,
+        }: { memberId: string; role: string; validFrom?: string | null; validTo?: string | null },
+      ) => {
         queryClient.setQueryData<TenantMember[]>(
           tenantKeys.members(tenantId),
           (old = []) => old?.map((m) => (m?.id === memberId ? { ...m, role } : m)) ?? [],
         );
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.members(tenantId) });
       },
     },
     options,
@@ -633,11 +652,12 @@ export const tenantSettingsQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.settings(tenantId),
     queryFn: ({ signal }) => getTenantSettings(tenantId, signal),
+    enabled: Boolean(tenantId),
     staleTime: 60 * 1000,
   });
 
 export function useTenantSettings(tenantId: string) {
-  return useAppQuery(tenantSettingsQueryOptions(tenantId));
+  return useAppQuery<TenantSettings>(tenantSettingsQueryOptions(tenantId));
 }
 
 export function useUpdateTenantSettings(

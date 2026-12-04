@@ -82,3 +82,37 @@ it("does not expose phone mutations through RBAC or PBAC alone", () => {
   );
   expect(renderPhones(true)).not.toContain('role="switch"');
 });
+it("displays a token expiry warning banner when tokenExpiringSoon or RESTRICTED", () => {
+  const client = new QueryClient();
+  client.setQueryData(whatsappKeys.account(), {
+    id: "account-2",
+    displayName: "Expiring account",
+    wabaId: "waba-2",
+    connectionStatus: "CONNECTED",
+    tokenExpiresAt: "2026-12-10T00:00:00.000Z",
+    tokenExpiringSoon: true,
+    canManage: true,
+  });
+  const warningHtml = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <WhatsAppAccountTab />
+    </QueryClientProvider>,
+  );
+  expect(warningHtml).toContain("WhatsApp access token expiring soon");
+
+  client.setQueryData(whatsappKeys.account(), {
+    id: "account-3",
+    displayName: "Expired account",
+    wabaId: "waba-3",
+    connectionStatus: "RESTRICTED",
+    tokenExpiresAt: "2026-12-01T00:00:00.000Z",
+    tokenExpiringSoon: true,
+    canManage: true,
+  });
+  const expiredHtml = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <WhatsAppAccountTab />
+    </QueryClientProvider>,
+  );
+  expect(expiredHtml).toContain("WhatsApp access token expired");
+});

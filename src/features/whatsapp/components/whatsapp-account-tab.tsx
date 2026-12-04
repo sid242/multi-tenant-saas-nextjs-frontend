@@ -135,6 +135,34 @@ export function WhatsAppAccountTab() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
+          {account && (account.connectionStatus === "RESTRICTED" || account.tokenExpiringSoon) && (
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div>
+                    <p className="font-medium">
+                      {account.connectionStatus === "RESTRICTED"
+                        ? "WhatsApp access token expired"
+                        : "WhatsApp access token expiring soon"}
+                    </p>
+                    <p className="text-xs opacity-90">
+                      {account.tokenExpiresAt
+                        ? `Token expires on ${new Date(account.tokenExpiresAt).toLocaleString()}. Reconnect with a fresh Meta access token to avoid disruption.`
+                        : "Reconnect with a fresh Meta access token to restore full messaging access."}
+                    </p>
+                  </div>
+                </div>
+                {canConnect && (
+                  <Button size="sm" variant="outline" onClick={() => setDialog("connect")}>
+                    <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5" />
+                    Refresh Token
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           {isConnected && account ? (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1">
@@ -161,6 +189,16 @@ export function WhatsAppAccountTab() {
                 </Label>
                 <p className="text-muted-foreground text-sm">
                   {account.connectedAt ? new Date(account.connectedAt).toLocaleDateString() : "N/A"}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+                  Token Expiration
+                </Label>
+                <p className="text-muted-foreground text-sm">
+                  {account.tokenExpiresAt
+                    ? new Date(account.tokenExpiresAt).toLocaleDateString()
+                    : "Never / Non-expiring"}
                 </p>
               </div>
             </div>

@@ -141,8 +141,13 @@ export async function updateTenantMemberRole(
   tenantId: string,
   memberId: string,
   role: string,
+  options?: { validFrom?: string | null; validTo?: string | null },
 ): Promise<void> {
-  await api.patch(`/tenants/${tenantId}/members/${memberId}/role`, { role });
+  await api.patch(`/tenants/${tenantId}/members/${memberId}/role`, {
+    role,
+    ...(options?.validFrom !== undefined ? { validFrom: options.validFrom } : {}),
+    ...(options?.validTo !== undefined ? { validTo: options.validTo } : {}),
+  });
 }
 
 export async function getTenantBranding(

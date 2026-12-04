@@ -19,6 +19,7 @@ export type FileVisibility = "PRIVATE" | "TENANT" | "PUBLIC_LINK";
 export interface FileFolderRecord {
   canUpdate?: boolean;
   canDelete?: boolean;
+  createdByMemberId?: string | null;
   departmentId?: string | null;
   shiftId?: string | null;
   id: string;
@@ -30,6 +31,7 @@ export interface FileFolderRecord {
 }
 
 export interface FileShareRecord {
+  createdByMemberId?: string | null;
   id: string;
   fileId: string;
   tokenHash: string;
@@ -40,6 +42,7 @@ export interface FileShareRecord {
 }
 
 export interface FileVersionRecord {
+  createdByMemberId?: string | null;
   id: string;
   fileId: string;
   versionNumber: number;

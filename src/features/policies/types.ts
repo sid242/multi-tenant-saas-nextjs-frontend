@@ -39,6 +39,9 @@ export interface Policy {
   conditions: PolicyConditionTree;
   isActive: boolean;
   priority: number;
+  createdByMemberId?: string | null;
+  updatedByMemberId?: string | null;
+  createdByStaffId?: string | null;
   createdBy: string | null;
   updatedBy: string | null;
   createdAt: string;
