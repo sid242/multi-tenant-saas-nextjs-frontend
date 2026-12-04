@@ -516,3 +516,16 @@ member-label meaning. Wave 4 still needs WhatsApp attachment workflows, email
 delivery/suppression records, remaining tenant-record APIs and the complete
 shared/dedicated acceptance matrix. See the backend
 `docs/engineering/POLICY-ROLLOUT-COVERAGE.md` inventory.
+
+### 4 December PR publication and dependency audit
+
+- Opened frontend [PR #32](https://github.com/sid242/nextjs-frontend/pull/32)
+  and backend [PR #40](https://github.com/sid242/nodejs-backend/pull/40) from
+  `jigar_dev` against `main`.
+- The initial frontend CI production audit found the DOMPurify template-safety
+  bypass [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j).
+  Raised the transitive override minimum from `^3.4.17` to `^3.5.0`; the lockfile
+  resolves stable `3.5.1` for Monaco and isomorphic-dompurify. This stays within
+  major version 3 and adds no Node engine or peer requirement. Unrelated lockfile
+  metadata is preserved. The production audit now passes its high-severity gate;
+  five moderate transitive advisories remain separately tracked by npm audit.
