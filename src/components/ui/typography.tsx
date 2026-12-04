@@ -70,6 +70,7 @@ export interface TypographyProps
   ref?: Ref<HTMLElement>;
 }
 
+/** Renders the typography component. */
 export function Typography({
   className,
   variant = "p",

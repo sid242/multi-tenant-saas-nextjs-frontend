@@ -47,6 +47,7 @@ alex.chen@example.com,ADMIN,Alex,Chen,Engineering Manager,Engineering,+155512345
 sarah.miller@example.com,MEMBER,Sarah,Miller,Senior Designer,Product Design,+1555234567
 david.kumar@example.com,MEMBER,David,Kumar,Backend Engineer,Engineering,+1555345678`;
 
+/** Renders the bulk import members dialog component. */
 export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembersDialogProps) {
   const [open, setOpen] = useState(false);
   const [csvContent, setCsvContent] = useState("");
@@ -171,10 +172,10 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
   const downloadSampleCsv = () => {
     const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "workspace-members-sample.csv";
-    a.click();
+    const downloadLink = document.createElement("a");
+    downloadLink.href = url;
+    downloadLink.download = "workspace-members-sample.csv";
+    downloadLink.click();
     URL.revokeObjectURL(url);
   };
 

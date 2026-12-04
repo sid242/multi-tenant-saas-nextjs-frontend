@@ -12,9 +12,19 @@ import type {
 
 // ─── Tenant Analytics ────────────────────────────────────────────────────────
 
+/**
+ * Retrieves analytics overview.
+ * @param tenantId - Input parameter.
+ * @param range - Input parameter.
+ */
 export const getAnalyticsOverview = (tenantId: string, range: "7d" | "30d" | "90d" = "30d") =>
   api.get<AnalyticsOverview>(`/tenants/${tenantId}/analytics/overview?range=${range}`);
 
+/**
+ * Retrieves tenant usage.
+ * @param tenantId - Input parameter.
+ * @param params - Input parameter.
+ */
 export const getTenantUsage = (
   tenantId: string,
   params?: { from?: string; to?: string; meter?: string },
@@ -27,6 +37,11 @@ export const getTenantUsage = (
   return api.get<UsageDailyItem[]>(`/tenants/${tenantId}/usage${qs ? `?${qs}` : ""}`);
 };
 
+/**
+ * Retrieves activity feed.
+ * @param tenantId - Input parameter.
+ * @param params - Input parameter.
+ */
 export const getActivityFeed = (
   tenantId: string,
   params?: { limit?: number; cursor?: string; entityType?: string },
@@ -41,15 +56,34 @@ export const getActivityFeed = (
 
 // ─── Reports & Exports ───────────────────────────────────────────────────────
 
+/**
+ * Lists report definitions.
+ * @param tenantId - Input parameter.
+ */
 export const listReportDefinitions = (tenantId: string) =>
   api.get<ReportDefinition[]>(`/tenants/${tenantId}/reports/definitions`);
 
+/**
+ * Creates report definition.
+ * @param tenantId - Input parameter.
+ * @param input - Input parameter.
+ */
 export const createReportDefinition = (tenantId: string, input: CreateReportDefinitionInput) =>
   api.post<ReportDefinition>(`/tenants/${tenantId}/reports/definitions`, input);
 
+/**
+ * Triggers report run.
+ * @param tenantId - Input parameter.
+ * @param definitionId - Input parameter.
+ */
 export const triggerReportRun = (tenantId: string, definitionId: string) =>
   api.post<ReportRun>(`/tenants/${tenantId}/reports/definitions/${definitionId}/run`);
 
+/**
+ * Lists report runs.
+ * @param tenantId - Input parameter.
+ * @param definitionId - Input parameter.
+ */
 export const listReportRuns = (tenantId: string, definitionId?: string) => {
   const query = definitionId ? `?definitionId=${encodeURIComponent(definitionId)}` : "";
   return api.get<ReportRun[]>(`/tenants/${tenantId}/reports/runs${query}`);
@@ -57,5 +91,6 @@ export const listReportRuns = (tenantId: string, definitionId?: string) => {
 
 // ─── Platform Executive Metrics ──────────────────────────────────────────────
 
+/** Retrieves platform metrics overview. */
 export const getPlatformMetricsOverview = () =>
   api.get<PlatformMetrics>("/platform/metrics/overview");

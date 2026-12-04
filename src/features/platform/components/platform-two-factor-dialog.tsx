@@ -44,6 +44,7 @@ interface PlatformTwoFactorDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the platform two factor dialog component. */
 export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFactorDialogProps) {
   const [view, setView] = useState<"status" | "setup" | "recovery" | "disable">("status");
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -124,7 +125,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
     if (!recoveryCodes?.length) return;
     const content = [
       "Platform Operator Two-Factor Recovery Codes",
-      "Created: " + new Date().toISOString(),
+      `Created: ${new Date().toISOString()}`,
       "---------------------------------------------",
       "Treat these codes like your root operator password.",
       "Each code can be used once to regain access to the platform console.",

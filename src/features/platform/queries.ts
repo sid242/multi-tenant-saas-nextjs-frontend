@@ -87,9 +87,11 @@ import type {
   UpdateStaffInput,
 } from "./schemas";
 
+/** React hook for setup staff enrollment. */
 export function useSetupStaffEnrollment() {
   return useMutation({ mutationFn: setupStaffEnrollment });
 }
+/** React hook for enable staff enrollment. */
 export function useEnableStaffEnrollment() {
   return useMutation({ mutationFn: enableStaffEnrollment });
 }
@@ -98,6 +100,10 @@ export function useEnableStaffEnrollment() {
 // 1. Staff Management Hooks
 // ==========================================
 
+/**
+ * Handles staff list query options.
+ * @param params - Input parameter.
+ */
 export const staffListQueryOptions = (params?: {
   page?: number;
   limit?: number;
@@ -109,6 +115,11 @@ export const staffListQueryOptions = (params?: {
     queryFn: ({ signal }) => getStaffMembers(params, signal),
   });
 
+/**
+ * React hook for staff list.
+ * @param params - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useStaffList(
   params?: {
     page?: number;
@@ -124,6 +135,7 @@ export function useStaffList(
   });
 }
 
+/** React hook for create staff. */
 export function useCreateStaff() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -134,6 +146,7 @@ export function useCreateStaff() {
   });
 }
 
+/** React hook for update staff. */
 export function useUpdateStaff() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -145,6 +158,7 @@ export function useUpdateStaff() {
   });
 }
 
+/** React hook for suspend staff. */
 export function useSuspendStaff() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -155,6 +169,7 @@ export function useSuspendStaff() {
   });
 }
 
+/** React hook for activate staff. */
 export function useActivateStaff() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -165,6 +180,7 @@ export function useActivateStaff() {
   });
 }
 
+/** React hook for reset staff password. */
 export function useResetStaffPassword() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -176,6 +192,7 @@ export function useResetStaffPassword() {
   });
 }
 
+/** React hook for invite staff. */
 export function useInviteStaff() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -186,6 +203,7 @@ export function useInviteStaff() {
   });
 }
 
+/** React hook for resend staff invite. */
 export function useResendStaffInvite() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -196,6 +214,7 @@ export function useResendStaffInvite() {
   });
 }
 
+/** React hook for revoke staff invite. */
 export function useRevokeStaffInvite() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -210,6 +229,10 @@ export function useRevokeStaffInvite() {
 // 1b. Customer Users Management Hooks
 // ==========================================
 
+/**
+ * Handles platform users query options.
+ * @param params - Input parameter.
+ */
 export const platformUsersQueryOptions = (params?: {
   page?: number;
   limit?: number;
@@ -221,6 +244,10 @@ export const platformUsersQueryOptions = (params?: {
     queryFn: ({ signal }) => getPlatformUsers(params, signal),
   });
 
+/**
+ * React hook for platform users.
+ * @param params - Input parameter.
+ */
 export function usePlatformUsers(params?: {
   page?: number;
   limit?: number;
@@ -230,6 +257,10 @@ export function usePlatformUsers(params?: {
   return useQuery(platformUsersQueryOptions(params));
 }
 
+/**
+ * React hook for platform user.
+ * @param id - Input parameter.
+ */
 export function usePlatformUser(id: string) {
   return useQuery({
     queryKey: platformKeys.userDetail(id),
@@ -238,6 +269,7 @@ export function usePlatformUser(id: string) {
   });
 }
 
+/** React hook for update platform user status. */
 export function useUpdatePlatformUserStatus() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -258,16 +290,19 @@ export function useUpdatePlatformUserStatus() {
 // 2. Platform Roles & Permissions Hooks
 // ==========================================
 
+/** Handles platform roles query options. */
 export const platformRolesQueryOptions = () =>
   queryOptions({
     queryKey: platformKeys.rolesList(),
     queryFn: ({ signal }) => getPlatformRoles(signal),
   });
 
+/** React hook for platform roles. */
 export function usePlatformRoles() {
   return useQuery(platformRolesQueryOptions());
 }
 
+/** React hook for create platform role. */
 export function useCreatePlatformRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -278,6 +313,7 @@ export function useCreatePlatformRole() {
   });
 }
 
+/** React hook for update platform role. */
 export function useUpdatePlatformRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -289,12 +325,14 @@ export function useUpdatePlatformRole() {
   });
 }
 
+/** Handles platform permissions query options. */
 export const platformPermissionsQueryOptions = () =>
   queryOptions({
     queryKey: platformKeys.permissions(),
     queryFn: ({ signal }) => getPlatformPermissions(signal),
   });
 
+/** React hook for platform permissions. */
 export function usePlatformPermissions() {
   return useQuery(platformPermissionsQueryOptions());
 }
@@ -303,12 +341,21 @@ export function usePlatformPermissions() {
 // 3. Audited Support Sessions Hooks
 // ==========================================
 
+/**
+ * Handles support sessions query options.
+ * @param params - Input parameter.
+ */
 export const supportSessionsQueryOptions = (params?: { page?: number; limit?: number }) =>
   queryOptions({
     queryKey: platformKeys.supportSessionsList(params),
     queryFn: ({ signal }) => getSupportSessions(params, signal),
   });
 
+/**
+ * React hook for support sessions.
+ * @param params - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useSupportSessions(
   params?: { page?: number; limit?: number },
   options?: { enabled?: boolean },
@@ -319,6 +366,7 @@ export function useSupportSessions(
   });
 }
 
+/** React hook for start support session. */
 export function useStartSupportSession() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -330,6 +378,7 @@ export function useStartSupportSession() {
   });
 }
 
+/** React hook for end support session. */
 export function useEndSupportSession() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -346,6 +395,10 @@ export function useEndSupportSession() {
 // 4. Platform Audit Trail Hooks
 // ==========================================
 
+/**
+ * Handles platform audit logs query options.
+ * @param params - Input parameter.
+ */
 export const platformAuditLogsQueryOptions = (params?: {
   page?: number;
   limit?: number;
@@ -362,6 +415,10 @@ export const platformAuditLogsQueryOptions = (params?: {
     queryFn: ({ signal }) => getPlatformAuditLogs(params, signal),
   });
 
+/**
+ * React hook for platform audit logs.
+ * @param params - Input parameter.
+ */
 export function usePlatformAuditLogs(params?: {
   page?: number;
   limit?: number;
@@ -380,6 +437,7 @@ export function usePlatformAuditLogs(params?: {
 // 5. Staff Authentication Hooks
 // ==========================================
 
+/** Handles platform me query options. */
 export const platformMeQueryOptions = () =>
   queryOptions({
     queryKey: platformKeys.me(),
@@ -388,10 +446,15 @@ export const platformMeQueryOptions = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+/**
+ * React hook for platform me.
+ * @param options - Input parameter.
+ */
 export function usePlatformMe(options?: { enabled?: boolean }) {
   return useQuery({ ...platformMeQueryOptions(), ...options });
 }
 
+/** React hook for update platform profile. */
 export function useUpdatePlatformProfile() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -402,6 +465,7 @@ export function useUpdatePlatformProfile() {
   });
 }
 
+/** React hook for change platform password. */
 export function useChangePlatformPassword() {
   return useMutation({
     mutationFn: (input: Omit<ChangePlatformPasswordInput, "confirmPassword">) =>
@@ -409,6 +473,7 @@ export function useChangePlatformPassword() {
   });
 }
 
+/** React hook for platform login. */
 export function usePlatformLogin() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -420,6 +485,7 @@ export function usePlatformLogin() {
   });
 }
 
+/** React hook for platform logout. */
 export function usePlatformLogout() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -433,6 +499,7 @@ export function usePlatformLogout() {
   });
 }
 
+/** Handles platform two factor status query options. */
 export const platformTwoFactorStatusQueryOptions = () =>
   queryOptions({
     queryKey: platformKeys.twoFactorStatus(),
@@ -440,16 +507,19 @@ export const platformTwoFactorStatusQueryOptions = () =>
     staleTime: 60 * 1000,
   });
 
+/** React hook for platform two factor status. */
 export function usePlatformTwoFactorStatus() {
   return useQuery(platformTwoFactorStatusQueryOptions());
 }
 
+/** React hook for setup platform two factor. */
 export function useSetupPlatformTwoFactor() {
   return useMutation({
     mutationFn: () => setupPlatformTwoFactor(),
   });
 }
 
+/** React hook for enable platform two factor. */
 export function useEnablePlatformTwoFactor() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -464,6 +534,7 @@ export function useEnablePlatformTwoFactor() {
   });
 }
 
+/** React hook for disable platform two factor. */
 export function useDisablePlatformTwoFactor() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -478,6 +549,7 @@ export function useDisablePlatformTwoFactor() {
   });
 }
 
+/** React hook for verify platform two factor. */
 export function useVerifyPlatformTwoFactor() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -493,6 +565,10 @@ export function useVerifyPlatformTwoFactor() {
 // 6. Platform Tenant Oversight & Provisioning Hooks
 // ==========================================
 
+/**
+ * Handles platform tenants query options.
+ * @param params - Input parameter.
+ */
 export const platformTenantsQueryOptions = (params?: {
   page?: number;
   limit?: number;
@@ -506,6 +582,10 @@ export const platformTenantsQueryOptions = (params?: {
     queryFn: ({ signal }) => getPlatformTenants(params, signal),
   });
 
+/**
+ * React hook for platform tenants.
+ * @param params - Input parameter.
+ */
 export function usePlatformTenants(params?: {
   page?: number;
   limit?: number;
@@ -517,6 +597,10 @@ export function usePlatformTenants(params?: {
   return useQuery(platformTenantsQueryOptions(params));
 }
 
+/**
+ * Handles platform tenant detail query options.
+ * @param id - Input parameter.
+ */
 export const platformTenantDetailQueryOptions = (id: string) =>
   queryOptions({
     queryKey: platformKeys.tenantDetail(id),
@@ -524,10 +608,18 @@ export const platformTenantDetailQueryOptions = (id: string) =>
     enabled: Boolean(id),
   });
 
+/**
+ * React hook for platform tenant.
+ * @param id - Input parameter.
+ */
 export function usePlatformTenant(id: string) {
   return useQuery(platformTenantDetailQueryOptions(id));
 }
 
+/**
+ * Handles platform tenant members query options.
+ * @param tenantId - Input parameter.
+ */
 export const platformTenantMembersQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: platformKeys.tenantMembers(tenantId),
@@ -535,10 +627,15 @@ export const platformTenantMembersQueryOptions = (tenantId: string) =>
     enabled: Boolean(tenantId),
   });
 
+/**
+ * React hook for platform tenant members.
+ * @param tenantId - Input parameter.
+ */
 export function usePlatformTenantMembers(tenantId: string) {
   return useQuery(platformTenantMembersQueryOptions(tenantId));
 }
 
+/** React hook for provision tenant. */
 export function useProvisionTenant() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -549,6 +646,10 @@ export function useProvisionTenant() {
   });
 }
 
+/**
+ * React hook for update platform tenant.
+ * @param id - Input parameter.
+ */
 export function useUpdatePlatformTenant(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -560,6 +661,7 @@ export function useUpdatePlatformTenant(id: string) {
   });
 }
 
+/** React hook for suspend tenant. */
 export function useSuspendTenant() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -571,6 +673,7 @@ export function useSuspendTenant() {
   });
 }
 
+/** React hook for activate tenant. */
 export function useActivateTenant() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -582,6 +685,7 @@ export function useActivateTenant() {
   });
 }
 
+/** React hook for close tenant. */
 export function useCloseTenant() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -594,6 +698,7 @@ export function useCloseTenant() {
   });
 }
 
+/** React hook for retry tenant provisioning. */
 export function useRetryTenantProvisioning() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -605,6 +710,10 @@ export function useRetryTenantProvisioning() {
   });
 }
 
+/**
+ * React hook for update platform tenant subscription.
+ * @param tenantId - Input parameter.
+ */
 export function useUpdatePlatformTenantSubscription(tenantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -621,6 +730,10 @@ export function useUpdatePlatformTenantSubscription(tenantId: string) {
 // 8. Tenant Dedicated Database Lifecycle Hooks
 // ==========================================
 
+/**
+ * Handles tenant db health query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantDbHealthQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: platformKeys.tenantDbHealth(tenantId),
@@ -628,6 +741,11 @@ export const tenantDbHealthQueryOptions = (tenantId: string) =>
     staleTime: 10_000,
   });
 
+/**
+ * React hook for tenant db health.
+ * @param tenantId - Input parameter.
+ * @param enabled - Input parameter.
+ */
 export function useTenantDbHealth(tenantId: string, enabled = false) {
   return useQuery({
     ...tenantDbHealthQueryOptions(tenantId),
@@ -635,6 +753,10 @@ export function useTenantDbHealth(tenantId: string, enabled = false) {
   });
 }
 
+/**
+ * React hook for migrate tenant database.
+ * @param tenantId - Input parameter.
+ */
 export function useMigrateTenantDatabase(tenantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -647,6 +769,10 @@ export function useMigrateTenantDatabase(tenantId: string) {
   });
 }
 
+/**
+ * React hook for rollback tenant database.
+ * @param tenantId - Input parameter.
+ */
 export function useRollbackTenantDatabase(tenantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -663,16 +789,25 @@ export function useRollbackTenantDatabase(tenantId: string) {
 // 9. Database Operations Hooks
 // ==========================================
 
+/**
+ * Handles tenant databases query options.
+ * @param params - Input parameter.
+ */
 export const tenantDatabasesQueryOptions = (params?: ListTenantDatabasesQuery) =>
   queryOptions({
     queryKey: platformKeys.databaseOperationsList(params),
     queryFn: ({ signal }) => getTenantDatabases(params, signal),
   });
 
+/**
+ * React hook for tenant databases.
+ * @param params - Input parameter.
+ */
 export function useTenantDatabases(params?: ListTenantDatabasesQuery) {
   return useQuery(tenantDatabasesQueryOptions(params));
 }
 
+/** React hook for execute tenant database operation. */
 export function useExecuteTenantDatabaseOperation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -695,6 +830,10 @@ export function useExecuteTenantDatabaseOperation() {
   });
 }
 
+/**
+ * React hook for tenant db operation.
+ * @param operationId - Input parameter.
+ */
 export function useTenantDbOperation(operationId?: string | null) {
   return useQuery({
     queryKey: operationId ? platformKeys.tenantDbOperation(operationId) : ["platform", "op-null"],
@@ -707,6 +846,10 @@ export function useTenantDbOperation(operationId?: string | null) {
   });
 }
 
+/**
+ * React hook for tenant db operations.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantDbOperations(tenantId?: string | null) {
   return useQuery({
     queryKey: tenantId ? platformKeys.tenantDbOperations(tenantId) : ["platform", "ops-null"],
@@ -716,6 +859,7 @@ export function useTenantDbOperations(tenantId?: string | null) {
   });
 }
 
+/** React hook for approve tenant db operation. */
 export function useApproveTenantDbOperation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -733,6 +877,7 @@ export function useApproveTenantDbOperation() {
   });
 }
 
+/** React hook for cancel tenant db operation. */
 export function useCancelTenantDbOperation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -749,6 +894,10 @@ export function useCancelTenantDbOperation() {
   });
 }
 
+/**
+ * React hook for check staff email.
+ * @param email - Input parameter.
+ */
 export function useCheckStaffEmail(email?: string) {
   const normalized = email?.trim().toLowerCase() ?? "";
   const isValid = Boolean(normalized && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized));
@@ -775,6 +924,10 @@ export const platformPoliciesKeys = {
   rolePolicies: (roleId: string) => [...platformPoliciesKeys.all, "role", roleId] as const,
 };
 
+/**
+ * React hook for platform policies.
+ * @param filters - Input parameter.
+ */
 export function usePlatformPolicies(filters?: ListPoliciesFilter) {
   return useQuery({
     queryKey: platformPoliciesKeys.list(filters),
@@ -783,6 +936,10 @@ export function usePlatformPolicies(filters?: ListPoliciesFilter) {
   });
 }
 
+/**
+ * React hook for platform policy.
+ * @param policyId - Input parameter.
+ */
 export function usePlatformPolicy(policyId: string) {
   return useQuery({
     queryKey: platformPoliciesKeys.detail(policyId),
@@ -791,6 +948,7 @@ export function usePlatformPolicy(policyId: string) {
   });
 }
 
+/** React hook for create platform policy. */
 export function useCreatePlatformPolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -801,6 +959,7 @@ export function useCreatePlatformPolicy() {
   });
 }
 
+/** React hook for update platform policy. */
 export function useUpdatePlatformPolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -813,6 +972,7 @@ export function useUpdatePlatformPolicy() {
   });
 }
 
+/** React hook for delete platform policy. */
 export function useDeletePlatformPolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -823,6 +983,7 @@ export function useDeletePlatformPolicy() {
   });
 }
 
+/** React hook for attach platform policy to role. */
 export function useAttachPlatformPolicyToRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -835,6 +996,7 @@ export function useAttachPlatformPolicyToRole() {
   });
 }
 
+/** React hook for detach platform policy from role. */
 export function useDetachPlatformPolicyFromRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -847,6 +1009,10 @@ export function useDetachPlatformPolicyFromRole() {
   });
 }
 
+/**
+ * React hook for platform role policies.
+ * @param roleId - Input parameter.
+ */
 export function usePlatformRolePolicies(roleId: string) {
   return useQuery({
     queryKey: platformPoliciesKeys.rolePolicies(roleId),

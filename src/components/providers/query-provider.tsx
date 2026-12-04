@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import { getQueryClient } from "@/lib/query/client";
 
+/** Renders the query provider component. */
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   // Deliberately NOT useState: see getQueryClient (browser singleton, fresh client per server render).
   const queryClient = getQueryClient();

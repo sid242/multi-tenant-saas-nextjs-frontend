@@ -6,6 +6,7 @@ export const metadata = {
   description: "Real-time workspace channels, direct messages, and file sharing.",
 };
 
+/** Renders the tenant chat page component. */
 export default async function TenantChatPage({
   searchParams,
 }: {

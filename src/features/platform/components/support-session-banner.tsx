@@ -14,6 +14,7 @@ interface SupportSessionBannerProps {
   expiresAt: string;
 }
 
+/** Renders the support session banner component. */
 export function SupportSessionBanner({
   sessionId,
   tenantSlug,

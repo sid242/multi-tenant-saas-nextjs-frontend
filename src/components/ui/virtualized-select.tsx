@@ -82,6 +82,7 @@ export interface VirtualizedSelectProps<T = string | number> {
   ref?: Ref<HTMLDivElement>;
 }
 
+/** Renders the virtualized select component. */
 export function VirtualizedSelect<T extends string | number = string>({
   options = [],
   value,
@@ -145,7 +146,7 @@ export function VirtualizedSelect<T extends string | number = string>({
     [ref],
   );
 
-  const activeValue = value !== undefined ? value : internalValue;
+  const activeValue = value ?? internalValue;
 
   // Resolve selected options array from activeValue
   const selectedOptions = useMemo<SelectOption<T>[]>(() => {

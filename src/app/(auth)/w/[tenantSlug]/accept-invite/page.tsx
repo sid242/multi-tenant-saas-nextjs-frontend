@@ -6,6 +6,7 @@ import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Accept Invitation" };
 
+/** Renders the tenant accept invite page component. */
 export default async function TenantAcceptInvitePage({
   params,
 }: {

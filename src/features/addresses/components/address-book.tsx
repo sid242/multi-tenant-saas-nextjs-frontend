@@ -29,6 +29,7 @@ export interface AddressBookProps {
   canDelete?: boolean;
 }
 
+/** Renders the address book component. */
 export function AddressBook({
   scope,
   title = "Addresses",

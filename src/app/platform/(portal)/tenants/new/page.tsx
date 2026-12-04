@@ -9,6 +9,7 @@ export const metadata: Metadata = {
     "Deploy a new customer tenant organization, configure database isolation, and generate initial owner credentials.",
 };
 
+/** Renders the new tenant route component. */
 export default function NewTenantRoute() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE}>

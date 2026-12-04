@@ -25,6 +25,12 @@ import type {
   ChatScope,
 } from "./types";
 
+/**
+ * React hook for chat contacts.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ * @param q - Input parameter.
+ */
 export function useChatContacts(scope: ChatScope, scopeId: string, q?: string) {
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
   return useQuery({
@@ -35,6 +41,12 @@ export function useChatContacts(scope: ChatScope, scopeId: string, q?: string) {
   });
 }
 
+/**
+ * React hook for chat channels.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ * @param opts - Input parameter.
+ */
 export function useChatChannels(
   scope: ChatScope,
   scopeId: string,
@@ -51,6 +63,12 @@ export function useChatChannels(
   });
 }
 
+/**
+ * React hook for chat channel details.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ * @param channelId - Input parameter.
+ */
 export function useChatChannelDetails(scope: ChatScope, scopeId: string, channelId: string | null) {
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
   return useQuery({
@@ -61,6 +79,13 @@ export function useChatChannelDetails(scope: ChatScope, scopeId: string, channel
   });
 }
 
+/**
+ * React hook for chat messages.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ * @param channelId - Input parameter.
+ * @param filters - Input parameter.
+ */
 export function useChatMessages(
   scope: ChatScope,
   scopeId: string,
@@ -96,6 +121,11 @@ export function useChatMessages(
   });
 }
 
+/**
+ * React hook for create channel.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useCreateChannel(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -110,6 +140,11 @@ export function useCreateChannel(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for create direct channel.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useCreateDirectChannel(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -123,6 +158,11 @@ export function useCreateDirectChannel(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for update channel.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useUpdateChannel(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -148,6 +188,11 @@ export function useUpdateChannel(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for join channel.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useJoinChannel(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -162,6 +207,11 @@ export function useJoinChannel(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for leave channel.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useLeaveChannel(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -179,6 +229,11 @@ export function useLeaveChannel(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for update channel preferences.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useUpdateChannelPreferences(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -198,6 +253,11 @@ export function useUpdateChannelPreferences(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for add channel members.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useAddChannelMembers(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -213,6 +273,11 @@ export function useAddChannelMembers(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for remove channel member.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useRemoveChannelMember(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -228,6 +293,11 @@ export function useRemoveChannelMember(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for update channel member role.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useUpdateChannelMemberRole(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -277,6 +347,11 @@ function replaceMessageInCache(
   };
 }
 
+/**
+ * React hook for send message.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useSendMessage(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -311,6 +386,11 @@ export function useSendMessage(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for edit message.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useEditMessage(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -337,6 +417,11 @@ export function useEditMessage(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for delete message.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useDeleteMessage(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -358,6 +443,11 @@ export function useDeleteMessage(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for toggle pin message.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useTogglePinMessage(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -375,6 +465,11 @@ export function useTogglePinMessage(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for toggle reaction.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useToggleReaction(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);
@@ -401,6 +496,11 @@ export function useToggleReaction(scope: ChatScope, scopeId: string) {
   });
 }
 
+/**
+ * React hook for mark channel read.
+ * @param scope - Input parameter.
+ * @param scopeId - Input parameter.
+ */
 export function useMarkChannelRead(scope: ChatScope, scopeId: string) {
   const qc = useQueryClient();
   const chatApi = useMemo(() => createChatApi(scope), [scope]);

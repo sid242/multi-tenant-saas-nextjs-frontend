@@ -286,19 +286,15 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
 
       await uploadBrandingAsset(presigned.uploadUrl, presigned.fields, uploadFile);
 
-      if (type === "logo") {
-        updateField("logoUrl", presigned.publicUrl);
-        await updateBrandingMutation.mutateAsync({ logoUrl: presigned.publicUrl });
-      } else if (type === "logo-dark") {
-        updateField("logoDarkUrl", presigned.publicUrl);
-        await updateBrandingMutation.mutateAsync({ logoDarkUrl: presigned.publicUrl });
-      } else if (type === "favicon") {
-        updateField("faviconUrl", presigned.publicUrl);
-        await updateBrandingMutation.mutateAsync({ faviconUrl: presigned.publicUrl });
-      } else if (type === "cover") {
-        updateField("authCoverUrl", presigned.publicUrl);
-        await updateBrandingMutation.mutateAsync({ authCoverUrl: presigned.publicUrl });
-      }
+      const assetFieldMap = {
+        logo: "logoUrl",
+        "logo-dark": "logoDarkUrl",
+        favicon: "faviconUrl",
+        cover: "authCoverUrl",
+      } as const;
+      const targetField = assetFieldMap[type];
+      updateField(targetField, presigned.publicUrl);
+      await updateBrandingMutation.mutateAsync({ [targetField]: presigned.publicUrl });
 
       toast.success(`${type.toUpperCase()} uploaded and saved successfully!`);
     } catch (err: unknown) {
@@ -339,19 +335,15 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
   const handleRemoveAsset = async (type: "logo" | "logo-dark" | "favicon" | "cover") => {
     if (!activeTenantId) return;
     try {
-      if (type === "logo") {
-        updateField("logoUrl", null);
-        await updateBrandingMutation.mutateAsync({ logoUrl: null });
-      } else if (type === "logo-dark") {
-        updateField("logoDarkUrl", null);
-        await updateBrandingMutation.mutateAsync({ logoDarkUrl: null });
-      } else if (type === "favicon") {
-        updateField("faviconUrl", null);
-        await updateBrandingMutation.mutateAsync({ faviconUrl: null });
-      } else if (type === "cover") {
-        updateField("authCoverUrl", null);
-        await updateBrandingMutation.mutateAsync({ authCoverUrl: null });
-      }
+      const assetFieldMap = {
+        logo: "logoUrl",
+        "logo-dark": "logoDarkUrl",
+        favicon: "faviconUrl",
+        cover: "authCoverUrl",
+      } as const;
+      const targetField = assetFieldMap[type];
+      updateField(targetField, null);
+      await updateBrandingMutation.mutateAsync({ [targetField]: null });
       toast.success(`${type.toUpperCase()} removed successfully`);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err, `Failed to remove ${type}`));
@@ -1937,8 +1929,8 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
   );
 }
 
+/** Renders the tenant branding card component. */
 export function TenantBrandingCard() {
-  const tenantHref = useTenantHref();
   const { activeTenant, activeTenantId } = useActiveTenant();
   const { data: branding, isLoading } = useTenantBranding(activeTenantId);
 

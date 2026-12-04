@@ -10,6 +10,7 @@ export const metadata = {
   description: "Secure authentication surface for internal SaaS platform operators.",
 };
 
+/** Renders the platform login page component. */
 export default async function PlatformLoginPage({
   searchParams,
 }: {

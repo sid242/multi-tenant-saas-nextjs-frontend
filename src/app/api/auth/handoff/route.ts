@@ -10,12 +10,16 @@ import { forwardedHeaders } from "@/lib/server/request";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Retrieves the target value.
+ * @param req - Input parameter.
+ */
 export async function GET(req: NextRequest) {
   const requestUrl = req?.url;
   const failRedirect = () =>
     new NextResponse(null, {
       status: 303,
-      headers: { Location: AUTH_ROUTES.LOGIN + "?error=handoff_failed" },
+      headers: { Location: `${AUTH_ROUTES.LOGIN}?error=handoff_failed` },
     });
 
   const searchParams = req?.nextUrl?.searchParams;

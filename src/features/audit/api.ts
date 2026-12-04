@@ -4,6 +4,12 @@ import { buildQueryString } from "@/lib/utils";
 import type { UpdateTenantAuditPolicyInput } from "./schemas";
 import type { AuditLogsFilter, AuditLogsResponse, TenantAuditPolicy } from "./types";
 
+/**
+ * Retrieves tenant audit logs.
+ * @param tenantId - Input parameter.
+ * @param filters - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantAuditLogs(
   tenantId: string,
   filters?: AuditLogsFilter,
@@ -14,6 +20,12 @@ export async function getTenantAuditLogs(
   return api.get<AuditLogsResponse>(endpoint, { signal });
 }
 
+/**
+ * Exports tenant audit logs.
+ * @param tenantId - Input parameter.
+ * @param filters - Input parameter.
+ * @param format - Input parameter.
+ */
 export async function exportTenantAuditLogs(
   tenantId: string,
   filters?: AuditLogsFilter,
@@ -37,6 +49,11 @@ export async function exportTenantAuditLogs(
   return response.blob();
 }
 
+/**
+ * Retrieves tenant audit policy.
+ * @param tenantId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantAuditPolicy(
   tenantId: string,
   signal?: AbortSignal,
@@ -44,6 +61,11 @@ export async function getTenantAuditPolicy(
   return api.get<TenantAuditPolicy>(`/tenants/${tenantId}/audit/policy`, { signal });
 }
 
+/**
+ * Updates tenant audit policy.
+ * @param tenantId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function updateTenantAuditPolicy(
   tenantId: string,
   input: UpdateTenantAuditPolicyInput,
@@ -57,6 +79,10 @@ export interface VerifyAuditChainResult {
   error?: string;
 }
 
+/**
+ * Verifies tenant audit chain.
+ * @param tenantId - Input parameter.
+ */
 export async function verifyTenantAuditChain(tenantId: string): Promise<VerifyAuditChainResult> {
   return api.get<VerifyAuditChainResult>(`/tenants/${tenantId}/audit/verify`);
 }

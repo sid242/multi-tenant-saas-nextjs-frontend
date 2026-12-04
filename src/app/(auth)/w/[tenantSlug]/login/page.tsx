@@ -10,6 +10,7 @@ import { LoginForm } from "@/features/auth";
 import { TenantLogo, TenantThemeProvider } from "@/features/tenants";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
+/** Handles generate metadata. */
 export async function generateMetadata({
   params,
 }: {
@@ -24,6 +25,7 @@ export async function generateMetadata({
   };
 }
 
+/** Renders the tenant login page component. */
 export default async function TenantLoginPage({
   params,
   searchParams,

@@ -75,6 +75,7 @@ import {
 } from "../schemas";
 import type { WebhookEndpointItem } from "../types";
 
+/** Renders the webhooks card component. */
 export function WebhooksCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;

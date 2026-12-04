@@ -42,6 +42,7 @@ const COMMON_PERMISSIONS = [
   { key: "tenants:update", name: "Update Workspace", module: "Workspace" },
 ];
 
+/** Renders the member access explainer component. */
 export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplainerProps) {
   const { data: platformPermissions = [] } = usePermissions();
   const [selectedPermission, setSelectedPermission] = useState<string>("files:read");

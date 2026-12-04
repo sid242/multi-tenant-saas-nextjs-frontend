@@ -23,6 +23,7 @@ interface TenantPermissionGateProps {
   hideInsteadOfBanner?: boolean;
 }
 
+/** Renders the tenant permission gate component. */
 export function TenantPermissionGate({
   permission,
   module,

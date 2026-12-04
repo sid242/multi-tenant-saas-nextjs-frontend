@@ -8,6 +8,7 @@ export const metadata = {
     "Time-bound, purpose-limited cross-tenant delegation with zero standing customer privileges.",
 };
 
+/** Renders the platform support sessions page component. */
 export default function PlatformSupportSessionsPage() {
   return (
     <PlatformPermissionGate

@@ -23,6 +23,7 @@ const ENTITY_ICONS: Record<string, React.ElementType> = {
   settings: Shield,
 };
 
+/** Renders the activity feed timeline component. */
 export function ActivityFeedTimeline() {
   const { activeTenantId } = useActiveTenant();
   const [selectedEntity, setSelectedEntity] = useState<string>("");

@@ -9,6 +9,7 @@ import { tenantSlugFromPath } from "@/lib/auth/paths";
 import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 import { resolveStorageUrl } from "@/lib/storage";
 
+/** Renders the auth layout component. */
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const headerList = await headers();
   const host = headerList.get("host") ?? undefined;

@@ -372,6 +372,7 @@ export interface ImageCropperDialogProps {
   onCropComplete: (croppedFile: File) => Promise<void>;
 }
 
+/** Renders the image cropper dialog component. */
 export function ImageCropperDialog({
   open,
   onOpenChange,

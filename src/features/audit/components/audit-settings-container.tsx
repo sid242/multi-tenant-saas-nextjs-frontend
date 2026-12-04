@@ -8,6 +8,7 @@ import { useActiveTenant } from "@/features/tenants";
 import { AuditLogsTable } from "./audit-logs-table";
 import { AuditRetentionCard } from "./audit-retention-card";
 
+/** Renders the audit settings container component. */
 export function AuditSettingsContainer() {
   const { activeTenant } = useActiveTenant();
   const { data: subscription } = useTenantSubscription();

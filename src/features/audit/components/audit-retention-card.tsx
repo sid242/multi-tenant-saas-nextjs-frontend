@@ -25,6 +25,7 @@ interface AuditRetentionCardProps {
   isPolicyManageAllowed?: boolean;
 }
 
+/** Renders the audit retention card component. */
 export function AuditRetentionCard({
   tenantId,
   isPolicyManageAllowed = true,

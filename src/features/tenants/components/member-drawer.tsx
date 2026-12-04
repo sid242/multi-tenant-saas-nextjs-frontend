@@ -49,6 +49,7 @@ interface MemberDrawerProps {
   roles?: Array<{ id?: string; name: string; description?: string | null }>;
 }
 
+/** Renders the member drawer component. */
 export function MemberDrawer({
   open,
   onOpenChange,

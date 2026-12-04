@@ -28,6 +28,7 @@ interface CloneRoleDialogProps {
   isSubmitting?: boolean;
 }
 
+/** Renders the clone role dialog component. */
 export function CloneRoleDialog({
   open,
   onOpenChange,

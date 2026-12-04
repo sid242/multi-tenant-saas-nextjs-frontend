@@ -30,6 +30,7 @@ export interface FormRadioGroupProps {
   containerClassName?: string;
 }
 
+/** Renders the form radio group component. */
 export function FormRadioGroup({
   id,
   name,

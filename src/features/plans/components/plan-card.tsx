@@ -20,6 +20,7 @@ interface PlanCardProps {
   actionSlot?: ReactNode;
 }
 
+/** Renders the plan card component. */
 export function PlanCard({ plan, isCurrent, actionSlot }: PlanCardProps) {
   const isEnterprise = plan?.key === "ENTERPRISE";
   const formattedPrice = formatMinorCurrency(plan?.priceCents ?? 0, plan?.currency ?? "USD");

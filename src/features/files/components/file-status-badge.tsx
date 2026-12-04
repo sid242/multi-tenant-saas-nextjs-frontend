@@ -6,6 +6,7 @@ const STATUS: Record<FileStatus, { label: string; variant: "success" | "warning"
   PENDING: { label: "Pending", variant: "warning" },
 };
 
+/** Renders the file status badge component. */
 export function FileStatusBadge({
   status,
   scanStatus,

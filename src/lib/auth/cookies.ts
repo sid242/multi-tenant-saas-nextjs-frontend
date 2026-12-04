@@ -45,6 +45,10 @@ export function applyAuthCookies<T extends NextResponse>(res: T, tokens: Tokens)
   return res;
 }
 
+/**
+ * Clears auth cookies.
+ * @param res - Input parameter.
+ */
 export function clearAuthCookies<T extends NextResponse>(res: T): T {
   res.cookies.set(ACCESS_COOKIE, "", { ...baseOptions(), path: "/", maxAge: 0 });
   res.cookies.set(REFRESH_COOKIE, "", { ...baseOptions(), path: REFRESH_COOKIE_PATH, maxAge: 0 });
@@ -66,6 +70,11 @@ export function setRefreshGuard<T extends NextResponse>(res: T): T {
   return res;
 }
 
+/**
+ * Applies platform staff cookie.
+ * @param res - Input parameter.
+ * @param token - Input parameter.
+ */
 export function applyPlatformStaffCookie<T extends NextResponse>(res: T, token: string): T {
   const exp = decodeJwt(token)?.exp;
   res.cookies.set(PLATFORM_STAFF_COOKIE, token, {
@@ -76,6 +85,10 @@ export function applyPlatformStaffCookie<T extends NextResponse>(res: T, token: 
   return res;
 }
 
+/**
+ * Clears platform staff cookie.
+ * @param res - Input parameter.
+ */
 export function clearPlatformStaffCookie<T extends NextResponse>(res: T): T {
   res.cookies.set(PLATFORM_STAFF_COOKIE, "", {
     ...baseOptions(),

@@ -38,8 +38,8 @@ export type DateInput = string | number | Date | Dayjs | null | undefined;
  */
 export function toDayjs(input: DateInput): Dayjs | null {
   if (input == null || input === "") return null;
-  const d = dayjs(input);
-  return d.isValid() ? d : null;
+  const parsedDate = dayjs(input);
+  return parsedDate.isValid() ? parsedDate : null;
 }
 
 /**
@@ -64,9 +64,9 @@ export function formatDate(
   format: DateFormatPattern = DATE_FORMATS.DEFAULT,
   fallback = "—",
 ): string {
-  const d = toDayjs(input);
-  if (!d) return fallback;
-  return d.format(format);
+  const parsedDate = toDayjs(input);
+  if (!parsedDate) return fallback;
+  return parsedDate.format(format);
 }
 
 /**
@@ -98,9 +98,9 @@ export function formatTimeOnly(input: DateInput, fallback = "—"): string {
  * Formats relative duration from now (e.g. "2 hours ago", "in 3 days").
  */
 export function formatRelativeTime(input: DateInput, fallback = "—"): string {
-  const d = toDayjs(input);
-  if (!d) return fallback;
-  return d.fromNow();
+  const parsedDate = toDayjs(input);
+  if (!parsedDate) return fallback;
+  return parsedDate.fromNow();
 }
 
 /**
@@ -110,9 +110,9 @@ export function diffFromNow(
   input: DateInput,
   unit: dayjs.QUnitType | dayjs.OpUnitType = "milliseconds",
 ): number | null {
-  const d = toDayjs(input);
-  if (!d) return null;
-  return d.diff(dayjs(), unit);
+  const parsedDate = toDayjs(input);
+  if (!parsedDate) return null;
+  return parsedDate.diff(dayjs(), unit);
 }
 
 export { dayjs };

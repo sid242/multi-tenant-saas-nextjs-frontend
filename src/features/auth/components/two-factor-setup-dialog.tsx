@@ -56,6 +56,7 @@ const INITIAL_SETUP_STATE: TwoFactorSetupState = {
   errorMsg: null,
 };
 
+/** Renders the two factor setup dialog component. */
 export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFactorSetupDialogProps) {
   const [setupState, setSetupState] = useState<TwoFactorSetupState>(INITIAL_SETUP_STATE);
 
@@ -131,7 +132,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
     if (!setupState.recoveryCodes?.length) return;
     const content = [
       "Two-Factor Authentication Recovery Codes",
-      "Created: " + new Date().toISOString(),
+      `Created: ${new Date().toISOString()}`,
       "----------------------------------------",
       "Treat these recovery codes like your password.",
       "Each code can only be used once if you lose access to your authenticator device.",

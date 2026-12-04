@@ -21,6 +21,7 @@ interface DevicePreviewProps {
   bodyMaxHeight?: string;
 }
 
+/** Renders the device preview component. */
 export function DevicePreview({
   htmlContent,
   subject = "",

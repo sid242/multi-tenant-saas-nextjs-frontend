@@ -5,6 +5,7 @@ import { ForgotPasswordForm } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Forgot Password" };
 
+/** Renders the forgot password page component. */
 export default function ForgotPasswordPage() {
   return (
     <Card className="border-border/60 shadow-xs">

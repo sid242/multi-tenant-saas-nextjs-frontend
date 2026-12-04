@@ -17,6 +17,7 @@ export interface AddressCardProps {
   canDelete?: boolean;
 }
 
+/** Renders the address card component. */
 export function AddressCard({
   address,
   onEdit,

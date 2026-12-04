@@ -33,6 +33,7 @@ interface CreatePlanDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the create plan dialog component. */
 export function CreatePlanDialog({ open, onOpenChange }: CreatePlanDialogProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: createNewPlan, isPending } = useCreatePlan();

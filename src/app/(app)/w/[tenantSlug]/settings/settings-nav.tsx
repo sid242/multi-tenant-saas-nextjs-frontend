@@ -30,6 +30,7 @@ import { useTranslation } from "@/lib/i18n";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 import { cn } from "@/lib/utils";
 
+/** Renders the settings nav component. */
 export function SettingsNav() {
   const { t } = useTranslation();
   const pathname = usePathname();

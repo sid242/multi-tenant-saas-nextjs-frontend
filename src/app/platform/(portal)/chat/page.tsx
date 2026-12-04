@@ -5,6 +5,7 @@ export const metadata = {
   description: "Internal platform operator channels and direct messages.",
 };
 
+/** Renders the platform chat page component. */
 export default async function PlatformChatPage({
   searchParams,
 }: {

@@ -65,8 +65,8 @@ interface SsoFormData {
   jitProvisioning: boolean;
 }
 
+/** Renders the tenant sso card component. */
 export function TenantSsoCard() {
-  const tenantHref = useTenantHref();
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;
   const { data: ssoConfig, isLoading: isLoadingConfig } = useTenantSsoConfig(tenantId);
@@ -332,7 +332,7 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
                 {isLoadingTokens
                   ? "Checking tokens…"
                   : latestDirectoryRequest
-                    ? "Last directory request " + formatDate(latestDirectoryRequest)
+                    ? `Last directory request ${formatDate(latestDirectoryRequest)}`
                     : activeScimTokens.length
                       ? "Waiting for the first directory request"
                       : "No active tokens"}

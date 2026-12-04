@@ -17,6 +17,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { forgotPassword } from "../api";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "../schemas";
 
+/** Renders the forgot password form component. */
 export function ForgotPasswordForm({ loginHref = AUTH_ROUTES.LOGIN }: { loginHref?: string }) {
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 

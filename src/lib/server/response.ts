@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 
+/**
+ * Handles error response.
+ * @param status - Input parameter.
+ * @param code - Input parameter.
+ * @param message - Input parameter.
+ * @param headers - Input parameter.
+ */
 export function errorResponse(
   status: number,
   code: string,

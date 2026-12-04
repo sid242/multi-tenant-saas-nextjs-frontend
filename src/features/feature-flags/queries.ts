@@ -11,6 +11,10 @@ export const featureFlagKeys = {
     [...featureFlagKeys.all, "single", key, tenantId] as const,
 };
 
+/**
+ * React hook for feature flags.
+ * @param tenantId - Input parameter.
+ */
 export function useFeatureFlags(tenantId?: string) {
   return useQuery({
     queryKey: featureFlagKeys.resolve(tenantId),
@@ -19,6 +23,12 @@ export function useFeatureFlags(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for feature flag.
+ * @param key - Input parameter.
+ * @param defaultValue - Input parameter.
+ * @param tenantId - Input parameter.
+ */
 export function useFeatureFlag<T = boolean>(
   key: string,
   defaultValue: T = false as unknown as T,
@@ -28,7 +38,7 @@ export function useFeatureFlag<T = boolean>(
   const resolved = data?.[key];
 
   return {
-    value: resolved !== undefined ? (resolved as T) : defaultValue,
+    value: (resolved ?? defaultValue) as T,
     isLoading,
   };
 }

@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/** Renders the theme toggle component. */
 export function ThemeToggle() {
   const { setTheme } = useTheme();
   return (

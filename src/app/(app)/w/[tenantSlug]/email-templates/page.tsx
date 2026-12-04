@@ -15,6 +15,7 @@ import { useTenantHref } from "@/lib/tenancy";
 
 const EMAIL_TABS = ["templates", "delivery-logs", "suppressions"] as const;
 
+/** Renders the email templates page component. */
 export default function EmailTemplatesPage() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();

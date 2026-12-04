@@ -37,6 +37,7 @@ interface EmailChangeDialogProps {
   onSuccess?: () => void;
 }
 
+/** Renders the email change dialog component. */
 export function EmailChangeDialog({
   open,
   onOpenChange,

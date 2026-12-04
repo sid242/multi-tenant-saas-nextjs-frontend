@@ -21,6 +21,7 @@ export interface FormSwitchProps {
   containerClassName?: string;
 }
 
+/** Renders the form switch component. */
 export function FormSwitch({
   id,
   name,

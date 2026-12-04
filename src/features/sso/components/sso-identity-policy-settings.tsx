@@ -20,6 +20,7 @@ const identityPolicySchema = z.object({
   trustUnverifiedEmail: z.boolean(),
 });
 
+/** Renders the sso identity policy settings component. */
 export function SsoIdentityPolicySettings({ config }: { config: TenantSsoConfig }) {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE} hideInsteadOfBanner>

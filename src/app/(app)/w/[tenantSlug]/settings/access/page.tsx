@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Effective Access & Permissions Simulator",
 };
 
+/** Renders the tenant access simulator settings page component. */
 export default function TenantAccessSimulatorSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.ROLES_READ}>

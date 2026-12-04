@@ -30,6 +30,10 @@ export const policiesKeys = {
   rolePolicies: (roleId: string) => [...policiesKeys.all, "role", roleId] as const,
 };
 
+/**
+ * Handles policies list query options.
+ * @param filters - Input parameter.
+ */
 export const policiesListQueryOptions = (filters?: ListPoliciesFilter) =>
   queryOptions({
     queryKey: policiesKeys.list(filters),
@@ -37,10 +41,18 @@ export const policiesListQueryOptions = (filters?: ListPoliciesFilter) =>
     staleTime: 30 * 1000,
   });
 
+/**
+ * React hook for policies.
+ * @param filters - Input parameter.
+ */
 export function usePolicies(filters?: ListPoliciesFilter) {
   return useQuery(policiesListQueryOptions(filters));
 }
 
+/**
+ * React hook for policy.
+ * @param policyId - Input parameter.
+ */
 export function usePolicy(policyId: string) {
   return useQuery({
     queryKey: policiesKeys.detail(policyId),
@@ -49,6 +61,10 @@ export function usePolicy(policyId: string) {
   });
 }
 
+/**
+ * React hook for role policies.
+ * @param roleId - Input parameter.
+ */
 export function useRolePolicies(roleId: string) {
   return useQuery({
     queryKey: policiesKeys.rolePolicies(roleId),
@@ -57,6 +73,7 @@ export function useRolePolicies(roleId: string) {
   });
 }
 
+/** React hook for create policy. */
 export function useCreatePolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -67,6 +84,7 @@ export function useCreatePolicy() {
   });
 }
 
+/** React hook for update policy. */
 export function useUpdatePolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -79,6 +97,7 @@ export function useUpdatePolicy() {
   });
 }
 
+/** React hook for delete policy. */
 export function useDeletePolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -89,6 +108,7 @@ export function useDeletePolicy() {
   });
 }
 
+/** React hook for attach policy to role. */
 export function useAttachPolicyToRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -101,6 +121,7 @@ export function useAttachPolicyToRole() {
   });
 }
 
+/** React hook for detach policy from role. */
 export function useDetachPolicyFromRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -113,6 +134,7 @@ export function useDetachPolicyFromRole() {
   });
 }
 
+/** Handles policy registry query options. */
 export const policyRegistryQueryOptions = () =>
   queryOptions({
     queryKey: [...policiesKeys.all, "registry"] as const,
@@ -120,10 +142,12 @@ export const policyRegistryQueryOptions = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+/** React hook for policy registry. */
 export function usePolicyRegistry() {
   return useQuery(policyRegistryQueryOptions());
 }
 
+/** React hook for dry run evaluate policy. */
 export function useDryRunEvaluatePolicy() {
   return useMutation({
     mutationFn: (input: EvaluatePolicyInput) => evaluateDryRun(input),

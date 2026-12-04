@@ -17,6 +17,10 @@ import type {
   UpdateTenantSsoConfigInput,
 } from "./types";
 
+/**
+ * React hook for tenant sso config.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantSsoConfig(tenantId?: string) {
   return useQuery({
     queryKey: tenantId ? ssoKeys.config(tenantId) : ssoKeys.all,
@@ -26,6 +30,10 @@ export function useTenantSsoConfig(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for update tenant sso config.
+ * @param tenantId - Input parameter.
+ */
 export function useUpdateTenantSsoConfig(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -38,6 +46,10 @@ export function useUpdateTenantSsoConfig(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for test sso connection.
+ * @param tenantId - Input parameter.
+ */
 export function useTestSsoConnection(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -48,6 +60,10 @@ export function useTestSsoConnection(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for scim tokens.
+ * @param tenantId - Input parameter.
+ */
 export function useScimTokens(tenantId?: string) {
   return useQuery({
     queryKey: tenantId ? ssoKeys.tokens(tenantId) : ssoKeys.all,
@@ -57,6 +73,10 @@ export function useScimTokens(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for create scim token.
+ * @param tenantId - Input parameter.
+ */
 export function useCreateScimToken(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -69,6 +89,10 @@ export function useCreateScimToken(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for rotate scim token.
+ * @param tenantId - Input parameter.
+ */
 export function useRotateScimToken(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -82,6 +106,10 @@ export function useRotateScimToken(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for revoke scim token.
+ * @param tenantId - Input parameter.
+ */
 export function useRevokeScimToken(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -94,6 +122,7 @@ export function useRevokeScimToken(tenantId?: string) {
   });
 }
 
+/** React hook for sso lookup. */
 export function useSsoLookup() {
   return useMutation({
     mutationFn: (email: string) => lookupSso(email),

@@ -12,6 +12,10 @@ export const announcementKeys = {
     [...announcementKeys.all, "changelog", page, limit] as const,
 };
 
+/**
+ * React hook for active announcements.
+ * @param tenantId - Input parameter.
+ */
 export function useActiveAnnouncements(tenantId?: string) {
   return useQuery({
     queryKey: announcementKeys.active(tenantId),
@@ -20,6 +24,10 @@ export function useActiveAnnouncements(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for dismiss announcement.
+ * @param tenantId - Input parameter.
+ */
 export function useDismissAnnouncement(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -34,6 +42,11 @@ export function useDismissAnnouncement(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for changelog.
+ * @param page - Input parameter.
+ * @param limit - Input parameter.
+ */
 export function useChangelog(page = 1, limit = 20) {
   return useQuery({
     queryKey: announcementKeys.changelog(page, limit),

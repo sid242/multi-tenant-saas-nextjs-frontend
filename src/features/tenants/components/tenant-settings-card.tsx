@@ -51,6 +51,7 @@ const TENANT_PLAN_SELECT_OPTIONS: Array<{ value: TenantPlan; label: string }> = 
   { value: "ENTERPRISE", label: "Enterprise (Dedicated Resources)" },
 ];
 
+/** Renders the tenant settings card component. */
 export function TenantSettingsCard() {
   const { activeTenant, activeTenantId } = useActiveTenant();
   const updateTenantMutation = useUpdateTenant(activeTenantId ?? "");

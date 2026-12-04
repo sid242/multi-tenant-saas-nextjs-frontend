@@ -48,6 +48,10 @@ function mapSeverityToType(severity?: string, type?: string): NotificationType {
   return "info";
 }
 
+/**
+ * Retrieves notifications.
+ * @param signal - Input parameter.
+ */
 export async function getNotifications(signal?: AbortSignal): Promise<NotificationItem[]> {
   const res = await api.get<BackendNotificationsResponse | BackendNotificationRecord[]>(
     "/notifications",
@@ -71,27 +75,51 @@ export async function getNotifications(signal?: AbortSignal): Promise<Notificati
   }));
 }
 
+/**
+ * Retrieves unread count.
+ * @param signal - Input parameter.
+ */
 export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
   const res = await api.get<{ unreadCount: number }>("/notifications/unread-count", { signal });
   return res?.unreadCount ?? 0;
 }
 
+/**
+ * Handles mark notification read.
+ * @param id - Input parameter.
+ */
 export async function markNotificationRead(id: string): Promise<void> {
   await api.post(`/notifications/${id}/read`);
 }
 
+/**
+ * Handles mark all notifications read.
+ * @param category - Input parameter.
+ */
 export async function markAllNotificationsRead(category?: string): Promise<void> {
   await api.post("/notifications/read-all", { category });
 }
 
+/**
+ * Handles archive notification.
+ * @param id - Input parameter.
+ */
 export async function archiveNotification(id: string): Promise<void> {
   await api.post(`/notifications/${id}/archive`);
 }
 
+/**
+ * Deletes notification.
+ * @param id - Input parameter.
+ */
 export async function deleteNotification(id: string): Promise<void> {
   await api.delete(`/notifications/${id}`);
 }
 
+/**
+ * Retrieves notification preferences.
+ * @param signal - Input parameter.
+ */
 export async function getNotificationPreferences(
   signal?: AbortSignal,
 ): Promise<NotificationPreference[]> {
@@ -102,6 +130,10 @@ export async function getNotificationPreferences(
   return res?.preferences ?? [];
 }
 
+/**
+ * Updates notification preferences.
+ * @param preferences - Input parameter.
+ */
 export async function updateNotificationPreferences(
   preferences: NotificationPreference[],
 ): Promise<NotificationPreference[]> {
@@ -112,6 +144,11 @@ export async function updateNotificationPreferences(
   return res?.preferences ?? [];
 }
 
+/**
+ * Retrieves push public key.
+ * @param scope - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPushPublicKey(
   scope: PushScope = "tenant",
   signal?: AbortSignal,
@@ -119,6 +156,11 @@ export async function getPushPublicKey(
   return api.get<PushPublicKeyConfig>(`${pushBase(scope)}/public-key`, { signal });
 }
 
+/**
+ * Lists push devices.
+ * @param scope - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function listPushDevices(
   scope: PushScope = "tenant",
   signal?: AbortSignal,
@@ -129,6 +171,11 @@ export async function listPushDevices(
   return res?.devices ?? [];
 }
 
+/**
+ * Subscribes push device.
+ * @param scope - Input parameter.
+ * @param payload - Input parameter.
+ */
 export async function subscribePushDevice(
   scope: PushScope,
   payload: {
@@ -142,6 +189,11 @@ export async function subscribePushDevice(
   return api.post<{ subscribed: boolean; id: string }>(`${pushBase(scope)}/subscribe`, payload);
 }
 
+/**
+ * Unsubscribes push device.
+ * @param scope - Input parameter.
+ * @param endpoint - Input parameter.
+ */
 export async function unsubscribePushDevice(
   scope: PushScope,
   endpoint: string,
@@ -151,6 +203,11 @@ export async function unsubscribePushDevice(
   });
 }
 
+/**
+ * Removes push device.
+ * @param scope - Input parameter.
+ * @param deviceId - Input parameter.
+ */
 export async function removePushDevice(
   scope: PushScope,
   deviceId: string,
@@ -158,6 +215,10 @@ export async function removePushDevice(
   return api.delete<{ removed: boolean }>(`${pushBase(scope)}/subscriptions/${deviceId}`);
 }
 
+/**
+ * Sends test push.
+ * @param scope - Input parameter.
+ */
 export async function sendTestPush(
   scope: PushScope,
 ): Promise<{ queued: boolean; deviceCount: number }> {

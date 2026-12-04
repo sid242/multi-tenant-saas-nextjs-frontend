@@ -1,6 +1,7 @@
 "use client";
 
 // Replaces the root layout when it crashes, so it must render its own <html>/<body> and avoid providers.
+/** Renders the global error component. */
 export default function GlobalError({
   reset,
 }: {

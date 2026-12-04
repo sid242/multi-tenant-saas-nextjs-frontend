@@ -39,6 +39,10 @@ function isIdSegment(segment: string): boolean {
   return UUID_REGEX.test(segment) || LONG_ID_REGEX.test(segment);
 }
 
+/**
+ * Parses breadcrumbs.
+ * @param pathname - Input parameter.
+ */
 export function parseBreadcrumbs(pathname: string | null | undefined): {
   homeHref: string;
   homeLabel: string;
@@ -104,6 +108,7 @@ export function parseBreadcrumbs(pathname: string | null | undefined): {
   return { homeHref, homeLabel, crumbs };
 }
 
+/** Renders the breadcrumbs component. */
 export function Breadcrumbs({ className }: { className?: string }) {
   const pathname = usePathname();
   const { homeHref, homeLabel, crumbs } = parseBreadcrumbs(pathname);

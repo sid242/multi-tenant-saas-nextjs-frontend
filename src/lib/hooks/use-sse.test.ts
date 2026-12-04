@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 describe("Server-Sent Events (SSE) Client Utilities", () => {
   let mockEventSourceInstances: MockEventSource[] = [];
 
+  /** In-memory EventSource stub for testing SSE hook subscriptions and cleanup. */
   class MockEventSource {
     url: string;
     withCredentials?: boolean;

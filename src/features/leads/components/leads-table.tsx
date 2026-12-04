@@ -30,7 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { useActiveTenant } from "@/features/tenants";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
@@ -52,6 +51,7 @@ const STATUS_VARIANTS: Record<
   lost: { label: "Lost", variant: "destructive" },
 };
 
+/** Renders the leads table component. */
 export function LeadsTable() {
   const tenantHref = useTenantHref();
   const { activeTenant } = useActiveTenant();

@@ -50,6 +50,7 @@ function formatCurrency(minor: number, currency = "INR"): string {
   return formatMinorCurrency(minor, currency, { maximumFractionDigits: 2 });
 }
 
+/** Renders the payments table component. */
 export function PaymentsTable() {
   const [page, setPage] = useState(1);
   const pageSize = 10;

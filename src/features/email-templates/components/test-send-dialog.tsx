@@ -153,6 +153,7 @@ function TestSendDialogContent({
   );
 }
 
+/** Renders the test send dialog component. */
 export function TestSendDialog({ template, open, onOpenChange }: TestSendDialogProps) {
   const policySend = useCan("email-templates", "send", template?.tenantId ?? null);
   const canWrite = usePermission(

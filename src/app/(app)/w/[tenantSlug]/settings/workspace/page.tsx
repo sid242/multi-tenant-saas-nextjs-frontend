@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Workspace Settings",
 };
 
+/** Renders the workspace settings page component. */
 export default function WorkspaceSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_READ}>

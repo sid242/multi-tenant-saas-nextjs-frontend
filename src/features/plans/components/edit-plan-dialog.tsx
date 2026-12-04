@@ -47,6 +47,7 @@ const intervalOptions = [
   { label: "Lifetime", value: "LIFETIME" },
 ];
 
+/** Renders the edit plan dialog component. */
 export function EditPlanDialog({ open, onOpenChange, plan }: EditPlanDialogProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: updatePlanMutation, isPending } = useUpdatePlan();

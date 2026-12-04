@@ -147,6 +147,7 @@ function ChannelRow({
   );
 }
 
+/** Renders the chat sidebar component. */
 export function ChatSidebar({
   scope,
   channels,
@@ -161,13 +162,13 @@ export function ChatSidebar({
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return channels;
+    const searchQuery = search.trim().toLowerCase();
+    if (!searchQuery) return channels;
     return channels.filter(
       (c) =>
-        (c.name ?? "").toLowerCase().includes(q) ||
-        (c.topic ?? "").toLowerCase().includes(q) ||
-        (c.peer?.email ?? "").toLowerCase().includes(q),
+        (c.name ?? "").toLowerCase().includes(searchQuery) ||
+        (c.topic ?? "").toLowerCase().includes(searchQuery) ||
+        (c.peer?.email ?? "").toLowerCase().includes(searchQuery),
     );
   }, [channels, search]);
 

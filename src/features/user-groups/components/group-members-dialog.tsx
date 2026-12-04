@@ -42,6 +42,7 @@ interface GroupMembersDialogProps {
   canManageMembers?: boolean;
 }
 
+/** Renders the group members dialog component. */
 export function GroupMembersDialog({
   open,
   onOpenChange,

@@ -5,6 +5,10 @@
  */
 const resetters = new Set<() => void>();
 
+/**
+ * Registers store reset.
+ * @param reset - Input parameter.
+ */
 export function registerStoreReset(reset: () => void): () => void {
   resetters.add(reset);
   return () => {
@@ -12,6 +16,7 @@ export function registerStoreReset(reset: () => void): () => void {
   };
 }
 
+/** Resets all stores. */
 export function resetAllStores(): void {
   for (const reset of resetters) reset();
 }

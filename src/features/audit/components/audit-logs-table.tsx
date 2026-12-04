@@ -57,6 +57,7 @@ interface FilterFormState {
   source: string;
 }
 
+/** Renders the audit logs table component. */
 export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTableProps) {
   const [filters, setFilters] = React.useState<FilterFormState>({
     page: 1,
@@ -112,13 +113,13 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
       setIsExporting(true);
       const blob = await exportTenantAuditLogs(tenantId, queryFilters, "csv");
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `audit-logs-${tenantId}-${Date.now()}.csv`;
-      document.body.appendChild(a);
-      a.click();
+      const downloadLink = document.createElement("a");
+      downloadLink.href = url;
+      downloadLink.download = `audit-logs-${tenantId}-${Date.now()}.csv`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
       window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      document.body.removeChild(downloadLink);
       toast.success("Audit logs exported to CSV successfully");
     } catch {
       toast.error("Failed to export audit logs. Please try again.");

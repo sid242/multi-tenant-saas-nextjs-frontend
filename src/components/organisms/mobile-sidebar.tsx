@@ -23,6 +23,7 @@ interface MobileSidebarProps {
   navigationSlot?: ReactNode;
 }
 
+/** Renders the mobile sidebar component. */
 export function MobileSidebar({
   tenantSwitcher,
   userProfile,

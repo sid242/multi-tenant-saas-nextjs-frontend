@@ -19,6 +19,7 @@ export interface PushEnvironmentSnapshot {
   isStandalone: boolean;
 }
 
+/** Retrieves browser push environment. */
 export function getBrowserPushEnvironment(): PushEnvironmentSnapshot {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return {
@@ -46,10 +47,18 @@ export function getBrowserPushEnvironment(): PushEnvironmentSnapshot {
   };
 }
 
+/**
+ * Checks whether ios device.
+ * @param userAgent - Input parameter.
+ */
 export function isIosDevice(userAgent: string): boolean {
   return /iphone|ipad|ipod/i.test(userAgent);
 }
 
+/**
+ * Retrieves push support status.
+ * @param env - Input parameter.
+ */
 export function getPushSupportStatus(
   env: PushEnvironmentSnapshot = getBrowserPushEnvironment(),
 ): PushSupportStatus {
@@ -68,6 +77,10 @@ export function getPushSupportStatus(
   return "default";
 }
 
+/**
+ * Handles url base64 to uint8 array.
+ * @param base64String - Input parameter.
+ */
 export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -80,6 +93,7 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuf
   return outputArray;
 }
 
+/** Retrieves active push subscription. */
 export async function getActivePushSubscription(): Promise<PushSubscription | null> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
   const registration = await navigator.serviceWorker.getRegistration("/sw.js");
@@ -87,6 +101,10 @@ export async function getActivePushSubscription(): Promise<PushSubscription | nu
   return registration.pushManager.getSubscription();
 }
 
+/**
+ * Enables browser push.
+ * @param scope - Input parameter.
+ */
 export async function enableBrowserPush(scope: PushScope): Promise<{
   subscribed: boolean;
   id: string;
@@ -140,6 +158,10 @@ export async function enableBrowserPush(scope: PushScope): Promise<{
   return { subscribed: res.subscribed, id: res.id, endpoint: subscription.endpoint };
 }
 
+/**
+ * Disables browser push.
+ * @param scope - Input parameter.
+ */
 export async function disableBrowserPush(scope: PushScope): Promise<{ unsubscribed: boolean }> {
   const subscription = await getActivePushSubscription();
   if (!subscription) {

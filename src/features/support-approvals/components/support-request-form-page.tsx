@@ -20,6 +20,7 @@ import { useRequestSupportApproval } from "../queries";
 import { supportRequestSchema, type SupportRequest } from "../schemas";
 import { SupportAccessFields } from "./support-access-fields";
 
+/** Renders the support request form page component. */
 export function SupportRequestFormPage() {
   const router = useRouter();
   const request = useRequestSupportApproval();

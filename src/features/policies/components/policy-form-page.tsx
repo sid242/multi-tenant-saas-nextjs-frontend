@@ -85,6 +85,7 @@ interface PolicyFormPageProps {
   policyId?: string;
 }
 
+/** Renders the policy form page component. */
 export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
   const router = useRouter();
   const params = useParams<{ tenantSlug: string }>();

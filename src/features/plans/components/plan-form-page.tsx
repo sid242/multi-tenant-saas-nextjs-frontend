@@ -53,6 +53,7 @@ const INTERVAL_OPTIONS = [
   { label: "Lifetime (Single one-off charge)", value: "LIFETIME" },
 ];
 
+/** Renders the plan form page component. */
 export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
   const router = useRouter();
   const params = useParams();

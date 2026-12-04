@@ -1,6 +1,10 @@
 export const SUPPORTED_LOCALE_CODES = ["en", "hi"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALE_CODES)[number];
 
+/**
+ * Checks whether supported locale.
+ * @param locale - Input parameter.
+ */
 export function isSupportedLocale(locale: unknown): locale is SupportedLocale {
   return (
     typeof locale === "string" && (SUPPORTED_LOCALE_CODES as readonly string[]).includes(locale)

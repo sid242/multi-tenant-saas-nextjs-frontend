@@ -6,6 +6,7 @@ export const metadata = {
   description: "Manage internal SaaS staff accounts, roles, and operational statuses.",
 };
 
+/** Renders the platform staff page component. */
 export default function PlatformStaffPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.STAFF_READ}>

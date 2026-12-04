@@ -9,6 +9,7 @@ import { formatBytes, formatDateTime } from "@/lib/format";
 
 import { usePlatformMetrics } from "../queries";
 
+/** Renders the platform metrics dashboard component. */
 export function PlatformMetricsDashboard() {
   const { data: metrics, isLoading, error } = usePlatformMetrics();
 

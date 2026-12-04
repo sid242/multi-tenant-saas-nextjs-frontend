@@ -32,6 +32,7 @@ interface TenantMemberItem {
   } | null;
 }
 
+/** Renders the access simulator container component. */
 export function AccessSimulatorContainer() {
   const { activeTenant } = useActiveTenant();
   const { data: rawMembers = [], isLoading: isMembersLoading } = useTenantMembers(activeTenant?.id);

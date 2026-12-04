@@ -5,6 +5,7 @@ import { ResetPasswordForm } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Set New Password" };
 
+/** Renders the reset password page component. */
 export default async function ResetPasswordPage({
   searchParams,
 }: {

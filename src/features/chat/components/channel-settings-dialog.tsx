@@ -48,6 +48,7 @@ interface ChannelSettingsDialogProps {
   canManageAll: boolean;
 }
 
+/** Renders the channel settings dialog component. */
 export function ChannelSettingsDialog({
   open,
   onOpenChange,
@@ -75,11 +76,14 @@ export function ChannelSettingsDialog({
 
   const memberIds = useMemo(() => new Set(members.map((m) => m.actorId)), [members]);
   const invitableContacts = useMemo(() => {
-    const q = inviteSearch.trim().toLowerCase();
+    const searchQuery = inviteSearch.trim().toLowerCase();
     return contacts.filter((c) => {
       if (memberIds.has(c.id)) return false;
-      if (!q) return true;
-      return c.displayName.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
+      if (!searchQuery) return true;
+      return (
+        c.displayName.toLowerCase().includes(searchQuery) ||
+        c.email.toLowerCase().includes(searchQuery)
+      );
     });
   }, [contacts, memberIds, inviteSearch]);
 

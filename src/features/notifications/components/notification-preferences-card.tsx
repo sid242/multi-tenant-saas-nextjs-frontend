@@ -52,6 +52,7 @@ const CATEGORY_LABELS: Record<NotificationCategory, { label: string; description
   },
 };
 
+/** Renders the notification preferences card component. */
 export function NotificationPreferencesCard() {
   const { data: serverPrefs = [], isLoading } = useNotificationPreferences();
   const updatePrefs = useUpdateNotificationPreferences();

@@ -46,6 +46,7 @@ function getFileIcon(filename: string, contentType: string) {
   return <FileIcon className="size-4 text-blue-500" />;
 }
 
+/** Renders the recent files card component. */
 export function RecentFilesCard() {
   const tenantHref = useTenantHref();
   const { data, isPending, isError } = useFiles();

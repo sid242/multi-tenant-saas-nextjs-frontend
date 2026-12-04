@@ -40,6 +40,11 @@ function normalizePaginatedResult<T>(raw: unknown, defaultLimit = 20): Paginated
 // TENANT API FUNCTIONS
 // ============================================================================
 
+/**
+ * Retrieves tenant groups.
+ * @param filters - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroups(
   filters?: GroupFilters,
   signal?: AbortSignal,
@@ -48,10 +53,19 @@ export async function getTenantGroups(
   return normalizePaginatedResult<UserGroup>(data, filters?.limit);
 }
 
+/**
+ * Retrieves tenant group.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroup(groupId: string, signal?: AbortSignal): Promise<UserGroup> {
   return api.get<UserGroup>(`/groups/${groupId}`, { signal });
 }
 
+/**
+ * Creates tenant group.
+ * @param input - Input parameter.
+ */
 export async function createTenantGroup(input: CreateGroupValues): Promise<UserGroup> {
   const payload = {
     name: input.name,
@@ -61,6 +75,11 @@ export async function createTenantGroup(input: CreateGroupValues): Promise<UserG
   return api.post<UserGroup>("/groups", payload);
 }
 
+/**
+ * Updates tenant group.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function updateTenantGroup(
   groupId: string,
   input: UpdateGroupValues,
@@ -74,10 +93,20 @@ export async function updateTenantGroup(
   return api.patch<UserGroup>(`/groups/${groupId}`, payload);
 }
 
+/**
+ * Handles archive tenant group.
+ * @param groupId - Input parameter.
+ */
 export async function archiveTenantGroup(groupId: string): Promise<UserGroup> {
   return api.delete<UserGroup>(`/groups/${groupId}`);
 }
 
+/**
+ * Retrieves tenant group members.
+ * @param groupId - Input parameter.
+ * @param params - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroupMembers(
   groupId: string,
   params?: { page?: number; limit?: number },
@@ -88,6 +117,11 @@ export async function getTenantGroupMembers(
   return normalizePaginatedResult<TenantGroupMember>(data, params?.limit);
 }
 
+/**
+ * Adds tenant group members.
+ * @param groupId - Input parameter.
+ * @param userIds - Input parameter.
+ */
 export async function addTenantGroupMembers(
   groupId: string,
   userIds: string[],
@@ -97,6 +131,11 @@ export async function addTenantGroupMembers(
   });
 }
 
+/**
+ * Removes tenant group member.
+ * @param groupId - Input parameter.
+ * @param userId - Input parameter.
+ */
 export async function removeTenantGroupMember(
   groupId: string,
   userId: string,
@@ -104,6 +143,11 @@ export async function removeTenantGroupMember(
   return api.delete<{ success: boolean }>(`/groups/${groupId}/members/${userId}`);
 }
 
+/**
+ * Retrieves tenant group roles.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroupRoles(
   groupId: string,
   signal?: AbortSignal,
@@ -111,6 +155,11 @@ export async function getTenantGroupRoles(
   return api.get<GroupRole[]>(`/groups/${groupId}/roles`, { signal });
 }
 
+/**
+ * Handles bind tenant group role.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function bindTenantGroupRole(
   groupId: string,
   input: { roleId?: string; roleIds?: string[]; reason?: string },
@@ -124,6 +173,11 @@ export async function bindTenantGroupRole(
   return api.post(`/groups/${groupId}/roles`, input);
 }
 
+/**
+ * Handles unbind tenant group role.
+ * @param groupId - Input parameter.
+ * @param roleId - Input parameter.
+ */
 export async function unbindTenantGroupRole(
   groupId: string,
   roleId: string,
@@ -131,6 +185,11 @@ export async function unbindTenantGroupRole(
   return api.delete(`/groups/${groupId}/roles/${roleId}`);
 }
 
+/**
+ * Retrieves tenant group permissions.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroupPermissions(
   groupId: string,
   signal?: AbortSignal,
@@ -138,6 +197,11 @@ export async function getTenantGroupPermissions(
   return api.get<GroupContributedPermissions>(`/groups/${groupId}/permissions`, { signal });
 }
 
+/**
+ * Retrieves tenant group policies.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getTenantGroupPolicies(
   groupId: string,
   signal?: AbortSignal,
@@ -145,6 +209,11 @@ export async function getTenantGroupPolicies(
   return api.get<GroupPoliciesResult>(`/groups/${groupId}/policies`, { signal });
 }
 
+/**
+ * Handles bind tenant group policy.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function bindTenantGroupPolicy(
   groupId: string,
   input: { policyIds: string[]; reason?: string },
@@ -156,6 +225,11 @@ export async function bindTenantGroupPolicy(
   return api.post(`/groups/${groupId}/policies`, input);
 }
 
+/**
+ * Handles unbind tenant group policy.
+ * @param groupId - Input parameter.
+ * @param policyId - Input parameter.
+ */
 export async function unbindTenantGroupPolicy(
   groupId: string,
   policyId: string,
@@ -167,6 +241,11 @@ export async function unbindTenantGroupPolicy(
 // PLATFORM API FUNCTIONS
 // ============================================================================
 
+/**
+ * Retrieves platform groups.
+ * @param filters - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroups(
   filters?: GroupFilters,
   signal?: AbortSignal,
@@ -175,10 +254,19 @@ export async function getPlatformGroups(
   return normalizePaginatedResult<UserGroup>(data, filters?.limit);
 }
 
+/**
+ * Retrieves platform group.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroup(groupId: string, signal?: AbortSignal): Promise<UserGroup> {
   return api.get<UserGroup>(`/platform/groups/${groupId}`, { signal });
 }
 
+/**
+ * Creates platform group.
+ * @param input - Input parameter.
+ */
 export async function createPlatformGroup(input: CreateGroupValues): Promise<UserGroup> {
   const payload = {
     name: input.name,
@@ -188,6 +276,11 @@ export async function createPlatformGroup(input: CreateGroupValues): Promise<Use
   return api.post<UserGroup>("/platform/groups", payload);
 }
 
+/**
+ * Updates platform group.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function updatePlatformGroup(
   groupId: string,
   input: UpdateGroupValues,
@@ -201,10 +294,20 @@ export async function updatePlatformGroup(
   return api.patch<UserGroup>(`/platform/groups/${groupId}`, payload);
 }
 
+/**
+ * Handles archive platform group.
+ * @param groupId - Input parameter.
+ */
 export async function archivePlatformGroup(groupId: string): Promise<UserGroup> {
   return api.delete<UserGroup>(`/platform/groups/${groupId}`);
 }
 
+/**
+ * Retrieves platform group members.
+ * @param groupId - Input parameter.
+ * @param params - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroupMembers(
   groupId: string,
   params?: { page?: number; limit?: number },
@@ -215,6 +318,11 @@ export async function getPlatformGroupMembers(
   return normalizePaginatedResult<PlatformGroupMember>(data, params?.limit);
 }
 
+/**
+ * Adds platform group members.
+ * @param groupId - Input parameter.
+ * @param staffIds - Input parameter.
+ */
 export async function addPlatformGroupMembers(
   groupId: string,
   staffIds: string[],
@@ -227,6 +335,11 @@ export async function addPlatformGroupMembers(
   );
 }
 
+/**
+ * Removes platform group member.
+ * @param groupId - Input parameter.
+ * @param staffId - Input parameter.
+ */
 export async function removePlatformGroupMember(
   groupId: string,
   staffId: string,
@@ -234,6 +347,11 @@ export async function removePlatformGroupMember(
   return api.delete<{ success: boolean }>(`/platform/groups/${groupId}/members/${staffId}`);
 }
 
+/**
+ * Retrieves platform group roles.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroupRoles(
   groupId: string,
   signal?: AbortSignal,
@@ -241,6 +359,11 @@ export async function getPlatformGroupRoles(
   return api.get<GroupRole[]>(`/platform/groups/${groupId}/roles`, { signal });
 }
 
+/**
+ * Handles bind platform group role.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function bindPlatformGroupRole(
   groupId: string,
   input: { roleIds: string[]; reason?: string },
@@ -254,6 +377,11 @@ export async function bindPlatformGroupRole(
   return api.post(`/platform/groups/${groupId}/roles`, input);
 }
 
+/**
+ * Handles unbind platform group role.
+ * @param groupId - Input parameter.
+ * @param roleId - Input parameter.
+ */
 export async function unbindPlatformGroupRole(
   groupId: string,
   roleId: string,
@@ -261,6 +389,11 @@ export async function unbindPlatformGroupRole(
   return api.delete(`/platform/groups/${groupId}/roles/${roleId}`);
 }
 
+/**
+ * Retrieves platform group permissions.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroupPermissions(
   groupId: string,
   signal?: AbortSignal,
@@ -270,6 +403,11 @@ export async function getPlatformGroupPermissions(
   });
 }
 
+/**
+ * Retrieves platform group policies.
+ * @param groupId - Input parameter.
+ * @param signal - Input parameter.
+ */
 export async function getPlatformGroupPolicies(
   groupId: string,
   signal?: AbortSignal,
@@ -277,6 +415,11 @@ export async function getPlatformGroupPolicies(
   return api.get<GroupPoliciesResult>(`/platform/groups/${groupId}/policies`, { signal });
 }
 
+/**
+ * Handles bind platform group policy.
+ * @param groupId - Input parameter.
+ * @param input - Input parameter.
+ */
 export async function bindPlatformGroupPolicy(
   groupId: string,
   input: { policyIds: string[]; reason?: string },
@@ -288,6 +431,11 @@ export async function bindPlatformGroupPolicy(
   return api.post(`/platform/groups/${groupId}/policies`, input);
 }
 
+/**
+ * Handles unbind platform group policy.
+ * @param groupId - Input parameter.
+ * @param policyId - Input parameter.
+ */
 export async function unbindPlatformGroupPolicy(
   groupId: string,
   policyId: string,

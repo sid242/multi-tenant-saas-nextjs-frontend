@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: "Manage your organization tier, team seat allocation, and feature entitlements.",
 };
 
+/** Renders the billing settings page component. */
 export default function BillingSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE}>

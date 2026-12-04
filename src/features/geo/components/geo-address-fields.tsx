@@ -19,6 +19,7 @@ import { VirtualizedSelect, type SelectOption } from "@/components/ui/virtualize
 import * as geoApi from "../api";
 import { useGeoChildren, useGeoPin, useGeoStates } from "../queries";
 
+/** Renders the geo address fields component. */
 export function GeoAddressFields({ disabled }: { disabled?: boolean }) {
   const {
     watch,

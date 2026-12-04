@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Branding & Theme Settings",
 };
 
+/** Renders the branding settings page component. */
 export default function BrandingSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE}>

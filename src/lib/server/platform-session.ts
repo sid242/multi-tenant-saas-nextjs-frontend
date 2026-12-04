@@ -18,6 +18,7 @@ export const getPlatformStaff = cache(async () => {
   return body?.data?.staff ?? body?.data ?? body;
 });
 
+/** Express middleware requiring platform staff. */
 export async function requirePlatformStaff() {
   const staff = await getPlatformStaff();
   if (!staff) {

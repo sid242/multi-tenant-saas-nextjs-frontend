@@ -62,6 +62,7 @@ async function triggerDownload(url: string, filename: string, fileId?: string) {
   }
 }
 
+/** Renders the file preview dialog component. */
 export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialogProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -129,7 +130,7 @@ export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialo
               // Cap at 250,000 chars for smooth rendering
               setTextContent(
                 text.length > 250000
-                  ? text.slice(0, 250000) + "\n\n--- [Preview truncated due to file length] ---"
+                  ? `${text.slice(0, 250000)}\n\n--- [Preview truncated due to file length] ---`
                   : text,
               );
             }

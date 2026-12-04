@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/molecules/page-header";
 import { FeedbackWidget, SupportTicketsCard } from "@/features/support";
 import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
 
+/** Renders the support page component. */
 export default function SupportPage() {
   const { activeTenant } = useActiveTenant();
 

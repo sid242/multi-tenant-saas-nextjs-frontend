@@ -18,6 +18,7 @@ interface PlatformPermissionGateProps {
   hideInsteadOfBanner?: boolean;
 }
 
+/** Renders the platform permission gate component. */
 export function PlatformPermissionGate({
   permission,
   children,

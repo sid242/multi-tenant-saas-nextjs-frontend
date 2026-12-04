@@ -92,6 +92,7 @@ interface GroupDetailsPageProps {
   backHref?: string;
 }
 
+/** Renders the group details page component. */
 export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageProps) {
   const router = useRouter();
   const isTenant = scope === "TENANT";

@@ -19,6 +19,7 @@ import { TwoFactorDisableDialog } from "./two-factor-disable-dialog";
 import { TwoFactorRecoveryCodesDialog } from "./two-factor-recovery-codes-dialog";
 import { TwoFactorSetupDialog } from "./two-factor-setup-dialog";
 
+/** Renders the two factor settings card component. */
 export function TwoFactorSettingsCard() {
   const [setupOpen, setSetupOpen] = useState(false);
   const [disableOpen, setDisableOpen] = useState(false);

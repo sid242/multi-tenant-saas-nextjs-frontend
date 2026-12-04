@@ -169,6 +169,7 @@ function ApprovalsPanel({
   );
 }
 
+/** Renders the platform support approvals component. */
 export function PlatformSupportApprovals() {
   const { data: staff } = usePlatformMe();
   const canStart = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.SUPPORT_START);
@@ -177,6 +178,7 @@ export function PlatformSupportApprovals() {
   return <ApprovalsPanel staffId={staff.id} canStart={canStart} canApprove={canApprove} />;
 }
 
+/** Renders the tenant support approvals component. */
 export function TenantSupportApprovals() {
   const { data: context } = useTenantContext();
   if (!context?.membership?.roles?.includes("OWNER")) return null;

@@ -42,6 +42,7 @@ const INTERVAL_OPTIONS = [
   { label: "Lifetime (Single one-off charge)", value: "LIFETIME" },
 ];
 
+/** Renders the assign subscription dialog component. */
 export function AssignSubscriptionDialog({
   open,
   onOpenChange,

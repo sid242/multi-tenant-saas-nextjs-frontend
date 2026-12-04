@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: "Define a new platform staff group for internal operations and team governance.",
 };
 
+/** Renders the new platform group page component. */
 export default function NewPlatformGroupPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.GROUPS_CREATE}>

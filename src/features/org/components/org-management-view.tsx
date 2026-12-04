@@ -37,6 +37,7 @@ import {
 } from "../queries";
 import { MemberScopesPanel } from "./member-scopes-panel";
 
+/** Renders the org management view component. */
 export function OrgManagementView() {
   const { data: departments = [], isLoading: deptsLoading } = useDepartments();
   const { data: shifts = [], isLoading: shiftsLoading } = useShifts();

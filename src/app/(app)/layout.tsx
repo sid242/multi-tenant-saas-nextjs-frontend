@@ -10,6 +10,7 @@ import { ConnectionStatus, SocketProvider } from "@/features/realtime";
 import { TenantSidebarNav, TenantSwitcher, TenantThemeProvider } from "@/features/tenants";
 import { isImpersonating, requireUser } from "@/lib/auth/session";
 
+/** Renders the app layout component. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireUser(); // refreshes the session or redirects to /login
   const impersonating = await isImpersonating();

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import type { Role } from "../schemas";
 
+/** Renders the action badge component. */
 export function ActionBadge({ action, permKey }: { action?: string; permKey?: string }) {
   const act = (action ?? permKey?.split(":")[1] ?? "manage").toLowerCase();
   if (act === "read" || act === "view") {
@@ -64,6 +65,7 @@ interface RoleCardProps {
   onClone?: (role: Role) => void;
 }
 
+/** Renders the role card component. */
 export function RoleCard({ role, onDelete, onClone }: RoleCardProps) {
   const isWildcard = role?.permissions?.includes("*");
   const permissionsList = role?.permissions ?? [];

@@ -34,6 +34,7 @@ export interface FormSelectProps<T extends string | number = string> extends Omi
   ref?: Ref<HTMLDivElement>;
 }
 
+/** Renders the form select component. */
 export function FormSelect<T extends string | number = string>({
   id,
   name,

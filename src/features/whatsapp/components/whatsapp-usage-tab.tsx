@@ -16,6 +16,7 @@ import {
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
+/** Renders the whats app usage tab component. */
 export function WhatsAppUsageTab() {
   const { data: summary, isLoading: isLoadingSummary } = useQuery(
     whatsAppUsageSummaryQueryOptions(),
@@ -155,7 +156,7 @@ export function WhatsAppUsageTab() {
                       {rec.pricingRateCardVersion}
                     </TableCell>
                     <TableCell className="text-muted-foreground font-mono text-xs">
-                      {rec.providerMessageId ? rec.providerMessageId.slice(0, 16) + "..." : "—"}
+                      {rec.providerMessageId ? `${rec.providerMessageId.slice(0, 16)}...` : "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-xs">
                       {new Date(rec.createdAt).toLocaleString()}

@@ -5,6 +5,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Renders the staff enrollment page component. */
 export default function StaffEnrollmentPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">

@@ -10,6 +10,7 @@ export const metadata = {
     "Internal operator control plane, canonical permissions, support sessions, and compliance audit trail.",
 };
 
+/** Renders the platform portal layout component. */
 export default async function PlatformPortalLayout({ children }: { children: ReactNode }) {
   await requirePlatformStaff();
   return (

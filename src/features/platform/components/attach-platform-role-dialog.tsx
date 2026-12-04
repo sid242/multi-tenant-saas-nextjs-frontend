@@ -89,6 +89,7 @@ function AttachPlatformRoleFormInner({ policy, onClose }: { policy: Policy; onCl
   );
 }
 
+/** Renders the attach platform role dialog component. */
 export function AttachPlatformRoleDialog({
   open,
   onOpenChange,

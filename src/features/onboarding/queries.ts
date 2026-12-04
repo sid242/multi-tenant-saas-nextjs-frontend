@@ -10,6 +10,11 @@ export const onboardingKeys = {
   overview: (tenantId: string) => [...onboardingKeys.all, "overview", tenantId] as const,
 };
 
+/**
+ * React hook for onboarding overview.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useOnboardingOverview(tenantId?: string | null, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: onboardingKeys.overview(tenantId ?? ""),
@@ -20,6 +25,10 @@ export function useOnboardingOverview(tenantId?: string | null, options?: { enab
   });
 }
 
+/**
+ * React hook for update step progress.
+ * @param tenantId - Input parameter.
+ */
 export function useUpdateStepProgress(tenantId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -35,6 +44,10 @@ export function useUpdateStepProgress(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for skip step.
+ * @param tenantId - Input parameter.
+ */
 export function useSkipStep(tenantId?: string | null) {
   const queryClient = useQueryClient();
 

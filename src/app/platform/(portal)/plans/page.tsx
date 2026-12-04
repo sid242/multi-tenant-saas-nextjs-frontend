@@ -7,6 +7,7 @@ export const metadata = {
   description: "Configure multi-tenant subscription tiers, seat limits, and storage quotas.",
 };
 
+/** Renders the platform plans page component. */
 export default function PlatformPlansPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BILLING_READ}>

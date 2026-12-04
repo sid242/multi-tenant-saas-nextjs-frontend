@@ -11,6 +11,7 @@ interface TenantDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
+/** Renders the tenant detail page component. */
 export default async function TenantDetailPage({ params }: TenantDetailPageProps) {
   const { id } = await params;
 

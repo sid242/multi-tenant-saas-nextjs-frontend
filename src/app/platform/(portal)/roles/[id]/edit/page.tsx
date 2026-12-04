@@ -13,6 +13,7 @@ interface EditRolePageProps {
   params: Promise<{ id: string }>;
 }
 
+/** Renders the edit platform role page component. */
 export default async function EditPlatformRolePage({ params }: EditRolePageProps) {
   const { id } = await params;
 

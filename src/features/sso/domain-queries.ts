@@ -5,12 +5,24 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { claimSsoDomain, listSsoDomains, removeSsoDomain, verifySsoDomain } from "./api";
 import { ssoKeys } from "./keys";
 
+/**
+ * Handles sso domains query options.
+ * @param tenantId - Input parameter.
+ */
 export const ssoDomainsQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: ssoKeys.domains(tenantId),
     queryFn: ({ signal }) => listSsoDomains(tenantId, signal),
   });
+/**
+ * React hook for sso domains.
+ * @param tenantId - Input parameter.
+ */
 export const useSsoDomains = (tenantId: string) => useQuery(ssoDomainsQueryOptions(tenantId));
+/**
+ * React hook for sso domain mutation.
+ * @param tenantId - Input parameter.
+ */
 export function useSsoDomainMutation(tenantId: string) {
   const client = useQueryClient();
   return useMutation({

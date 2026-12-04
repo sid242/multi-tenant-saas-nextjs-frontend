@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/format";
 
 import { useRevokeOtherSessions, useRevokeSession, useUserSessions } from "../queries";
 
+/** Renders the active sessions card component. */
 export function ActiveSessionsCard() {
   const { data: sessions = [], isLoading } = useUserSessions();
   const revokeSessionMutation = useRevokeSession();

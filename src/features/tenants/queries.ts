@@ -79,6 +79,7 @@ import type {
 } from "./schemas";
 import { useTenantStore } from "./store";
 
+/** Handles tenants query options. */
 export const tenantsQueryOptions = () =>
   queryOptions({
     queryKey: tenantKeys.list(),
@@ -86,6 +87,10 @@ export const tenantsQueryOptions = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+/**
+ * Handles tenant branding query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantBrandingQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.branding(tenantId),
@@ -94,6 +99,10 @@ export const tenantBrandingQueryOptions = (tenantId: string) =>
     staleTime: 5 * 60 * 1000,
   });
 
+/**
+ * Handles tenant members query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantMembersQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.members(tenantId),
@@ -102,6 +111,10 @@ export const tenantMembersQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * Handles tenant email config query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantEmailConfigQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.emailConfig(tenantId),
@@ -110,6 +123,11 @@ export const tenantEmailConfigQueryOptions = (tenantId: string) =>
     staleTime: 5 * 60 * 1000,
   });
 
+/**
+ * Handles tenant audit logs query options.
+ * @param tenantId - Input parameter.
+ * @param page - Input parameter.
+ */
 export const tenantAuditLogsQueryOptions = (tenantId: string, page = 1) =>
   queryOptions({
     queryKey: tenantKeys.auditLogs(tenantId, page),
@@ -118,6 +136,11 @@ export const tenantAuditLogsQueryOptions = (tenantId: string, page = 1) =>
     staleTime: 30 * 1000,
   });
 
+/**
+ * Handles tenant audit logs search query options.
+ * @param tenantId - Input parameter.
+ * @param criteria - Input parameter.
+ */
 export const tenantAuditLogsSearchQueryOptions = (
   tenantId: string,
   criteria: Partial<SearchAuditLogsInput> = {},
@@ -131,6 +154,10 @@ export const tenantAuditLogsSearchQueryOptions = (
   });
 };
 
+/**
+ * Handles tenant url settings query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantUrlSettingsQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.urlSettings(tenantId),
@@ -139,10 +166,19 @@ export const tenantUrlSettingsQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * React hook for tenants.
+ * @param options - Input parameter.
+ */
 export function useTenants(options?: QueryOverrides<Tenant[]>) {
   return useAppQuery<Tenant[]>(tenantsQueryOptions(), options);
 }
 
+/**
+ * React hook for tenant branding.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantBranding(
   tenantId?: string | null,
   options?: QueryOverrides<TenantBranding | null>,
@@ -150,6 +186,11 @@ export function useTenantBranding(
   return useAppQuery<TenantBranding | null>(tenantBrandingQueryOptions(tenantId ?? ""), options);
 }
 
+/**
+ * React hook for tenant members.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantMembers(
   tenantId?: string | null,
   options?: QueryOverrides<TenantMember[]>,
@@ -157,6 +198,11 @@ export function useTenantMembers(
   return useAppQuery<TenantMember[]>(tenantMembersQueryOptions(tenantId ?? ""), options);
 }
 
+/**
+ * React hook for tenant email config.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantEmailConfig(
   tenantId?: string | null,
   options?: QueryOverrides<TenantEmailConfig | null>,
@@ -167,6 +213,12 @@ export function useTenantEmailConfig(
   );
 }
 
+/**
+ * React hook for tenant audit logs.
+ * @param tenantId - Input parameter.
+ * @param page - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantAuditLogs(
   tenantId?: string | null,
   page = 1,
@@ -175,6 +227,12 @@ export function useTenantAuditLogs(
   return useAppQuery<AuditLogEntry[]>(tenantAuditLogsQueryOptions(tenantId ?? "", page), options);
 }
 
+/**
+ * React hook for tenant audit logs search.
+ * @param tenantId - Input parameter.
+ * @param criteria - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantAuditLogsSearch(
   tenantId?: string | null,
   criteria: Partial<SearchAuditLogsInput> = {},
@@ -186,6 +244,10 @@ export function useTenantAuditLogsSearch(
   );
 }
 
+/**
+ * Handles tenant context query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantContextQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.context(tenantId),
@@ -194,6 +256,11 @@ export const tenantContextQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * React hook for tenant context.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantContext(
   tenantId?: string | null,
   options?: QueryOverrides<TenantContext>,
@@ -201,11 +268,14 @@ export function useTenantContext(
   const storeActiveId = useTenantStore((s) => s.activeTenantId);
   const tenantUrl = useTenantUrl();
   const params = useParams<{ tenantSlug?: string }>();
-  const resolvedTenantId =
-    tenantId !== undefined ? tenantId : (tenantUrl?.slug ?? params?.tenantSlug ?? storeActiveId);
+  const resolvedTenantId = tenantId ?? tenantUrl?.slug ?? params?.tenantSlug ?? storeActiveId;
   return useAppQuery<TenantContext>(tenantContextQueryOptions(resolvedTenantId ?? ""), options);
 }
 
+/**
+ * React hook for active tenant.
+ * @param options - Input parameter.
+ */
 export function useActiveTenant(options?: QueryOverrides<Tenant[]>) {
   const queryClient = useQueryClient();
   const params = useParams();
@@ -264,6 +334,10 @@ export function useActiveTenant(options?: QueryOverrides<Tenant[]>) {
   };
 }
 
+/**
+ * React hook for create tenant.
+ * @param options - Input parameter.
+ */
 export function useCreateTenant(options?: MutationOverrides<Tenant, CreateTenantInput>) {
   const queryClient = useQueryClient();
   const { setActiveTenantId } = useActiveTenant();
@@ -283,6 +357,11 @@ export function useCreateTenant(options?: MutationOverrides<Tenant, CreateTenant
   );
 }
 
+/**
+ * React hook for add tenant member.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useAddTenantMember(
   tenantId: string,
   options?: MutationOverrides<
@@ -318,6 +397,11 @@ export function useAddTenantMember(
   );
 }
 
+/**
+ * React hook for remove tenant member.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useRemoveTenantMember(tenantId: string, options?: MutationOverrides<void, string>) {
   const queryClient = useQueryClient();
 
@@ -335,6 +419,11 @@ export function useRemoveTenantMember(tenantId: string, options?: MutationOverri
   );
 }
 
+/**
+ * React hook for offboard tenant member.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useOffboardTenantMember(
   tenantId: string,
   options?: MutationOverrides<
@@ -356,6 +445,11 @@ export function useOffboardTenantMember(
   );
 }
 
+/**
+ * React hook for update member role.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateMemberRole(
   tenantId: string,
   options?: MutationOverrides<
@@ -396,6 +490,11 @@ export function useUpdateMemberRole(
   );
 }
 
+/**
+ * React hook for update tenant branding.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateTenantBranding(
   tenantId: string,
   options?: MutationOverrides<TenantBranding, UpdateTenantBrandingInput>,
@@ -413,6 +512,11 @@ export function useUpdateTenantBranding(
   );
 }
 
+/**
+ * React hook for verify tenant custom domain.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useVerifyTenantCustomDomain(
   tenantId: string,
   options?: MutationOverrides<TenantBranding, { bypassVerification?: boolean } | void>,
@@ -431,6 +535,11 @@ export function useVerifyTenantCustomDomain(
   );
 }
 
+/**
+ * React hook for save tenant email config.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useSaveTenantEmailConfig(
   tenantId: string,
   options?: MutationOverrides<void, TenantEmailConfig>,
@@ -448,6 +557,11 @@ export function useSaveTenantEmailConfig(
   );
 }
 
+/**
+ * React hook for test tenant email config.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTestTenantEmailConfig(
   tenantId: string,
   options?: MutationOverrides<{ success: boolean; message: string }, TestEmailInput>,
@@ -460,6 +574,11 @@ export function useTestTenantEmailConfig(
   );
 }
 
+/**
+ * React hook for update tenant.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateTenant(
   tenantId: string,
   options?: MutationOverrides<Tenant, UpdateTenantInput>,
@@ -480,6 +599,11 @@ export function useUpdateTenant(
   );
 }
 
+/**
+ * React hook for change tenant slug.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useChangeTenantSlug(
   tenantId: string,
   options?: MutationOverrides<Tenant, { slug: string }>,
@@ -501,6 +625,10 @@ export function useChangeTenantSlug(
   );
 }
 
+/**
+ * Handles tenant modules query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantModulesQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.modules(tenantId),
@@ -509,6 +637,11 @@ export const tenantModulesQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * React hook for tenant modules.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantModules(
   tenantId?: string | null,
   options?: QueryOverrides<TenantModule[]>,
@@ -516,6 +649,11 @@ export function useTenantModules(
   return useAppQuery<TenantModule[]>(tenantModulesQueryOptions(tenantId ?? ""), options);
 }
 
+/**
+ * React hook for toggle tenant module.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useToggleTenantModule(
   tenantId: string,
   options?: MutationOverrides<void, { moduleId: string; isEnabled: boolean }>,
@@ -539,6 +677,11 @@ export function useToggleTenantModule(
   );
 }
 
+/**
+ * React hook for transfer tenant ownership.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTransferTenantOwnership(
   tenantId: string,
   options?: MutationOverrides<
@@ -566,6 +709,11 @@ export function useTransferTenantOwnership(
   );
 }
 
+/**
+ * React hook for tenant url settings.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useTenantUrlSettings(
   tenantId?: string | null,
   options?: QueryOverrides<TenantUrlSettings>,
@@ -576,6 +724,11 @@ export function useTenantUrlSettings(
   });
 }
 
+/**
+ * React hook for update tenant url settings.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateTenantUrlSettings(
   tenantId: string,
   options?: MutationOverrides<TenantUrlSettings, UpdateTenantUrlSettingsInput>,
@@ -596,6 +749,11 @@ export function useUpdateTenantUrlSettings(
   );
 }
 
+/**
+ * React hook for delete tenant custom domain.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useDeleteTenantCustomDomain(
   tenantId: string,
   options?: MutationOverrides<TenantUrlSettings, void>,
@@ -616,6 +774,10 @@ export function useDeleteTenantCustomDomain(
   );
 }
 
+/**
+ * React hook for check tenant slug.
+ * @param slug - Input parameter.
+ */
 export function useCheckTenantSlug(slug?: string) {
   const normalized = slug?.trim().toLowerCase() ?? "";
   const isValid = normalized.length >= 3 && /^[a-z0-9-]+$/.test(normalized);
@@ -631,6 +793,11 @@ export function useCheckTenantSlug(slug?: string) {
   );
 }
 
+/**
+ * React hook for check member email.
+ * @param tenantId - Input parameter.
+ * @param email - Input parameter.
+ */
 export function useCheckMemberEmail(tenantId?: string | null, email?: string) {
   const normalized = email?.trim().toLowerCase() ?? "";
   const isValid = Boolean(tenantId && normalized && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized));
@@ -648,6 +815,10 @@ export function useCheckMemberEmail(tenantId?: string | null, email?: string) {
 
 // ─── Workspace Settings & Security Policies ─────────────────────────────────
 
+/**
+ * Handles tenant settings query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantSettingsQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.settings(tenantId),
@@ -656,10 +827,19 @@ export const tenantSettingsQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * React hook for tenant settings.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantSettings(tenantId: string) {
   return useAppQuery<TenantSettings>(tenantSettingsQueryOptions(tenantId));
 }
 
+/**
+ * React hook for update tenant settings.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateTenantSettings(
   tenantId: string,
   options?: MutationOverrides<TenantSettings, Partial<TenantSettings>>,
@@ -679,6 +859,10 @@ export function useUpdateTenantSettings(
   );
 }
 
+/**
+ * Handles tenant security policy query options.
+ * @param tenantId - Input parameter.
+ */
 export const tenantSecurityPolicyQueryOptions = (tenantId: string) =>
   queryOptions({
     queryKey: tenantKeys.securityPolicy(tenantId),
@@ -686,10 +870,19 @@ export const tenantSecurityPolicyQueryOptions = (tenantId: string) =>
     staleTime: 60 * 1000,
   });
 
+/**
+ * React hook for tenant security policy.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantSecurityPolicy(tenantId: string) {
   return useAppQuery(tenantSecurityPolicyQueryOptions(tenantId));
 }
 
+/**
+ * React hook for update tenant security policy.
+ * @param tenantId - Input parameter.
+ * @param options - Input parameter.
+ */
 export function useUpdateTenantSecurityPolicy(
   tenantId: string,
   options?: MutationOverrides<TenantSecurityPolicy, Partial<TenantSecurityPolicy>>,
@@ -709,6 +902,10 @@ export function useUpdateTenantSecurityPolicy(
   );
 }
 
+/**
+ * React hook for tenant org chart.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantOrgChart(tenantId?: string | null) {
   return useAppQuery<OrgChartResponse>({
     queryKey: tenantKeys.orgChart(tenantId ?? ""),
@@ -721,6 +918,10 @@ export function useTenantOrgChart(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for validate member import.
+ * @param tenantId - Input parameter.
+ */
 export function useValidateMemberImport(tenantId?: string | null) {
   return useAppMutation<ValidateImportResult, Error, ImportMemberRow[]>({
     mutationFn: (rows: ImportMemberRow[]) => {
@@ -730,6 +931,10 @@ export function useValidateMemberImport(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for queue member import.
+ * @param tenantId - Input parameter.
+ */
 export function useQueueMemberImport(tenantId?: string | null) {
   return useAppMutation<MemberImportJob, Error, ImportMemberRow[]>({
     mutationFn: (rows: ImportMemberRow[]) => {
@@ -739,6 +944,11 @@ export function useQueueMemberImport(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for member import job.
+ * @param tenantId - Input parameter.
+ * @param jobId - Input parameter.
+ */
 export function useMemberImportJob(tenantId?: string | null, jobId?: string | null) {
   return useAppQuery<MemberImportJob>(
     queryOptions<MemberImportJob>({
@@ -757,6 +967,10 @@ export function useMemberImportJob(tenantId?: string | null, jobId?: string | nu
   );
 }
 
+/**
+ * React hook for execute member import.
+ * @param tenantId - Input parameter.
+ */
 export function useExecuteMemberImport(tenantId?: string | null) {
   const queryClient = useQueryClient();
 

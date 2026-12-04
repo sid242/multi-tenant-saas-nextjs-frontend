@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "Manage your platform operator profile credentials, authentication settings, and two-factor verification.",
 };
 
+/** Renders the platform account page component. */
 export default function PlatformAccountPage() {
   return <PlatformAccountView />;
 }

@@ -21,6 +21,7 @@ import { notificationKeys } from "./keys";
 import { disableBrowserPush, enableBrowserPush } from "./push-client";
 import type { NotificationItem, NotificationPreference } from "./schemas";
 
+/** Handles notifications query options. */
 export const notificationsQueryOptions = () =>
   queryOptions({
     queryKey: notificationKeys.list(),
@@ -28,6 +29,7 @@ export const notificationsQueryOptions = () =>
     staleTime: 30 * 1000,
   });
 
+/** Handles unread count query options. */
 export const unreadCountQueryOptions = () =>
   queryOptions({
     queryKey: notificationKeys.unreadCount(),
@@ -35,6 +37,7 @@ export const unreadCountQueryOptions = () =>
     staleTime: 15 * 1000,
   });
 
+/** Handles notification preferences query options. */
 export const notificationPreferencesQueryOptions = () =>
   queryOptions({
     queryKey: notificationKeys.preferences(),
@@ -42,18 +45,22 @@ export const notificationPreferencesQueryOptions = () =>
     staleTime: 60 * 1000,
   });
 
+/** React hook for notifications. */
 export function useNotifications() {
   return useQuery(notificationsQueryOptions());
 }
 
+/** React hook for unread count. */
 export function useUnreadCount() {
   return useQuery(unreadCountQueryOptions());
 }
 
+/** React hook for notification preferences. */
 export function useNotificationPreferences() {
   return useQuery(notificationPreferencesQueryOptions());
 }
 
+/** React hook for mark notification read. */
 export function useMarkNotificationRead() {
   const queryClient = useQueryClient();
 
@@ -68,6 +75,7 @@ export function useMarkNotificationRead() {
   });
 }
 
+/** React hook for mark all notifications read. */
 export function useMarkAllNotificationsRead() {
   const queryClient = useQueryClient();
 
@@ -82,6 +90,7 @@ export function useMarkAllNotificationsRead() {
   });
 }
 
+/** React hook for archive notification. */
 export function useArchiveNotification() {
   const queryClient = useQueryClient();
 
@@ -96,6 +105,7 @@ export function useArchiveNotification() {
   });
 }
 
+/** React hook for delete notification. */
 export function useDeleteNotification() {
   const queryClient = useQueryClient();
 
@@ -110,6 +120,7 @@ export function useDeleteNotification() {
   });
 }
 
+/** React hook for update notification preferences. */
 export function useUpdateNotificationPreferences() {
   const queryClient = useQueryClient();
 
@@ -121,6 +132,10 @@ export function useUpdateNotificationPreferences() {
   });
 }
 
+/**
+ * React hook for push public key.
+ * @param scope - Input parameter.
+ */
 export function usePushPublicKey(scope: PushScope = "tenant") {
   return useQuery({
     queryKey: notificationKeys.pushPublicKey(scope),
@@ -129,6 +144,10 @@ export function usePushPublicKey(scope: PushScope = "tenant") {
   });
 }
 
+/**
+ * React hook for push devices.
+ * @param scope - Input parameter.
+ */
 export function usePushDevices(scope: PushScope = "tenant") {
   return useQuery({
     queryKey: notificationKeys.pushDevices(scope),
@@ -137,6 +156,10 @@ export function usePushDevices(scope: PushScope = "tenant") {
   });
 }
 
+/**
+ * React hook for enable browser push.
+ * @param scope - Input parameter.
+ */
 export function useEnableBrowserPush(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
   return useMutation({
@@ -147,6 +170,10 @@ export function useEnableBrowserPush(scope: PushScope = "tenant") {
   });
 }
 
+/**
+ * React hook for disable browser push.
+ * @param scope - Input parameter.
+ */
 export function useDisableBrowserPush(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
   return useMutation({
@@ -157,6 +184,10 @@ export function useDisableBrowserPush(scope: PushScope = "tenant") {
   });
 }
 
+/**
+ * React hook for remove push device.
+ * @param scope - Input parameter.
+ */
 export function useRemovePushDevice(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
   return useMutation({
@@ -167,6 +198,10 @@ export function useRemovePushDevice(scope: PushScope = "tenant") {
   });
 }
 
+/**
+ * React hook for send test push.
+ * @param scope - Input parameter.
+ */
 export function useSendTestPush(scope: PushScope = "tenant") {
   return useMutation({
     mutationFn: () => sendTestPush(scope),

@@ -17,6 +17,7 @@ interface TenantChatViewProps {
   initialChannelId?: string | null;
 }
 
+/** Renders the tenant chat view component. */
 export function TenantChatView({ currentUserId, initialChannelId }: TenantChatViewProps) {
   const { activeTenant } = useActiveTenant();
   const { data: context } = useTenantContext(activeTenant?.id);

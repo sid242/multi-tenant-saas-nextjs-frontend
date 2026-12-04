@@ -6,6 +6,7 @@ interface GroupStatusBadgeProps {
   status: GroupStatus;
 }
 
+/** Renders the group status badge component. */
 export function GroupStatusBadge({ status }: GroupStatusBadgeProps) {
   if (status === "ARCHIVED") {
     return (

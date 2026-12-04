@@ -64,6 +64,7 @@ const AUDIT_LOG_COLUMN_LABELS: Record<AuditLogColumnId, string> = {
   payload: "Payload",
 };
 
+/** Renders the audit logs table component. */
 export function AuditLogsTable() {
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
   const [searchInput, setSearchInput] = useState<string>(() => get("q") ?? "");

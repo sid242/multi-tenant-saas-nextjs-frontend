@@ -34,6 +34,7 @@ interface OffboardMemberDialogProps {
   isPending?: boolean;
 }
 
+/** Renders the offboard member dialog component. */
 export function OffboardMemberDialog({
   open,
   onOpenChange,

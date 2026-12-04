@@ -5,6 +5,11 @@ import { auditKeys } from "./keys";
 import type { UpdateTenantAuditPolicyInput } from "./schemas";
 import type { AuditLogsFilter } from "./types";
 
+/**
+ * React hook for tenant audit logs.
+ * @param tenantId - Input parameter.
+ * @param filters - Input parameter.
+ */
 export function useTenantAuditLogs(tenantId?: string | null, filters?: AuditLogsFilter) {
   return useQuery({
     queryKey: tenantId ? auditKeys.logs(tenantId, filters) : ["audit", "logs", "disabled"],
@@ -16,6 +21,10 @@ export function useTenantAuditLogs(tenantId?: string | null, filters?: AuditLogs
   });
 }
 
+/**
+ * React hook for tenant audit policy.
+ * @param tenantId - Input parameter.
+ */
 export function useTenantAuditPolicy(tenantId?: string | null) {
   return useQuery({
     queryKey: tenantId ? auditKeys.policy(tenantId) : ["audit", "policy", "disabled"],
@@ -27,6 +36,10 @@ export function useTenantAuditPolicy(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for update tenant audit policy.
+ * @param tenantId - Input parameter.
+ */
 export function useUpdateTenantAuditPolicy(tenantId?: string | null) {
   const queryClient = useQueryClient();
 

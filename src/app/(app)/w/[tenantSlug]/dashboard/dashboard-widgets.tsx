@@ -51,6 +51,7 @@ const shortcuts = [
   },
 ];
 
+/** Renders the dashboard widgets component. */
 export function DashboardWidgets() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();
@@ -138,6 +139,7 @@ export function DashboardWidgets() {
   );
 }
 
+/** Renders the dashboard quick actions component. */
 export function DashboardQuickActions() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();

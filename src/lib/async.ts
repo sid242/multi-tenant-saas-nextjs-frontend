@@ -18,4 +18,8 @@ export async function runWithConcurrency<T>(
   await Promise.all(Array.from({ length: lanes }, lane));
 }
 
+/**
+ * Handles sleep.
+ * @param ms - Input parameter.
+ */
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

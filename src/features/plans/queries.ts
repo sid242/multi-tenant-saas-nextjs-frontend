@@ -23,6 +23,7 @@ import type {
   UpdatePlanInput,
 } from "./schemas";
 
+/** Handles public plans query options. */
 export const publicPlansQueryOptions = () =>
   queryOptions({
     queryKey: planKeys.public(),
@@ -30,10 +31,15 @@ export const publicPlansQueryOptions = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+/** React hook for public plans. */
 export function usePublicPlans() {
   return useQuery(publicPlansQueryOptions());
 }
 
+/**
+ * Handles platform plans query options.
+ * @param params - Input parameter.
+ */
 export const platformPlansQueryOptions = (
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
 ) =>
@@ -42,6 +48,11 @@ export const platformPlansQueryOptions = (
     queryFn: ({ signal }) => getPlatformPlans(params, signal),
   });
 
+/**
+ * React hook for platform plans.
+ * @param params - Input parameter.
+ * @param options - Input parameter.
+ */
 export function usePlatformPlans(
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
   options?: { enabled?: boolean },
@@ -52,16 +63,19 @@ export function usePlatformPlans(
   });
 }
 
+/** Handles tenant subscription query options. */
 export const tenantSubscriptionQueryOptions = () =>
   queryOptions({
     queryKey: planKeys.subscription(),
     queryFn: ({ signal }) => getTenantSubscription(signal),
   });
 
+/** React hook for tenant subscription. */
 export function useTenantSubscription() {
   return useQuery(tenantSubscriptionQueryOptions());
 }
 
+/** React hook for create plan. */
 export function useCreatePlan() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -72,6 +86,7 @@ export function useCreatePlan() {
   });
 }
 
+/** React hook for update plan. */
 export function useUpdatePlan() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -82,6 +97,7 @@ export function useUpdatePlan() {
   });
 }
 
+/** React hook for change subscription. */
 export function useChangeSubscription() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -93,6 +109,7 @@ export function useChangeSubscription() {
   });
 }
 
+/** React hook for assign subscription. */
 export function useAssignSubscription() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -104,6 +121,10 @@ export function useAssignSubscription() {
   });
 }
 
+/**
+ * React hook for platform subscriptions.
+ * @param params - Input parameter.
+ */
 export function usePlatformSubscriptions(params?: SubscriptionFilters) {
   return useQuery({
     queryKey: ["plans", "platform", "subscriptions", params],
@@ -111,6 +132,7 @@ export function usePlatformSubscriptions(params?: SubscriptionFilters) {
   });
 }
 
+/** React hook for entitlement definitions. */
 export function useEntitlementDefinitions() {
   return useQuery({
     queryKey: ["plans", "platform", "entitlements"],

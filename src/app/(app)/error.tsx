@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { reportError } from "@/lib/monitoring";
 
+/** Renders the app error component. */
 export default function AppError({
   error,
   reset,

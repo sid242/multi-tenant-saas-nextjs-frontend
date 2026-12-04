@@ -8,6 +8,7 @@ import { formatBytes } from "@/lib/format";
 
 import { useStorageStats } from "../queries";
 
+/** Renders the files summary component. */
 export function FilesSummary() {
   const { data: stats, isPending, isError } = useStorageStats();
 

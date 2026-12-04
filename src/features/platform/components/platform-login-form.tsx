@@ -38,6 +38,7 @@ const challengeSchema = z.object({
     ),
 });
 
+/** Renders the platform login form component. */
 export function PlatformLoginForm({ next }: { next?: string }) {
   const hydrated = useHydrated();
   const [{ errorMsg, challengeToken, useRecoveryCode }, setAuthState] = useState<{

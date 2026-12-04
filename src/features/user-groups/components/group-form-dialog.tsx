@@ -27,6 +27,7 @@ interface GroupFormDialogProps {
   isLoading?: boolean;
 }
 
+/** Renders the group form dialog component. */
 export function GroupFormDialog({
   open,
   onOpenChange,

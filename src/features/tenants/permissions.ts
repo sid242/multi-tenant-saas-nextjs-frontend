@@ -1,5 +1,10 @@
 export { TENANT_PERMISSIONS, type TenantPermissionKey } from "@/config/permissions";
 
+/**
+ * Checks whether tenant permission.
+ * @param userPermissions - Input parameter.
+ * @param required - Input parameter.
+ */
 export function hasTenantPermission(
   userPermissions: string[] | undefined | null,
   required: string | string[] | undefined | null,

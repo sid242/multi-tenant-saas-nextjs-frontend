@@ -43,6 +43,7 @@ function memberLabel(m: OrgMemberSummary): string {
   return full ? `${full} (${m.email})` : m.email;
 }
 
+/** Renders the member scopes panel component. */
 export function MemberScopesPanel() {
   const { data: members = [] } = useQuery({
     queryKey: ["org", "members-directory"],

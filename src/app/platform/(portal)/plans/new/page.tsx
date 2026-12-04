@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     "Define a new monetization tier, seat quota, storage limits, and feature access flags.",
 };
 
+/** Renders the new platform plan page component. */
 export default function NewPlatformPlanPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BILLING_MANAGE}>

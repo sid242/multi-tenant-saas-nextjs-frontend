@@ -54,6 +54,7 @@ import { useApiKeys, useCreateApiKey, useRevokeApiKey, useRotateApiKey } from ".
 import { API_KEY_SCOPES, createApiKeySchema, type CreateApiKeyValues } from "../schemas";
 import type { ApiKeyItem } from "../types";
 
+/** Renders the api keys card component. */
 export function ApiKeysCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;

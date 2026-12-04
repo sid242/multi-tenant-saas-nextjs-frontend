@@ -11,6 +11,7 @@ interface TenantSidebarNavProps {
   onNavigate?: () => void;
 }
 
+/** Renders the tenant sidebar nav component. */
 export function TenantSidebarNav({
   collapsed: collapsedProp,
   orientation = "vertical",

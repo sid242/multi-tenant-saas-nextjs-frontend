@@ -21,6 +21,7 @@ import {
 } from "@/features/rbac";
 import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
 
+/** Renders the roles page component. */
 export default function RolesPage() {
   const { activeTenant, activeTenantId } = useActiveTenant();
   const { data: roles = [], isLoading: rolesLoading } = useTenantRoles(activeTenantId);

@@ -34,6 +34,7 @@ interface VersionHistoryDrawerProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the version history drawer component. */
 export function VersionHistoryDrawer({ template, open, onOpenChange }: VersionHistoryDrawerProps) {
   const policyUpdate = useCan("email-templates", "update", template?.tenantId ?? null);
   const canWrite = usePermission(

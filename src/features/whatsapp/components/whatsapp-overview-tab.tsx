@@ -21,6 +21,7 @@ interface WhatsAppOverviewTabProps {
   canAccess: (tab: WhatsAppTab) => boolean;
 }
 
+/** Renders the whats app overview tab component. */
 export function WhatsAppOverviewTab({ onNavigate, canAccess }: WhatsAppOverviewTabProps) {
   const {
     data: account,

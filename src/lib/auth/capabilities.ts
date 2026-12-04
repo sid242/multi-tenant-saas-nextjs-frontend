@@ -16,14 +16,27 @@ export interface CapabilitiesPayload {
   pbac: Record<string, Record<string, PbacCapabilityLevel>>;
 }
 
+/**
+ * Handles capabilities query key.
+ * @param tenantId - Input parameter.
+ */
 export function capabilitiesQueryKey(tenantId?: string | null) {
   return ["me", "capabilities", tenantId ?? "active"] as const;
 }
 
+/**
+ * Fetches my capabilities.
+ * @param signal - Input parameter.
+ */
 export async function fetchMyCapabilities(signal?: AbortSignal): Promise<CapabilitiesPayload> {
   return api.get<CapabilitiesPayload>("/me/capabilities", { signal });
 }
 
+/**
+ * React hook for capabilities.
+ * @param tenantId - Input parameter.
+ * @param enabled - Input parameter.
+ */
 export function useCapabilities(tenantId?: string | null, enabled = true) {
   const tenantUrl = useTenantUrl();
   return useQuery({
@@ -34,6 +47,11 @@ export function useCapabilities(tenantId?: string | null, enabled = true) {
   });
 }
 
+/**
+ * Checks whether permission key.
+ * @param permissions - Input parameter.
+ * @param required - Input parameter.
+ */
 export function hasPermissionKey(
   permissions: string[] | undefined,
   required: string | string[],
@@ -46,6 +64,12 @@ export function hasPermissionKey(
   return permissions.includes(required);
 }
 
+/**
+ * Checks whether pbac capability.
+ * @param capabilities - Input parameter.
+ * @param resource - Input parameter.
+ * @param action - Input parameter.
+ */
 export function hasPbacCapability(
   capabilities: CapabilitiesPayload | undefined,
   resource: string,
@@ -57,11 +81,22 @@ export function hasPbacCapability(
   return Boolean(level);
 }
 
+/**
+ * React hook for permission.
+ * @param required - Input parameter.
+ * @param tenantId - Input parameter.
+ */
 export function usePermission(required: string | string[], tenantId?: string | null): boolean {
   const { data } = useCapabilities(tenantId);
   return hasPermissionKey(data?.permissions, required);
 }
 
+/**
+ * React hook for can.
+ * @param resource - Input parameter.
+ * @param action - Input parameter.
+ * @param tenantId - Input parameter.
+ */
 export function useCan(resource: string, action: string, tenantId?: string | null): boolean {
   const { data } = useCapabilities(tenantId);
   return hasResourceCapability(data, resource, action);

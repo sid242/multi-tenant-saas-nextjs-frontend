@@ -98,16 +98,34 @@ export const filesQueryOptions = {
     }),
 };
 
+/**
+ * React hook for files.
+ * @param params - Input parameter.
+ */
 export const useFiles = (params?: ListFilesParams) =>
   useQuery(filesQueryOptions.list(useTenantUrl()?.slug ?? "", params));
+/**
+ * React hook for folders.
+ * @param parentId - Input parameter.
+ */
 export const useFolders = (parentId?: string) =>
   useQuery(filesQueryOptions.folders(useTenantUrl()?.slug ?? "", parentId));
+/** React hook for storage stats. */
 export const useStorageStats = () => useQuery(filesQueryOptions.stats(useTenantUrl()?.slug ?? ""));
+/**
+ * React hook for file shares.
+ * @param fileId - Input parameter.
+ */
 export const useFileShares = (fileId: string) =>
   useQuery(filesQueryOptions.shares(useTenantUrl()?.slug ?? "", fileId));
+/**
+ * React hook for file versions.
+ * @param fileId - Input parameter.
+ */
 export const useFileVersions = (fileId: string) =>
   useQuery(filesQueryOptions.versions(useTenantUrl()?.slug ?? "", fileId));
 
+/** React hook for retry file scan. */
 export function useRetryFileScan() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -119,6 +137,7 @@ export function useRetryFileScan() {
   });
 }
 
+/** React hook for delete file. */
 export function useDeleteFile() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -134,6 +153,7 @@ export function useDeleteFile() {
   });
 }
 
+/** React hook for restore file. */
 export function useRestoreFile() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -145,6 +165,7 @@ export function useRestoreFile() {
   });
 }
 
+/** React hook for update file. */
 export function useUpdateFile() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -166,6 +187,7 @@ export function useUpdateFile() {
   });
 }
 
+/** React hook for create folder. */
 export function useCreateFolder() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -178,6 +200,7 @@ export function useCreateFolder() {
   });
 }
 
+/** React hook for update folder. */
 export function useUpdateFolder() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -197,6 +220,7 @@ export function useUpdateFolder() {
   });
 }
 
+/** React hook for delete folder. */
 export function useDeleteFolder() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -208,6 +232,7 @@ export function useDeleteFolder() {
   });
 }
 
+/** React hook for create file share. */
 export function useCreateFileShare() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -227,6 +252,7 @@ export function useCreateFileShare() {
   });
 }
 
+/** React hook for revoke file share. */
 export function useRevokeFileShare() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -239,6 +265,7 @@ export function useRevokeFileShare() {
   });
 }
 
+/** React hook for restore file version. */
 export function useRestoreFileVersion() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";

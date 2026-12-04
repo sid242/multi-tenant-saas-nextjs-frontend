@@ -70,6 +70,7 @@ interface TenantInspectorProps {
   tenantId: string;
 }
 
+/** Renders the tenant inspector component. */
 export function TenantInspector({ tenantId }: TenantInspectorProps) {
   const { data: staffMe } = usePlatformMe();
   const canSuspendTenant = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND);

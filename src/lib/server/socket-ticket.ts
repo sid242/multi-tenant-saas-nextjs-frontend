@@ -11,6 +11,12 @@ import { tenantIdentifierFromRequest } from "./tenant-context";
 
 const ticketResponseSchema = z.object({ data: z.object({ token: z.string().min(1) }) });
 
+/**
+ * Requests socket ticket.
+ * @param req - Input parameter.
+ * @param credential - Input parameter.
+ * @param scope - Input parameter.
+ */
 export async function requestSocketTicket(
   req: NextRequest,
   credential: string,

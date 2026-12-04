@@ -52,6 +52,7 @@ function getSeverityConfig(severity: AnnouncementSeverity) {
   }
 }
 
+/** Renders the announcement banner component. */
 export function AnnouncementBanner() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;

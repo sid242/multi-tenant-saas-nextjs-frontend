@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Audit Logs & Compliance Retention",
 };
 
+/** Renders the tenant audit settings page component. */
 export default function TenantAuditSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.AUDIT_READ}>

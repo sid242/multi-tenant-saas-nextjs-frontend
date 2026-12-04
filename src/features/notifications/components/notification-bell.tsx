@@ -53,6 +53,7 @@ const TYPE_COLORS: Record<NotificationType, string> = {
   error: "text-rose-500 bg-rose-500/10",
 };
 
+/** Renders the notification bell component. */
 export function NotificationBell() {
   const queryClient = useQueryClient();
   const tenantHref = useTenantHref();

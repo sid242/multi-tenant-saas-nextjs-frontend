@@ -14,6 +14,7 @@ interface VariableHelperProps {
   className?: string;
 }
 
+/** Renders the variable helper component. */
 export function VariableHelper({ onInsert, className = "" }: VariableHelperProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("All");

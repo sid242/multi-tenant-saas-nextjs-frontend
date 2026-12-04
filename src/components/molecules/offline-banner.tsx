@@ -9,6 +9,7 @@ import { useNetworkStatus } from "@/lib/hooks";
 
 const emptySubscribe = () => () => {};
 
+/** Renders the offline banner component. */
 export function OfflineBanner() {
   const isMounted = useSyncExternalStore(
     emptySubscribe,

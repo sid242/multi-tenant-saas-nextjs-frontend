@@ -57,6 +57,7 @@ interface FolderModalState {
   folder?: FileFolderRecord | null;
 }
 
+/** Renders the files page component. */
 export default function FilesPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.FILES_READ}>

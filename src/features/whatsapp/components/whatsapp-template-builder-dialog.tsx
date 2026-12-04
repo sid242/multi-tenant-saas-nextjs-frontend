@@ -73,6 +73,7 @@ const COMMON_VARIABLE_PRESETS = [
   { label: "Amount / Price", variable: "{{5}}" },
 ];
 
+/** Renders the whats app template builder dialog component. */
 export function WhatsAppTemplateBuilderDialog({ open, onOpenChange, template }: Props) {
   const isEditing = !!template;
   const createMutation = useCreateTemplateMutation();

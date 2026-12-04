@@ -533,6 +533,7 @@ function TemplateEditorDialogContent({
   );
 }
 
+/** Renders the template editor dialog component. */
 export function TemplateEditorDialog({ template, open, onOpenChange }: TemplateEditorDialogProps) {
   if (!open) return null;
 

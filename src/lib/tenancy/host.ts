@@ -6,6 +6,10 @@ export interface HostInfo {
   subdomain?: string;
 }
 
+/**
+ * Normalizes host.
+ * @param rawHost - Input parameter.
+ */
 export function normalizeHost(rawHost?: string | null): string {
   if (!rawHost) return "";
   let host = rawHost.trim().toLowerCase();

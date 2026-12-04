@@ -12,6 +12,7 @@ interface FeatureFlagGateProps {
   children: ReactNode;
 }
 
+/** Renders the feature flag gate component. */
 export function FeatureFlagGate({ flag, fallback = null, children }: FeatureFlagGateProps) {
   const { activeTenant } = useActiveTenant();
   const { value, isLoading } = useFeatureFlag(flag, false, activeTenant?.id);

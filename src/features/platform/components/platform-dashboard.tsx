@@ -48,6 +48,7 @@ import type {
   StaffMember,
 } from "../schemas";
 
+/** Renders the platform dashboard component. */
 export function PlatformDashboard() {
   const { data: staffMe } = usePlatformMe();
   const canReadStaff = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.STAFF_READ);

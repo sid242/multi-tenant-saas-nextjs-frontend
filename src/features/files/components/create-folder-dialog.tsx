@@ -28,6 +28,7 @@ export interface CreateFolderDialogProps {
   parentFolderName?: string | null;
 }
 
+/** Renders the create folder dialog component. */
 export function CreateFolderDialog({
   open,
   onOpenChange,

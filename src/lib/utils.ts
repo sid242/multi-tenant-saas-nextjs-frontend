@@ -1,10 +1,18 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+/**
+ * Handles cn.
+ * @param inputs - Input parameter.
+ */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Handles generate slug.
+ * @param value - Input parameter.
+ */
 export const generateSlug = (value: string): string => {
   return (
     value

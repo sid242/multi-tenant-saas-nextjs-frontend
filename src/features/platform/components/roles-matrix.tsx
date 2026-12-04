@@ -54,6 +54,7 @@ function PermissionActionChip({ action }: { action: string }) {
   );
 }
 
+/** Renders the roles matrix component. */
 export function RolesMatrix() {
   const { data: roles = [], isLoading: rolesLoading } = usePlatformRoles();
   const { data: permissions = [], isLoading: permsLoading } = usePlatformPermissions();

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Profile & Account Settings",
 };
 
+/** Renders the profile settings page component. */
 export default async function ProfileSettingsPage() {
   const user = await requireUser();
 

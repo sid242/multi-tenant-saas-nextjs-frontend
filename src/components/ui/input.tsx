@@ -39,6 +39,11 @@ export interface InputProps
   allowDecimal?: boolean;
 }
 
+/**
+ * Formats number with commas.
+ * @param val - Input parameter.
+ * @param indianSeparator - Input parameter.
+ */
 export function formatNumberWithCommas(
   val: string | number,
   indianSeparator: boolean = false,
@@ -56,6 +61,7 @@ export function formatNumberWithCommas(
   return decimal === undefined ? formattedInteger : `${formattedInteger}.${decimal}`;
 }
 
+/** Renders the input component. */
 export function Input({
   className,
   type = "text",

@@ -1,5 +1,9 @@
 const UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
+/**
+ * Formats bytes.
+ * @param bytes - Input parameter.
+ */
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes == null || Number.isNaN(bytes)) return "—";
   if (bytes === 0) return "0 B";
@@ -59,6 +63,10 @@ export function formatMinorCurrency(
   }
 }
 
+/**
+ * Handles initials.
+ * @param name - Input parameter.
+ */
 export function initials(name: string): string {
   return name
     .split(/\s+/)

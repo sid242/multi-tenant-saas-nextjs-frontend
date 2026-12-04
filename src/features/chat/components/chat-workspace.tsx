@@ -57,6 +57,7 @@ interface ChatWorkspaceProps {
   initialChannelId?: string | null;
 }
 
+/** Renders the chat workspace component. */
 export function ChatWorkspace({
   scope,
   scopeId,

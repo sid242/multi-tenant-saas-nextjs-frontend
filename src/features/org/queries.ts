@@ -36,6 +36,7 @@ export const orgKeys = {
   geoAccess: () => [...orgKeys.all, "geo-access"] as const,
 };
 
+/** React hook for departments. */
 export function useDepartments() {
   return useQuery({
     queryKey: orgKeys.departments(),
@@ -43,6 +44,7 @@ export function useDepartments() {
   });
 }
 
+/** React hook for create department. */
 export function useCreateDepartment() {
   const qc = useQueryClient();
   return useMutation({
@@ -55,6 +57,7 @@ export function useCreateDepartment() {
   });
 }
 
+/** React hook for update department. */
 export function useUpdateDepartment() {
   const qc = useQueryClient();
   return useMutation({
@@ -68,6 +71,7 @@ export function useUpdateDepartment() {
   });
 }
 
+/** React hook for delete department. */
 export function useDeleteDepartment() {
   const qc = useQueryClient();
   return useMutation({
@@ -80,6 +84,7 @@ export function useDeleteDepartment() {
   });
 }
 
+/** React hook for shifts. */
 export function useShifts() {
   return useQuery({
     queryKey: orgKeys.shifts(),
@@ -87,6 +92,7 @@ export function useShifts() {
   });
 }
 
+/** React hook for create shift. */
 export function useCreateShift() {
   const qc = useQueryClient();
   return useMutation({
@@ -99,6 +105,7 @@ export function useCreateShift() {
   });
 }
 
+/** React hook for update shift. */
 export function useUpdateShift() {
   const qc = useQueryClient();
   return useMutation({
@@ -111,6 +118,7 @@ export function useUpdateShift() {
   });
 }
 
+/** React hook for delete shift. */
 export function useDeleteShift() {
   const qc = useQueryClient();
   return useMutation({
@@ -123,6 +131,10 @@ export function useDeleteShift() {
   });
 }
 
+/**
+ * React hook for member scopes.
+ * @param memberId - Input parameter.
+ */
 export function useMemberScopes(memberId: string | null) {
   return useQuery({
     queryKey: orgKeys.memberScopes(memberId ?? ""),
@@ -131,6 +143,10 @@ export function useMemberScopes(memberId: string | null) {
   });
 }
 
+/**
+ * React hook for update member scopes.
+ * @param memberId - Input parameter.
+ */
 export function useUpdateMemberScopes(memberId: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -143,6 +159,7 @@ export function useUpdateMemberScopes(memberId: string) {
   });
 }
 
+/** React hook for tenant geo access. */
 export function useTenantGeoAccess() {
   return useQuery({
     queryKey: orgKeys.geoAccess(),
@@ -150,6 +167,7 @@ export function useTenantGeoAccess() {
   });
 }
 
+/** React hook for update tenant geo access. */
 export function useUpdateTenantGeoAccess() {
   const qc = useQueryClient();
   return useMutation({

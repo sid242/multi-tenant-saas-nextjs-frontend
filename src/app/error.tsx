@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { reportError } from "@/lib/monitoring";
 
+/** Renders the error component. */
 export default function Error({
   error,
   reset,

@@ -40,6 +40,7 @@ interface ProvisionTenantDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the provision tenant dialog component. */
 export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDialogProps) {
   const { mutateAsync: provision, isPending } = useProvisionTenant();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

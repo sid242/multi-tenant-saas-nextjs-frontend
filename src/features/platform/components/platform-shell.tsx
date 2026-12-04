@@ -44,6 +44,7 @@ interface PlatformShellProps {
   children: ReactNode;
 }
 
+/** Renders the platform shell component. */
 export function PlatformShell({ children }: PlatformShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);

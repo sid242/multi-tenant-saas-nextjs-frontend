@@ -42,6 +42,7 @@ interface CreateRoleDialogProps {
   isSubmitting?: boolean;
 }
 
+/** Renders the create role dialog component. */
 export function CreateRoleDialog({
   open,
   onOpenChange,

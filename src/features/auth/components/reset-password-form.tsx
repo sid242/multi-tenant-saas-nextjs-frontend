@@ -17,6 +17,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { resetPassword } from "../api";
 import { resetPasswordSchema, type ResetPasswordValues } from "../schemas";
 
+/** Renders the reset password form component. */
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();
   const [success, setSuccess] = useState(false);

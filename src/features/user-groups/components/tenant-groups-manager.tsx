@@ -21,6 +21,7 @@ import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatsCards } from "./group-stats-cards";
 import { GroupsTable } from "./groups-table";
 
+/** Renders the tenant groups manager component. */
 export function TenantGroupsManager() {
   const policyCreate = useCan("groups", "create");
   const policyUpdate = useCan("groups", "update");

@@ -14,6 +14,7 @@ const SidebarContext = createContext<SidebarContextValue>({
   isMobile: false,
 });
 
+/** Renders the sidebar provider component. */
 export function SidebarProvider({
   value,
   children,
@@ -24,6 +25,7 @@ export function SidebarProvider({
   return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;
 }
 
+/** React hook for sidebar. */
 export function useSidebar() {
   return useContext(SidebarContext);
 }

@@ -24,6 +24,7 @@ const formSchema = completeStaffPasswordResetSchema
   });
 type FormValues = z.infer<typeof formSchema>;
 
+/** Renders the staff password reset form component. */
 export function StaffPasswordResetForm() {
   const [feedback, setFeedback] = useState<{ error: string | null; complete: boolean }>({
     error: null,

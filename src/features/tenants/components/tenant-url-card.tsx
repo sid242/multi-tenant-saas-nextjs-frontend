@@ -33,6 +33,7 @@ import {
 } from "../queries";
 import type { TenantUrlStyle } from "../schemas";
 
+/** Renders the tenant url card component. */
 export function TenantUrlCard() {
   const tenantHref = useTenantHref();
   const { activeTenant } = useActiveTenant();

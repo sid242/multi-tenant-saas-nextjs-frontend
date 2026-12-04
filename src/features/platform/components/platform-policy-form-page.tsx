@@ -78,6 +78,7 @@ interface PlatformPolicyFormPageProps {
   policyId?: string;
 }
 
+/** Renders the platform policy form page component. */
 export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps) {
   const router = useRouter();
   const isEditing = Boolean(policyId);

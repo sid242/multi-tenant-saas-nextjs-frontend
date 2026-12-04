@@ -107,6 +107,7 @@ function MagicLinkVerifyContent() {
   );
 }
 
+/** Renders the magic link page component. */
 export default function MagicLinkPage() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-4">

@@ -20,6 +20,7 @@ import { useCountdown, useSearchQueryParams } from "@/lib/hooks";
 import { useRequestEmailVerification, useVerifyEmail } from "../queries";
 import { requestEmailVerificationSchema, type RequestEmailVerificationValues } from "../schemas";
 
+/** Renders the verify email view component. */
 export function VerifyEmailView({ token: propToken }: { token?: string }) {
   const { get } = useSearchQueryParams();
   const [manualToken, setManualToken] = useState("");

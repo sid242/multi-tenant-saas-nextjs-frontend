@@ -39,6 +39,7 @@ import { cn, generateSlug } from "@/lib/utils";
 import { useProvisionTenant } from "../queries";
 import { provisionTenantSchema, type ProvisionTenantInput } from "../schemas";
 
+/** Renders the provision tenant page component. */
 export function ProvisionTenantPage() {
   const { mutateAsync: provision, isPending } = useProvisionTenant();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

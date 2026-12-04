@@ -69,6 +69,12 @@ export interface TableColumnsState<TId extends string> {
   visible: Record<TId, boolean>;
 }
 
+/**
+ * Handles move column in order.
+ * @param order - Input parameter.
+ * @param id - Input parameter.
+ * @param direction - Input parameter.
+ */
 export function moveColumnInOrder<TId extends string>(
   order: TId[],
   id: TId,
@@ -88,6 +94,12 @@ export function moveColumnInOrder<TId extends string>(
   return nextOrder;
 }
 
+/**
+ * Handles reorder columns in order.
+ * @param order - Input parameter.
+ * @param startIndex - Input parameter.
+ * @param endIndex - Input parameter.
+ */
 export function reorderColumnsInOrder<TId extends string>(
   order: TId[],
   startIndex: number,
@@ -112,6 +124,12 @@ export function reorderColumnsInOrder<TId extends string>(
   return nextOrder;
 }
 
+/**
+ * Handles reconcile table columns state.
+ * @param storedOrder - Input parameter.
+ * @param storedVisibility - Input parameter.
+ * @param columns - Input parameter.
+ */
 export function reconcileTableColumnsState<TId extends string>(
   storedOrder: string[] | undefined,
   storedVisibility: Record<string, boolean> | undefined,

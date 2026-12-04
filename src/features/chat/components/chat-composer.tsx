@@ -46,6 +46,7 @@ interface PendingUpload {
   attachment?: ChatAttachment;
 }
 
+/** Renders the chat composer component. */
 export function ChatComposer({
   scope,
   channelId,
@@ -127,9 +128,13 @@ export function ChatComposer({
 
   const mentionSuggestions = useMemo(() => {
     if (mentionQuery === null) return [];
-    const q = mentionQuery.toLowerCase();
+    const normalizedQuery = mentionQuery.toLowerCase();
     return participants
-      .filter((p) => p.displayName.toLowerCase().includes(q) || p.email.toLowerCase().includes(q))
+      .filter(
+        (p) =>
+          p.displayName.toLowerCase().includes(normalizedQuery) ||
+          p.email.toLowerCase().includes(normalizedQuery),
+      )
       .slice(0, 6);
   }, [participants, mentionQuery]);
 

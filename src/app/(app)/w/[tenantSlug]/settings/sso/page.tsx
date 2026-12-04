@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "SSO & SCIM Directory Sync",
 };
 
+/** Renders the tenant slug sso settings page component. */
 export default function TenantSlugSsoSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE}>

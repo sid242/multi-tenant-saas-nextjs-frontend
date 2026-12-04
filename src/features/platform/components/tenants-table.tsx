@@ -127,6 +127,7 @@ interface TenantModalState {
   reason: string;
 }
 
+/** Renders the tenants table component. */
 export function TenantsTable() {
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
   const [searchInput, setSearchInput] = useState<string>(() => get("q") ?? "");

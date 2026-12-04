@@ -27,6 +27,7 @@ export interface FormInputProps extends Omit<InputProps, "prefix"> {
   errorClassName?: string;
 }
 
+/** Renders the form input component. */
 export function FormInput({
   id,
   name,

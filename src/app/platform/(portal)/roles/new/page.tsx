@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "Define a new custom operational platform role with granular canonical permissions.",
 };
 
+/** Renders the new platform role page component. */
 export default function NewPlatformRolePage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ROLES_MANAGE}>

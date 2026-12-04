@@ -30,6 +30,7 @@ interface EffectiveAccessViewProps {
   userId: string;
 }
 
+/** Renders the effective access view component. */
 export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewProps) {
   const [searchTerm, setSearchTerm] = React.useState("");
   const { data, isLoading } = useEffectiveAccess(tenantId, userId);

@@ -8,6 +8,7 @@ import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+/** Renders the login page component. */
 export default async function LoginPage({
   searchParams,
 }: {

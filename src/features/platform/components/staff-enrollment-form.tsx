@@ -19,6 +19,7 @@ import { useEnableStaffEnrollment, useSetupStaffEnrollment } from "../queries";
 
 const codeSchema = z.object({ code: z.string().regex(/^\d{6}$/, "Enter a six-digit code") });
 
+/** Renders the staff enrollment form component. */
 export function StaffEnrollmentForm() {
   const [state, setState] = useState<{
     secret: string;
