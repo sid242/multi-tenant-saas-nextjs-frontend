@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { VerifyEmailView } from "@/features/auth";
+import { VerifyEmailView } from "@/features/identity/auth";
 
 export const metadata: Metadata = { title: "Verify Email" };
 

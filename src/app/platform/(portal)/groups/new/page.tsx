@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { GroupFormPage } from "@/features/access/user-groups";
 import { PlatformPermissionGate } from "@/features/platform";
-import { GroupFormPage } from "@/features/user-groups";
 
 export const metadata: Metadata = {
   title: "Create Staff Group | Internal Console",

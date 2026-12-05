@@ -23,7 +23,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MemberAccessExplainer } from "@/features/rbac";
+import { MemberAccessExplainer } from "@/features/access/rbac";
 import { formatDate } from "@/lib/date";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";

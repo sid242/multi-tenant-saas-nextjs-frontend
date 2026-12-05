@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RegisterForm } from "@/features/auth";
+import { RegisterForm } from "@/features/identity/auth";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Create account" };

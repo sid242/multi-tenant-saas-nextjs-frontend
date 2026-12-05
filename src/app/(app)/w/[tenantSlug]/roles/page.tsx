@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   CloneRoleDialog,
   CreateRoleDialog,
+  EditRoleDialog,
   RoleCard,
   RoleStatsCards,
   useCloneTenantRole,
@@ -17,8 +18,10 @@ import {
   useModules,
   usePermissions,
   useTenantRoles,
+  useUpdateTenantRole,
   type Role,
-} from "@/features/rbac";
+  type UpdateRoleInput,
+} from "@/features/access/rbac";
 import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
 
 /** Renders the roles page component. */
@@ -29,10 +32,12 @@ export default function RolesPage() {
   const { data: rawPermissions = [] } = usePermissions();
 
   const createRoleMutation = useCreateTenantRole(activeTenantId ?? "");
+  const updateRoleMutation = useUpdateTenantRole(activeTenantId ?? "");
   const deleteRoleMutation = useDeleteTenantRole(activeTenantId ?? "");
   const cloneRoleMutation = useCloneTenantRole(activeTenantId ?? "");
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [cloningRole, setCloningRole] = useState<Role | null>(null);
 
   const handleCreateRole = async (data: {
@@ -47,6 +52,17 @@ export default function RolesPage() {
       setCreateOpen(false);
     } catch {
       toast.error("Failed to create role. Please try again.");
+    }
+  };
+
+  const handleUpdateRole = async (roleId: string, data: UpdateRoleInput) => {
+    if (!activeTenantId) return;
+    try {
+      await updateRoleMutation.mutateAsync({ roleId, input: data });
+      toast.success(`Role "${data.name ?? editingRole?.name ?? "Custom role"}" updated!`);
+      setEditingRole(null);
+    } catch {
+      toast.error("Failed to update role. Please try again.");
     }
   };
 
@@ -125,6 +141,7 @@ export default function RolesPage() {
               <RoleCard
                 key={role.id}
                 role={role}
+                onEdit={(r) => setEditingRole(r)}
                 onDelete={handleDeleteRole}
                 onClone={(r) => setCloningRole(r)}
               />
@@ -140,6 +157,17 @@ export default function RolesPage() {
           rawPermissions={rawPermissions}
           onSubmit={handleCreateRole}
           isSubmitting={createRoleMutation.isPending}
+        />
+
+        <EditRoleDialog
+          open={Boolean(editingRole)}
+          onOpenChange={(open) => !open && setEditingRole(null)}
+          role={editingRole}
+          activeTenantName={activeTenant?.name}
+          rawModules={rawModules}
+          rawPermissions={rawPermissions}
+          onSubmit={handleUpdateRole}
+          isSubmitting={updateRoleMutation.isPending}
         />
 
         <CloneRoleDialog

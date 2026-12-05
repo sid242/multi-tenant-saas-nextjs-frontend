@@ -3,8 +3,8 @@
 import { useParams } from "next/navigation";
 
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { GroupDetailsPage } from "@/features/access/user-groups";
 import { PlatformPermissionGate } from "@/features/platform";
-import { GroupDetailsPage } from "@/features/user-groups";
 
 /** Renders the platform group details route component. */
 export default function PlatformGroupDetailsRoute() {

@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useTenantRoles } from "@/features/rbac";
+import { useTenantRoles } from "@/features/access/rbac";
 import { useActiveTenant } from "@/features/tenants";
 
 import { useAttachPolicyToRole } from "../queries";

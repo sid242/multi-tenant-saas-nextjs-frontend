@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PLATFORM_ROUTES } from "@/config/routes";
-import { logout } from "@/features/auth";
+import { logout } from "@/features/identity/auth";
 import { useTenants, type Tenant } from "@/features/tenants";
 import { resetAllStores } from "@/lib/stores/reset";
 import { switchWorkspaceOrHandoff } from "@/lib/tenancy/handoff";

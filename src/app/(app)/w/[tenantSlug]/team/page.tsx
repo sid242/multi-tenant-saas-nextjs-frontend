@@ -9,8 +9,8 @@ import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { PageHeader } from "@/components/molecules/page-header";
 import { Button } from "@/components/ui/button";
 import { TENANT_PATHS } from "@/config/routes";
+import { useTenantRoles } from "@/features/access/rbac";
 import { useTenantSubscription } from "@/features/plans";
-import { useTenantRoles } from "@/features/rbac";
 import {
   BulkImportMembersDialog,
   exportTenantMembers,

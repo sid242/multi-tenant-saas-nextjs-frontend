@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TenantSsoCard } from "@/features/sso";
+import { TenantSsoCard } from "@/features/identity/sso";
 import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
 
 export const metadata: Metadata = {

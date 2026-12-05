@@ -16,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { usePolicies, type Policy } from "@/features/access/policies";
 import { usePlatformPolicies } from "@/features/platform";
-import { usePolicies, type Policy } from "@/features/policies";
 
 import { useBindPlatformGroupPolicy, useBindTenantGroupPolicy } from "../queries";
 

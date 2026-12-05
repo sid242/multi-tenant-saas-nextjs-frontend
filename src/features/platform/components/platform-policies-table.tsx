@@ -32,7 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PLATFORM_ROUTES } from "@/config/routes";
-import type { Policy } from "@/features/policies";
+import type { Policy } from "@/features/access/policies";
 
 import { useDeletePlatformPolicy, usePlatformPolicies } from "../queries";
 import { AttachPlatformRoleDialog } from "./attach-platform-role-dialog";

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-import { GroupDetailsPage } from "@/features/user-groups";
+import { GroupDetailsPage } from "@/features/access/user-groups";
 
 /** Renders the tenant group details route component. */
 export default function TenantGroupDetailsRoute() {

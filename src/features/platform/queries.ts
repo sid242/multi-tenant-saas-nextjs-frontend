@@ -3,7 +3,11 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { PLATFORM_ROUTES } from "@/config/routes";
-import type { CreatePolicyInput, ListPoliciesFilter, UpdatePolicyInput } from "@/features/policies";
+import type {
+  CreatePolicyInput,
+  ListPoliciesFilter,
+  UpdatePolicyInput,
+} from "@/features/access/policies";
 
 import {
   activateStaffMember,

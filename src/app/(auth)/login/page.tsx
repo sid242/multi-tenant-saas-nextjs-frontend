@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Building2, Lock } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LoginForm } from "@/features/auth";
+import { LoginForm } from "@/features/identity/auth";
 import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
 export const metadata: Metadata = { title: "Sign in" };

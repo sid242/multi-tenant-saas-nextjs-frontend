@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AccessSimulatorContainer } from "@/features/access-simulator";
+import { AccessSimulatorContainer } from "@/features/access/access-simulator";
 import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
 
 export const metadata: Metadata = {

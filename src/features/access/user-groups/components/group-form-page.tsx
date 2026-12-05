@@ -17,8 +17,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
+import { DEFAULT_ROLES, useTenantRoles } from "@/features/access/rbac";
 import { usePlatformRoles, useStaffList } from "@/features/platform";
-import { DEFAULT_ROLES, useTenantRoles } from "@/features/rbac";
 import { useActiveTenant, useTenantMembers, useTenants } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
 

@@ -16,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DEFAULT_ROLES, useTenantRoles } from "@/features/access/rbac";
 import { usePlatformRoles } from "@/features/platform";
-import { DEFAULT_ROLES, useTenantRoles } from "@/features/rbac";
 
 import { useBindPlatformGroupRole, useBindTenantGroupRole } from "../queries";
 import { formatPermissionsSummary } from "../utils";

@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Policy } from "@/features/policies";
+import type { Policy } from "@/features/access/policies";
 
 import { useAttachPlatformPolicyToRole, usePlatformRoles } from "../queries";
 

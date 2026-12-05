@@ -1,7 +1,7 @@
 "use client";
 
+import { TenantGroupsManager } from "@/features/access/user-groups";
 import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
-import { TenantGroupsManager } from "@/features/user-groups";
 
 /** Renders the tenant groups page component. */
 export default function TenantGroupsPage() {

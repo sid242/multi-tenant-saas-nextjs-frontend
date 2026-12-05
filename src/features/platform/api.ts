@@ -6,7 +6,7 @@ import type {
   ListPoliciesFilter,
   Policy,
   UpdatePolicyInput,
-} from "@/features/policies";
+} from "@/features/access/policies";
 import { api, platformAuthApi } from "@/lib/api/http";
 import { safeNextPath } from "@/lib/auth/paths";
 import { buildQueryString } from "@/lib/utils";

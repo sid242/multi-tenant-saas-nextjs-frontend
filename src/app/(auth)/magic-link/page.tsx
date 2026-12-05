@@ -7,7 +7,7 @@ import { CheckCircle2Icon, Loader2Icon, SparklesIcon, XCircleIcon } from "lucide
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useVerifyMagicLink } from "@/features/auth";
+import { useVerifyMagicLink } from "@/features/identity/auth";
 import { getErrorMessage } from "@/lib/api/errors";
 import { safeNextPath } from "@/lib/auth/paths";
 import { resetAllStores } from "@/lib/stores/reset";

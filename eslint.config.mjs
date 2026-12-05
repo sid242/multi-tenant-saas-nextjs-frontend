@@ -13,8 +13,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
  * - Features never import routes.
  */
 const deepFeatureImport = {
-  group: ["@/features/*/*"],
-  message: "Import from a feature's public API (@/features/<name>), not its internals.",
+  group: ["@/features/!(identity|access)/*", "@/features/identity/*/*", "@/features/access/*/*"],
+  message:
+    "Import from a feature's public API (@/features/<name> or @/features/<group>/<name>), not its internals.",
 };
 const noFeatures = {
   group: ["@/features/*"],

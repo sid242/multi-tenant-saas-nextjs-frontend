@@ -6,7 +6,7 @@ import { ArrowLeft, Building2, Lock, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AUTH_ROUTES } from "@/config/routes";
-import { LoginForm } from "@/features/auth";
+import { LoginForm } from "@/features/identity/auth";
 import { TenantLogo, TenantThemeProvider } from "@/features/tenants";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 

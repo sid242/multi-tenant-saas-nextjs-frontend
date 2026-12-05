@@ -14,7 +14,7 @@ import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
-import { initiateSso } from "@/features/sso";
+import { initiateSso } from "@/features/identity/sso";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { resetAllStores } from "@/lib/stores/reset";

@@ -20,6 +20,7 @@ export {
   ActionBadge,
   ModulePermissionCard,
   CreateRoleDialog,
+  EditRoleDialog,
   CloneRoleDialog,
   MemberAccessExplainer,
   getModuleIcon,

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddressBook } from "@/features/addresses";
+import { ProfileForm } from "@/features/identity/users";
 import { DataPrivacyCard } from "@/features/privacy";
-import { ProfileForm } from "@/features/users";
 import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {

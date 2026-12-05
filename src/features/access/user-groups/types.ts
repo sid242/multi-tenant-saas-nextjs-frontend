@@ -1,4 +1,4 @@
-import type { Policy } from "@/features/policies";
+import type { Policy } from "@/features/access/policies";
 
 export type GroupScope = "PLATFORM" | "TENANT";
 export type GroupStatus = "ACTIVE" | "ARCHIVED";

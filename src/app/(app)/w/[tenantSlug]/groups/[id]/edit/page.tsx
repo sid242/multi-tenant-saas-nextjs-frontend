@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-import { GroupFormPage } from "@/features/user-groups";
+import { GroupFormPage } from "@/features/access/user-groups";
 
 /** Renders the edit tenant group page component. */
 export default function EditTenantGroupPage() {

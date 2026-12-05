@@ -1,4 +1,4 @@
-import { Copy, Lock, Shield, ShieldCheck, Trash2Icon, Users } from "lucide-react";
+import { Copy, Lock, PencilIcon, Shield, ShieldCheck, Trash2Icon, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,12 +61,13 @@ export function ActionBadge({ action, permKey }: { action?: string; permKey?: st
 
 interface RoleCardProps {
   role: Role;
+  onEdit?: (role: Role) => void;
   onDelete?: (roleId: string, roleName: string) => void;
   onClone?: (role: Role) => void;
 }
 
 /** Renders the role card component. */
-export function RoleCard({ role, onDelete, onClone }: RoleCardProps) {
+export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
   const isWildcard = role?.permissions?.includes("*");
   const permissionsList = role?.permissions ?? [];
 
@@ -143,6 +144,19 @@ export function RoleCard({ role, onDelete, onClone }: RoleCardProps) {
         </div>
 
         <div className="flex items-center gap-1">
+          {!role?.isSystem && onEdit && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-foreground size-8 rounded-lg"
+              onClick={() => onEdit(role)}
+              aria-label={`Edit ${role?.name}`}
+              title="Edit custom role"
+            >
+              <PencilIcon className="size-4" />
+            </Button>
+          )}
+
           {onClone && (
             <Button
               variant="ghost"

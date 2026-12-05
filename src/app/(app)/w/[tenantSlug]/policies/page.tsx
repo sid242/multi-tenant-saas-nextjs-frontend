@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/molecules/page-header";
-import { PoliciesTable } from "@/features/policies";
+import { PoliciesTable } from "@/features/access/policies";
 import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
 
 /** Renders the policies page component. */

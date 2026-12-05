@@ -1,6 +1,6 @@
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { PlatformSupportApprovals } from "@/features/access/support-approvals";
 import { PlatformPermissionGate, SupportSessionsTable } from "@/features/platform";
-import { PlatformSupportApprovals } from "@/features/support-approvals";
 
 export const metadata = {
   title: "Audited Customer Support Delegation | Internal Console",

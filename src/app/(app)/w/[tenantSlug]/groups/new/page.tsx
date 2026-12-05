@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { GroupFormPage } from "@/features/user-groups";
+import { GroupFormPage } from "@/features/access/user-groups";
 
 export const metadata: Metadata = {
   title: "Create User Group | Workspace Console",

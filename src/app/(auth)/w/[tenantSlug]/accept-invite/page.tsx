@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { AcceptInviteForm } from "@/features/auth";
+import { AcceptInviteForm } from "@/features/identity/auth";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Accept Invitation" };

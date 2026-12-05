@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ResetPasswordForm } from "@/features/auth";
+import { ResetPasswordForm } from "@/features/identity/auth";
 
 export const metadata: Metadata = { title: "Set New Password" };
 

@@ -1,6 +1,6 @@
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { PlatformGroupsManager } from "@/features/access/user-groups";
 import { PlatformPermissionGate } from "@/features/platform";
-import { PlatformGroupsManager } from "@/features/user-groups";
 
 export const metadata = {
   title: "Staff Groups | Internal Platform Console",

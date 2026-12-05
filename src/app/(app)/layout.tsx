@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 
 import { AppShell } from "@/components/organisms/app-shell";
 import { AnnouncementBanner } from "@/features/announcements";
-import { ImpersonationBanner, UserMenu, UserProfileFooter } from "@/features/auth";
+import { ImpersonationBanner, UserMenu, UserProfileFooter } from "@/features/identity/auth";
 import { NotificationBell } from "@/features/notifications";
 import { SupportSessionBanner } from "@/features/platform";
 import { CookieBanner } from "@/features/privacy";

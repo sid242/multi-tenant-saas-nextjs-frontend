@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
-import { createPolicySchema, type CreatePolicyFormValues } from "@/features/policies";
+import { createPolicySchema, type CreatePolicyFormValues } from "@/features/access/policies";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { useCreatePlatformPolicy, usePlatformPolicy, useUpdatePlatformPolicy } from "../queries";

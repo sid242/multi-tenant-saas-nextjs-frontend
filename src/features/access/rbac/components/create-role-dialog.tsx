@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCheckIcon, SearchIcon, ShieldAlertIcon, XIcon } from "lucide-react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
@@ -24,6 +24,8 @@ import {
   type AppModule,
   type CreateRoleInput,
   type Permission,
+  type Role,
+  type UpdateRoleInput,
 } from "../schemas";
 import { ModulePermissionCard } from "./module-permission-card";
 
@@ -52,19 +54,107 @@ export function CreateRoleDialog({
   onSubmit,
   isSubmitting = false,
 }: CreateRoleDialogProps) {
+  return (
+    <RoleFormDialog
+      mode="create"
+      open={open}
+      onOpenChange={onOpenChange}
+      activeTenantName={activeTenantName}
+      rawModules={rawModules}
+      rawPermissions={rawPermissions}
+      onSubmit={onSubmit}
+      isSubmitting={isSubmitting}
+    />
+  );
+}
+
+interface EditRoleDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  role: Role | null;
+  activeTenantName?: string;
+  rawModules?: AppModule[];
+  rawPermissions?: Permission[];
+  onSubmit: (roleId: string, data: UpdateRoleInput) => Promise<void>;
+  isSubmitting?: boolean;
+}
+
+/** Renders the edit custom role dialog component. */
+export function EditRoleDialog({
+  open,
+  onOpenChange,
+  role,
+  activeTenantName,
+  rawModules = [],
+  rawPermissions = [],
+  onSubmit,
+  isSubmitting = false,
+}: EditRoleDialogProps) {
+  return (
+    <RoleFormDialog
+      mode="edit"
+      role={role}
+      open={open}
+      onOpenChange={onOpenChange}
+      activeTenantName={activeTenantName}
+      rawModules={rawModules}
+      rawPermissions={rawPermissions}
+      onSubmit={async (data) => {
+        if (!role) return;
+        await onSubmit(role.id, {
+          name: data.name,
+          description: data.description,
+          permissions: data.permissions,
+        });
+      }}
+      isSubmitting={isSubmitting}
+    />
+  );
+}
+
+interface RoleFormDialogProps extends CreateRoleDialogProps {
+  mode: "create" | "edit";
+  role?: Role | null;
+}
+
+function RoleFormDialog({
+  mode,
+  role = null,
+  open,
+  onOpenChange,
+  activeTenantName,
+  rawModules = [],
+  rawPermissions = [],
+  onSubmit,
+  isSubmitting = false,
+}: RoleFormDialogProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const isEdit = mode === "edit";
 
   const methods = useForm<CreateRoleInput>({
     resolver: zodResolver(createRoleSchema),
     defaultValues: {
-      name: "",
-      code: "",
-      description: "",
-      permissions: [],
+      name: role?.name ?? "",
+      code: role?.code ?? "",
+      description: role?.description ?? "",
+      permissions: role?.permissions ?? [],
       scope: "TENANT",
-      isActive: true,
+      isActive: role?.isActive ?? true,
     },
   });
+
+  useEffect(() => {
+    if (open && isEdit && role) {
+      methods.reset({
+        name: role.name ?? "",
+        code: role.code ?? "",
+        description: role.description ?? "",
+        permissions: role.permissions ?? [],
+        scope: "TENANT",
+        isActive: role.isActive ?? true,
+      });
+    }
+  }, [open, isEdit, role, methods]);
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -196,16 +286,21 @@ export function CreateRoleDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Create Custom Workspace Role</DialogTitle>
+          <DialogTitle>
+            {isEdit
+              ? `Edit Custom Role${role?.name ? `: ${role.name}` : ""}`
+              : "Create Custom Workspace Role"}
+          </DialogTitle>
           <DialogDescription>
-            Define tailored access permissions grouped by application modules for{" "}
-            {activeTenantName ?? "this workspace"}.
+            {isEdit
+              ? `Update name, description, and module permissions for ${activeTenantName ?? "this workspace"}.`
+              : `Define tailored access permissions grouped by application modules for ${activeTenantName ?? "this workspace"}.`}
           </DialogDescription>
         </DialogHeader>
 
         <FormWrapper methods={methods} onSubmit={handleFormSubmit} className="grid gap-5 py-2">
           {/* Role Metadata Inputs */}
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={isEdit ? "grid gap-3 sm:grid-cols-2" : "grid gap-3 sm:grid-cols-3"}>
             <ControlledInput
               name="name"
               label="Role Name"
@@ -213,7 +308,9 @@ export function CreateRoleDialog({
               required
             />
 
-            <ControlledInput name="code" label="Stable Code" placeholder="e.g. STORAGE_MGR" />
+            {!isEdit && (
+              <ControlledInput name="code" label="Stable Code" placeholder="e.g. STORAGE_MGR" />
+            )}
 
             <ControlledInput name="description" label="Description" placeholder="Brief purpose" />
           </div>
@@ -298,10 +395,10 @@ export function CreateRoleDialog({
             </Button>
             <SubmitButton
               pending={methods.formState.isSubmitting || isSubmitting}
-              pendingText="Creating Role…"
+              pendingText={isEdit ? "Saving Changes…" : "Creating Role…"}
               disabled={selectedPermissions.length === 0}
             >
-              Create Role ({selectedPermissions.length}{" "}
+              {isEdit ? "Save Changes" : "Create Role"} ({selectedPermissions.length}{" "}
               {selectedPermissions.length === 1 ? "scope" : "scopes"})
             </SubmitButton>
           </DialogFooter>

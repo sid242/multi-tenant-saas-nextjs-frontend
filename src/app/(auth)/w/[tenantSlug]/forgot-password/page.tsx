@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
-import { ForgotPasswordForm } from "@/features/auth";
+import { ForgotPasswordForm } from "@/features/identity/auth";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Forgot Password" };

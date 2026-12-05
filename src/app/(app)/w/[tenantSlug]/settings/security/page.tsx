@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
+import { TenantSupportApprovals } from "@/features/access/support-approvals";
 import {
   ActiveSessionsCard,
   ChangePasswordCard,
   LoginHistoryCard,
   TwoFactorSettingsCard,
-} from "@/features/auth";
-import { TenantSupportApprovals } from "@/features/support-approvals";
+} from "@/features/identity/auth";
 
 export const metadata: Metadata = {
   title: "Security & Sessions Settings",
