@@ -130,6 +130,7 @@ async function handler(req: NextRequest, { params }: Ctx) {
     upstreamPath === "/plans" ||
     upstreamPath === "/public/plans" ||
     upstreamPath === "/billing" ||
+    upstreamPath === "/tenants/check-slug" ||
     upstreamPath.startsWith("/tenants/public/");
 
   const token = isPlatformRoute

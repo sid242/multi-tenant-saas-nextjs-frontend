@@ -465,4 +465,41 @@ describe("BFF Generic Proxy Route & Security Hardening", () => {
       expect(calledOptions?.headers?.["x-tenant-id"]).toBeUndefined();
     });
   });
+
+  describe("Public routes", () => {
+    it("allows /tenants/check-slug without a customer access_token cookie", async () => {
+      vi.mocked(backendModule.backendFetch).mockResolvedValueOnce(
+        new Response(JSON.stringify({ slug: "dental", available: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+      const req = new NextRequest(
+        "http://localhost:3000/api/proxy/tenants/check-slug?slug=dental",
+        {
+          method: "GET",
+          headers: {
+            host: "localhost:3000",
+            referer: "http://localhost:3000/platform/tenants/new",
+            cookie: `${PLATFORM_STAFF_COOKIE}=staff-token-123`,
+          },
+        },
+      );
+
+      const res = await GET(req, {
+        params: Promise.resolve({ path: ["tenants", "check-slug"] }),
+      });
+
+      expect(res.status).toBe(200);
+      expect(backendModule.backendFetch).toHaveBeenCalledWith(
+        "/tenants/check-slug",
+        expect.objectContaining({
+          method: "GET",
+          token: undefined,
+          search: "?slug=dental",
+        }),
+      );
+    });
+  });
 });
