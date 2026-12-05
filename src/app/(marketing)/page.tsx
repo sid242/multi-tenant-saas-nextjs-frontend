@@ -1,52 +1,39 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ROUTES } from "@/config/routes";
+import { HeroSection, LatestInsights, PlatformSections } from "@/features/marketing";
 
-const HIGHLIGHTS = [
-  {
-    title: "Secure by default",
-    text: "httpOnly cookie sessions, CSRF checks, a strict CSP and a backend-for-frontend layer.",
-  },
-  {
-    title: "Built to scale",
-    text: "Feature modules with enforced boundaries, so teams can work in parallel.",
-  },
-  { title: "Realtime ready", text: "Socket.IO events keep lists fresh without polling." },
-];
+export const metadata: Metadata = {
+  title: "Workspace management for teams",
+  description: "Manage workspaces, people, access and everyday operations with Foundation.",
+};
 
-/** Renders the home page component. */
 export default function HomePage() {
   return (
-    <div className="mx-auto grid max-w-5xl gap-12 px-4 py-16">
-      <section className="grid max-w-2xl gap-6">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          A production-minded Next.js foundation
-        </h1>
-        <p className="text-muted-foreground text-lg">
-          Authentication, uploads, realtime updates and a clean architecture, ready for your
-          product.
-        </p>
-        <div className="flex gap-3">
-          <Button asChild size="lg">
-            <Link href="/register">Get started</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/login">Sign in</Link>
-          </Button>
+    <>
+      <HeroSection />
+      <PlatformSections />
+      <LatestInsights />
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="bg-primary text-primary-foreground rounded-3xl p-8 sm:p-12">
+          <h2 className="text-3xl font-bold tracking-tight text-balance">
+            Ready to work with your team?
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed opacity-90">
+            Create an account or sign in to access your workspace.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild variant="secondary">
+              <Link href={ROUTES.AUTH.REGISTER}>Create an account</Link>
+            </Button>
+            <Button asChild variant="outline" className="text-foreground">
+              <Link href={ROUTES.AUTH.LOGIN}>Sign in</Link>
+            </Button>
+          </div>
         </div>
       </section>
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        {HIGHLIGHTS.map((item) => (
-          <Card key={item.title}>
-            <CardHeader>
-              <CardTitle>{item.title}</CardTitle>
-              <CardDescription>{item.text}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
-      </section>
-    </div>
+    </>
   );
 }

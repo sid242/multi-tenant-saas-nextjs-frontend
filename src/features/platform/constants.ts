@@ -64,6 +64,13 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         permission: PLATFORM_PERMISSION_KEYS.HEALTH_READ,
       },
       {
+        href: PLATFORM_ROUTES.BLOG,
+        label: "Blog",
+        description: "Editorial posts and publication",
+        icon: FileText,
+        permission: PLATFORM_PERMISSION_KEYS.BLOG_READ,
+      },
+      {
         href: PLATFORM_ROUTES.PLANS,
         label: "Plans & Tiers",
         description: "Multi-tenant tiers, seat limits & quotas",
