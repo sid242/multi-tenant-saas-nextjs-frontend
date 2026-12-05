@@ -156,6 +156,17 @@ export type WhatsAppTab = keyof typeof WHATSAPP_TAB_PERMISSIONS;
 export const WHATSAPP_SETTINGS_PERMISSIONS = [...new Set(Object.values(WHATSAPP_TAB_PERMISSIONS))];
 
 export const PLATFORM_PERMISSION_KEYS = {
+  BLOG_READ: "blog:read",
+  BLOG_CREATE: "blog:create",
+  BLOG_UPDATE: "blog:update",
+  BLOG_PUBLISH: "blog:publish",
+  BLOG_SCHEDULE: "blog:schedule",
+  BLOG_REVIEW: "blog:review",
+  BLOG_DELETE: "blog:delete",
+  BLOG_TAXONOMY: "blog:manage_taxonomy",
+  BLOG_AUTHORS: "blog:manage_authors",
+  BLOG_MEDIA: "blog:manage_media",
+
   STAFF_READ: "platform_staff:read",
   STAFF_CREATE: "platform_staff:create",
   STAFF_UPDATE: "platform_staff:update",
