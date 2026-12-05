@@ -16,7 +16,7 @@ import {
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
-/** Renders the whats app usage tab component. */
+/** Renders the WhatsApp usage tab component. */
 export function WhatsAppUsageTab() {
   const { data: summary, isLoading: isLoadingSummary } = useQuery(
     whatsAppUsageSummaryQueryOptions(),

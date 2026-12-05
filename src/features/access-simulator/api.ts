@@ -4,9 +4,6 @@ import type { EffectiveAccessResult, SimulateAccessInput, SimulationResult } fro
 
 /**
  * Retrieves effective access.
- * @param tenantId - Input parameter.
- * @param userId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getEffectiveAccess(
   tenantId: string,
@@ -20,8 +17,6 @@ export async function getEffectiveAccess(
 
 /**
  * Handles simulate access.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function simulateAccess(
   tenantId: string,

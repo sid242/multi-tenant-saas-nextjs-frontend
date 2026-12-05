@@ -5,8 +5,6 @@ import type { CreateLeadInput, Lead, ListLeadsFilter, UpdateLeadInput } from "./
 
 /**
  * Retrieves leads.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getLeads(
   params?: ListLeadsFilter,
@@ -41,8 +39,6 @@ export async function getLeads(
 
 /**
  * Retrieves lead.
- * @param leadId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getLead(leadId: string, signal?: AbortSignal): Promise<Lead> {
   return api.get<Lead>(`/leads/${leadId}`, { signal });
@@ -50,7 +46,6 @@ export async function getLead(leadId: string, signal?: AbortSignal): Promise<Lea
 
 /**
  * Creates lead.
- * @param input - Input parameter.
  */
 export async function createLead(input: CreateLeadInput): Promise<Lead> {
   return api.post<Lead>("/leads", input);
@@ -58,8 +53,6 @@ export async function createLead(input: CreateLeadInput): Promise<Lead> {
 
 /**
  * Updates lead.
- * @param leadId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateLead(leadId: string, input: UpdateLeadInput): Promise<Lead> {
   return api.patch<Lead>(`/leads/${leadId}`, input);
@@ -67,7 +60,6 @@ export async function updateLead(leadId: string, input: UpdateLeadInput): Promis
 
 /**
  * Deletes lead.
- * @param leadId - Input parameter.
  */
 export async function deleteLead(leadId: string): Promise<void> {
   await api.delete(`/leads/${leadId}`);

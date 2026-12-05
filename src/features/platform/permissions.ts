@@ -14,8 +14,6 @@ export type PlatformRoleKey = (typeof PLATFORM_ROLES)[keyof typeof PLATFORM_ROLE
 
 /**
  * Checks whether platform permission.
- * @param staff - Input parameter.
- * @param required - Input parameter.
  */
 export function hasPlatformPermission(
   staff: StaffAuthProfile | null | undefined,
@@ -34,8 +32,6 @@ export function hasPlatformPermission(
 
 /**
  * Checks whether all platform permissions.
- * @param staff - Input parameter.
- * @param required - Input parameter.
  */
 export function hasAllPlatformPermissions(
   staff: StaffAuthProfile | null | undefined,

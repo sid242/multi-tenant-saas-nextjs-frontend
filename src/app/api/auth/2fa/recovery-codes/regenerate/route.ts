@@ -9,7 +9,6 @@ export const dynamic = "force-dynamic";
 
 /**
  * Handles post.
- * @param req - Input parameter.
  */
 export async function POST(req: NextRequest) {
   const token = req.cookies.get(ACCESS_COOKIE)?.value;

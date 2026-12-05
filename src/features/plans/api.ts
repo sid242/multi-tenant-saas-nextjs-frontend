@@ -20,7 +20,6 @@ import {
 
 /**
  * Retrieves public plans.
- * @param signal - Input parameter.
  */
 export async function getPublicPlans(signal?: AbortSignal): Promise<Plan[]> {
   const plans = await api.get<unknown>("/plans", { signal });
@@ -29,8 +28,6 @@ export async function getPublicPlans(signal?: AbortSignal): Promise<Plan[]> {
 
 /**
  * Retrieves platform plans.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformPlans(
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
@@ -55,7 +52,6 @@ export async function getPlatformPlans(
 
 /**
  * Creates plan.
- * @param input - Input parameter.
  */
 export async function createPlan(input: CreatePlanInput): Promise<Plan> {
   const { priceCents, currency, entitlements, ...rest } = input;
@@ -80,8 +76,6 @@ export async function createPlan(input: CreatePlanInput): Promise<Plan> {
 
 /**
  * Updates plan.
- * @param id - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlan(id: string, input: UpdatePlanInput): Promise<Plan> {
   const { priceCents, currency, ...rest } = input;
@@ -98,7 +92,6 @@ export async function updatePlan(id: string, input: UpdatePlanInput): Promise<Pl
 
 /**
  * Retrieves tenant subscription.
- * @param signal - Input parameter.
  */
 export async function getTenantSubscription(
   signal?: AbortSignal,
@@ -109,7 +102,6 @@ export async function getTenantSubscription(
 
 /**
  * Handles change tenant subscription.
- * @param input - Input parameter.
  */
 export async function changeTenantSubscription(
   input: ChangeSubscriptionInput,
@@ -119,7 +111,6 @@ export async function changeTenantSubscription(
 
 /**
  * Assigns platform subscription.
- * @param input - Input parameter.
  */
 export async function assignPlatformSubscription(
   input: AssignSubscriptionInput,
@@ -129,8 +120,6 @@ export async function assignPlatformSubscription(
 
 /**
  * Retrieves platform subscriptions.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformSubscriptions(
   params?: SubscriptionFilters,
@@ -148,8 +137,6 @@ export async function getPlatformSubscriptions(
 
 /**
  * Sets tenant entitlement override.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function setTenantEntitlementOverride(
   tenantId: string,
@@ -163,8 +150,6 @@ export async function setTenantEntitlementOverride(
 
 /**
  * Removes tenant entitlement override.
- * @param tenantId - Input parameter.
- * @param key - Input parameter.
  */
 export async function removeTenantEntitlementOverride(
   tenantId: string,
@@ -177,7 +162,6 @@ export async function removeTenantEntitlementOverride(
 
 /**
  * Retrieves entitlement definitions.
- * @param signal - Input parameter.
  */
 export async function getEntitlementDefinitions(
   signal?: AbortSignal,

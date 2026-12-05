@@ -11,7 +11,6 @@ type Ctx = { params: Promise<{ id: string }> };
 
 /**
  * Deletes the target value.
- * @param req - Input parameter.
  */
 export async function DELETE(req: NextRequest, { params }: Ctx) {
   const blocked = assertSameOrigin(req);

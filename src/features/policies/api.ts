@@ -13,8 +13,6 @@ import type {
 
 /**
  * Retrieves policies.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPolicies(
   params?: ListPoliciesFilter,
@@ -53,8 +51,6 @@ export async function getPolicies(
 
 /**
  * Retrieves policy.
- * @param policyId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPolicy(policyId: string, signal?: AbortSignal): Promise<Policy> {
   return api.get<Policy>(`/policies/${policyId}`, { signal });
@@ -62,7 +58,6 @@ export async function getPolicy(policyId: string, signal?: AbortSignal): Promise
 
 /**
  * Creates policy.
- * @param input - Input parameter.
  */
 export async function createPolicy(input: CreatePolicyInput): Promise<Policy> {
   return api.post<Policy>("/policies", input);
@@ -70,8 +65,6 @@ export async function createPolicy(input: CreatePolicyInput): Promise<Policy> {
 
 /**
  * Updates policy.
- * @param policyId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePolicy(policyId: string, input: UpdatePolicyInput): Promise<Policy> {
   return api.patch<Policy>(`/policies/${policyId}`, input);
@@ -79,7 +72,6 @@ export async function updatePolicy(policyId: string, input: UpdatePolicyInput): 
 
 /**
  * Deletes policy.
- * @param policyId - Input parameter.
  */
 export async function deletePolicy(policyId: string): Promise<void> {
   await api.delete(`/policies/${policyId}`);
@@ -87,8 +79,6 @@ export async function deletePolicy(policyId: string): Promise<void> {
 
 /**
  * Attaches policy to role.
- * @param policyId - Input parameter.
- * @param roleId - Input parameter.
  */
 export async function attachPolicyToRole(policyId: string, roleId: string): Promise<void> {
   await api.post(`/policies/${policyId}/roles/${roleId}`, {});
@@ -96,8 +86,6 @@ export async function attachPolicyToRole(policyId: string, roleId: string): Prom
 
 /**
  * Detaches policy from role.
- * @param policyId - Input parameter.
- * @param roleId - Input parameter.
  */
 export async function detachPolicyFromRole(policyId: string, roleId: string): Promise<void> {
   await api.delete(`/policies/${policyId}/roles/${roleId}`);
@@ -105,8 +93,6 @@ export async function detachPolicyFromRole(policyId: string, roleId: string): Pr
 
 /**
  * Retrieves role policies.
- * @param roleId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getRolePolicies(roleId: string, signal?: AbortSignal): Promise<Policy[]> {
   const res = await api.get<Policy[] | { data: Policy[] }>(`/policies/roles/${roleId}`, {
@@ -119,7 +105,6 @@ export async function getRolePolicies(roleId: string, signal?: AbortSignal): Pro
 
 /**
  * Retrieves policy registry.
- * @param signal - Input parameter.
  */
 export async function getPolicyRegistry(signal?: AbortSignal): Promise<PolicyRegistry> {
   const res = await api.get<PolicyRegistry | { data: PolicyRegistry }>("/policies/registry", {
@@ -133,8 +118,6 @@ export async function getPolicyRegistry(signal?: AbortSignal): Promise<PolicyReg
 
 /**
  * Evaluates dry run.
- * @param input - Input parameter.
- * @param signal - Input parameter.
  */
 export async function evaluateDryRun(
   input: EvaluatePolicyInput,

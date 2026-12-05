@@ -17,8 +17,6 @@ import type {
 
 /**
  * Retrieves tenant invoices.
- * @param query - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantInvoices(
   query?: ListInvoicesQuery,
@@ -32,8 +30,6 @@ export async function getTenantInvoices(
 
 /**
  * Retrieves tenant invoice by id.
- * @param id - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantInvoiceById(id: string, signal?: AbortSignal): Promise<Invoice> {
   return api.get<Invoice>(`/billing/invoices/${id}`, { signal });
@@ -41,8 +37,6 @@ export async function getTenantInvoiceById(id: string, signal?: AbortSignal): Pr
 
 /**
  * Retrieves platform invoices.
- * @param query - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformInvoices(
   query?: ListInvoicesQuery & { tenantId?: string },
@@ -60,7 +54,6 @@ export async function getPlatformInvoices(
 
 /**
  * Creates checkout order.
- * @param input - Input parameter.
  */
 export async function createCheckoutOrder(
   input: CheckoutOrderInput,
@@ -70,7 +63,6 @@ export async function createCheckoutOrder(
 
 /**
  * Verifies order payment.
- * @param input - Input parameter.
  */
 export async function verifyOrderPayment(
   input: VerifyOrderPaymentInput,
@@ -80,7 +72,6 @@ export async function verifyOrderPayment(
 
 /**
  * Creates subscription checkout.
- * @param input - Input parameter.
  */
 export async function createSubscriptionCheckout(input: CheckoutSubscriptionInput): Promise<{
   keyId: string;
@@ -94,7 +85,6 @@ export async function createSubscriptionCheckout(input: CheckoutSubscriptionInpu
 
 /**
  * Verifies subscription payment.
- * @param input - Input parameter.
  */
 export async function verifySubscriptionPayment(
   input: VerifySubscriptionPaymentInput,
@@ -104,7 +94,6 @@ export async function verifySubscriptionPayment(
 
 /**
  * Cancels tenant subscription.
- * @param input - Input parameter.
  */
 export async function cancelTenantSubscription(
   input: CancelSubscriptionInput,
@@ -114,8 +103,6 @@ export async function cancelTenantSubscription(
 
 /**
  * Retrieves tenant payments.
- * @param query - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantPayments(
   query?: ListPaymentsQuery,
@@ -129,8 +116,6 @@ export async function getTenantPayments(
 
 /**
  * Retrieves platform payments.
- * @param query - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformPayments(
   query?: ListPaymentsQuery,
@@ -144,8 +129,6 @@ export async function getPlatformPayments(
 
 /**
  * Issues platform refund.
- * @param paymentId - Input parameter.
- * @param input - Input parameter.
  */
 export async function issuePlatformRefund(
   paymentId: string,

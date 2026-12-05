@@ -19,7 +19,7 @@ import {
 
 import { useUpdateConsentMutation, whatsAppContactsQueryOptions } from "../queries";
 
-/** Renders the whats app contacts tab component. */
+/** Renders the WhatsApp contacts tab component. */
 export function WhatsAppContactsTab() {
   const [searchTerm, setSearchTerm] = useState("");
   const { data: contacts = [], isLoading } = useQuery(whatsAppContactsQueryOptions(searchTerm));

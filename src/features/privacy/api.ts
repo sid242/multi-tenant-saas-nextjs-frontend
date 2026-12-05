@@ -17,7 +17,6 @@ export const listUserDataExports = () => api.get<DataExportRequest[]>("/users/me
 
 /**
  * Requests account deletion.
- * @param data - Input parameter.
  */
 export const requestAccountDeletion = (data: RequestAccountDeletionInput) =>
   api.post<AccountDeletionStatus>("/users/me/delete-request", data);
@@ -33,22 +32,18 @@ export const getAccountDeletionStatus = () =>
 // Workspace Privacy & Closure
 /**
  * Requests tenant data export.
- * @param tenantId - Input parameter.
  */
 export const requestTenantDataExport = (tenantId: string) =>
   api.post<DataExportRequest>(`/tenants/${tenantId}/data-export`);
 
 /**
  * Lists tenant data exports.
- * @param tenantId - Input parameter.
  */
 export const listTenantDataExports = (tenantId: string) =>
   api.get<DataExportRequest[]>(`/tenants/${tenantId}/data-exports`);
 
 /**
  * Requests tenant closure.
- * @param tenantId - Input parameter.
- * @param data - Input parameter.
  */
 export const requestTenantClosure = (tenantId: string, data: RequestTenantClosureInput) =>
   api.post<{
@@ -63,7 +58,6 @@ export const requestTenantClosure = (tenantId: string, data: RequestTenantClosur
 
 /**
  * Cancels tenant closure.
- * @param tenantId - Input parameter.
  */
 export const cancelTenantClosure = (tenantId: string) =>
   api.post<{ tenantId: string; name: string; slug: string; status: string; message: string }>(
@@ -72,7 +66,6 @@ export const cancelTenantClosure = (tenantId: string) =>
 
 /**
  * Retrieves tenant closure status.
- * @param tenantId - Input parameter.
  */
 export const getTenantClosureStatus = (tenantId: string) =>
   api.get<TenantClosureStatus>(`/tenants/${tenantId}/close`);
@@ -83,7 +76,6 @@ export const getConsentStatus = () => api.get<ConsentStatusResponse>("/consent/s
 
 /**
  * Records consent.
- * @param data - Input parameter.
  */
 export const recordConsent = (data: { type: string; version: string; tenantId?: string }) =>
   api.post<{ id: string; type: string; version: string }>("/consent", data);

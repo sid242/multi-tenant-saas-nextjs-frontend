@@ -76,7 +76,6 @@ export function useCancelAccountDeletion() {
 // Tenant hooks
 /**
  * React hook for tenant data exports.
- * @param tenantId - Input parameter.
  */
 export function useTenantDataExports(tenantId: string) {
   return useQuery({
@@ -89,7 +88,6 @@ export function useTenantDataExports(tenantId: string) {
 
 /**
  * React hook for request tenant data export.
- * @param tenantId - Input parameter.
  */
 export function useRequestTenantDataExport(tenantId: string) {
   const queryClient = useQueryClient();
@@ -107,7 +105,6 @@ export function useRequestTenantDataExport(tenantId: string) {
 
 /**
  * React hook for tenant closure status.
- * @param tenantId - Input parameter.
  */
 export function useTenantClosureStatus(tenantId: string) {
   return useQuery({
@@ -120,7 +117,6 @@ export function useTenantClosureStatus(tenantId: string) {
 
 /**
  * React hook for request tenant closure.
- * @param tenantId - Input parameter.
  */
 export function useRequestTenantClosure(tenantId: string) {
   const queryClient = useQueryClient();
@@ -135,7 +131,6 @@ export function useRequestTenantClosure(tenantId: string) {
 
 /**
  * React hook for cancel tenant closure.
- * @param tenantId - Input parameter.
  */
 export function useCancelTenantClosure(tenantId: string) {
   const queryClient = useQueryClient();

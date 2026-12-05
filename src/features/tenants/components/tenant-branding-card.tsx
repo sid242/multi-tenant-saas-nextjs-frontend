@@ -62,6 +62,13 @@ import {
 import { ImageCropperDialog, type CropAssetType } from "./image-cropper-dialog";
 import { TenantLogo } from "./tenant-logo";
 
+const ASSET_FIELD_MAP = {
+  logo: "logoUrl",
+  "logo-dark": "logoDarkUrl",
+  favicon: "faviconUrl",
+  cover: "authCoverUrl",
+} as const;
+
 const PRIMARY_COLOR_PRESETS = [
   { label: "Indigo", value: "#4F46E5" },
   { label: "Violet", value: "#7C3AED" },
@@ -286,13 +293,7 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
 
       await uploadBrandingAsset(presigned.uploadUrl, presigned.fields, uploadFile);
 
-      const assetFieldMap = {
-        logo: "logoUrl",
-        "logo-dark": "logoDarkUrl",
-        favicon: "faviconUrl",
-        cover: "authCoverUrl",
-      } as const;
-      const targetField = assetFieldMap[type];
+      const targetField = ASSET_FIELD_MAP[type];
       updateField(targetField, presigned.publicUrl);
       await updateBrandingMutation.mutateAsync({ [targetField]: presigned.publicUrl });
 
@@ -335,13 +336,7 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
   const handleRemoveAsset = async (type: "logo" | "logo-dark" | "favicon" | "cover") => {
     if (!activeTenantId) return;
     try {
-      const assetFieldMap = {
-        logo: "logoUrl",
-        "logo-dark": "logoDarkUrl",
-        favicon: "faviconUrl",
-        cover: "authCoverUrl",
-      } as const;
-      const targetField = assetFieldMap[type];
+      const targetField = ASSET_FIELD_MAP[type];
       updateField(targetField, null);
       await updateBrandingMutation.mutateAsync({ [targetField]: null });
       toast.success(`${type.toUpperCase()} removed successfully`);

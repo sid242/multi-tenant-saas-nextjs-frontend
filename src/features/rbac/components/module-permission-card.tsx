@@ -17,7 +17,6 @@ import { ActionBadge } from "./role-card";
 
 /**
  * Retrieves module icon.
- * @param key - Input parameter.
  */
 export function getModuleIcon(key: string) {
   switch (key?.toLowerCase()) {

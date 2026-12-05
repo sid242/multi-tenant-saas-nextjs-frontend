@@ -15,8 +15,6 @@ export const assignmentKeys = {
 
 /**
  * React hook for entity assignees.
- * @param entityType - Input parameter.
- * @param entityId - Input parameter.
  */
 export function useEntityAssignees(entityType: string, entityId: string) {
   return useQuery({
@@ -28,8 +26,6 @@ export function useEntityAssignees(entityType: string, entityId: string) {
 
 /**
  * React hook for assign entity.
- * @param entityType - Input parameter.
- * @param entityId - Input parameter.
  */
 export function useAssignEntity(entityType: string, entityId: string) {
   const qc = useQueryClient();
@@ -46,8 +42,6 @@ export function useAssignEntity(entityType: string, entityId: string) {
 
 /**
  * React hook for unassign entity.
- * @param entityType - Input parameter.
- * @param entityId - Input parameter.
  */
 export function useUnassignEntity(entityType: string, entityId: string) {
   const qc = useQueryClient();

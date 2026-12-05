@@ -56,7 +56,6 @@ export async function completeStaffPasswordReset(
 
 /**
  * Handles enter support workspace.
- * @param sessionId - Input parameter.
  */
 export async function enterSupportWorkspace(sessionId: string): Promise<string> {
   const response = await fetch("/api/platform/support-session/enter", {
@@ -84,8 +83,6 @@ export interface PaginatedResult<T> {
 
 /**
  * Retrieves staff members.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getStaffMembers(
   params?: { page?: number; limit?: number; status?: string; roleId?: string },
@@ -97,8 +94,6 @@ export async function getStaffMembers(
 
 /**
  * Retrieves staff member.
- * @param id - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getStaffMember(id: string, signal?: AbortSignal): Promise<StaffMember> {
   return api.get<StaffMember>(`/platform/staff/${id}`, { signal });
@@ -106,8 +101,6 @@ export async function getStaffMember(id: string, signal?: AbortSignal): Promise<
 
 /**
  * Checks staff email.
- * @param email - Input parameter.
- * @param signal - Input parameter.
  */
 export async function checkStaffEmail(
   email: string,
@@ -121,7 +114,6 @@ export async function checkStaffEmail(
 
 /**
  * Creates staff member.
- * @param input - Input parameter.
  */
 export async function createStaffMember(input: CreateStaffInput): Promise<StaffMember> {
   return api.post<StaffMember>("/platform/staff", input);
@@ -129,7 +121,6 @@ export async function createStaffMember(input: CreateStaffInput): Promise<StaffM
 
 /**
  * Invites staff member.
- * @param input - Input parameter.
  */
 export async function inviteStaffMember(input: InviteStaffInput): Promise<{
   staff: StaffMember;
@@ -145,7 +136,6 @@ export async function inviteStaffMember(input: InviteStaffInput): Promise<{
 
 /**
  * Handles resend staff invite.
- * @param id - Input parameter.
  */
 export async function resendStaffInvite(
   id: string,
@@ -157,7 +147,6 @@ export async function resendStaffInvite(
 
 /**
  * Revokes staff invite.
- * @param id - Input parameter.
  */
 export async function revokeStaffInvite(id: string): Promise<{ success: boolean }> {
   return api.post<{ success: boolean }>(`/platform/staff/${id}/revoke-invite`);
@@ -165,7 +154,6 @@ export async function revokeStaffInvite(id: string): Promise<{ success: boolean 
 
 /**
  * Accepts staff invite.
- * @param input - Input parameter.
  */
 export async function acceptStaffInvite(input: {
   token: string;
@@ -180,8 +168,6 @@ export async function acceptStaffInvite(input: {
 
 /**
  * Updates staff member.
- * @param id - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateStaffMember(id: string, input: UpdateStaffInput): Promise<StaffMember> {
   return api.patch<StaffMember>(`/platform/staff/${id}`, input);
@@ -189,8 +175,6 @@ export async function updateStaffMember(id: string, input: UpdateStaffInput): Pr
 
 /**
  * Handles suspend staff member.
- * @param id - Input parameter.
- * @param reason - Input parameter.
  */
 export async function suspendStaffMember(
   id: string,
@@ -207,8 +191,6 @@ export async function suspendStaffMember(
 
 /**
  * Retrieves platform users.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformUsers(
   params?: { page?: number; limit?: number; status?: string; search?: string },
@@ -220,8 +202,6 @@ export async function getPlatformUsers(
 
 /**
  * Retrieves platform user.
- * @param id - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformUser(id: string, signal?: AbortSignal): Promise<PlatformUser> {
   return api.get<PlatformUser>(`/platform/users/${id}`, { signal });
@@ -229,8 +209,6 @@ export async function getPlatformUser(id: string, signal?: AbortSignal): Promise
 
 /**
  * Updates platform user status.
- * @param userId - Input parameter.
- * @param status - Input parameter.
  */
 export async function updatePlatformUserStatus(
   userId: string,
@@ -241,7 +219,6 @@ export async function updatePlatformUserStatus(
 
 /**
  * Handles activate staff member.
- * @param id - Input parameter.
  */
 export async function activateStaffMember(
   id: string,
@@ -251,8 +228,6 @@ export async function activateStaffMember(
 
 /**
  * Resets staff member password.
- * @param id - Input parameter.
- * @param input - Input parameter.
  */
 export async function resetStaffMemberPassword(
   id: string,
@@ -267,7 +242,6 @@ export async function resetStaffMemberPassword(
 
 /**
  * Retrieves platform roles.
- * @param signal - Input parameter.
  */
 export async function getPlatformRoles(signal?: AbortSignal): Promise<PlatformRole[]> {
   return api.get<PlatformRole[]>("/platform/roles", { signal });
@@ -275,8 +249,6 @@ export async function getPlatformRoles(signal?: AbortSignal): Promise<PlatformRo
 
 /**
  * Retrieves platform role.
- * @param id - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformRole(id: string, signal?: AbortSignal): Promise<PlatformRole> {
   return api.get<PlatformRole>(`/platform/roles/${id}`, { signal });
@@ -284,7 +256,6 @@ export async function getPlatformRole(id: string, signal?: AbortSignal): Promise
 
 /**
  * Creates platform role.
- * @param input - Input parameter.
  */
 export async function createPlatformRole(input: CreatePlatformRoleInput): Promise<PlatformRole> {
   return api.post<PlatformRole>("/platform/roles", input);
@@ -292,8 +263,6 @@ export async function createPlatformRole(input: CreatePlatformRoleInput): Promis
 
 /**
  * Updates platform role.
- * @param id - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlatformRole(
   id: string,
@@ -304,7 +273,6 @@ export async function updatePlatformRole(
 
 /**
  * Retrieves platform permissions.
- * @param signal - Input parameter.
  */
 export async function getPlatformPermissions(signal?: AbortSignal): Promise<PlatformPermission[]> {
   return api.get<PlatformPermission[]>("/platform/permissions", { signal });
@@ -316,8 +284,6 @@ export async function getPlatformPermissions(signal?: AbortSignal): Promise<Plat
 
 /**
  * Retrieves support sessions.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getSupportSessions(
   params?: { page?: number; limit?: number },
@@ -331,7 +297,6 @@ export async function getSupportSessions(
 
 /**
  * Starts support session.
- * @param input - Input parameter.
  */
 export async function startSupportSession(
   input: StartSupportSessionInput,
@@ -353,8 +318,6 @@ export async function startSupportSession(
 
 /**
  * Retrieves tenant members.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantMembers(
   tenantId: string,
@@ -365,8 +328,6 @@ export async function getTenantMembers(
 
 /**
  * Handles end support session.
- * @param sessionId - Input parameter.
- * @param outcome - Input parameter.
  */
 export async function endSupportSession(
   sessionId: string,
@@ -383,8 +344,6 @@ export async function endSupportSession(
 
 /**
  * Retrieves platform audit logs.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformAuditLogs(
   params?: {
@@ -423,7 +382,6 @@ export type PlatformLoginResult =
 
 /**
  * Handles login platform staff.
- * @param credentials - Input parameter.
  */
 export async function loginPlatformStaff(
   credentials: PlatformLoginInput,
@@ -449,7 +407,6 @@ export const enableStaffEnrollment = (input: { code: string }) =>
 
 /**
  * Verifies platform two factor.
- * @param input - Input parameter.
  */
 export async function verifyPlatformTwoFactor(input: {
   challengeToken: string;
@@ -468,7 +425,6 @@ export async function setupPlatformTwoFactor(): Promise<{
 
 /**
  * Enables platform two factor.
- * @param input - Input parameter.
  */
 export async function enablePlatformTwoFactor(input: {
   code: string;
@@ -478,7 +434,6 @@ export async function enablePlatformTwoFactor(input: {
 
 /**
  * Disables platform two factor.
- * @param input - Input parameter.
  */
 export async function disablePlatformTwoFactor(input: {
   password: string;
@@ -489,7 +444,6 @@ export async function disablePlatformTwoFactor(input: {
 
 /**
  * Retrieves platform two factor status.
- * @param signal - Input parameter.
  */
 export async function getPlatformTwoFactorStatus(
   signal?: AbortSignal,
@@ -501,7 +455,6 @@ export async function getPlatformTwoFactorStatus(
 
 /**
  * Retrieves platform me.
- * @param signal - Input parameter.
  */
 export async function getPlatformMe(signal?: AbortSignal): Promise<StaffAuthProfile> {
   return api.get<StaffAuthProfile>("/platform/auth/me", { signal });
@@ -509,7 +462,6 @@ export async function getPlatformMe(signal?: AbortSignal): Promise<StaffAuthProf
 
 /**
  * Updates platform me.
- * @param input - Input parameter.
  */
 export async function updatePlatformMe(
   input: UpdatePlatformProfileInput,
@@ -519,7 +471,6 @@ export async function updatePlatformMe(
 
 /**
  * Handles change platform password.
- * @param input - Input parameter.
  */
 export async function changePlatformPassword(
   input: Omit<ChangePlatformPasswordInput, "confirmPassword">,
@@ -540,8 +491,6 @@ export async function logoutPlatformStaff(): Promise<void> {
 
 /**
  * Retrieves platform tenants.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformTenants(
   params?: {
@@ -562,8 +511,6 @@ export async function getPlatformTenants(
 
 /**
  * Retrieves platform tenant.
- * @param id - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformTenant(
   id: string,
@@ -574,7 +521,6 @@ export async function getPlatformTenant(
 
 /**
  * Provisions tenant.
- * @param input - Input parameter.
  */
 export async function provisionTenant(input: ProvisionTenantInput): Promise<{
   tenant: PlatformTenant;
@@ -592,8 +538,6 @@ export async function provisionTenant(input: ProvisionTenantInput): Promise<{
 
 /**
  * Updates platform tenant.
- * @param id - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlatformTenant(
   id: string,
@@ -604,8 +548,6 @@ export async function updatePlatformTenant(
 
 /**
  * Handles suspend tenant.
- * @param id - Input parameter.
- * @param reason - Input parameter.
  */
 export async function suspendTenant(id: string, reason: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/suspend`, { reason });
@@ -613,8 +555,6 @@ export async function suspendTenant(id: string, reason: string): Promise<Platfor
 
 /**
  * Handles activate tenant.
- * @param id - Input parameter.
- * @param reason - Input parameter.
  */
 export async function activateTenant(id: string, reason?: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/activate`, { reason });
@@ -622,8 +562,6 @@ export async function activateTenant(id: string, reason?: string): Promise<Platf
 
 /**
  * Handles retry tenant provisioning.
- * @param id - Input parameter.
- * @param reason - Input parameter.
  */
 export async function retryTenantProvisioning(
   id: string,
@@ -637,8 +575,6 @@ export async function retryTenantProvisioning(
 
 /**
  * Closes tenant.
- * @param id - Input parameter.
- * @param reason - Input parameter.
  */
 export async function closeTenant(id: string, reason: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/close`, { reason });
@@ -646,8 +582,6 @@ export async function closeTenant(id: string, reason: string): Promise<PlatformT
 
 /**
  * Retrieves platform tenant subscription.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformTenantSubscription(
   tenantId: string,
@@ -658,8 +592,6 @@ export async function getPlatformTenantSubscription(
 
 /**
  * Updates platform tenant subscription.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlatformTenantSubscription(
   tenantId: string,
@@ -683,8 +615,6 @@ export interface TenantDbHealth {
 
 /**
  * Retrieves tenant database health.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantDatabaseHealth(
   tenantId: string,
@@ -708,8 +638,6 @@ export interface MigrateTenantDatabaseResult {
 
 /**
  * Migrates tenant database.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function migrateTenantDatabase(
   tenantId: string,
@@ -729,7 +657,6 @@ export interface RollbackTenantDatabaseResult {
 
 /**
  * Handles rollback tenant database.
- * @param tenantId - Input parameter.
  */
 export async function rollbackTenantDatabase(
   tenantId: string,
@@ -742,8 +669,6 @@ export async function rollbackTenantDatabase(
 
 /**
  * Retrieves tenant databases.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantDatabases(
   params?: ListTenantDatabasesQuery,
@@ -757,8 +682,6 @@ export async function getTenantDatabases(
 
 /**
  * Executes tenant database operation.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function executeTenantDatabaseOperation(
   tenantId: string,
@@ -772,8 +695,6 @@ export async function executeTenantDatabaseOperation(
 
 /**
  * Retrieves tenant db operation.
- * @param operationId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantDbOperation(
   operationId: string,
@@ -786,8 +707,6 @@ export async function getTenantDbOperation(
 
 /**
  * Retrieves tenant db operations.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantDbOperations(
   tenantId: string,
@@ -800,8 +719,6 @@ export async function getTenantDbOperations(
 
 /**
  * Approves tenant db operation.
- * @param operationId - Input parameter.
- * @param reason - Input parameter.
  */
 export async function approveTenantDbOperation(
   operationId: string,
@@ -817,7 +734,6 @@ export async function approveTenantDbOperation(
 
 /**
  * Cancels tenant db operation.
- * @param operationId - Input parameter.
  */
 export async function cancelTenantDbOperation(operationId: string): Promise<TenantDbOperation> {
   return api.post<TenantDbOperation>(
@@ -832,8 +748,6 @@ export async function cancelTenantDbOperation(operationId: string): Promise<Tena
 
 /**
  * Retrieves platform policies.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformPolicies(
   params?: ListPoliciesFilter,
@@ -875,8 +789,6 @@ export async function getPlatformPolicies(
 
 /**
  * Retrieves platform policy.
- * @param policyId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformPolicy(policyId: string, signal?: AbortSignal): Promise<Policy> {
   return api.get<Policy>(`/platform/policies/${policyId}`, { signal });
@@ -884,7 +796,6 @@ export async function getPlatformPolicy(policyId: string, signal?: AbortSignal):
 
 /**
  * Creates platform policy.
- * @param input - Input parameter.
  */
 export async function createPlatformPolicy(input: CreatePolicyInput): Promise<Policy> {
   return api.post<Policy>("/platform/policies", input);
@@ -892,8 +803,6 @@ export async function createPlatformPolicy(input: CreatePolicyInput): Promise<Po
 
 /**
  * Updates platform policy.
- * @param policyId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlatformPolicy(
   policyId: string,
@@ -904,7 +813,6 @@ export async function updatePlatformPolicy(
 
 /**
  * Deletes platform policy.
- * @param policyId - Input parameter.
  */
 export async function deletePlatformPolicy(policyId: string): Promise<void> {
   await api.delete(`/platform/policies/${policyId}`);
@@ -912,8 +820,6 @@ export async function deletePlatformPolicy(policyId: string): Promise<void> {
 
 /**
  * Attaches platform policy to role.
- * @param policyId - Input parameter.
- * @param roleId - Input parameter.
  */
 export async function attachPlatformPolicyToRole(policyId: string, roleId: string): Promise<void> {
   await api.post(`/platform/policies/${policyId}/roles/${roleId}`, {});
@@ -921,8 +827,6 @@ export async function attachPlatformPolicyToRole(policyId: string, roleId: strin
 
 /**
  * Detaches platform policy from role.
- * @param policyId - Input parameter.
- * @param roleId - Input parameter.
  */
 export async function detachPlatformPolicyFromRole(
   policyId: string,
@@ -933,8 +837,6 @@ export async function detachPlatformPolicyFromRole(
 
 /**
  * Retrieves platform role policies.
- * @param roleId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPlatformRolePolicies(
   roleId: string,

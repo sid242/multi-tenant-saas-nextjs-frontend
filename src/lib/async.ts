@@ -20,6 +20,5 @@ export async function runWithConcurrency<T>(
 
 /**
  * Handles sleep.
- * @param ms - Input parameter.
  */
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

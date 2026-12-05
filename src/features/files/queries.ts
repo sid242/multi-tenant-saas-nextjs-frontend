@@ -100,13 +100,11 @@ export const filesQueryOptions = {
 
 /**
  * React hook for files.
- * @param params - Input parameter.
  */
 export const useFiles = (params?: ListFilesParams) =>
   useQuery(filesQueryOptions.list(useTenantUrl()?.slug ?? "", params));
 /**
  * React hook for folders.
- * @param parentId - Input parameter.
  */
 export const useFolders = (parentId?: string) =>
   useQuery(filesQueryOptions.folders(useTenantUrl()?.slug ?? "", parentId));
@@ -114,13 +112,11 @@ export const useFolders = (parentId?: string) =>
 export const useStorageStats = () => useQuery(filesQueryOptions.stats(useTenantUrl()?.slug ?? ""));
 /**
  * React hook for file shares.
- * @param fileId - Input parameter.
  */
 export const useFileShares = (fileId: string) =>
   useQuery(filesQueryOptions.shares(useTenantUrl()?.slug ?? "", fileId));
 /**
  * React hook for file versions.
- * @param fileId - Input parameter.
  */
 export const useFileVersions = (fileId: string) =>
   useQuery(filesQueryOptions.versions(useTenantUrl()?.slug ?? "", fileId));

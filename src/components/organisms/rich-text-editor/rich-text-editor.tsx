@@ -166,8 +166,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       },
       /**
        * Handles paste.
-       * @param view - Input parameter.
-       * @param event - Input parameter.
        */
       handlePaste(view: EditorView, event: ClipboardEvent) {
         if (!event.clipboardData) return false;

@@ -17,8 +17,6 @@ import type {
 
 /**
  * React hook for api keys.
- * @param tenantId - Input parameter.
- * @param options - Input parameter.
  */
 export function useApiKeys(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
@@ -31,7 +29,6 @@ export function useApiKeys(tenantId?: string, options?: { enabled?: boolean }) {
 
 /**
  * React hook for create api key.
- * @param tenantId - Input parameter.
  */
 export function useCreateApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -53,7 +50,6 @@ export function useCreateApiKey(tenantId?: string) {
 
 /**
  * React hook for rotate api key.
- * @param tenantId - Input parameter.
  */
 export function useRotateApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -75,7 +71,6 @@ export function useRotateApiKey(tenantId?: string) {
 
 /**
  * React hook for revoke api key.
- * @param tenantId - Input parameter.
  */
 export function useRevokeApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -99,8 +94,6 @@ export function useRevokeApiKey(tenantId?: string) {
 
 /**
  * React hook for webhook endpoints.
- * @param tenantId - Input parameter.
- * @param options - Input parameter.
  */
 export function useWebhookEndpoints(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
@@ -113,7 +106,6 @@ export function useWebhookEndpoints(tenantId?: string, options?: { enabled?: boo
 
 /**
  * React hook for create webhook endpoint.
- * @param tenantId - Input parameter.
  */
 export function useCreateWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -135,7 +127,6 @@ export function useCreateWebhookEndpoint(tenantId?: string) {
 
 /**
  * React hook for update webhook endpoint.
- * @param tenantId - Input parameter.
  */
 export function useUpdateWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -163,7 +154,6 @@ export function useUpdateWebhookEndpoint(tenantId?: string) {
 
 /**
  * React hook for delete webhook endpoint.
- * @param tenantId - Input parameter.
  */
 export function useDeleteWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -185,7 +175,6 @@ export function useDeleteWebhookEndpoint(tenantId?: string) {
 
 /**
  * React hook for rotate webhook secret.
- * @param tenantId - Input parameter.
  */
 export function useRotateWebhookSecret(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -207,7 +196,6 @@ export function useRotateWebhookSecret(tenantId?: string) {
 
 /**
  * React hook for send test webhook.
- * @param tenantId - Input parameter.
  */
 export function useSendTestWebhook(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -229,8 +217,6 @@ export function useSendTestWebhook(tenantId?: string) {
 
 /**
  * React hook for webhook deliveries.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export function useWebhookDeliveries(tenantId?: string, endpointId?: string) {
   return useQuery({
@@ -246,8 +232,6 @@ export function useWebhookDeliveries(tenantId?: string, endpointId?: string) {
 
 /**
  * React hook for redeliver webhook.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export function useRedeliverWebhook(tenantId?: string, endpointId?: string) {
   const queryClient = useQueryClient();

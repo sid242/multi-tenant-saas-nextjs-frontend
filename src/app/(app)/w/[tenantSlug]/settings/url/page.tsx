@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Configure workspace canonical URL and custom white-label domain.",
 };
 
-/** Renders the url settings page component. */
+/** Renders the URL settings page component. */
 export default function UrlSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE}>

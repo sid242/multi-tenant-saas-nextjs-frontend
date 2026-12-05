@@ -15,15 +15,13 @@ import type {
 } from "./types";
 
 /**
- * Retrieves whats app account.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp account.
  */
 export const getWhatsAppAccount = (signal?: AbortSignal) =>
   api.get<WhatsAppAccount | null>("/tenant/whatsapp/accounts", { signal });
 
 /**
  * Creates onboarding session.
- * @param wabaId - Input parameter.
  */
 export const createOnboardingSession = (wabaId?: string) =>
   api.post<{ state: string; appId?: string; configId?: string; graphVersion: string }>(
@@ -33,7 +31,6 @@ export const createOnboardingSession = (wabaId?: string) =>
 
 /**
  * Handles complete onboarding.
- * @param data - Input parameter.
  */
 export const completeOnboarding = (data: {
   departmentId?: string | null;
@@ -50,27 +47,23 @@ export const completeOnboarding = (data: {
   );
 
 /**
- * Disconnects whats app account.
- * @param accountId - Input parameter.
+ * Disconnects WhatsApp account.
  */
 export const disconnectWhatsAppAccount = (accountId: string) =>
   api.delete<{ success: boolean }>(`/tenant/whatsapp/accounts/${accountId}`);
 
-/** Handles refresh whats app account. */
+/** Handles refresh WhatsApp account. */
 export const refreshWhatsAppAccount = () =>
   api.post<{ success: boolean; count: number }>("/tenant/whatsapp/accounts/refresh", {});
 
 /**
- * Retrieves whats app phone numbers.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp phone numbers.
  */
 export const getWhatsAppPhoneNumbers = (signal?: AbortSignal) =>
   api.get<WhatsAppPhoneNumber[]>("/tenant/whatsapp/phone-numbers", { signal });
 
 /**
- * Updates whats app phone number.
- * @param id - Input parameter.
- * @param data - Input parameter.
+ * Updates WhatsApp phone number.
  */
 export const updateWhatsAppPhoneNumber = (
   id: string,
@@ -78,9 +71,7 @@ export const updateWhatsAppPhoneNumber = (
 ) => api.patch<WhatsAppPhoneNumber[]>(`/tenant/whatsapp/phone-numbers/${id}`, data);
 
 /**
- * Retrieves whats app templates.
- * @param params - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp templates.
  */
 export const getWhatsAppTemplates = (
   params?: { category?: string; status?: string; search?: string },
@@ -98,16 +89,13 @@ export const getWhatsAppTemplates = (
 };
 
 /**
- * Retrieves whats app template.
- * @param id - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp template.
  */
 export const getWhatsAppTemplate = (id: string, signal?: AbortSignal) =>
   api.get<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}`, { signal });
 
 /**
- * Creates whats app template.
- * @param data - Input parameter.
+ * Creates WhatsApp template.
  */
 export const createWhatsAppTemplate = (data: {
   name: string;
@@ -117,9 +105,7 @@ export const createWhatsAppTemplate = (data: {
 }) => api.post<WhatsAppTemplate>("/tenant/whatsapp/templates", data);
 
 /**
- * Updates whats app template.
- * @param id - Input parameter.
- * @param data - Input parameter.
+ * Updates WhatsApp template.
  */
 export const updateWhatsAppTemplate = (
   id: string,
@@ -130,26 +116,23 @@ export const updateWhatsAppTemplate = (
 ) => api.patch<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}`, data);
 
 /**
- * Handles submit whats app template.
- * @param id - Input parameter.
+ * Handles submit WhatsApp template.
  */
 export const submitWhatsAppTemplate = (id: string) =>
   api.post<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}/submit`, {});
 
-/** Synchronizes whats app templates. */
+/** Synchronizes WhatsApp templates. */
 export const syncWhatsAppTemplates = () =>
   api.post<{ success: boolean; count: number }>("/tenant/whatsapp/templates/sync", {});
 
 /**
- * Deletes whats app template.
- * @param id - Input parameter.
+ * Deletes WhatsApp template.
  */
 export const deleteWhatsAppTemplate = (id: string) =>
   api.delete<{ success: boolean }>(`/tenant/whatsapp/templates/${id}`);
 
 /**
- * Sends whats app template message.
- * @param data - Input parameter.
+ * Sends WhatsApp template message.
  */
 export const sendWhatsAppTemplateMessage = (data: {
   phoneNumberId?: string;
@@ -162,8 +145,7 @@ export const sendWhatsAppTemplateMessage = (data: {
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/template", data);
 
 /**
- * Sends whats app text message.
- * @param data - Input parameter.
+ * Sends WhatsApp text message.
  */
 export const sendWhatsAppTextMessage = (data: {
   phoneNumberId?: string;
@@ -172,8 +154,7 @@ export const sendWhatsAppTextMessage = (data: {
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/text", data);
 
 /**
- * Handles presign whats app attachment.
- * @param data - Input parameter.
+ * Handles presign WhatsApp attachment.
  */
 export const presignWhatsAppAttachment = (data: {
   conversationId?: string;
@@ -193,8 +174,7 @@ export const presignWhatsAppAttachment = (data: {
   }>("/tenant/whatsapp/messages/attachments/presign", data);
 
 /**
- * Sends whats app media message.
- * @param data - Input parameter.
+ * Sends WhatsApp media message.
  */
 export const sendWhatsAppMediaMessage = (data: {
   phoneNumberId?: string;
@@ -210,18 +190,13 @@ export const sendWhatsAppMediaMessage = (data: {
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/media", data);
 
 /**
- * Retrieves whats app message attachments.
- * @param messageId - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp message attachments.
  */
 export const getWhatsAppMessageAttachments = (messageId: string, signal?: AbortSignal) =>
   api.get<WhatsAppAttachment[]>(`/tenant/whatsapp/messages/${messageId}/attachments`, { signal });
 
 /**
- * Retrieves whats app attachment download url.
- * @param messageId - Input parameter.
- * @param attachmentId - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp attachment download url.
  */
 export const getWhatsAppAttachmentDownloadUrl = (
   messageId: string,
@@ -234,9 +209,7 @@ export const getWhatsAppAttachmentDownloadUrl = (
   );
 
 /**
- * Retrieves whats app messages.
- * @param params - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp messages.
  */
 export const getWhatsAppMessages = (
   params?: { conversationId?: string; contactId?: string; limit?: number },
@@ -251,9 +224,7 @@ export const getWhatsAppMessages = (
 };
 
 /**
- * Retrieves whats app conversations.
- * @param status - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp conversations.
  */
 export const getWhatsAppConversations = (status?: string, signal?: AbortSignal) => {
   const qs = status ? `?status=${status}` : "";
@@ -261,9 +232,7 @@ export const getWhatsAppConversations = (status?: string, signal?: AbortSignal) 
 };
 
 /**
- * Retrieves whats app conversation messages.
- * @param conversationId - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp conversation messages.
  */
 export const getWhatsAppConversationMessages = (conversationId: string, signal?: AbortSignal) =>
   api.get<WhatsAppMessage[]>(`/tenant/whatsapp/conversations/${conversationId}/messages`, {
@@ -271,18 +240,13 @@ export const getWhatsAppConversationMessages = (conversationId: string, signal?:
   });
 
 /**
- * Handles reply to whats app conversation.
- * @param conversationId - Input parameter.
- * @param text - Input parameter.
+ * Handles reply to WhatsApp conversation.
  */
 export const replyToWhatsAppConversation = (conversationId: string, text: string) =>
   api.post<WhatsAppMessage>(`/tenant/whatsapp/conversations/${conversationId}/reply`, { text });
 
 /**
- * Assigns whats app conversation.
- * @param conversationId - Input parameter.
- * @param assigneeId - Input parameter.
- * @param options - Input parameter.
+ * Assigns WhatsApp conversation.
  */
 export const assignWhatsAppConversation = (
   conversationId: string,
@@ -295,15 +259,13 @@ export const assignWhatsAppConversation = (
   );
 
 /**
- * Retrieves whats app campaigns.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp campaigns.
  */
 export const getWhatsAppCampaigns = (signal?: AbortSignal) =>
   api.get<WhatsAppCampaign[]>("/tenant/whatsapp/campaigns", { signal });
 
 /**
- * Creates whats app campaign.
- * @param data - Input parameter.
+ * Creates WhatsApp campaign.
  */
 export const createWhatsAppCampaign = (data: {
   name: string;
@@ -313,24 +275,19 @@ export const createWhatsAppCampaign = (data: {
 }) => api.post<WhatsAppCampaign>("/tenant/whatsapp/campaigns", data);
 
 /**
- * Handles schedule whats app campaign.
- * @param id - Input parameter.
- * @param scheduledAt - Input parameter.
+ * Handles schedule WhatsApp campaign.
  */
 export const scheduleWhatsAppCampaign = (id: string, scheduledAt?: string) =>
   api.post<WhatsAppCampaign>(`/tenant/whatsapp/campaigns/${id}/schedule`, { scheduledAt });
 
 /**
- * Cancels whats app campaign.
- * @param id - Input parameter.
+ * Cancels WhatsApp campaign.
  */
 export const cancelWhatsAppCampaign = (id: string) =>
   api.post<WhatsAppCampaign>(`/tenant/whatsapp/campaigns/${id}/cancel`, {});
 
 /**
- * Retrieves whats app contacts.
- * @param search - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp contacts.
  */
 export const getWhatsAppContacts = (search?: string, signal?: AbortSignal) => {
   const qs = search ? `?search=${encodeURIComponent(search)}` : "";
@@ -338,9 +295,7 @@ export const getWhatsAppContacts = (search?: string, signal?: AbortSignal) => {
 };
 
 /**
- * Updates whats app contact consent.
- * @param contactId - Input parameter.
- * @param data - Input parameter.
+ * Updates WhatsApp contact consent.
  */
 export const updateWhatsAppContactConsent = (
   contactId: string,
@@ -348,16 +303,13 @@ export const updateWhatsAppContactConsent = (
 ) => api.patch<WhatsAppContactConsent>(`/tenant/whatsapp/contacts/${contactId}/consent`, data);
 
 /**
- * Retrieves whats app usage summary.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp usage summary.
  */
 export const getWhatsAppUsageSummary = (signal?: AbortSignal) =>
   api.get<WhatsAppUsageSummary>("/tenant/whatsapp/usage/summary", { signal });
 
 /**
- * Retrieves whats app usage messages.
- * @param limit - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves WhatsApp usage messages.
  */
 export const getWhatsAppUsageMessages = (limit = 50, signal?: AbortSignal) =>
   api.get<WhatsAppUsageRecord[]>(`/tenant/whatsapp/usage/messages?limit=${limit}`, { signal });

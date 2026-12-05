@@ -49,7 +49,6 @@ export function getBrowserPushEnvironment(): PushEnvironmentSnapshot {
 
 /**
  * Checks whether ios device.
- * @param userAgent - Input parameter.
  */
 export function isIosDevice(userAgent: string): boolean {
   return /iphone|ipad|ipod/i.test(userAgent);
@@ -57,7 +56,6 @@ export function isIosDevice(userAgent: string): boolean {
 
 /**
  * Retrieves push support status.
- * @param env - Input parameter.
  */
 export function getPushSupportStatus(
   env: PushEnvironmentSnapshot = getBrowserPushEnvironment(),
@@ -79,7 +77,6 @@ export function getPushSupportStatus(
 
 /**
  * Handles url base64 to uint8 array.
- * @param base64String - Input parameter.
  */
 export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -103,7 +100,6 @@ export async function getActivePushSubscription(): Promise<PushSubscription | nu
 
 /**
  * Enables browser push.
- * @param scope - Input parameter.
  */
 export async function enableBrowserPush(scope: PushScope): Promise<{
   subscribed: boolean;
@@ -160,7 +156,6 @@ export async function enableBrowserPush(scope: PushScope): Promise<{
 
 /**
  * Disables browser push.
- * @param scope - Input parameter.
  */
 export async function disableBrowserPush(scope: PushScope): Promise<{ unsubscribed: boolean }> {
   const subscription = await getActivePushSubscription();

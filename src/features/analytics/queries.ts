@@ -22,8 +22,6 @@ export const analyticsKeys = {
 
 /**
  * React hook for analytics overview.
- * @param tenantId - Input parameter.
- * @param range - Input parameter.
  */
 export function useAnalyticsOverview(
   tenantId?: string | null,
@@ -42,8 +40,6 @@ export function useAnalyticsOverview(
 
 /**
  * React hook for tenant usage.
- * @param tenantId - Input parameter.
- * @param params - Input parameter.
  */
 export function useTenantUsage(
   tenantId?: string | null,
@@ -60,8 +56,6 @@ export function useTenantUsage(
 
 /**
  * React hook for activity feed.
- * @param tenantId - Input parameter.
- * @param params - Input parameter.
  */
 export function useActivityFeed(
   tenantId?: string | null,
@@ -78,7 +72,6 @@ export function useActivityFeed(
 
 /**
  * React hook for report definitions.
- * @param tenantId - Input parameter.
  */
 export function useReportDefinitions(tenantId?: string | null) {
   return useQuery({
@@ -92,7 +85,6 @@ export function useReportDefinitions(tenantId?: string | null) {
 
 /**
  * React hook for create report definition.
- * @param tenantId - Input parameter.
  */
 export function useCreateReportDefinition(tenantId?: string | null) {
   const queryClient = useQueryClient();
@@ -111,7 +103,6 @@ export function useCreateReportDefinition(tenantId?: string | null) {
 
 /**
  * React hook for trigger report run.
- * @param tenantId - Input parameter.
  */
 export function useTriggerReportRun(tenantId?: string | null) {
   const queryClient = useQueryClient();
@@ -132,8 +123,6 @@ export function useTriggerReportRun(tenantId?: string | null) {
 
 /**
  * React hook for report runs.
- * @param tenantId - Input parameter.
- * @param definitionId - Input parameter.
  */
 export function useReportRuns(tenantId?: string | null, definitionId?: string) {
   return useQuery({

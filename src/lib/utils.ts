@@ -3,7 +3,6 @@ import { twMerge } from "tailwind-merge";
 
 /**
  * Handles cn.
- * @param inputs - Input parameter.
  */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -11,7 +10,6 @@ export function cn(...inputs: ClassValue[]) {
 
 /**
  * Handles generate slug.
- * @param value - Input parameter.
  */
 export const generateSlug = (value: string): string => {
   return (

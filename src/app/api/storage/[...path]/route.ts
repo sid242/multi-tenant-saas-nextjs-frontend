@@ -154,7 +154,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
 
 /**
  * Handles post.
- * @param req - Input parameter.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (process.env.NODE_ENV === "production") {

@@ -6,8 +6,6 @@ import type { SimulateAccessInput } from "./types";
 
 /**
  * React hook for effective access.
- * @param tenantId - Input parameter.
- * @param userId - Input parameter.
  */
 export function useEffectiveAccess(tenantId?: string | null, userId?: string | null) {
   return useQuery({
@@ -25,7 +23,6 @@ export function useEffectiveAccess(tenantId?: string | null, userId?: string | n
 
 /**
  * React hook for simulate access.
- * @param tenantId - Input parameter.
  */
 export function useSimulateAccess(tenantId?: string | null) {
   return useMutation({

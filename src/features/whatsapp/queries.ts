@@ -3,14 +3,14 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import * as api from "./api";
 import { whatsappKeys } from "./keys";
 
-/** Handles whats app account query options. */
+/** Handles WhatsApp account query options. */
 export const whatsAppAccountQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.account(),
     queryFn: ({ signal }) => api.getWhatsAppAccount(signal),
   });
 
-/** Handles whats app phone numbers query options. */
+/** Handles WhatsApp phone numbers query options. */
 export const whatsAppPhoneNumbersQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.phoneNumbers(),
@@ -18,8 +18,7 @@ export const whatsAppPhoneNumbersQueryOptions = () =>
   });
 
 /**
- * Handles whats app templates query options.
- * @param params - Input parameter.
+ * Handles WhatsApp templates query options.
  */
 export const whatsAppTemplatesQueryOptions = (params?: {
   category?: string;
@@ -32,8 +31,7 @@ export const whatsAppTemplatesQueryOptions = (params?: {
   });
 
 /**
- * Handles whats app template query options.
- * @param id - Input parameter.
+ * Handles WhatsApp template query options.
  */
 export const whatsAppTemplateQueryOptions = (id: string) =>
   queryOptions({
@@ -43,8 +41,7 @@ export const whatsAppTemplateQueryOptions = (id: string) =>
   });
 
 /**
- * Handles whats app conversations query options.
- * @param status - Input parameter.
+ * Handles WhatsApp conversations query options.
  */
 export const whatsAppConversationsQueryOptions = (status?: string) =>
   queryOptions({
@@ -54,8 +51,7 @@ export const whatsAppConversationsQueryOptions = (status?: string) =>
   });
 
 /**
- * Handles whats app conversation messages query options.
- * @param conversationId - Input parameter.
+ * Handles WhatsApp conversation messages query options.
  */
 export const whatsAppConversationMessagesQueryOptions = (conversationId?: string) =>
   queryOptions({
@@ -69,8 +65,7 @@ export const whatsAppConversationMessagesQueryOptions = (conversationId?: string
   });
 
 /**
- * Handles whats app messages query options.
- * @param filters - Input parameter.
+ * Handles WhatsApp messages query options.
  */
 export const whatsAppMessagesQueryOptions = (filters?: { limit?: number }) =>
   queryOptions({
@@ -78,7 +73,7 @@ export const whatsAppMessagesQueryOptions = (filters?: { limit?: number }) =>
     queryFn: ({ signal }) => api.getWhatsAppMessages(filters, signal),
   });
 
-/** Handles whats app campaigns query options. */
+/** Handles WhatsApp campaigns query options. */
 export const whatsAppCampaignsQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.campaigns(),
@@ -86,8 +81,7 @@ export const whatsAppCampaignsQueryOptions = () =>
   });
 
 /**
- * Handles whats app contacts query options.
- * @param search - Input parameter.
+ * Handles WhatsApp contacts query options.
  */
 export const whatsAppContactsQueryOptions = (search?: string) =>
   queryOptions({
@@ -95,7 +89,7 @@ export const whatsAppContactsQueryOptions = (search?: string) =>
     queryFn: ({ signal }) => api.getWhatsAppContacts(search, signal),
   });
 
-/** Handles whats app usage summary query options. */
+/** Handles WhatsApp usage summary query options. */
 export const whatsAppUsageSummaryQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.usageSummary(),
@@ -103,8 +97,7 @@ export const whatsAppUsageSummaryQueryOptions = () =>
   });
 
 /**
- * Handles whats app usage messages query options.
- * @param limit - Input parameter.
+ * Handles WhatsApp usage messages query options.
  */
 export const whatsAppUsageMessagesQueryOptions = (limit = 50) =>
   queryOptions({
@@ -240,7 +233,6 @@ export function useSendTextMessageMutation() {
 
 /**
  * React hook for reply conversation mutation.
- * @param conversationId - Input parameter.
  */
 export function useReplyConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();

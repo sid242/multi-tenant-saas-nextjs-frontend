@@ -32,7 +32,6 @@ export const policiesKeys = {
 
 /**
  * Handles policies list query options.
- * @param filters - Input parameter.
  */
 export const policiesListQueryOptions = (filters?: ListPoliciesFilter) =>
   queryOptions({
@@ -43,7 +42,6 @@ export const policiesListQueryOptions = (filters?: ListPoliciesFilter) =>
 
 /**
  * React hook for policies.
- * @param filters - Input parameter.
  */
 export function usePolicies(filters?: ListPoliciesFilter) {
   return useQuery(policiesListQueryOptions(filters));
@@ -51,7 +49,6 @@ export function usePolicies(filters?: ListPoliciesFilter) {
 
 /**
  * React hook for policy.
- * @param policyId - Input parameter.
  */
 export function usePolicy(policyId: string) {
   return useQuery({
@@ -63,7 +60,6 @@ export function usePolicy(policyId: string) {
 
 /**
  * React hook for role policies.
- * @param roleId - Input parameter.
  */
 export function useRolePolicies(roleId: string) {
   return useQuery({

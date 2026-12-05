@@ -4,7 +4,6 @@ import { Readable } from "node:stream";
 
 /**
  * Requests storage.
- * @param url - Input parameter.
  */
 export function requestStorage(
   url: string,

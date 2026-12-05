@@ -2,8 +2,6 @@ import { COUNTRY_DIAL_OPTIONS, DEFAULT_COUNTRY_CODE } from "./phone.constants";
 
 /**
  * Parses phone number.
- * @param fullPhone - Input parameter.
- * @param defaultCountryCode - Input parameter.
  */
 export function parsePhoneNumber(
   fullPhone: string | null | undefined,

@@ -13,7 +13,6 @@ import type { Department, GeoScopeItem, MemberScopes, Shift } from "./types";
 
 /**
  * Lists departments.
- * @param signal - Input parameter.
  */
 export async function listDepartments(signal?: AbortSignal): Promise<Department[]> {
   const data = await api.get<Department[]>("/org/departments", { signal });
@@ -22,7 +21,6 @@ export async function listDepartments(signal?: AbortSignal): Promise<Department[
 
 /**
  * Creates department.
- * @param input - Input parameter.
  */
 export async function createDepartment(input: CreateDepartmentInput): Promise<Department> {
   return api.post<Department>("/org/departments", input);
@@ -30,8 +28,6 @@ export async function createDepartment(input: CreateDepartmentInput): Promise<De
 
 /**
  * Updates department.
- * @param departmentId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateDepartment(
   departmentId: string,
@@ -42,7 +38,6 @@ export async function updateDepartment(
 
 /**
  * Deletes department.
- * @param departmentId - Input parameter.
  */
 export async function deleteDepartment(departmentId: string): Promise<Department> {
   return api.delete<Department>(`/org/departments/${departmentId}`);
@@ -50,7 +45,6 @@ export async function deleteDepartment(departmentId: string): Promise<Department
 
 /**
  * Lists shifts.
- * @param signal - Input parameter.
  */
 export async function listShifts(signal?: AbortSignal): Promise<Shift[]> {
   const data = await api.get<Shift[]>("/org/shifts", { signal });
@@ -59,7 +53,6 @@ export async function listShifts(signal?: AbortSignal): Promise<Shift[]> {
 
 /**
  * Creates shift.
- * @param input - Input parameter.
  */
 export async function createShift(input: CreateShiftInput): Promise<Shift> {
   return api.post<Shift>("/org/shifts", input);
@@ -67,8 +60,6 @@ export async function createShift(input: CreateShiftInput): Promise<Shift> {
 
 /**
  * Updates shift.
- * @param shiftId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateShift(shiftId: string, input: UpdateShiftInput): Promise<Shift> {
   return api.patch<Shift>(`/org/shifts/${shiftId}`, input);
@@ -76,7 +67,6 @@ export async function updateShift(shiftId: string, input: UpdateShiftInput): Pro
 
 /**
  * Deletes shift.
- * @param shiftId - Input parameter.
  */
 export async function deleteShift(shiftId: string): Promise<Shift> {
   return api.delete<Shift>(`/org/shifts/${shiftId}`);
@@ -84,8 +74,6 @@ export async function deleteShift(shiftId: string): Promise<Shift> {
 
 /**
  * Retrieves member scopes.
- * @param memberId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getMemberScopes(
   memberId: string,
@@ -96,8 +84,6 @@ export async function getMemberScopes(
 
 /**
  * Updates member scopes.
- * @param memberId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateMemberScopes(
   memberId: string,
@@ -108,7 +94,6 @@ export async function updateMemberScopes(
 
 /**
  * Retrieves tenant geo access.
- * @param signal - Input parameter.
  */
 export async function getTenantGeoAccess(signal?: AbortSignal): Promise<GeoScopeItem[]> {
   const data = await api.get<GeoScopeItem[]>("/org/geo-access", { signal });
@@ -117,7 +102,6 @@ export async function getTenantGeoAccess(signal?: AbortSignal): Promise<GeoScope
 
 /**
  * Updates tenant geo access.
- * @param items - Input parameter.
  */
 export async function updateTenantGeoAccess(items: GeoScopeItem[]): Promise<GeoScopeItem[]> {
   return api.put<GeoScopeItem[]>("/org/geo-access", { items });

@@ -5,7 +5,6 @@
 export const clientStorage = {
   /**
    * Retrieves item.
-   * @param key - Input parameter.
    */
   getItem(key: string): string | null {
     if (typeof window === "undefined") return null;
@@ -18,8 +17,6 @@ export const clientStorage = {
 
   /**
    * Sets item.
-   * @param key - Input parameter.
-   * @param value - Input parameter.
    */
   setItem(key: string, value: string): boolean {
     if (typeof window === "undefined") return false;
@@ -33,8 +30,6 @@ export const clientStorage = {
 
   /**
    * Retrieves json.
-   * @param key - Input parameter.
-   * @param fallback - Input parameter.
    */
   getJSON<T>(key: string, fallback: T | null = null): T | null {
     const raw = this.getItem(key);
@@ -48,8 +43,6 @@ export const clientStorage = {
 
   /**
    * Sets json.
-   * @param key - Input parameter.
-   * @param value - Input parameter.
    */
   setJSON<T>(key: string, value: T): boolean {
     try {
@@ -61,7 +54,6 @@ export const clientStorage = {
 
   /**
    * Removes item.
-   * @param key - Input parameter.
    */
   removeItem(key: string): boolean {
     if (typeof window === "undefined") return false;
@@ -88,7 +80,6 @@ export const clientStorage = {
 export const clientCookie = {
   /**
    * Retrieves the target value.
-   * @param name - Input parameter.
    */
   get(name: string): string | null {
     if (typeof document === "undefined") return null;
@@ -102,9 +93,6 @@ export const clientCookie = {
 
   /**
    * Sets the target value.
-   * @param name - Input parameter.
-   * @param value - Input parameter.
-   * @param options - Input parameter.
    */
   set(
     name: string,
@@ -133,8 +121,6 @@ export const clientCookie = {
 
   /**
    * Removes the target value.
-   * @param name - Input parameter.
-   * @param path - Input parameter.
    */
   remove(name: string, path = "/"): void {
     if (typeof document === "undefined") return;

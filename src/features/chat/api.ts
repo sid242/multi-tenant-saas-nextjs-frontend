@@ -18,7 +18,6 @@ const basePath = (scope: ChatScope) => (scope === "platform" ? "/platform/chat" 
 
 /**
  * Creates chat api.
- * @param scope - Input parameter.
  */
 export function createChatApi(scope: ChatScope) {
   const prefix = basePath(scope);
@@ -152,9 +151,6 @@ export function createChatApi(scope: ChatScope) {
 
 /**
  * Uploads chat attachment to s3.
- * @param presigned - Input parameter.
- * @param file - Input parameter.
- * @param onProgress - Input parameter.
  */
 export function uploadChatAttachmentToS3(
   presigned: PresignedChatAttachment,

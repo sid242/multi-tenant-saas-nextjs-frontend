@@ -50,7 +50,6 @@ function mapSeverityToType(severity?: string, type?: string): NotificationType {
 
 /**
  * Retrieves notifications.
- * @param signal - Input parameter.
  */
 export async function getNotifications(signal?: AbortSignal): Promise<NotificationItem[]> {
   const res = await api.get<BackendNotificationsResponse | BackendNotificationRecord[]>(
@@ -77,7 +76,6 @@ export async function getNotifications(signal?: AbortSignal): Promise<Notificati
 
 /**
  * Retrieves unread count.
- * @param signal - Input parameter.
  */
 export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
   const res = await api.get<{ unreadCount: number }>("/notifications/unread-count", { signal });
@@ -86,7 +84,6 @@ export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
 
 /**
  * Handles mark notification read.
- * @param id - Input parameter.
  */
 export async function markNotificationRead(id: string): Promise<void> {
   await api.post(`/notifications/${id}/read`);
@@ -94,7 +91,6 @@ export async function markNotificationRead(id: string): Promise<void> {
 
 /**
  * Handles mark all notifications read.
- * @param category - Input parameter.
  */
 export async function markAllNotificationsRead(category?: string): Promise<void> {
   await api.post("/notifications/read-all", { category });
@@ -102,7 +98,6 @@ export async function markAllNotificationsRead(category?: string): Promise<void>
 
 /**
  * Handles archive notification.
- * @param id - Input parameter.
  */
 export async function archiveNotification(id: string): Promise<void> {
   await api.post(`/notifications/${id}/archive`);
@@ -110,7 +105,6 @@ export async function archiveNotification(id: string): Promise<void> {
 
 /**
  * Deletes notification.
- * @param id - Input parameter.
  */
 export async function deleteNotification(id: string): Promise<void> {
   await api.delete(`/notifications/${id}`);
@@ -118,7 +112,6 @@ export async function deleteNotification(id: string): Promise<void> {
 
 /**
  * Retrieves notification preferences.
- * @param signal - Input parameter.
  */
 export async function getNotificationPreferences(
   signal?: AbortSignal,
@@ -132,7 +125,6 @@ export async function getNotificationPreferences(
 
 /**
  * Updates notification preferences.
- * @param preferences - Input parameter.
  */
 export async function updateNotificationPreferences(
   preferences: NotificationPreference[],
@@ -146,8 +138,6 @@ export async function updateNotificationPreferences(
 
 /**
  * Retrieves push public key.
- * @param scope - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getPushPublicKey(
   scope: PushScope = "tenant",
@@ -158,8 +148,6 @@ export async function getPushPublicKey(
 
 /**
  * Lists push devices.
- * @param scope - Input parameter.
- * @param signal - Input parameter.
  */
 export async function listPushDevices(
   scope: PushScope = "tenant",
@@ -173,8 +161,6 @@ export async function listPushDevices(
 
 /**
  * Subscribes push device.
- * @param scope - Input parameter.
- * @param payload - Input parameter.
  */
 export async function subscribePushDevice(
   scope: PushScope,
@@ -191,8 +177,6 @@ export async function subscribePushDevice(
 
 /**
  * Unsubscribes push device.
- * @param scope - Input parameter.
- * @param endpoint - Input parameter.
  */
 export async function unsubscribePushDevice(
   scope: PushScope,
@@ -205,8 +189,6 @@ export async function unsubscribePushDevice(
 
 /**
  * Removes push device.
- * @param scope - Input parameter.
- * @param deviceId - Input parameter.
  */
 export async function removePushDevice(
   scope: PushScope,
@@ -217,7 +199,6 @@ export async function removePushDevice(
 
 /**
  * Sends test push.
- * @param scope - Input parameter.
  */
 export async function sendTestPush(
   scope: PushScope,

@@ -38,7 +38,6 @@ export function usePublicPlans() {
 
 /**
  * Handles platform plans query options.
- * @param params - Input parameter.
  */
 export const platformPlansQueryOptions = (
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
@@ -50,8 +49,6 @@ export const platformPlansQueryOptions = (
 
 /**
  * React hook for platform plans.
- * @param params - Input parameter.
- * @param options - Input parameter.
  */
 export function usePlatformPlans(
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
@@ -123,7 +120,6 @@ export function useAssignSubscription() {
 
 /**
  * React hook for platform subscriptions.
- * @param params - Input parameter.
  */
 export function usePlatformSubscriptions(params?: SubscriptionFilters) {
   return useQuery({

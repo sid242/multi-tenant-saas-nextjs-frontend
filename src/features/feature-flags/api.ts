@@ -2,7 +2,6 @@ import { api } from "@/lib/api/http";
 
 /**
  * Resolves feature flags.
- * @param tenantId - Input parameter.
  */
 export const resolveFeatureFlags = (tenantId?: string) =>
   tenantId
@@ -11,8 +10,6 @@ export const resolveFeatureFlags = (tenantId?: string) =>
 
 /**
  * Evaluates single feature flag.
- * @param key - Input parameter.
- * @param tenantId - Input parameter.
  */
 export const evaluateSingleFeatureFlag = (key: string, tenantId?: string) =>
   api.get<{ key: string; value: unknown }>(

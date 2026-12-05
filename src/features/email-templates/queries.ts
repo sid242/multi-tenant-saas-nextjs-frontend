@@ -30,7 +30,6 @@ import type {
 
 /**
  * React hook for email templates.
- * @param params - Input parameter.
  */
 export function useEmailTemplates(params?: ListEmailTemplatesParams) {
   return useQuery({
@@ -41,7 +40,6 @@ export function useEmailTemplates(params?: ListEmailTemplatesParams) {
 
 /**
  * React hook for email template.
- * @param id - Input parameter.
  */
 export function useEmailTemplate(id?: string) {
   return useQuery({
@@ -53,7 +51,6 @@ export function useEmailTemplate(id?: string) {
 
 /**
  * React hook for create email template.
- * @param options - Input parameter.
  */
 export function useCreateEmailTemplate(options?: { onSuccess?: () => void }) {
   const queryClient = useQueryClient();
@@ -74,7 +71,6 @@ export function useCreateEmailTemplate(options?: { onSuccess?: () => void }) {
 
 /**
  * React hook for update email template.
- * @param options - Input parameter.
  */
 export function useUpdateEmailTemplate(options?: { onSuccess?: () => void }) {
   const queryClient = useQueryClient();
@@ -129,7 +125,6 @@ export function useTestSendEmailTemplate() {
 // Template Versions & Rollback
 /**
  * React hook for template versions.
- * @param templateId - Input parameter.
  */
 export function useTemplateVersions(templateId?: string) {
   return useQuery({
@@ -141,7 +136,6 @@ export function useTemplateVersions(templateId?: string) {
 
 /**
  * React hook for rollback template version.
- * @param options - Input parameter.
  */
 export function useRollbackTemplateVersion(options?: { onSuccess?: () => void }) {
   const queryClient = useQueryClient();
@@ -164,8 +158,6 @@ export function useRollbackTemplateVersion(options?: { onSuccess?: () => void })
 // Delivery Logs
 /**
  * React hook for email delivery logs.
- * @param params - Input parameter.
- * @param options - Input parameter.
  */
 export function useEmailDeliveryLogs(
   params?: ListDeliveryLogsParams,
@@ -181,8 +173,6 @@ export function useEmailDeliveryLogs(
 // Suppressions
 /**
  * React hook for email suppressions.
- * @param params - Input parameter.
- * @param options - Input parameter.
  */
 export function useEmailSuppressions(
   params?: ListSuppressionsParams,
@@ -197,7 +187,6 @@ export function useEmailSuppressions(
 
 /**
  * React hook for create suppression.
- * @param options - Input parameter.
  */
 export function useCreateSuppression(options?: { onSuccess?: () => void }) {
   const queryClient = useQueryClient();

@@ -41,7 +41,6 @@ function isIdSegment(segment: string): boolean {
 
 /**
  * Parses breadcrumbs.
- * @param pathname - Input parameter.
  */
 export function parseBreadcrumbs(pathname: string | null | undefined): {
   homeHref: string;

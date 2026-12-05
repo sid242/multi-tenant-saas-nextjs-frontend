@@ -13,7 +13,6 @@ export const featureFlagKeys = {
 
 /**
  * React hook for feature flags.
- * @param tenantId - Input parameter.
  */
 export function useFeatureFlags(tenantId?: string) {
   return useQuery({
@@ -25,9 +24,6 @@ export function useFeatureFlags(tenantId?: string) {
 
 /**
  * React hook for feature flag.
- * @param key - Input parameter.
- * @param defaultValue - Input parameter.
- * @param tenantId - Input parameter.
  */
 export function useFeatureFlag<T = boolean>(
   key: string,

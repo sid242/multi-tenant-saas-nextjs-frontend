@@ -80,10 +80,6 @@ function resolveMembershipDestination(
 
 /**
  * Handles route after login.
- * @param memberships - Input parameter.
- * @param currentHost - Input parameter.
- * @param requestedNext - Input parameter.
- * @param preferredSlug - Input parameter.
  */
 export function routeAfterLogin(
   memberships: UserMembershipSummary[] | undefined | null,

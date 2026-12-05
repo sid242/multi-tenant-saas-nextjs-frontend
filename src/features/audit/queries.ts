@@ -7,8 +7,6 @@ import type { AuditLogsFilter } from "./types";
 
 /**
  * React hook for tenant audit logs.
- * @param tenantId - Input parameter.
- * @param filters - Input parameter.
  */
 export function useTenantAuditLogs(tenantId?: string | null, filters?: AuditLogsFilter) {
   return useQuery({
@@ -23,7 +21,6 @@ export function useTenantAuditLogs(tenantId?: string | null, filters?: AuditLogs
 
 /**
  * React hook for tenant audit policy.
- * @param tenantId - Input parameter.
  */
 export function useTenantAuditPolicy(tenantId?: string | null) {
   return useQuery({
@@ -38,7 +35,6 @@ export function useTenantAuditPolicy(tenantId?: string | null) {
 
 /**
  * React hook for update tenant audit policy.
- * @param tenantId - Input parameter.
  */
 export function useUpdateTenantAuditPolicy(tenantId?: string | null) {
   const queryClient = useQueryClient();

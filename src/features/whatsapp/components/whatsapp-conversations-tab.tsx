@@ -42,7 +42,7 @@ import { replyConversationSchema, type ReplyConversationFormValues } from "../sc
 import type { WhatsAppMessage } from "../types";
 import { resolveTemplateMessageDisplay } from "../utils/template-render";
 
-/** Renders the whats app conversations tab component. */
+/** Renders the WhatsApp conversations tab component. */
 export function WhatsAppConversationsTab() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);

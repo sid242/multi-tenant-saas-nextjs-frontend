@@ -24,9 +24,6 @@ export const supportKeys = {
 
 /**
  * React hook for tenant tickets.
- * @param tenantId - Input parameter.
- * @param status - Input parameter.
- * @param options - Input parameter.
  */
 export function useTenantTickets(
   tenantId?: string | null,
@@ -44,8 +41,6 @@ export function useTenantTickets(
 
 /**
  * React hook for ticket details.
- * @param tenantId - Input parameter.
- * @param ticketId - Input parameter.
  */
 export function useTicketDetails(tenantId?: string | null, ticketId?: string | null) {
   return useQuery({
@@ -61,7 +56,6 @@ export function useTicketDetails(tenantId?: string | null, ticketId?: string | n
 
 /**
  * React hook for create ticket.
- * @param tenantId - Input parameter.
  */
 export function useCreateTicket(tenantId?: string | null) {
   const queryClient = useQueryClient();
@@ -82,8 +76,6 @@ export function useCreateTicket(tenantId?: string | null) {
 
 /**
  * React hook for add ticket message.
- * @param tenantId - Input parameter.
- * @param ticketId - Input parameter.
  */
 export function useAddTicketMessage(tenantId?: string | null, ticketId?: string | null) {
   const queryClient = useQueryClient();
@@ -104,7 +96,6 @@ export function useAddTicketMessage(tenantId?: string | null, ticketId?: string 
 
 /**
  * React hook for update ticket.
- * @param tenantId - Input parameter.
  */
 export function useUpdateTicket(tenantId?: string | null) {
   const queryClient = useQueryClient();
@@ -130,7 +121,6 @@ export function useSubmitFeedback() {
 
 /**
  * React hook for platform tickets.
- * @param status - Input parameter.
  */
 export function usePlatformTickets(status?: string) {
   return useQuery({
@@ -142,7 +132,6 @@ export function usePlatformTickets(status?: string) {
 
 /**
  * React hook for platform feedback.
- * @param limit - Input parameter.
  */
 export function usePlatformFeedback(limit = 50) {
   return useQuery({

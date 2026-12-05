@@ -6,9 +6,6 @@ import type { AuditLogsFilter, AuditLogsResponse, TenantAuditPolicy } from "./ty
 
 /**
  * Retrieves tenant audit logs.
- * @param tenantId - Input parameter.
- * @param filters - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantAuditLogs(
   tenantId: string,
@@ -22,9 +19,6 @@ export async function getTenantAuditLogs(
 
 /**
  * Exports tenant audit logs.
- * @param tenantId - Input parameter.
- * @param filters - Input parameter.
- * @param format - Input parameter.
  */
 export async function exportTenantAuditLogs(
   tenantId: string,
@@ -51,8 +45,6 @@ export async function exportTenantAuditLogs(
 
 /**
  * Retrieves tenant audit policy.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantAuditPolicy(
   tenantId: string,
@@ -63,8 +55,6 @@ export async function getTenantAuditPolicy(
 
 /**
  * Updates tenant audit policy.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantAuditPolicy(
   tenantId: string,
@@ -81,7 +71,6 @@ export interface VerifyAuditChainResult {
 
 /**
  * Verifies tenant audit chain.
- * @param tenantId - Input parameter.
  */
 export async function verifyTenantAuditChain(tenantId: string): Promise<VerifyAuditChainResult> {
   return api.get<VerifyAuditChainResult>(`/tenants/${tenantId}/audit/verify`);

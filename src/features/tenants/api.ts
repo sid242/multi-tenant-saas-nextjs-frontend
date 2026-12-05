@@ -26,7 +26,6 @@ import type {
 
 /**
  * Retrieves tenants.
- * @param signal - Input parameter.
  */
 export async function getTenants(signal?: AbortSignal): Promise<Tenant[]> {
   const data = await api.get<Tenant[]>("/tenants", { signal });
@@ -35,7 +34,6 @@ export async function getTenants(signal?: AbortSignal): Promise<Tenant[]> {
 
 /**
  * Creates tenant.
- * @param input - Input parameter.
  */
 export async function createTenant(input: CreateTenantInput): Promise<Tenant> {
   return await api.post<Tenant>("/tenants", input);
@@ -43,8 +41,6 @@ export async function createTenant(input: CreateTenantInput): Promise<Tenant> {
 
 /**
  * Checks tenant slug.
- * @param slug - Input parameter.
- * @param signal - Input parameter.
  */
 export async function checkTenantSlug(
   slug: string,
@@ -58,9 +54,6 @@ export async function checkTenantSlug(
 
 /**
  * Checks member email.
- * @param tenantId - Input parameter.
- * @param email - Input parameter.
- * @param signal - Input parameter.
  */
 export async function checkMemberEmail(
   tenantId: string,
@@ -75,8 +68,6 @@ export async function checkMemberEmail(
 
 /**
  * Retrieves tenant details.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantDetails(tenantId: string, signal?: AbortSignal): Promise<Tenant> {
   return await api.get<Tenant>(`/tenants/${tenantId}`, { signal });
@@ -84,8 +75,6 @@ export async function getTenantDetails(tenantId: string, signal?: AbortSignal): 
 
 /**
  * Retrieves tenant members.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantMembers(
   tenantId: string,
@@ -106,8 +95,6 @@ export async function getTenantMembers(
 
 /**
  * Adds tenant member.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function addTenantMember(
   tenantId: string,
@@ -130,8 +117,6 @@ export async function addTenantMember(
 
 /**
  * Removes tenant member.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
  */
 export async function removeTenantMember(tenantId: string, memberId: string): Promise<void> {
   await api.delete(`/tenants/${tenantId}/members/${memberId}`);
@@ -139,9 +124,6 @@ export async function removeTenantMember(tenantId: string, memberId: string): Pr
 
 /**
  * Handles offboard tenant member.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
- * @param input - Input parameter.
  */
 export async function offboardTenantMember(
   tenantId: string,
@@ -157,8 +139,6 @@ export async function offboardTenantMember(
 
 /**
  * Exports tenant members.
- * @param tenantId - Input parameter.
- * @param format - Input parameter.
  */
 export async function exportTenantMembers(
   tenantId: string,
@@ -190,10 +170,6 @@ export async function exportTenantMembers(
 
 /**
  * Updates tenant member role.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
- * @param role - Input parameter.
- * @param options - Input parameter.
  */
 export async function updateTenantMemberRole(
   tenantId: string,
@@ -210,8 +186,6 @@ export async function updateTenantMemberRole(
 
 /**
  * Retrieves tenant branding.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantBranding(
   tenantId: string,
@@ -223,8 +197,6 @@ export async function getTenantBranding(
 
 /**
  * Updates tenant branding.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantBranding(
   tenantId: string,
@@ -235,8 +207,6 @@ export async function updateTenantBranding(
 
 /**
  * Verifies tenant custom domain.
- * @param tenantId - Input parameter.
- * @param bypassVerification - Input parameter.
  */
 export async function verifyTenantCustomDomain(
   tenantId: string,
@@ -256,8 +226,6 @@ export interface PresignedBrandingUploadResponse {
 
 /**
  * Requests branding upload url.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function requestBrandingUploadUrl(
   tenantId: string,
@@ -275,9 +243,6 @@ export async function requestBrandingUploadUrl(
 
 /**
  * Uploads branding asset.
- * @param uploadUrl - Input parameter.
- * @param fields - Input parameter.
- * @param file - Input parameter.
  */
 export async function uploadBrandingAsset(
   uploadUrl: string,
@@ -316,8 +281,6 @@ export async function uploadBrandingAsset(
 
 /**
  * Retrieves tenant email config.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantEmailConfig(
   tenantId: string,
@@ -328,8 +291,6 @@ export async function getTenantEmailConfig(
 
 /**
  * Handles save tenant email config.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function saveTenantEmailConfig(
   tenantId: string,
@@ -340,8 +301,6 @@ export async function saveTenantEmailConfig(
 
 /**
  * Handles test tenant email config.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function testTenantEmailConfig(
   tenantId: string,
@@ -355,7 +314,6 @@ export async function testTenantEmailConfig(
 
 /**
  * Deletes tenant email config.
- * @param tenantId - Input parameter.
  */
 export async function deleteTenantEmailConfig(tenantId: string): Promise<void> {
   await api.delete(`/tenants/${tenantId}/settings/email`);
@@ -363,10 +321,6 @@ export async function deleteTenantEmailConfig(tenantId: string): Promise<void> {
 
 /**
  * Retrieves tenant audit logs.
- * @param tenantId - Input parameter.
- * @param page - Input parameter.
- * @param limit - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantAuditLogs(
   tenantId: string,
@@ -383,9 +337,6 @@ export async function getTenantAuditLogs(
 
 /**
  * Searches tenant audit logs.
- * @param tenantId - Input parameter.
- * @param criteria - Input parameter.
- * @param signal - Input parameter.
  */
 export async function searchTenantAuditLogs(
   tenantId: string,
@@ -411,8 +362,6 @@ export async function searchTenantAuditLogs(
 
 /**
  * Updates tenant.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenant(tenantId: string, input: UpdateTenantInput): Promise<Tenant> {
   return await api.patch<Tenant>(`/tenants/${tenantId}`, input);
@@ -420,8 +369,6 @@ export async function updateTenant(tenantId: string, input: UpdateTenantInput): 
 
 /**
  * Handles change tenant slug.
- * @param tenantId - Input parameter.
- * @param slug - Input parameter.
  */
 export async function changeTenantSlug(tenantId: string, slug: string): Promise<Tenant> {
   return await api.patch<Tenant>(`/tenants/${tenantId}/slug`, { slug });
@@ -429,8 +376,6 @@ export async function changeTenantSlug(tenantId: string, slug: string): Promise<
 
 /**
  * Retrieves tenant modules.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantModules(
   tenantId: string,
@@ -442,9 +387,6 @@ export async function getTenantModules(
 
 /**
  * Toggles tenant module.
- * @param tenantId - Input parameter.
- * @param moduleId - Input parameter.
- * @param isEnabled - Input parameter.
  */
 export async function toggleTenantModule(
   tenantId: string,
@@ -456,9 +398,6 @@ export async function toggleTenantModule(
 
 /**
  * Handles transfer tenant ownership.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
- * @param newRoleForFormerOwner - Input parameter.
  */
 export async function transferTenantOwnership(
   tenantId: string,
@@ -480,8 +419,6 @@ export async function transferTenantOwnership(
 
 /**
  * Retrieves tenant context.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantContext(
   tenantId: string,
@@ -491,9 +428,7 @@ export async function getTenantContext(
 }
 
 /**
- * Retrieves tenant url settings.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
+ * Retrieves tenant URL settings.
  */
 export async function getTenantUrlSettings(
   tenantId: string,
@@ -503,9 +438,7 @@ export async function getTenantUrlSettings(
 }
 
 /**
- * Updates tenant url settings.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
+ * Updates tenant URL settings.
  */
 export async function updateTenantUrlSettings(
   tenantId: string,
@@ -516,7 +449,6 @@ export async function updateTenantUrlSettings(
 
 /**
  * Deletes tenant custom domain.
- * @param tenantId - Input parameter.
  */
 export async function deleteTenantCustomDomain(tenantId: string): Promise<TenantUrlSettings> {
   return api.delete<TenantUrlSettings>(`/tenants/${tenantId}/url-settings/custom-domain`);
@@ -524,8 +456,6 @@ export async function deleteTenantCustomDomain(tenantId: string): Promise<Tenant
 
 /**
  * Retrieves tenant settings.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantSettings(
   tenantId: string,
@@ -536,8 +466,6 @@ export async function getTenantSettings(
 
 /**
  * Updates tenant settings.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantSettings(
   tenantId: string,
@@ -548,8 +476,6 @@ export async function updateTenantSettings(
 
 /**
  * Retrieves tenant security policy.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantSecurityPolicy(
   tenantId: string,
@@ -560,8 +486,6 @@ export async function getTenantSecurityPolicy(
 
 /**
  * Updates tenant security policy.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantSecurityPolicy(
   tenantId: string,
@@ -574,8 +498,6 @@ export async function updateTenantSecurityPolicy(
 
 /**
  * Retrieves tenant org chart.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantOrgChart(
   tenantId: string,
@@ -589,8 +511,6 @@ export async function getTenantOrgChart(
 
 /**
  * Validates member import.
- * @param tenantId - Input parameter.
- * @param rows - Input parameter.
  */
 export async function validateMemberImport(
   tenantId: string,
@@ -604,9 +524,6 @@ export async function validateMemberImport(
 
 /**
  * Handles queue member import.
- * @param tenantId - Input parameter.
- * @param rows - Input parameter.
- * @param sendInviteEmails - Input parameter.
  */
 export async function queueMemberImport(
   tenantId: string,
@@ -621,9 +538,6 @@ export async function queueMemberImport(
 
 /**
  * Retrieves member import job.
- * @param tenantId - Input parameter.
- * @param jobId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getMemberImportJob(tenantId: string, jobId: string, signal?: AbortSignal) {
   return api.get<import("./import-export.types").MemberImportJob>(
@@ -634,9 +548,6 @@ export async function getMemberImportJob(tenantId: string, jobId: string, signal
 
 /**
  * Executes member import.
- * @param tenantId - Input parameter.
- * @param rows - Input parameter.
- * @param sendInviteEmails - Input parameter.
  */
 export async function executeMemberImport(
   tenantId: string,

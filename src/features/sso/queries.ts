@@ -19,7 +19,6 @@ import type {
 
 /**
  * React hook for tenant sso config.
- * @param tenantId - Input parameter.
  */
 export function useTenantSsoConfig(tenantId?: string) {
   return useQuery({
@@ -32,7 +31,6 @@ export function useTenantSsoConfig(tenantId?: string) {
 
 /**
  * React hook for update tenant sso config.
- * @param tenantId - Input parameter.
  */
 export function useUpdateTenantSsoConfig(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -48,7 +46,6 @@ export function useUpdateTenantSsoConfig(tenantId?: string) {
 
 /**
  * React hook for test sso connection.
- * @param tenantId - Input parameter.
  */
 export function useTestSsoConnection(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -62,7 +59,6 @@ export function useTestSsoConnection(tenantId?: string) {
 
 /**
  * React hook for scim tokens.
- * @param tenantId - Input parameter.
  */
 export function useScimTokens(tenantId?: string) {
   return useQuery({
@@ -75,7 +71,6 @@ export function useScimTokens(tenantId?: string) {
 
 /**
  * React hook for create scim token.
- * @param tenantId - Input parameter.
  */
 export function useCreateScimToken(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -91,7 +86,6 @@ export function useCreateScimToken(tenantId?: string) {
 
 /**
  * React hook for rotate scim token.
- * @param tenantId - Input parameter.
  */
 export function useRotateScimToken(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -108,7 +102,6 @@ export function useRotateScimToken(tenantId?: string) {
 
 /**
  * React hook for revoke scim token.
- * @param tenantId - Input parameter.
  */
 export function useRevokeScimToken(tenantId?: string) {
   const queryClient = useQueryClient();

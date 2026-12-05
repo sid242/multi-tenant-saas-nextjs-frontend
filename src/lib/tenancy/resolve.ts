@@ -27,7 +27,6 @@ export interface ResolvedTenantBranding {
 
 /**
  * Checks whether tenant unavailable.
- * @param status - Input parameter.
  */
 export function isTenantUnavailable(status?: string | null): boolean {
   return status === "SUSPENDED" || status === "DEACTIVATED";

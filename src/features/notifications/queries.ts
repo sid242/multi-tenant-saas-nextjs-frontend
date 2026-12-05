@@ -134,7 +134,6 @@ export function useUpdateNotificationPreferences() {
 
 /**
  * React hook for push public key.
- * @param scope - Input parameter.
  */
 export function usePushPublicKey(scope: PushScope = "tenant") {
   return useQuery({
@@ -146,7 +145,6 @@ export function usePushPublicKey(scope: PushScope = "tenant") {
 
 /**
  * React hook for push devices.
- * @param scope - Input parameter.
  */
 export function usePushDevices(scope: PushScope = "tenant") {
   return useQuery({
@@ -158,7 +156,6 @@ export function usePushDevices(scope: PushScope = "tenant") {
 
 /**
  * React hook for enable browser push.
- * @param scope - Input parameter.
  */
 export function useEnableBrowserPush(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
@@ -172,7 +169,6 @@ export function useEnableBrowserPush(scope: PushScope = "tenant") {
 
 /**
  * React hook for disable browser push.
- * @param scope - Input parameter.
  */
 export function useDisableBrowserPush(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
@@ -186,7 +182,6 @@ export function useDisableBrowserPush(scope: PushScope = "tenant") {
 
 /**
  * React hook for remove push device.
- * @param scope - Input parameter.
  */
 export function useRemovePushDevice(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
@@ -200,7 +195,6 @@ export function useRemovePushDevice(scope: PushScope = "tenant") {
 
 /**
  * React hook for send test push.
- * @param scope - Input parameter.
  */
 export function useSendTestPush(scope: PushScope = "tenant") {
   return useMutation({

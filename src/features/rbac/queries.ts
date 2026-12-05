@@ -17,8 +17,6 @@ import type { CloneRoleInput, CreateRoleInput, ListRolesFilter, UpdateRoleInput 
 
 /**
  * Handles tenant roles query options.
- * @param tenantId - Input parameter.
- * @param params - Input parameter.
  */
 export const tenantRolesQueryOptions = (tenantId: string, params?: ListRolesFilter) =>
   queryOptions({
@@ -46,8 +44,6 @@ export const modulesQueryOptions = () =>
 
 /**
  * React hook for tenant roles.
- * @param tenantId - Input parameter.
- * @param params - Input parameter.
  */
 export function useTenantRoles(tenantId?: string | null, params?: ListRolesFilter) {
   return useQuery(tenantRolesQueryOptions(tenantId ?? "", params));
@@ -65,7 +61,6 @@ export function useModules() {
 
 /**
  * React hook for create tenant role.
- * @param tenantId - Input parameter.
  */
 export function useCreateTenantRole(tenantId: string) {
   const queryClient = useQueryClient();
@@ -80,7 +75,6 @@ export function useCreateTenantRole(tenantId: string) {
 
 /**
  * React hook for update tenant role.
- * @param tenantId - Input parameter.
  */
 export function useUpdateTenantRole(tenantId: string) {
   const queryClient = useQueryClient();
@@ -96,7 +90,6 @@ export function useUpdateTenantRole(tenantId: string) {
 
 /**
  * React hook for delete tenant role.
- * @param tenantId - Input parameter.
  */
 export function useDeleteTenantRole(tenantId: string) {
   const queryClient = useQueryClient();
@@ -111,7 +104,6 @@ export function useDeleteTenantRole(tenantId: string) {
 
 /**
  * React hook for clone tenant role.
- * @param tenantId - Input parameter.
  */
 export function useCloneTenantRole(tenantId: string) {
   const queryClient = useQueryClient();
@@ -127,9 +119,6 @@ export function useCloneTenantRole(tenantId: string) {
 
 /**
  * React hook for explain member access.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
- * @param permission - Input parameter.
  */
 export function useExplainMemberAccess(
   tenantId?: string | null,

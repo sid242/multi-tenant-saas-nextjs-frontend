@@ -25,7 +25,6 @@ import type {
 
 /**
  * Handles tenant invoices query options.
- * @param query - Input parameter.
  */
 export const tenantInvoicesQueryOptions = (query?: ListInvoicesQuery) =>
   queryOptions({
@@ -35,7 +34,6 @@ export const tenantInvoicesQueryOptions = (query?: ListInvoicesQuery) =>
 
 /**
  * React hook for tenant invoices.
- * @param query - Input parameter.
  */
 export function useTenantInvoices(query?: ListInvoicesQuery) {
   return useQuery(tenantInvoicesQueryOptions(query));
@@ -43,7 +41,6 @@ export function useTenantInvoices(query?: ListInvoicesQuery) {
 
 /**
  * Handles tenant invoice detail query options.
- * @param id - Input parameter.
  */
 export const tenantInvoiceDetailQueryOptions = (id: string) =>
   queryOptions({
@@ -54,7 +51,6 @@ export const tenantInvoiceDetailQueryOptions = (id: string) =>
 
 /**
  * React hook for tenant invoice detail.
- * @param id - Input parameter.
  */
 export function useTenantInvoiceDetail(id: string) {
   return useQuery(tenantInvoiceDetailQueryOptions(id));
@@ -62,7 +58,6 @@ export function useTenantInvoiceDetail(id: string) {
 
 /**
  * Handles platform invoices query options.
- * @param query - Input parameter.
  */
 export const platformInvoicesQueryOptions = (query?: ListInvoicesQuery & { tenantId?: string }) =>
   queryOptions({
@@ -72,7 +67,6 @@ export const platformInvoicesQueryOptions = (query?: ListInvoicesQuery & { tenan
 
 /**
  * React hook for platform invoices.
- * @param query - Input parameter.
  */
 export function usePlatformInvoices(query?: ListInvoicesQuery & { tenantId?: string }) {
   return useQuery(platformInvoicesQueryOptions(query));
@@ -84,7 +78,6 @@ export function usePlatformInvoices(query?: ListInvoicesQuery & { tenantId?: str
 
 /**
  * Handles tenant payments query options.
- * @param query - Input parameter.
  */
 export const tenantPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
   queryOptions({
@@ -94,7 +87,6 @@ export const tenantPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
 
 /**
  * React hook for tenant payments.
- * @param query - Input parameter.
  */
 export function useTenantPayments(query?: ListPaymentsQuery) {
   return useQuery(tenantPaymentsQueryOptions(query));
@@ -135,7 +127,6 @@ export function useCancelTenantSubscription() {
 
 /**
  * Handles platform payments query options.
- * @param query - Input parameter.
  */
 export const platformPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
   queryOptions({
@@ -145,7 +136,6 @@ export const platformPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
 
 /**
  * React hook for platform payments.
- * @param query - Input parameter.
  */
 export function usePlatformPayments(query?: ListPaymentsQuery) {
   return useQuery(platformPaymentsQueryOptions(query));

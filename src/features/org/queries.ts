@@ -133,7 +133,6 @@ export function useDeleteShift() {
 
 /**
  * React hook for member scopes.
- * @param memberId - Input parameter.
  */
 export function useMemberScopes(memberId: string | null) {
   return useQuery({
@@ -145,7 +144,6 @@ export function useMemberScopes(memberId: string | null) {
 
 /**
  * React hook for update member scopes.
- * @param memberId - Input parameter.
  */
 export function useUpdateMemberScopes(memberId: string) {
   const qc = useQueryClient();

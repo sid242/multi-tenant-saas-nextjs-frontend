@@ -11,7 +11,6 @@ import type { Address, AddressInput } from "./schemas";
 
 /**
  * Handles addresses query options.
- * @param scope - Input parameter.
  */
 export const addressesQueryOptions = (scope: AddressScope) =>
   queryOptions<Address[]>({
@@ -21,7 +20,6 @@ export const addressesQueryOptions = (scope: AddressScope) =>
 
 /**
  * React hook for addresses.
- * @param scope - Input parameter.
  */
 export function useAddresses(scope: AddressScope) {
   return useAppQuery<Address[]>(addressesQueryOptions(scope));
@@ -29,8 +27,6 @@ export function useAddresses(scope: AddressScope) {
 
 /**
  * React hook for create address.
- * @param scope - Input parameter.
- * @param options - Input parameter.
  */
 export function useCreateAddress(
   scope: AddressScope,
@@ -49,8 +45,6 @@ export function useCreateAddress(
 
 /**
  * React hook for update address.
- * @param scope - Input parameter.
- * @param options - Input parameter.
  */
 export function useUpdateAddress(
   scope: AddressScope,
@@ -70,8 +64,6 @@ export function useUpdateAddress(
 
 /**
  * React hook for delete address.
- * @param scope - Input parameter.
- * @param options - Input parameter.
  */
 export function useDeleteAddress(scope: AddressScope, options?: MutationOverrides<void, string>) {
   return useAppMutation(
@@ -87,8 +79,6 @@ export function useDeleteAddress(scope: AddressScope, options?: MutationOverride
 
 /**
  * React hook for set default address.
- * @param scope - Input parameter.
- * @param options - Input parameter.
  */
 export function useSetDefaultAddress(
   scope: AddressScope,

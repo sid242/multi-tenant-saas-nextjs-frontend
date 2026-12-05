@@ -5,7 +5,6 @@ import { supportApprovalKeys } from "./keys";
 
 /**
  * Handles support approvals query options.
- * @param tenantId - Input parameter.
  */
 export const supportApprovalsQueryOptions = (tenantId?: string) =>
   queryOptions({
@@ -15,8 +14,6 @@ export const supportApprovalsQueryOptions = (tenantId?: string) =>
   });
 /**
  * React hook for support approvals.
- * @param tenantId - Input parameter.
- * @param enabled - Input parameter.
  */
 export function useSupportApprovals(tenantId?: string, enabled = true) {
   return useQuery({ ...supportApprovalsQueryOptions(tenantId), enabled });
@@ -31,7 +28,6 @@ export function useRequestSupportApproval() {
 }
 /**
  * React hook for approve support access.
- * @param tenantId - Input parameter.
  */
 export function useApproveSupportAccess(tenantId?: string) {
   const client = useQueryClient();

@@ -261,7 +261,7 @@ export const auditLogSchema = z.object({
   action: z.string(),
   ip: z.string().optional().nullable(),
   resource: z.string().optional().nullable(),
-  details: z.any().optional(),
+  details: z.unknown().optional(),
   createdAt: z.string(),
   status: z.enum(["SUCCESS", "WARNING", "FAILED"]).default("SUCCESS"),
 });

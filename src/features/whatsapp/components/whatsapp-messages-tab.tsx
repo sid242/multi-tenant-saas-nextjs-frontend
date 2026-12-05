@@ -49,7 +49,7 @@ import {
 import type { WhatsAppMessage } from "../types";
 import { resolveTemplateMessageDisplay } from "../utils/template-render";
 
-/** Renders the whats app messages tab component. */
+/** Renders the WhatsApp messages tab component. */
 export function WhatsAppMessagesTab() {
   const sendPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_MESSAGE_SEND);
   const sendPolicy = useCan("whatsapp-conversations", "reply");

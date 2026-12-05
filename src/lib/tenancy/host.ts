@@ -8,7 +8,6 @@ export interface HostInfo {
 
 /**
  * Normalizes host.
- * @param rawHost - Input parameter.
  */
 export function normalizeHost(rawHost?: string | null): string {
   if (!rawHost) return "";

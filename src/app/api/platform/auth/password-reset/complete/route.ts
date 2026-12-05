@@ -7,7 +7,6 @@ import { errorResponse } from "@/lib/server/response";
 
 /**
  * Handles post.
- * @param req - Input parameter.
  */
 export async function POST(req: NextRequest) {
   const blocked = assertSameOrigin(req);

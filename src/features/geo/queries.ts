@@ -16,9 +16,6 @@ export const statesQueryOptions = () =>
 
 /**
  * Handles children query options.
- * @param parentId - Input parameter.
- * @param level - Input parameter.
- * @param q - Input parameter.
  */
 export const childrenQueryOptions = (parentId?: number | null, level?: number | null, q?: string) =>
   queryOptions<GeoItem[]>({
@@ -33,7 +30,6 @@ export const childrenQueryOptions = (parentId?: number | null, level?: number | 
 
 /**
  * Handles pin query options.
- * @param pin - Input parameter.
  */
 export const pinQueryOptions = (pin?: string) =>
   queryOptions<PinDetails | null>({
@@ -48,8 +44,6 @@ export const pinQueryOptions = (pin?: string) =>
 
 /**
  * Handles point lookup query options.
- * @param lat - Input parameter.
- * @param lng - Input parameter.
  */
 export const pointLookupQueryOptions = (lat?: number | null, lng?: number | null) =>
   queryOptions<GeoPointLookup[]>({
@@ -71,10 +65,6 @@ export function useGeoStates() {
 
 /**
  * React hook for geo children.
- * @param parentId - Input parameter.
- * @param level - Input parameter.
- * @param q - Input parameter.
- * @param options - Input parameter.
  */
 export function useGeoChildren(
   parentId?: number | null,
@@ -90,8 +80,6 @@ export function useGeoChildren(
 
 /**
  * React hook for geo pin.
- * @param pin - Input parameter.
- * @param options - Input parameter.
  */
 export function useGeoPin(pin?: string, options?: { enabled?: boolean }) {
   return useQuery({

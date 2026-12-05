@@ -13,8 +13,6 @@ import type { GroupFilters } from "./types";
 
 /**
  * Handles tenant groups query options.
- * @param tenantId - Input parameter.
- * @param filters - Input parameter.
  */
 export const tenantGroupsQueryOptions = (tenantId?: string, filters?: GroupFilters) =>
   queryOptions({
@@ -25,8 +23,6 @@ export const tenantGroupsQueryOptions = (tenantId?: string, filters?: GroupFilte
 
 /**
  * React hook for tenant groups.
- * @param tenantId - Input parameter.
- * @param filters - Input parameter.
  */
 export function useTenantGroups(tenantId?: string, filters?: GroupFilters) {
   return useQuery(tenantGroupsQueryOptions(tenantId, filters));
@@ -34,8 +30,6 @@ export function useTenantGroups(tenantId?: string, filters?: GroupFilters) {
 
 /**
  * Handles tenant group detail query options.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export const tenantGroupDetailQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
@@ -46,8 +40,6 @@ export const tenantGroupDetailQueryOptions = (tenantId?: string, groupId?: strin
 
 /**
  * React hook for tenant group.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export function useTenantGroup(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupDetailQueryOptions(tenantId, groupId));
@@ -55,9 +47,6 @@ export function useTenantGroup(tenantId?: string, groupId?: string) {
 
 /**
  * Handles tenant group members query options.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
- * @param params - Input parameter.
  */
 export const tenantGroupMembersQueryOptions = (
   tenantId?: string,
@@ -72,9 +61,6 @@ export const tenantGroupMembersQueryOptions = (
 
 /**
  * React hook for tenant group members.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
- * @param params - Input parameter.
  */
 export function useTenantGroupMembers(
   tenantId?: string,
@@ -86,7 +72,6 @@ export function useTenantGroupMembers(
 
 /**
  * React hook for create tenant group.
- * @param tenantId - Input parameter.
  */
 export function useCreateTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -100,7 +85,6 @@ export function useCreateTenantGroup(tenantId?: string) {
 
 /**
  * React hook for update tenant group.
- * @param tenantId - Input parameter.
  */
 export function useUpdateTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -116,7 +100,6 @@ export function useUpdateTenantGroup(tenantId?: string) {
 
 /**
  * React hook for archive tenant group.
- * @param tenantId - Input parameter.
  */
 export function useArchiveTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -130,7 +113,6 @@ export function useArchiveTenantGroup(tenantId?: string) {
 
 /**
  * React hook for add tenant group members.
- * @param tenantId - Input parameter.
  */
 export function useAddTenantGroupMembers(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -146,7 +128,6 @@ export function useAddTenantGroupMembers(tenantId?: string) {
 
 /**
  * React hook for remove tenant group member.
- * @param tenantId - Input parameter.
  */
 export function useRemoveTenantGroupMember(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -162,8 +143,6 @@ export function useRemoveTenantGroupMember(tenantId?: string) {
 
 /**
  * Handles tenant group roles query options.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export const tenantGroupRolesQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
@@ -174,8 +153,6 @@ export const tenantGroupRolesQueryOptions = (tenantId?: string, groupId?: string
 
 /**
  * React hook for tenant group roles.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export function useTenantGroupRoles(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupRolesQueryOptions(tenantId, groupId));
@@ -183,8 +160,6 @@ export function useTenantGroupRoles(tenantId?: string, groupId?: string) {
 
 /**
  * Handles tenant group permissions query options.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export const tenantGroupPermissionsQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
@@ -195,8 +170,6 @@ export const tenantGroupPermissionsQueryOptions = (tenantId?: string, groupId?: 
 
 /**
  * React hook for tenant group permissions.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export function useTenantGroupPermissions(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupPermissionsQueryOptions(tenantId, groupId));
@@ -204,7 +177,6 @@ export function useTenantGroupPermissions(tenantId?: string, groupId?: string) {
 
 /**
  * React hook for bind tenant group role.
- * @param tenantId - Input parameter.
  */
 export function useBindTenantGroupRole(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -229,7 +201,6 @@ export function useBindTenantGroupRole(tenantId?: string) {
 
 /**
  * React hook for unbind tenant group role.
- * @param tenantId - Input parameter.
  */
 export function useUnbindTenantGroupRole(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -249,8 +220,6 @@ export function useUnbindTenantGroupRole(tenantId?: string) {
 
 /**
  * Handles tenant group policies query options.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export const tenantGroupPoliciesQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
@@ -261,8 +230,6 @@ export const tenantGroupPoliciesQueryOptions = (tenantId?: string, groupId?: str
 
 /**
  * React hook for tenant group policies.
- * @param tenantId - Input parameter.
- * @param groupId - Input parameter.
  */
 export function useTenantGroupPolicies(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupPoliciesQueryOptions(tenantId, groupId));
@@ -270,7 +237,6 @@ export function useTenantGroupPolicies(tenantId?: string, groupId?: string) {
 
 /**
  * React hook for bind tenant group policy.
- * @param tenantId - Input parameter.
  */
 export function useBindTenantGroupPolicy(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -291,7 +257,6 @@ export function useBindTenantGroupPolicy(tenantId?: string) {
 
 /**
  * React hook for unbind tenant group policy.
- * @param tenantId - Input parameter.
  */
 export function useUnbindTenantGroupPolicy(tenantId?: string) {
   const queryClient = useQueryClient();
@@ -311,7 +276,6 @@ export function useUnbindTenantGroupPolicy(tenantId?: string) {
 
 /**
  * Handles platform groups query options.
- * @param filters - Input parameter.
  */
 export const platformGroupsQueryOptions = (filters?: GroupFilters) =>
   queryOptions({
@@ -321,7 +285,6 @@ export const platformGroupsQueryOptions = (filters?: GroupFilters) =>
 
 /**
  * React hook for platform groups.
- * @param filters - Input parameter.
  */
 export function usePlatformGroups(filters?: GroupFilters) {
   return useQuery(platformGroupsQueryOptions(filters));
@@ -329,7 +292,6 @@ export function usePlatformGroups(filters?: GroupFilters) {
 
 /**
  * Handles platform group detail query options.
- * @param groupId - Input parameter.
  */
 export const platformGroupDetailQueryOptions = (groupId?: string) =>
   queryOptions({
@@ -340,7 +302,6 @@ export const platformGroupDetailQueryOptions = (groupId?: string) =>
 
 /**
  * React hook for platform group.
- * @param groupId - Input parameter.
  */
 export function usePlatformGroup(groupId?: string) {
   return useQuery(platformGroupDetailQueryOptions(groupId));
@@ -348,8 +309,6 @@ export function usePlatformGroup(groupId?: string) {
 
 /**
  * Handles platform group members query options.
- * @param groupId - Input parameter.
- * @param params - Input parameter.
  */
 export const platformGroupMembersQueryOptions = (
   groupId?: string,
@@ -363,8 +322,6 @@ export const platformGroupMembersQueryOptions = (
 
 /**
  * React hook for platform group members.
- * @param groupId - Input parameter.
- * @param params - Input parameter.
  */
 export function usePlatformGroupMembers(
   groupId?: string,
@@ -436,7 +393,6 @@ export function useRemovePlatformGroupMember() {
 
 /**
  * Handles platform group roles query options.
- * @param groupId - Input parameter.
  */
 export const platformGroupRolesQueryOptions = (groupId?: string) =>
   queryOptions({
@@ -447,7 +403,6 @@ export const platformGroupRolesQueryOptions = (groupId?: string) =>
 
 /**
  * React hook for platform group roles.
- * @param groupId - Input parameter.
  */
 export function usePlatformGroupRoles(groupId?: string) {
   return useQuery(platformGroupRolesQueryOptions(groupId));
@@ -455,7 +410,6 @@ export function usePlatformGroupRoles(groupId?: string) {
 
 /**
  * Handles platform group permissions query options.
- * @param groupId - Input parameter.
  */
 export const platformGroupPermissionsQueryOptions = (groupId?: string) =>
   queryOptions({
@@ -466,7 +420,6 @@ export const platformGroupPermissionsQueryOptions = (groupId?: string) =>
 
 /**
  * React hook for platform group permissions.
- * @param groupId - Input parameter.
  */
 export function usePlatformGroupPermissions(groupId?: string) {
   return useQuery(platformGroupPermissionsQueryOptions(groupId));
@@ -511,7 +464,6 @@ export function useUnbindPlatformGroupRole() {
 
 /**
  * Handles platform group policies query options.
- * @param groupId - Input parameter.
  */
 export const platformGroupPoliciesQueryOptions = (groupId?: string) =>
   queryOptions({
@@ -522,7 +474,6 @@ export const platformGroupPoliciesQueryOptions = (groupId?: string) =>
 
 /**
  * React hook for platform group policies.
- * @param groupId - Input parameter.
  */
 export function usePlatformGroupPolicies(groupId?: string) {
   return useQuery(platformGroupPoliciesQueryOptions(groupId));

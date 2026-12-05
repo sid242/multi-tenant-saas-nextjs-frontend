@@ -64,8 +64,6 @@ function getInitialLocale(): SupportedLocale {
 
 /**
  * Resolves nested key.
- * @param obj - Input parameter.
- * @param path - Input parameter.
  */
 export function resolveNestedKey(obj: unknown, path: string): string | undefined {
   if (!obj || typeof obj !== "object") return undefined;

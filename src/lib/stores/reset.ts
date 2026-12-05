@@ -7,7 +7,6 @@ const resetters = new Set<() => void>();
 
 /**
  * Registers store reset.
- * @param reset - Input parameter.
  */
 export function registerStoreReset(reset: () => void): () => void {
   resetters.add(reset);

@@ -15,8 +15,8 @@ export const useTenantStore = create<TenantState>()((set) => ({
   activeTenantSlug: null,
   setActiveTenant: ({ id, slug }) =>
     set((state) => ({
-      activeTenantId: id ?? state.activeTenantId,
-      activeTenantSlug: slug ?? state.activeTenantSlug,
+      activeTenantId: id !== undefined ? id : state.activeTenantId,
+      activeTenantSlug: slug !== undefined ? slug : state.activeTenantSlug,
     })),
   setActiveTenantId: (activeTenantId) => set({ activeTenantId }),
   setActiveTenantSlug: (activeTenantSlug) => set({ activeTenantSlug }),

@@ -62,7 +62,6 @@ export type SendTextMessageFormValues = z.infer<typeof sendTextMessageSchema>;
 
 /**
  * Handles split campaign recipients.
- * @param value - Input parameter.
  */
 export function splitCampaignRecipients(value: string) {
   return [

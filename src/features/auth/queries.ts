@@ -148,8 +148,6 @@ export function useRegenerateRecoveryCodes() {
 
 /**
  * Handles login history query options.
- * @param page - Input parameter.
- * @param limit - Input parameter.
  */
 export const loginHistoryQueryOptions = (page = 1, limit = 10) =>
   queryOptions({
@@ -160,8 +158,6 @@ export const loginHistoryQueryOptions = (page = 1, limit = 10) =>
 
 /**
  * React hook for login history.
- * @param page - Input parameter.
- * @param limit - Input parameter.
  */
 export function useLoginHistory(page = 1, limit = 10) {
   return useQuery(loginHistoryQueryOptions(page, limit));
@@ -215,7 +211,6 @@ export function useVerifyMagicLink() {
 
 /**
  * React hook for preview workspace invite.
- * @param token - Input parameter.
  */
 export function usePreviewWorkspaceInvite(token: string) {
   return useQuery({

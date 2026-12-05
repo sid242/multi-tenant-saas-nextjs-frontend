@@ -18,8 +18,6 @@ export const leadsKeys = {
 
 /**
  * Handles leads list query options.
- * @param slug - Input parameter.
- * @param filters - Input parameter.
  */
 export const leadsListQueryOptions = (slug: string, filters?: ListLeadsFilter) =>
   queryOptions({
@@ -31,7 +29,6 @@ export const leadsListQueryOptions = (slug: string, filters?: ListLeadsFilter) =
 
 /**
  * React hook for leads.
- * @param filters - Input parameter.
  */
 export function useLeads(filters?: ListLeadsFilter) {
   const slug = useTenantUrl()?.slug ?? "";
@@ -40,7 +37,6 @@ export function useLeads(filters?: ListLeadsFilter) {
 
 /**
  * React hook for lead.
- * @param leadId - Input parameter.
  */
 export function useLead(leadId: string) {
   const slug = useTenantUrl()?.slug ?? "";

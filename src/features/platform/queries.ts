@@ -102,7 +102,6 @@ export function useEnableStaffEnrollment() {
 
 /**
  * Handles staff list query options.
- * @param params - Input parameter.
  */
 export const staffListQueryOptions = (params?: {
   page?: number;
@@ -117,8 +116,6 @@ export const staffListQueryOptions = (params?: {
 
 /**
  * React hook for staff list.
- * @param params - Input parameter.
- * @param options - Input parameter.
  */
 export function useStaffList(
   params?: {
@@ -231,7 +228,6 @@ export function useRevokeStaffInvite() {
 
 /**
  * Handles platform users query options.
- * @param params - Input parameter.
  */
 export const platformUsersQueryOptions = (params?: {
   page?: number;
@@ -246,7 +242,6 @@ export const platformUsersQueryOptions = (params?: {
 
 /**
  * React hook for platform users.
- * @param params - Input parameter.
  */
 export function usePlatformUsers(params?: {
   page?: number;
@@ -259,7 +254,6 @@ export function usePlatformUsers(params?: {
 
 /**
  * React hook for platform user.
- * @param id - Input parameter.
  */
 export function usePlatformUser(id: string) {
   return useQuery({
@@ -343,7 +337,6 @@ export function usePlatformPermissions() {
 
 /**
  * Handles support sessions query options.
- * @param params - Input parameter.
  */
 export const supportSessionsQueryOptions = (params?: { page?: number; limit?: number }) =>
   queryOptions({
@@ -353,8 +346,6 @@ export const supportSessionsQueryOptions = (params?: { page?: number; limit?: nu
 
 /**
  * React hook for support sessions.
- * @param params - Input parameter.
- * @param options - Input parameter.
  */
 export function useSupportSessions(
   params?: { page?: number; limit?: number },
@@ -397,7 +388,6 @@ export function useEndSupportSession() {
 
 /**
  * Handles platform audit logs query options.
- * @param params - Input parameter.
  */
 export const platformAuditLogsQueryOptions = (params?: {
   page?: number;
@@ -417,7 +407,6 @@ export const platformAuditLogsQueryOptions = (params?: {
 
 /**
  * React hook for platform audit logs.
- * @param params - Input parameter.
  */
 export function usePlatformAuditLogs(params?: {
   page?: number;
@@ -448,7 +437,6 @@ export const platformMeQueryOptions = () =>
 
 /**
  * React hook for platform me.
- * @param options - Input parameter.
  */
 export function usePlatformMe(options?: { enabled?: boolean }) {
   return useQuery({ ...platformMeQueryOptions(), ...options });
@@ -567,7 +555,6 @@ export function useVerifyPlatformTwoFactor() {
 
 /**
  * Handles platform tenants query options.
- * @param params - Input parameter.
  */
 export const platformTenantsQueryOptions = (params?: {
   page?: number;
@@ -584,7 +571,6 @@ export const platformTenantsQueryOptions = (params?: {
 
 /**
  * React hook for platform tenants.
- * @param params - Input parameter.
  */
 export function usePlatformTenants(params?: {
   page?: number;
@@ -599,7 +585,6 @@ export function usePlatformTenants(params?: {
 
 /**
  * Handles platform tenant detail query options.
- * @param id - Input parameter.
  */
 export const platformTenantDetailQueryOptions = (id: string) =>
   queryOptions({
@@ -610,7 +595,6 @@ export const platformTenantDetailQueryOptions = (id: string) =>
 
 /**
  * React hook for platform tenant.
- * @param id - Input parameter.
  */
 export function usePlatformTenant(id: string) {
   return useQuery(platformTenantDetailQueryOptions(id));
@@ -618,7 +602,6 @@ export function usePlatformTenant(id: string) {
 
 /**
  * Handles platform tenant members query options.
- * @param tenantId - Input parameter.
  */
 export const platformTenantMembersQueryOptions = (tenantId: string) =>
   queryOptions({
@@ -629,7 +612,6 @@ export const platformTenantMembersQueryOptions = (tenantId: string) =>
 
 /**
  * React hook for platform tenant members.
- * @param tenantId - Input parameter.
  */
 export function usePlatformTenantMembers(tenantId: string) {
   return useQuery(platformTenantMembersQueryOptions(tenantId));
@@ -648,7 +630,6 @@ export function useProvisionTenant() {
 
 /**
  * React hook for update platform tenant.
- * @param id - Input parameter.
  */
 export function useUpdatePlatformTenant(id: string) {
   const queryClient = useQueryClient();
@@ -712,7 +693,6 @@ export function useRetryTenantProvisioning() {
 
 /**
  * React hook for update platform tenant subscription.
- * @param tenantId - Input parameter.
  */
 export function useUpdatePlatformTenantSubscription(tenantId: string) {
   const queryClient = useQueryClient();
@@ -732,7 +712,6 @@ export function useUpdatePlatformTenantSubscription(tenantId: string) {
 
 /**
  * Handles tenant db health query options.
- * @param tenantId - Input parameter.
  */
 export const tenantDbHealthQueryOptions = (tenantId: string) =>
   queryOptions({
@@ -743,8 +722,6 @@ export const tenantDbHealthQueryOptions = (tenantId: string) =>
 
 /**
  * React hook for tenant db health.
- * @param tenantId - Input parameter.
- * @param enabled - Input parameter.
  */
 export function useTenantDbHealth(tenantId: string, enabled = false) {
   return useQuery({
@@ -755,7 +732,6 @@ export function useTenantDbHealth(tenantId: string, enabled = false) {
 
 /**
  * React hook for migrate tenant database.
- * @param tenantId - Input parameter.
  */
 export function useMigrateTenantDatabase(tenantId: string) {
   const queryClient = useQueryClient();
@@ -771,7 +747,6 @@ export function useMigrateTenantDatabase(tenantId: string) {
 
 /**
  * React hook for rollback tenant database.
- * @param tenantId - Input parameter.
  */
 export function useRollbackTenantDatabase(tenantId: string) {
   const queryClient = useQueryClient();
@@ -791,7 +766,6 @@ export function useRollbackTenantDatabase(tenantId: string) {
 
 /**
  * Handles tenant databases query options.
- * @param params - Input parameter.
  */
 export const tenantDatabasesQueryOptions = (params?: ListTenantDatabasesQuery) =>
   queryOptions({
@@ -801,7 +775,6 @@ export const tenantDatabasesQueryOptions = (params?: ListTenantDatabasesQuery) =
 
 /**
  * React hook for tenant databases.
- * @param params - Input parameter.
  */
 export function useTenantDatabases(params?: ListTenantDatabasesQuery) {
   return useQuery(tenantDatabasesQueryOptions(params));
@@ -832,7 +805,6 @@ export function useExecuteTenantDatabaseOperation() {
 
 /**
  * React hook for tenant db operation.
- * @param operationId - Input parameter.
  */
 export function useTenantDbOperation(operationId?: string | null) {
   return useQuery({
@@ -848,7 +820,6 @@ export function useTenantDbOperation(operationId?: string | null) {
 
 /**
  * React hook for tenant db operations.
- * @param tenantId - Input parameter.
  */
 export function useTenantDbOperations(tenantId?: string | null) {
   return useQuery({
@@ -896,7 +867,6 @@ export function useCancelTenantDbOperation() {
 
 /**
  * React hook for check staff email.
- * @param email - Input parameter.
  */
 export function useCheckStaffEmail(email?: string) {
   const normalized = email?.trim().toLowerCase() ?? "";
@@ -926,7 +896,6 @@ export const platformPoliciesKeys = {
 
 /**
  * React hook for platform policies.
- * @param filters - Input parameter.
  */
 export function usePlatformPolicies(filters?: ListPoliciesFilter) {
   return useQuery({
@@ -938,7 +907,6 @@ export function usePlatformPolicies(filters?: ListPoliciesFilter) {
 
 /**
  * React hook for platform policy.
- * @param policyId - Input parameter.
  */
 export function usePlatformPolicy(policyId: string) {
   return useQuery({
@@ -1011,7 +979,6 @@ export function useDetachPlatformPolicyFromRole() {
 
 /**
  * React hook for platform role policies.
- * @param roleId - Input parameter.
  */
 export function usePlatformRolePolicies(roleId: string) {
   return useQuery({

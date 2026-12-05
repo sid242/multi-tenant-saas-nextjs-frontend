@@ -16,8 +16,6 @@ import type {
 
 /**
  * Lists sso domains.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function listSsoDomains(tenantId: string, signal?: AbortSignal) {
   return z
@@ -26,8 +24,6 @@ export async function listSsoDomains(tenantId: string, signal?: AbortSignal) {
 }
 /**
  * Handles claim sso domain.
- * @param tenantId - Input parameter.
- * @param domain - Input parameter.
  */
 export async function claimSsoDomain(tenantId: string, domain: string) {
   return ssoDomainSchema.parse(
@@ -36,8 +32,6 @@ export async function claimSsoDomain(tenantId: string, domain: string) {
 }
 /**
  * Verifies sso domain.
- * @param tenantId - Input parameter.
- * @param domainId - Input parameter.
  */
 export async function verifySsoDomain(tenantId: string, domainId: string) {
   return ssoDomainSchema.parse(
@@ -46,8 +40,6 @@ export async function verifySsoDomain(tenantId: string, domainId: string) {
 }
 /**
  * Removes sso domain.
- * @param tenantId - Input parameter.
- * @param domainId - Input parameter.
  */
 export async function removeSsoDomain(tenantId: string, domainId: string) {
   return api.delete<{ removed: boolean }>(`/tenants/${tenantId}/sso/domains/${domainId}`);
@@ -55,8 +47,6 @@ export async function removeSsoDomain(tenantId: string, domainId: string) {
 
 /**
  * Retrieves tenant sso config.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantSsoConfig(
   tenantId: string,
@@ -67,8 +57,6 @@ export async function getTenantSsoConfig(
 
 /**
  * Updates tenant sso config.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantSsoConfig(
   tenantId: string,
@@ -79,8 +67,6 @@ export async function updateTenantSsoConfig(
 
 /**
  * Handles test sso connection.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function testSsoConnection(
   tenantId: string,
@@ -94,8 +80,6 @@ export async function testSsoConnection(
 
 /**
  * Lists scim tokens.
- * @param tenantId - Input parameter.
- * @param signal - Input parameter.
  */
 export async function listScimTokens(tenantId: string, signal?: AbortSignal): Promise<ScimToken[]> {
   return api.get<ScimToken[]>(`/tenants/${tenantId}/scim/tokens`, { signal });
@@ -103,8 +87,6 @@ export async function listScimTokens(tenantId: string, signal?: AbortSignal): Pr
 
 /**
  * Creates scim token.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function createScimToken(
   tenantId: string,
@@ -115,9 +97,6 @@ export async function createScimToken(
 
 /**
  * Rotates scim token.
- * @param tenantId - Input parameter.
- * @param tokenId - Input parameter.
- * @param input - Input parameter.
  */
 export async function rotateScimToken(
   tenantId: string,
@@ -132,8 +111,6 @@ export async function rotateScimToken(
 
 /**
  * Revokes scim token.
- * @param tenantId - Input parameter.
- * @param tokenId - Input parameter.
  */
 export async function revokeScimToken(
   tenantId: string,
@@ -146,7 +123,6 @@ export async function revokeScimToken(
 
 /**
  * Handles lookup sso.
- * @param email - Input parameter.
  */
 export async function lookupSso(email: string): Promise<SsoLookupResponse> {
   return authApi.post<SsoLookupResponse>("/sso/lookup", { email });
@@ -154,7 +130,6 @@ export async function lookupSso(email: string): Promise<SsoLookupResponse> {
 
 /**
  * Handles initiate sso.
- * @param params - Input parameter.
  */
 export async function initiateSso(params: {
   email?: string;

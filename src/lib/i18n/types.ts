@@ -3,7 +3,6 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALE_CODES)[number];
 
 /**
  * Checks whether supported locale.
- * @param locale - Input parameter.
  */
 export function isSupportedLocale(locale: unknown): locale is SupportedLocale {
   return (

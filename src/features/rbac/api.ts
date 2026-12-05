@@ -105,9 +105,6 @@ const DEFAULT_PLATFORM_ROLES: Role[] = [
 
 /**
  * Retrieves tenant roles.
- * @param tenantId - Input parameter.
- * @param params - Input parameter.
- * @param signal - Input parameter.
  */
 export async function getTenantRoles(
   tenantId: string,
@@ -125,8 +122,6 @@ export async function getTenantRoles(
 
 /**
  * Creates tenant role.
- * @param tenantId - Input parameter.
- * @param input - Input parameter.
  */
 export async function createTenantRole(tenantId: string, input: CreateRoleInput): Promise<Role> {
   try {
@@ -151,9 +146,6 @@ export async function createTenantRole(tenantId: string, input: CreateRoleInput)
 
 /**
  * Updates tenant role.
- * @param tenantId - Input parameter.
- * @param roleId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updateTenantRole(
   tenantId: string,
@@ -165,8 +157,6 @@ export async function updateTenantRole(
 
 /**
  * Deletes tenant role.
- * @param tenantId - Input parameter.
- * @param roleId - Input parameter.
  */
 export async function deleteTenantRole(tenantId: string, roleId: string): Promise<void> {
   try {
@@ -178,9 +168,6 @@ export async function deleteTenantRole(tenantId: string, roleId: string): Promis
 
 /**
  * Handles clone tenant role.
- * @param tenantId - Input parameter.
- * @param roleId - Input parameter.
- * @param input - Input parameter.
  */
 export async function cloneTenantRole(
   tenantId: string,
@@ -192,10 +179,6 @@ export async function cloneTenantRole(
 
 /**
  * Handles explain member access.
- * @param tenantId - Input parameter.
- * @param memberId - Input parameter.
- * @param permission - Input parameter.
- * @param signal - Input parameter.
  */
 export async function explainMemberAccess(
   tenantId: string,
@@ -211,7 +194,6 @@ export async function explainMemberAccess(
 
 /**
  * Retrieves platform roles.
- * @param signal - Input parameter.
  */
 export async function getPlatformRoles(signal?: AbortSignal): Promise<Role[]> {
   try {
@@ -230,7 +212,6 @@ export async function getPlatformRoles(signal?: AbortSignal): Promise<Role[]> {
 
 /**
  * Creates platform role.
- * @param input - Input parameter.
  */
 export async function createPlatformRole(input: CreateRoleInput): Promise<Role> {
   try {
@@ -250,8 +231,6 @@ export async function createPlatformRole(input: CreateRoleInput): Promise<Role> 
 
 /**
  * Updates platform role.
- * @param roleId - Input parameter.
- * @param input - Input parameter.
  */
 export async function updatePlatformRole(
   roleId: string,
@@ -262,7 +241,6 @@ export async function updatePlatformRole(
 
 /**
  * Deletes platform role.
- * @param roleId - Input parameter.
  */
 export async function deletePlatformRole(roleId: string): Promise<void> {
   await api.delete(`/platform/roles/${roleId}`);
@@ -270,7 +248,6 @@ export async function deletePlatformRole(roleId: string): Promise<void> {
 
 /**
  * Retrieves platform permissions.
- * @param signal - Input parameter.
  */
 export async function getPlatformPermissions(signal?: AbortSignal): Promise<Permission[]> {
   try {
@@ -475,7 +452,6 @@ const DEFAULT_MODULES: AppModule[] = [
 
 /**
  * Retrieves platform modules.
- * @param signal - Input parameter.
  */
 export async function getPlatformModules(signal?: AbortSignal): Promise<AppModule[]> {
   try {

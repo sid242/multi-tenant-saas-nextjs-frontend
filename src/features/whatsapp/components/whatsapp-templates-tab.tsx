@@ -58,7 +58,7 @@ import {
 import type { WhatsAppTemplate } from "../types";
 import { WhatsAppTemplateBuilderDialog } from "./whatsapp-template-builder-dialog";
 
-/** Renders the whats app templates tab component. */
+/** Renders the WhatsApp templates tab component. */
 export function WhatsAppTemplatesTab() {
   const [filters, setFilters] = useState({ search: "", category: "ALL" });
   const { search, category } = filters;

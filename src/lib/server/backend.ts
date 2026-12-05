@@ -11,8 +11,6 @@ export interface BackendInit extends Omit<RequestInit, "headers"> {
 
 /**
  * Handles backend url.
- * @param path - Input parameter.
- * @param search - Input parameter.
  */
 export function backendUrl(path: string, search = ""): string {
   const base = getEnv().API_URL.replace(/\/+$/, "");

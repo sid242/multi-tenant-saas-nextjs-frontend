@@ -18,15 +18,12 @@ import type {
 
 /**
  * Lists api keys.
- * @param tenantId - Input parameter.
  */
 export const listApiKeys = (tenantId: string) =>
   api.get<{ items: ApiKeyItem[]; total: number }>(`/tenants/${tenantId}/developers/api-keys`);
 
 /**
  * Creates api key.
- * @param tenantId - Input parameter.
- * @param values - Input parameter.
  */
 export const createApiKey = (tenantId: string, values: CreateApiKeyValues) => {
   const allowedIps = values.allowedIps
@@ -47,16 +44,12 @@ export const createApiKey = (tenantId: string, values: CreateApiKeyValues) => {
 
 /**
  * Rotates api key.
- * @param tenantId - Input parameter.
- * @param keyId - Input parameter.
  */
 export const rotateApiKey = (tenantId: string, keyId: string) =>
   api.post<RotatedApiKeyResult>(`/tenants/${tenantId}/developers/api-keys/${keyId}/rotate`);
 
 /**
  * Revokes api key.
- * @param tenantId - Input parameter.
- * @param keyId - Input parameter.
  */
 export const revokeApiKey = (tenantId: string, keyId: string) =>
   api.delete<{ id: string; revoked: boolean }>(`/tenants/${tenantId}/developers/api-keys/${keyId}`);
@@ -65,7 +58,6 @@ export const revokeApiKey = (tenantId: string, keyId: string) =>
 
 /**
  * Lists webhook endpoints.
- * @param tenantId - Input parameter.
  */
 export const listWebhookEndpoints = (tenantId: string) =>
   api.get<{ items: WebhookEndpointItem[]; total: number }>(
@@ -74,17 +66,12 @@ export const listWebhookEndpoints = (tenantId: string) =>
 
 /**
  * Creates webhook endpoint.
- * @param tenantId - Input parameter.
- * @param values - Input parameter.
  */
 export const createWebhookEndpoint = (tenantId: string, values: CreateWebhookEndpointValues) =>
   api.post<CreatedWebhookEndpointResult>(`/tenants/${tenantId}/developers/webhooks`, values);
 
 /**
  * Updates webhook endpoint.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
- * @param values - Input parameter.
  */
 export const updateWebhookEndpoint = (
   tenantId: string,
@@ -95,8 +82,6 @@ export const updateWebhookEndpoint = (
 
 /**
  * Deletes webhook endpoint.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export const deleteWebhookEndpoint = (tenantId: string, endpointId: string) =>
   api.delete<{ id: string; deleted: boolean }>(
@@ -105,8 +90,6 @@ export const deleteWebhookEndpoint = (tenantId: string, endpointId: string) =>
 
 /**
  * Rotates webhook secret.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export const rotateWebhookSecret = (tenantId: string, endpointId: string) =>
   api.post<{ secret: string }>(
@@ -115,8 +98,6 @@ export const rotateWebhookSecret = (tenantId: string, endpointId: string) =>
 
 /**
  * Sends test webhook.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export const sendTestWebhook = (tenantId: string, endpointId: string) =>
   api.post<{ deliveryId: string; status: string }>(
@@ -125,8 +106,6 @@ export const sendTestWebhook = (tenantId: string, endpointId: string) =>
 
 /**
  * Lists webhook deliveries.
- * @param tenantId - Input parameter.
- * @param endpointId - Input parameter.
  */
 export const listWebhookDeliveries = (tenantId: string, endpointId: string) =>
   api.get<{ items: WebhookDeliveryItem[]; total: number }>(
@@ -135,8 +114,6 @@ export const listWebhookDeliveries = (tenantId: string, endpointId: string) =>
 
 /**
  * Handles redeliver webhook.
- * @param tenantId - Input parameter.
- * @param deliveryId - Input parameter.
  */
 export const redeliverWebhook = (tenantId: string, deliveryId: string) =>
   api.post<{ deliveryId: string; status: string }>(

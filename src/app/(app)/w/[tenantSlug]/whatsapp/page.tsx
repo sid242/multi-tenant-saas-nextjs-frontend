@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Manage WhatsApp Business Account, phone numbers, templates, conversations, and campaigns.",
 };
 
-/** Renders the whats app page component. */
+/** Renders the WhatsApp page component. */
 export default function WhatsAppPage() {
   return <WhatsAppSettingsView />;
 }

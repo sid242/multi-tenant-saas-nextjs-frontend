@@ -7,7 +7,6 @@ import { ssoKeys } from "./keys";
 
 /**
  * Handles sso domains query options.
- * @param tenantId - Input parameter.
  */
 export const ssoDomainsQueryOptions = (tenantId: string) =>
   queryOptions({
@@ -16,12 +15,10 @@ export const ssoDomainsQueryOptions = (tenantId: string) =>
   });
 /**
  * React hook for sso domains.
- * @param tenantId - Input parameter.
  */
 export const useSsoDomains = (tenantId: string) => useQuery(ssoDomainsQueryOptions(tenantId));
 /**
  * React hook for sso domain mutation.
- * @param tenantId - Input parameter.
  */
 export function useSsoDomainMutation(tenantId: string) {
   const client = useQueryClient();

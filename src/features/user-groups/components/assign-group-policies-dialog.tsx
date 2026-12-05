@@ -361,7 +361,6 @@ function PlatformPoliciesModalContent(props: AssignGroupPoliciesDialogProps) {
 
 /**
  * Renders the assign group policies dialog component.
- * @param props - Input parameter.
  */
 export function AssignGroupPoliciesDialog(props: AssignGroupPoliciesDialogProps) {
   const isTenant = (props.scope ?? "TENANT") === "TENANT";

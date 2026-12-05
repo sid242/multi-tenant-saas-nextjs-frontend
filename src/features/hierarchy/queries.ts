@@ -23,7 +23,6 @@ export function useHierarchyTree() {
 
 /**
  * React hook for reporting chain.
- * @param memberId - Input parameter.
  */
 export function useReportingChain(memberId: string | null) {
   return useQuery({

@@ -30,7 +30,6 @@ export const AUTH_PAGES = ["/login", "/register", "/forgot-password"] as const;
 
 /**
  * Checks whether tenant auth path.
- * @param pathname - Input parameter.
  */
 export function isTenantAuthPath(pathname: string): boolean {
   return /^\/w\/[^/]+\/(login|register|forgot-password|reset-password|verify-email|magic-link|accept-invite)$/.test(
@@ -40,7 +39,6 @@ export function isTenantAuthPath(pathname: string): boolean {
 
 /**
  * Handles tenant slug from path.
- * @param pathname - Input parameter.
  */
 export function tenantSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/w\/([^/]+)/);
@@ -79,7 +77,6 @@ export const PLATFORM_LOGIN_PATH = PLATFORM_ROUTES.LOGIN;
 
 /**
  * Checks whether protected path.
- * @param pathname - Input parameter.
  */
 export const isProtectedPath = (pathname: string): boolean => {
   if (isTenantAuthPath(pathname)) return false;
@@ -90,7 +87,6 @@ export const isProtectedPath = (pathname: string): boolean => {
 
 /**
  * Checks whether auth page.
- * @param pathname - Input parameter.
  */
 export const isAuthPage = (pathname: string): boolean =>
   (AUTH_PAGES as readonly string[]).includes(pathname) ||
@@ -98,13 +94,11 @@ export const isAuthPage = (pathname: string): boolean =>
 
 /**
  * Checks whether platform path.
- * @param pathname - Input parameter.
  */
 export const isPlatformPath = (pathname: string) =>
   pathname === PLATFORM_PREFIX || pathname.startsWith(`${PLATFORM_PREFIX}/`);
 
 /**
  * Checks whether platform login.
- * @param pathname - Input parameter.
  */
 export const isPlatformLogin = (pathname: string) => pathname === PLATFORM_LOGIN_PATH;

@@ -25,27 +25,46 @@ export type QueryOverrides<TData = unknown, TError = DefaultError> = Partial<
   queryKey?: QueryKey;
 };
 
-export type BaseQueryInput<TQueryFnData = unknown, TError = DefaultError, TData = TQueryFnData> = {
+export type BaseQueryInput<
+  TQueryFnData = unknown,
+  TError = DefaultError,
+  TData = TQueryFnData,
+> = Partial<
+  Pick<
+    UseQueryOptions<TQueryFnData, TError, TData, QueryKey>,
+    | "gcTime"
+    | "retry"
+    | "retryDelay"
+    | "select"
+    | "meta"
+    | "initialData"
+    | "initialDataUpdatedAt"
+    | "networkMode"
+    | "structuralSharing"
+    | "subscribed"
+  >
+> & {
   queryKey: QueryKey;
-  queryFn?: unknown;
-  staleTime?: unknown;
-  gcTime?: number;
+  queryFn?:
+    | UseQueryOptions<TQueryFnData, TError, TData, never>["queryFn"]
+    | ((...args: never[]) => unknown);
+  enabled?: boolean | ((...args: never[]) => boolean);
+  staleTime?: number | "static" | ((...args: never[]) => number | "static");
+  refetchInterval?: number | false | ((...args: never[]) => number | false | undefined);
   refetchOnWindowFocus?: boolean | "always" | ((...args: never[]) => boolean | "always");
-  enabled?: unknown;
-  select?: (data: TQueryFnData) => TData;
-  meta?: UseQueryOptions<TQueryFnData, TError, TData, QueryKey>["meta"];
-} & Record<string, unknown>;
+  refetchOnMount?: boolean | "always" | ((...args: never[]) => boolean | "always");
+  refetchOnReconnect?: boolean | "always" | ((...args: never[]) => boolean | "always");
+  throwOnError?: boolean | ((error: TError, query: never) => boolean);
+};
 
 /**
  * React hook for app query.
- * @param baseOptions - Input parameter.
- * @param overrides - Input parameter.
  */
 export function useAppQuery<TQueryFnData = unknown, TError = DefaultError, TData = TQueryFnData>(
   baseOptions:
     | BaseQueryInput<TQueryFnData, TError, TData>
     | (() => BaseQueryInput<TQueryFnData, TError, TData>),
-  overrides?: QueryOverrides<TData, TError> | Record<string, unknown>,
+  overrides?: QueryOverrides<TData, TError>,
 ): UseQueryResult<TData, TError> {
   const resolvedBase = typeof baseOptions === "function" ? baseOptions() : baseOptions;
 
@@ -78,8 +97,6 @@ export type MutationOverrides<
 
 /**
  * React hook for app mutation.
- * @param baseOptions - Input parameter.
- * @param overrides - Input parameter.
  */
 export function useAppMutation<
   TData = unknown,

@@ -31,8 +31,6 @@ export function isCanceledError(err: unknown): boolean {
 
 /**
  * Checks whether api error.
- * @param err - Input parameter.
- * @param status - Input parameter.
  */
 export function isApiError(err: unknown, status?: number): err is ApiError {
   return err instanceof ApiError && (status === undefined || err.status === status);

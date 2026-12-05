@@ -41,8 +41,6 @@ export interface InputProps
 
 /**
  * Formats number with commas.
- * @param val - Input parameter.
- * @param indianSeparator - Input parameter.
  */
 export function formatNumberWithCommas(
   val: string | number,
