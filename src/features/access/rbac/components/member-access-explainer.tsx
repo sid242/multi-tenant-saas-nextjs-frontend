@@ -105,7 +105,11 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
         <div className="space-y-2.5 pt-1">
           <div className="border-border/60 bg-background/80 flex items-center justify-between rounded-lg border px-2.5 py-1.5">
             <span className="text-muted-foreground text-xs font-medium">Effective Decision:</span>
-            {explanation.allowed ? (
+            {explanation.requiresRecord ? (
+              <Badge variant="outline" className="gap-1 text-[10px]">
+                DEPENDS ON RECORD
+              </Badge>
+            ) : explanation.allowed ? (
               <Badge className="gap-1 bg-emerald-600 text-[10px] text-white hover:bg-emerald-700">
                 <CheckCircle2 className="size-3" /> ALLOWED
               </Badge>

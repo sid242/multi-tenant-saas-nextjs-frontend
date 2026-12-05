@@ -93,7 +93,14 @@ export const cloneRoleSchema = z.object({
 export type CloneRoleInput = z.infer<typeof cloneRoleSchema>;
 
 export const accessExplanationReasonSchema = z.object({
-  source: z.enum(["OWNER", "DIRECT_ROLE", "GROUP_ROLE", "MODULE_DISABLED"]),
+  source: z.enum([
+    "OWNER",
+    "DIRECT_ROLE",
+    "GROUP_ROLE",
+    "MODULE_DISABLED",
+    "PBAC_DENY",
+    "PBAC_CONDITIONAL",
+  ]),
   granted: z.boolean(),
   name: z.string(),
   detail: z.string(),
@@ -102,6 +109,7 @@ export type AccessExplanationReason = z.infer<typeof accessExplanationReasonSche
 
 export const accessExplanationSchema = z.object({
   allowed: z.boolean(),
+  requiresRecord: z.boolean().optional(),
   permission: z.string(),
   permissionName: z.string(),
   moduleName: z.string(),

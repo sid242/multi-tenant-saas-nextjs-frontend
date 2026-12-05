@@ -111,12 +111,24 @@ export interface EvaluatePolicyInput {
   policyId?: string;
   resource: string;
   action: string;
+  effect?: PolicyEffect;
   record?: Record<string, unknown>;
   actor?: {
     userId?: string;
     memberId?: string;
     roleKeys?: string[];
     departmentId?: string | null;
+    primaryDepartmentId?: string | null;
+    departmentIds?: string[];
+    shiftId?: string | null;
+    shiftIds?: string[];
+    geoIds?: string[];
+    geoStateIds?: number[];
+    geoDistrictIds?: number[];
+    geoLocalityIds?: number[];
+    teamMemberIds?: string[] | null;
+    groupIds?: string[];
+    groupSlugs?: string[];
     regionId?: string | null;
     attributes?: Record<string, unknown>;
   };

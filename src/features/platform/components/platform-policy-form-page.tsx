@@ -32,46 +32,7 @@ const EFFECT_OPTIONS = [
 ];
 
 const PLATFORM_PRESETS = [
-  {
-    label: "Support Staff: Active Customer Tenants Only",
-    value: JSON.stringify(
-      {
-        attribute: "resource.status",
-        operator: "$eq",
-        value: "ACTIVE",
-      },
-      null,
-      2,
-    ),
-  },
-  {
-    label: "Billing Support: Refund Limit <= $5,000",
-    value: JSON.stringify(
-      {
-        attribute: "resource.amountCents",
-        operator: "$lte",
-        value: 500000,
-      },
-      null,
-      2,
-    ),
-  },
-  {
-    label: "Regional Ops: APAC Accounts Only",
-    value: JSON.stringify(
-      {
-        attribute: "resource.region",
-        operator: "$eq",
-        value: "apac",
-      },
-      null,
-      2,
-    ),
-  },
-  {
-    label: "Unconditional Platform Full Access",
-    value: JSON.stringify({}, null, 2),
-  },
+  { label: "Unconditional policy", value: JSON.stringify({ always: true }, null, 2) },
 ];
 
 interface PlatformPolicyFormPageProps {
@@ -97,15 +58,7 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
       resource: "tenants",
       action: "read",
       effect: "allow",
-      conditionsJson: JSON.stringify(
-        {
-          attribute: "resource.status",
-          operator: "$eq",
-          value: "ACTIVE",
-        },
-        null,
-        2,
-      ),
+      conditionsJson: JSON.stringify({ always: true }, null, 2),
       priority: 0,
       isActive: true,
     },
@@ -212,7 +165,7 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
           <p className="text-muted-foreground text-sm">
             {isEditing
               ? "Modify dynamic evaluation conditions, effect, and internal resource targets."
-              : "Author an attribute-based PBAC rule enforced across internal platform operations."}
+              : "Define a policy for internal platform operations."}
           </p>
         </div>
       </div>
@@ -308,7 +261,8 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
                   Attribute Condition Tree (JSON)
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Attribute expression evaluated dynamically against operator and resource context.
+                  Platform policies currently support unconditional conditions. Record-dependent
+                  conditions are not supported.
                 </CardDescription>
               </div>
             </div>
@@ -340,7 +294,7 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
               control={methods.control}
               name="conditionsJson"
               label="Conditions Expression (JSON)"
-              placeholder='{ "attribute": "resource.status", "operator": "$eq", "value": "ACTIVE" }'
+              placeholder='{ "always": true }'
               rows={8}
               className="font-mono text-xs"
               required
