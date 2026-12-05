@@ -4,11 +4,17 @@ import { api } from "@/lib/api/http";
 
 import type { HierarchyNode, ReportingChainEntry } from "./types";
 
+/**
+ * Retrieves hierarchy tree.
+ */
 export async function getHierarchyTree(signal?: AbortSignal): Promise<HierarchyNode[]> {
   const data = await api.get<HierarchyNode[]>("/org/hierarchy", { signal });
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Retrieves reporting chain.
+ */
 export async function getReportingChain(
   memberId: string,
   signal?: AbortSignal,
@@ -19,6 +25,9 @@ export async function getReportingChain(
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Sets member manager.
+ */
 export async function setMemberManager(
   memberId: string,
   managerMemberId: string | null,
@@ -29,6 +38,9 @@ export async function setMemberManager(
   );
 }
 
+/**
+ * Handles rebuild hierarchy.
+ */
 export async function rebuildHierarchy(
   sync = true,
 ): Promise<{ rebuiltRows?: number; jobId?: string | null }> {

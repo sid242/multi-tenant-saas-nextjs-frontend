@@ -78,6 +78,9 @@ function resolveMembershipDestination(
   };
 }
 
+/**
+ * Handles route after login.
+ */
 export function routeAfterLogin(
   memberships: UserMembershipSummary[] | undefined | null,
   currentHost: string,

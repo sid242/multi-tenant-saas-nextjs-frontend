@@ -99,6 +99,7 @@ const SUPPORT_SESSION_COLUMN_LABELS: Record<SupportSessionColumnId, string> = {
   actions: "Action",
 };
 
+/** Renders the support sessions table component. */
 export function SupportSessionsTable() {
   const [modalState, setModalState] = useState<{
     type: "terminate" | null;

@@ -7,6 +7,7 @@ interface TeamStatsCardsProps {
   activeMembers: number;
 }
 
+/** Renders the team stats cards component. */
 export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsProps) {
   const pendingOrInvited = Math.max(0, (totalMembers ?? 0) - (activeMembers ?? 0));
 

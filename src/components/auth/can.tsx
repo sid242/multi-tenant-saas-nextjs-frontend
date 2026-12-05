@@ -18,6 +18,7 @@ export interface CanProps {
   children: ReactNode;
 }
 
+/** Renders the can component. */
 export function Can({
   do: permission,
   resource,

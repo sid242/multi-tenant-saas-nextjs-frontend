@@ -16,6 +16,9 @@ export const leadsKeys = {
   detail: (slug: string, id: string) => [...leadsKeys.details(slug), id] as const,
 };
 
+/**
+ * Handles leads list query options.
+ */
 export const leadsListQueryOptions = (slug: string, filters?: ListLeadsFilter) =>
   queryOptions({
     queryKey: leadsKeys.list(slug, filters),
@@ -24,11 +27,17 @@ export const leadsListQueryOptions = (slug: string, filters?: ListLeadsFilter) =
     staleTime: 30 * 1000,
   });
 
+/**
+ * React hook for leads.
+ */
 export function useLeads(filters?: ListLeadsFilter) {
   const slug = useTenantUrl()?.slug ?? "";
   return useQuery(leadsListQueryOptions(slug, filters));
 }
 
+/**
+ * React hook for lead.
+ */
 export function useLead(leadId: string) {
   const slug = useTenantUrl()?.slug ?? "";
   return useQuery({
@@ -38,6 +47,7 @@ export function useLead(leadId: string) {
   });
 }
 
+/** React hook for create lead. */
 export function useCreateLead() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -49,6 +59,7 @@ export function useCreateLead() {
   });
 }
 
+/** React hook for update lead. */
 export function useUpdateLead() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";
@@ -62,6 +73,7 @@ export function useUpdateLead() {
   });
 }
 
+/** React hook for delete lead. */
 export function useDeleteLead() {
   const queryClient = useQueryClient();
   const slug = useTenantUrl()?.slug ?? "";

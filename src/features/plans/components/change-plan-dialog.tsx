@@ -38,6 +38,7 @@ interface ChangePlanDialogProps {
   currentPlanKey?: string;
 }
 
+/** Renders the change plan dialog component. */
 export function ChangePlanDialog({ open, onOpenChange, currentPlanKey }: ChangePlanDialogProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [billingInterval, setBillingInterval] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");

@@ -33,6 +33,7 @@ interface NewChatDialogProps {
   currentActorId?: string;
 }
 
+/** Renders the new chat dialog component. */
 export function NewChatDialog({
   open,
   onOpenChange,
@@ -53,13 +54,13 @@ export function NewChatDialog({
   const createChannel = useCreateChannel(scope, scopeId);
 
   const filteredContacts = useMemo(() => {
-    const q = contactSearch.trim().toLowerCase();
+    const searchQuery = contactSearch.trim().toLowerCase();
     return contacts.filter((c) => {
-      if (!q) return true;
+      if (!searchQuery) return true;
       return (
-        c.displayName.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        (c.roleLabel ?? "").toLowerCase().includes(q)
+        c.displayName.toLowerCase().includes(searchQuery) ||
+        c.email.toLowerCase().includes(searchQuery) ||
+        (c.roleLabel ?? "").toLowerCase().includes(searchQuery)
       );
     });
   }, [contacts, contactSearch]);

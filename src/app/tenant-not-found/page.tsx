@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Workspace Not Found" };
 
+/** Renders the tenant not found page component. */
 export default function TenantNotFoundPage() {
   return (
     <main id="main" className="grid min-h-dvh place-items-center p-6 text-center">

@@ -47,6 +47,7 @@ interface PushSettingsCardProps {
   scope?: PushScope;
 }
 
+/** Renders the push settings card component. */
 export function PushSettingsCard({ scope = "tenant" }: PushSettingsCardProps) {
   const [supportStatus, setSupportStatus] = useState<PushSupportStatus>("default");
   const [isSubscribedLocally, setIsSubscribedLocally] = useState(false);

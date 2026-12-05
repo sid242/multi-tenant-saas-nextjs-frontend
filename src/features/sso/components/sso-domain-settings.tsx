@@ -14,6 +14,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useSsoDomainMutation, useSsoDomains } from "../domain-queries";
 import { ssoDomainInputSchema } from "../schemas";
 
+/** Renders the sso domain settings component. */
 export function SsoDomainSettings({ tenantId }: { tenantId: string }) {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE} hideInsteadOfBanner>

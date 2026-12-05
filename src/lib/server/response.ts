@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/**
+ * Handles error response.
+ */
 export function errorResponse(
   status: number,
   code: string,

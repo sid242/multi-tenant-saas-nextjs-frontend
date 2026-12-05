@@ -40,6 +40,7 @@ import { useCan } from "@/lib/auth/capabilities";
 import { formatDate } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
+/** Renders the email template detail page component. */
 export default function EmailTemplateDetailPage() {
   const tenantHref = useTenantHref();
   const params = useParams<{ id: string }>();

@@ -61,6 +61,7 @@ interface InviteMemberDialogProps {
   roles?: Array<{ id?: string; name: string; description?: string | null }>;
 }
 
+/** Renders the invite member dialog component. */
 export function InviteMemberDialog({
   open,
   onOpenChange,

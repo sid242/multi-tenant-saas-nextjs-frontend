@@ -38,6 +38,9 @@ export const COMPOSER_EMOJIS = [
   "💯",
 ] as const;
 
+/**
+ * Retrieves initials.
+ */
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -45,10 +48,16 @@ export function getInitials(name: string): string {
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
+/**
+ * Formats message time.
+ */
 export function formatMessageTime(isoDate: string): string {
   return dayjs(isoDate).format("HH:mm");
 }
 
+/**
+ * Formats message date label.
+ */
 export function formatMessageDateLabel(isoDate: string): string {
   const target = dayjs(isoDate).startOf("day");
   const today = dayjs().startOf("day");
@@ -59,6 +68,9 @@ export function formatMessageDateLabel(isoDate: string): string {
   return target.format("MMM D, YYYY");
 }
 
+/**
+ * Formats channel timestamp.
+ */
 export function formatChannelTimestamp(isoDate: string | null): string {
   if (!isoDate) return "";
   const target = dayjs(isoDate);
@@ -68,12 +80,18 @@ export function formatChannelTimestamp(isoDate: string | null): string {
   return target.format("MM/DD/YY");
 }
 
+/**
+ * Formats bytes.
+ */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/**
+ * Extracts mention ids.
+ */
 export function extractMentionIds(body: string, participants: ChatParticipantProfile[]): string[] {
   const lower = body.toLowerCase();
   const ids: string[] = [];
@@ -86,6 +104,9 @@ export function extractMentionIds(body: string, participants: ChatParticipantPro
   return Array.from(new Set(ids));
 }
 
+/**
+ * Checks whether image mime type.
+ */
 export function isImageMimeType(mimeType: string): boolean {
   return mimeType.startsWith("image/");
 }
@@ -133,6 +154,9 @@ export function computeSeenByMap(
   return seenByMessageId;
 }
 
+/**
+ * Formats seen by label.
+ */
 export function formatSeenByLabel(seenBy: ChatParticipantProfile[], isDirect: boolean): string {
   if (seenBy.length === 0) return "Not seen yet";
   if (isDirect) return "Seen";

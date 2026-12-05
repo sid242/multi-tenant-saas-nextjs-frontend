@@ -45,6 +45,7 @@ const GRID_HEIGHT = 280;
  */
 const ALL_LUCIDE_ICON_NAMES: string[] = Object.keys(icons).sort();
 
+/** Renders the icon picker component. */
 export function IconPicker({
   id,
   name,

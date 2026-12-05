@@ -39,8 +39,10 @@ export function getLuminance(rawHex?: string | null): number {
   if (!rgb) return 0.5;
 
   const normalize = (val: number) => {
-    const s = val / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    const channelNormalized = val / 255;
+    return channelNormalized <= 0.04045
+      ? channelNormalized / 12.92
+      : Math.pow((channelNormalized + 0.055) / 1.055, 2.4);
   };
 
   const rLinear = normalize(rgb.r);

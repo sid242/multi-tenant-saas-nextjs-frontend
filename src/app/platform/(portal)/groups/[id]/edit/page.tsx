@@ -6,6 +6,7 @@ import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate } from "@/features/platform";
 import { GroupFormPage } from "@/features/user-groups";
 
+/** Renders the edit platform group page component. */
 export default function EditPlatformGroupPage() {
   const params = useParams<{ id: string }>();
   const groupId = params?.id ?? "";

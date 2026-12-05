@@ -93,6 +93,7 @@ interface FilesTableProps {
   onNavigateFolder?: (folderId: string) => void;
 }
 
+/** Renders the files table component. */
 export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {}) {
   const policyUpdate = useCan("files", "update");
   const policyDelete = useCan("files", "delete");

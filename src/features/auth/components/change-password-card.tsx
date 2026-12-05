@@ -15,6 +15,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useChangePassword } from "../queries";
 import { changePasswordSchema, type ChangePasswordValues } from "../schemas";
 
+/** Renders the change password card component. */
 export function ChangePasswordCard() {
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

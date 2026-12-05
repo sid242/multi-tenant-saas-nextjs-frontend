@@ -14,6 +14,7 @@ interface TenantSlugLayoutProps {
   params: Promise<{ tenantSlug: string }>;
 }
 
+/** Renders the tenant slug layout component. */
 export default async function TenantSlugLayout({ children, params }: TenantSlugLayoutProps) {
   const { tenantSlug } = await params;
   const headerList = await headers();

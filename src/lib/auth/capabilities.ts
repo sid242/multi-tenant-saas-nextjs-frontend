@@ -16,14 +16,23 @@ export interface CapabilitiesPayload {
   pbac: Record<string, Record<string, PbacCapabilityLevel>>;
 }
 
+/**
+ * Handles capabilities query key.
+ */
 export function capabilitiesQueryKey(tenantId?: string | null) {
   return ["me", "capabilities", tenantId ?? "active"] as const;
 }
 
+/**
+ * Fetches my capabilities.
+ */
 export async function fetchMyCapabilities(signal?: AbortSignal): Promise<CapabilitiesPayload> {
   return api.get<CapabilitiesPayload>("/me/capabilities", { signal });
 }
 
+/**
+ * React hook for capabilities.
+ */
 export function useCapabilities(tenantId?: string | null, enabled = true) {
   const tenantUrl = useTenantUrl();
   return useQuery({
@@ -34,6 +43,9 @@ export function useCapabilities(tenantId?: string | null, enabled = true) {
   });
 }
 
+/**
+ * Checks whether permission key.
+ */
 export function hasPermissionKey(
   permissions: string[] | undefined,
   required: string | string[],
@@ -46,6 +58,9 @@ export function hasPermissionKey(
   return permissions.includes(required);
 }
 
+/**
+ * Checks whether pbac capability.
+ */
 export function hasPbacCapability(
   capabilities: CapabilitiesPayload | undefined,
   resource: string,
@@ -57,11 +72,17 @@ export function hasPbacCapability(
   return Boolean(level);
 }
 
+/**
+ * React hook for permission.
+ */
 export function usePermission(required: string | string[], tenantId?: string | null): boolean {
   const { data } = useCapabilities(tenantId);
   return hasPermissionKey(data?.permissions, required);
 }
 
+/**
+ * React hook for can.
+ */
 export function useCan(resource: string, action: string, tenantId?: string | null): boolean {
   const { data } = useCapabilities(tenantId);
   return hasResourceCapability(data, resource, action);

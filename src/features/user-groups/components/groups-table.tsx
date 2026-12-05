@@ -44,6 +44,7 @@ interface GroupsTableProps {
   canManageMembers?: boolean;
 }
 
+/** Renders the groups table component. */
 export function GroupsTable({
   groups,
   total,

@@ -8,6 +8,7 @@ import { tenantSlugFromPath } from "@/lib/auth/paths";
 import { useTenantUrl } from "./context";
 import { tenantHref } from "./urls";
 
+/** React hook for tenant href. */
 export function useTenantHref(): (path?: string) => string {
   const ctx = useTenantUrl();
   const params = useParams();

@@ -37,6 +37,7 @@ import {
 } from "../queries";
 import { connectAccountSchema, type ConnectAccountFormValues } from "../schemas";
 
+/** Renders the WhatsApp account tab component. */
 export function WhatsAppAccountTab() {
   const readPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_ACCOUNT_READ);
   const readPolicy = useCan("whatsapp-accounts", "read");

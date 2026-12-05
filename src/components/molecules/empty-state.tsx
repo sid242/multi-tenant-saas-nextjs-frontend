@@ -10,6 +10,7 @@ interface EmptyStateProps {
   className?: string;
 }
 
+/** Renders the empty state component. */
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div

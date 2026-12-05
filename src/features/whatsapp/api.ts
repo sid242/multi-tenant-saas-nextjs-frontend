@@ -14,15 +14,24 @@ import type {
   WhatsAppUsageSummary,
 } from "./types";
 
+/**
+ * Retrieves WhatsApp account.
+ */
 export const getWhatsAppAccount = (signal?: AbortSignal) =>
   api.get<WhatsAppAccount | null>("/tenant/whatsapp/accounts", { signal });
 
+/**
+ * Creates onboarding session.
+ */
 export const createOnboardingSession = (wabaId?: string) =>
   api.post<{ state: string; appId?: string; configId?: string; graphVersion: string }>(
     "/tenant/whatsapp/onboarding/session",
     wabaId ? { wabaId } : {},
   );
 
+/**
+ * Handles complete onboarding.
+ */
 export const completeOnboarding = (data: {
   departmentId?: string | null;
   shiftId?: string | null;
@@ -37,20 +46,33 @@ export const completeOnboarding = (data: {
     data,
   );
 
+/**
+ * Disconnects WhatsApp account.
+ */
 export const disconnectWhatsAppAccount = (accountId: string) =>
   api.delete<{ success: boolean }>(`/tenant/whatsapp/accounts/${accountId}`);
 
+/** Handles refresh WhatsApp account. */
 export const refreshWhatsAppAccount = () =>
   api.post<{ success: boolean; count: number }>("/tenant/whatsapp/accounts/refresh", {});
 
+/**
+ * Retrieves WhatsApp phone numbers.
+ */
 export const getWhatsAppPhoneNumbers = (signal?: AbortSignal) =>
   api.get<WhatsAppPhoneNumber[]>("/tenant/whatsapp/phone-numbers", { signal });
 
+/**
+ * Updates WhatsApp phone number.
+ */
 export const updateWhatsAppPhoneNumber = (
   id: string,
   data: { isEnabled?: boolean; isDefault?: boolean },
 ) => api.patch<WhatsAppPhoneNumber[]>(`/tenant/whatsapp/phone-numbers/${id}`, data);
 
+/**
+ * Retrieves WhatsApp templates.
+ */
 export const getWhatsAppTemplates = (
   params?: { category?: string; status?: string; search?: string },
   signal?: AbortSignal,
@@ -66,9 +88,15 @@ export const getWhatsAppTemplates = (
   );
 };
 
+/**
+ * Retrieves WhatsApp template.
+ */
 export const getWhatsAppTemplate = (id: string, signal?: AbortSignal) =>
   api.get<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}`, { signal });
 
+/**
+ * Creates WhatsApp template.
+ */
 export const createWhatsAppTemplate = (data: {
   name: string;
   category: string;
@@ -76,6 +104,9 @@ export const createWhatsAppTemplate = (data: {
   components: Record<string, unknown>[];
 }) => api.post<WhatsAppTemplate>("/tenant/whatsapp/templates", data);
 
+/**
+ * Updates WhatsApp template.
+ */
 export const updateWhatsAppTemplate = (
   id: string,
   data: {
@@ -84,15 +115,25 @@ export const updateWhatsAppTemplate = (
   },
 ) => api.patch<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}`, data);
 
+/**
+ * Handles submit WhatsApp template.
+ */
 export const submitWhatsAppTemplate = (id: string) =>
   api.post<WhatsAppTemplate>(`/tenant/whatsapp/templates/${id}/submit`, {});
 
+/** Synchronizes WhatsApp templates. */
 export const syncWhatsAppTemplates = () =>
   api.post<{ success: boolean; count: number }>("/tenant/whatsapp/templates/sync", {});
 
+/**
+ * Deletes WhatsApp template.
+ */
 export const deleteWhatsAppTemplate = (id: string) =>
   api.delete<{ success: boolean }>(`/tenant/whatsapp/templates/${id}`);
 
+/**
+ * Sends WhatsApp template message.
+ */
 export const sendWhatsAppTemplateMessage = (data: {
   phoneNumberId?: string;
   to: string;
@@ -103,12 +144,18 @@ export const sendWhatsAppTemplateMessage = (data: {
   };
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/template", data);
 
+/**
+ * Sends WhatsApp text message.
+ */
 export const sendWhatsAppTextMessage = (data: {
   phoneNumberId?: string;
   to: string;
   text: string;
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/text", data);
 
+/**
+ * Handles presign WhatsApp attachment.
+ */
 export const presignWhatsAppAttachment = (data: {
   conversationId?: string;
   to?: string;
@@ -126,6 +173,9 @@ export const presignWhatsAppAttachment = (data: {
     fields: Record<string, string>;
   }>("/tenant/whatsapp/messages/attachments/presign", data);
 
+/**
+ * Sends WhatsApp media message.
+ */
 export const sendWhatsAppMediaMessage = (data: {
   phoneNumberId?: string;
   to: string;
@@ -139,9 +189,15 @@ export const sendWhatsAppMediaMessage = (data: {
   };
 }) => api.post<WhatsAppMessage>("/tenant/whatsapp/messages/media", data);
 
+/**
+ * Retrieves WhatsApp message attachments.
+ */
 export const getWhatsAppMessageAttachments = (messageId: string, signal?: AbortSignal) =>
   api.get<WhatsAppAttachment[]>(`/tenant/whatsapp/messages/${messageId}/attachments`, { signal });
 
+/**
+ * Retrieves WhatsApp attachment download url.
+ */
 export const getWhatsAppAttachmentDownloadUrl = (
   messageId: string,
   attachmentId: string,
@@ -152,6 +208,9 @@ export const getWhatsAppAttachmentDownloadUrl = (
     { signal },
   );
 
+/**
+ * Retrieves WhatsApp messages.
+ */
 export const getWhatsAppMessages = (
   params?: { conversationId?: string; contactId?: string; limit?: number },
   signal?: AbortSignal,
@@ -164,19 +223,31 @@ export const getWhatsAppMessages = (
   return api.get<WhatsAppMessage[]>(`/tenant/whatsapp/messages${qs ? `?${qs}` : ""}`, { signal });
 };
 
+/**
+ * Retrieves WhatsApp conversations.
+ */
 export const getWhatsAppConversations = (status?: string, signal?: AbortSignal) => {
   const qs = status ? `?status=${status}` : "";
   return api.get<WhatsAppConversation[]>(`/tenant/whatsapp/conversations${qs}`, { signal });
 };
 
+/**
+ * Retrieves WhatsApp conversation messages.
+ */
 export const getWhatsAppConversationMessages = (conversationId: string, signal?: AbortSignal) =>
   api.get<WhatsAppMessage[]>(`/tenant/whatsapp/conversations/${conversationId}/messages`, {
     signal,
   });
 
+/**
+ * Handles reply to WhatsApp conversation.
+ */
 export const replyToWhatsAppConversation = (conversationId: string, text: string) =>
   api.post<WhatsAppMessage>(`/tenant/whatsapp/conversations/${conversationId}/reply`, { text });
 
+/**
+ * Assigns WhatsApp conversation.
+ */
 export const assignWhatsAppConversation = (
   conversationId: string,
   assigneeId: string | null,
@@ -187,9 +258,15 @@ export const assignWhatsAppConversation = (
     options?.asMemberId ? { assignedMemberId: assigneeId } : { staffId: assigneeId },
   );
 
+/**
+ * Retrieves WhatsApp campaigns.
+ */
 export const getWhatsAppCampaigns = (signal?: AbortSignal) =>
   api.get<WhatsAppCampaign[]>("/tenant/whatsapp/campaigns", { signal });
 
+/**
+ * Creates WhatsApp campaign.
+ */
 export const createWhatsAppCampaign = (data: {
   name: string;
   templateId: string;
@@ -197,24 +274,42 @@ export const createWhatsAppCampaign = (data: {
   recipients: Array<{ phoneNumber: string; displayName?: string }>;
 }) => api.post<WhatsAppCampaign>("/tenant/whatsapp/campaigns", data);
 
+/**
+ * Handles schedule WhatsApp campaign.
+ */
 export const scheduleWhatsAppCampaign = (id: string, scheduledAt?: string) =>
   api.post<WhatsAppCampaign>(`/tenant/whatsapp/campaigns/${id}/schedule`, { scheduledAt });
 
+/**
+ * Cancels WhatsApp campaign.
+ */
 export const cancelWhatsAppCampaign = (id: string) =>
   api.post<WhatsAppCampaign>(`/tenant/whatsapp/campaigns/${id}/cancel`, {});
 
+/**
+ * Retrieves WhatsApp contacts.
+ */
 export const getWhatsAppContacts = (search?: string, signal?: AbortSignal) => {
   const qs = search ? `?search=${encodeURIComponent(search)}` : "";
   return api.get<WhatsAppContact[]>(`/tenant/whatsapp/contacts${qs}`, { signal });
 };
 
+/**
+ * Updates WhatsApp contact consent.
+ */
 export const updateWhatsAppContactConsent = (
   contactId: string,
   data: { purpose: string; status: "OPTED_IN" | "OPTED_OUT" },
 ) => api.patch<WhatsAppContactConsent>(`/tenant/whatsapp/contacts/${contactId}/consent`, data);
 
+/**
+ * Retrieves WhatsApp usage summary.
+ */
 export const getWhatsAppUsageSummary = (signal?: AbortSignal) =>
   api.get<WhatsAppUsageSummary>("/tenant/whatsapp/usage/summary", { signal });
 
+/**
+ * Retrieves WhatsApp usage messages.
+ */
 export const getWhatsAppUsageMessages = (limit = 50, signal?: AbortSignal) =>
   api.get<WhatsAppUsageRecord[]>(`/tenant/whatsapp/usage/messages?limit=${limit}`, { signal });

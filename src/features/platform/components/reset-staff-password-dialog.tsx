@@ -21,6 +21,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useResetStaffPassword } from "../queries";
 import { staffPasswordResetRequestSchema, type StaffPasswordResetRequest } from "../schemas";
 
+/** Renders the reset password dialog component. */
 export function ResetPasswordDialog({
   staff,
   open,

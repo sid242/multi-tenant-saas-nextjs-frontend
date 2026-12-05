@@ -6,6 +6,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { LeadFormPage } from "@/features/leads";
 import { TenantPermissionGate } from "@/features/tenants";
 
+/** Renders the edit lead route component. */
 export default function EditLeadRoute() {
   const params = useParams<{ leadId: string }>();
   return (

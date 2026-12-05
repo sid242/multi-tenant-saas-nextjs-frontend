@@ -26,6 +26,7 @@ interface TwoFactorRecoveryCodesDialogProps {
   onSuccess: () => void;
 }
 
+/** Renders the two factor recovery codes dialog component. */
 export function TwoFactorRecoveryCodesDialog({
   open,
   onOpenChange,

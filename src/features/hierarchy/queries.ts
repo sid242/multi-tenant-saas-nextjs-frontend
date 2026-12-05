@@ -13,6 +13,7 @@ export const hierarchyKeys = {
   chain: (memberId: string) => [...hierarchyKeys.all, "chain", memberId] as const,
 };
 
+/** React hook for hierarchy tree. */
 export function useHierarchyTree() {
   return useQuery({
     queryKey: hierarchyKeys.tree(),
@@ -20,6 +21,9 @@ export function useHierarchyTree() {
   });
 }
 
+/**
+ * React hook for reporting chain.
+ */
 export function useReportingChain(memberId: string | null) {
   return useQuery({
     queryKey: hierarchyKeys.chain(memberId ?? ""),
@@ -28,6 +32,7 @@ export function useReportingChain(memberId: string | null) {
   });
 }
 
+/** React hook for set member manager. */
 export function useSetMemberManager() {
   const qc = useQueryClient();
   return useMutation({
@@ -46,6 +51,7 @@ export function useSetMemberManager() {
   });
 }
 
+/** React hook for rebuild hierarchy. */
 export function useRebuildHierarchy() {
   const qc = useQueryClient();
   return useMutation({

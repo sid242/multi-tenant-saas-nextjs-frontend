@@ -8,6 +8,7 @@ interface SubmitButtonProps extends Omit<React.ComponentProps<typeof Button>, "t
   pendingText?: string;
 }
 
+/** Renders the submit button component. */
 export function SubmitButton({
   pending,
   pendingText,

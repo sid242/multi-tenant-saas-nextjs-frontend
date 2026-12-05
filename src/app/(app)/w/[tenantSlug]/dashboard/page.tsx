@@ -11,6 +11,7 @@ import { DashboardQuickActions, DashboardWidgets } from "./dashboard-widgets";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+/** Renders the dashboard page component. */
 export default async function DashboardPage() {
   const user = await requireUser();
 

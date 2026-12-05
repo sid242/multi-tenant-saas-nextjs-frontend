@@ -90,6 +90,7 @@ interface StatusModalState {
   targetStatus: "ACTIVE" | "SUSPENDED" | null;
 }
 
+/** Renders the platform users table component. */
 export function PlatformUsersTable() {
   const { data: me } = usePlatformMe();
   const canSuspend = hasPlatformPermission(me, PLATFORM_PERMISSION_KEYS.USERS_SUSPEND);

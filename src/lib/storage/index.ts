@@ -3,6 +3,9 @@
  */
 
 export const clientStorage = {
+  /**
+   * Retrieves item.
+   */
   getItem(key: string): string | null {
     if (typeof window === "undefined") return null;
     try {
@@ -12,6 +15,9 @@ export const clientStorage = {
     }
   },
 
+  /**
+   * Sets item.
+   */
   setItem(key: string, value: string): boolean {
     if (typeof window === "undefined") return false;
     try {
@@ -22,6 +28,9 @@ export const clientStorage = {
     }
   },
 
+  /**
+   * Retrieves json.
+   */
   getJSON<T>(key: string, fallback: T | null = null): T | null {
     const raw = this.getItem(key);
     if (!raw) return fallback;
@@ -32,6 +41,9 @@ export const clientStorage = {
     }
   },
 
+  /**
+   * Sets json.
+   */
   setJSON<T>(key: string, value: T): boolean {
     try {
       return this.setItem(key, JSON.stringify(value));
@@ -40,6 +52,9 @@ export const clientStorage = {
     }
   },
 
+  /**
+   * Removes item.
+   */
   removeItem(key: string): boolean {
     if (typeof window === "undefined") return false;
     try {
@@ -50,6 +65,7 @@ export const clientStorage = {
     }
   },
 
+  /** Clears the target value. */
   clear(): boolean {
     if (typeof window === "undefined") return false;
     try {
@@ -62,6 +78,9 @@ export const clientStorage = {
 };
 
 export const clientCookie = {
+  /**
+   * Retrieves the target value.
+   */
   get(name: string): string | null {
     if (typeof document === "undefined") return null;
     try {
@@ -72,6 +91,9 @@ export const clientCookie = {
     }
   },
 
+  /**
+   * Sets the target value.
+   */
   set(
     name: string,
     value: string,
@@ -97,6 +119,9 @@ export const clientCookie = {
     }
   },
 
+  /**
+   * Removes the target value.
+   */
   remove(name: string, path = "/"): void {
     if (typeof document === "undefined") return;
     try {
@@ -127,12 +152,12 @@ export function resolveStorageUrl(url?: string | null): string {
     const parsed = new URL(url);
     const isLocalPort = parsed.port === "9000" || parsed.port === "9001";
     const isLocalPath = parsed.pathname.startsWith("/app-uploads-local/");
-    const h = parsed.hostname.toLowerCase();
+    const hostname = parsed.hostname.toLowerCase();
     const isLocalHost =
-      h === "localhost" ||
-      h === "127.0.0.1" ||
-      h.endsWith(".localhost") ||
-      /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(h);
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname.endsWith(".localhost") ||
+      /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(hostname);
 
     if (isLocalPort || (isLocalHost && isLocalPath)) {
       return `/api/storage/${encodeURIComponent(parsed.host)}${parsed.pathname}${parsed.search}`;

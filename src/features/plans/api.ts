@@ -18,11 +18,17 @@ import {
   type UpdatePlanInput,
 } from "./schemas";
 
+/**
+ * Retrieves public plans.
+ */
 export async function getPublicPlans(signal?: AbortSignal): Promise<Plan[]> {
   const plans = await api.get<unknown>("/plans", { signal });
   return catalogPlanSchema.array().parse(plans);
 }
 
+/**
+ * Retrieves platform plans.
+ */
 export async function getPlatformPlans(
   params?: Partial<PlanFilters> & { includeInactive?: boolean },
   signal?: AbortSignal,
@@ -44,6 +50,9 @@ export async function getPlatformPlans(
   return catalogPlanSchema.array().parse(plans);
 }
 
+/**
+ * Creates plan.
+ */
 export async function createPlan(input: CreatePlanInput): Promise<Plan> {
   const { priceCents, currency, entitlements, ...rest } = input;
   const pricePayload =
@@ -65,6 +74,9 @@ export async function createPlan(input: CreatePlanInput): Promise<Plan> {
   });
 }
 
+/**
+ * Updates plan.
+ */
 export async function updatePlan(id: string, input: UpdatePlanInput): Promise<Plan> {
   const { priceCents, currency, ...rest } = input;
   const pricePayload =
@@ -78,6 +90,9 @@ export async function updatePlan(id: string, input: UpdatePlanInput): Promise<Pl
   });
 }
 
+/**
+ * Retrieves tenant subscription.
+ */
 export async function getTenantSubscription(
   signal?: AbortSignal,
 ): Promise<TenantSubscription | null> {
@@ -85,18 +100,27 @@ export async function getTenantSubscription(
   return tenantBillingOverviewSchema.parse(overview);
 }
 
+/**
+ * Handles change tenant subscription.
+ */
 export async function changeTenantSubscription(
   input: ChangeSubscriptionInput,
 ): Promise<TenantSubscription> {
   return api.post<TenantSubscription>("/plans/subscription/change", input);
 }
 
+/**
+ * Assigns platform subscription.
+ */
 export async function assignPlatformSubscription(
   input: AssignSubscriptionInput,
 ): Promise<TenantSubscription> {
   return api.post<TenantSubscription>("/plans/platform/subscriptions/assign", input);
 }
 
+/**
+ * Retrieves platform subscriptions.
+ */
 export async function getPlatformSubscriptions(
   params?: SubscriptionFilters,
   signal?: AbortSignal,
@@ -111,6 +135,9 @@ export async function getPlatformSubscriptions(
   return api.get<PlatformSubscriptionsResponse>(`/plans/platform/subscriptions${qs}`, { signal });
 }
 
+/**
+ * Sets tenant entitlement override.
+ */
 export async function setTenantEntitlementOverride(
   tenantId: string,
   input: TenantEntitlementOverrideInput,
@@ -121,6 +148,9 @@ export async function setTenantEntitlementOverride(
   );
 }
 
+/**
+ * Removes tenant entitlement override.
+ */
 export async function removeTenantEntitlementOverride(
   tenantId: string,
   key: string,
@@ -130,6 +160,9 @@ export async function removeTenantEntitlementOverride(
   );
 }
 
+/**
+ * Retrieves entitlement definitions.
+ */
 export async function getEntitlementDefinitions(
   signal?: AbortSignal,
 ): Promise<EntitlementDefinition[]> {

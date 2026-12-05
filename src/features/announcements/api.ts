@@ -2,12 +2,21 @@ import { api } from "@/lib/api/http";
 
 import type { Announcement, ChangelogEntry } from "./types";
 
+/**
+ * Retrieves active announcements.
+ */
 export const getActiveAnnouncements = (tenantId?: string) =>
   api.get<Announcement[]>(`/announcements/active${tenantId ? `?tenantId=${tenantId}` : ""}`);
 
+/**
+ * Handles dismiss announcement.
+ */
 export const dismissAnnouncement = (announcementId: string) =>
   api.post<{ success: boolean }>(`/announcements/${announcementId}/dismiss`);
 
+/**
+ * Lists changelog.
+ */
 export const listChangelog = (page = 1, limit = 20) =>
   api.get<{
     items: ChangelogEntry[];

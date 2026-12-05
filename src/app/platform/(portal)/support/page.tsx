@@ -5,6 +5,7 @@ export const metadata = {
   description: "Internal operator helpdesk queue, customer ticket triage, and user feedback.",
 };
 
+/** Renders the platform support page component. */
 export default function PlatformSupportPage() {
   return (
     <div className="space-y-6">

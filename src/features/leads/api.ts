@@ -3,6 +3,9 @@ import { buildQueryString } from "@/lib/utils";
 
 import type { CreateLeadInput, Lead, ListLeadsFilter, UpdateLeadInput } from "./types";
 
+/**
+ * Retrieves leads.
+ */
 export async function getLeads(
   params?: ListLeadsFilter,
   signal?: AbortSignal,
@@ -34,18 +37,30 @@ export async function getLeads(
   return { items: [], total: 0, page: 1, limit: 20 };
 }
 
+/**
+ * Retrieves lead.
+ */
 export async function getLead(leadId: string, signal?: AbortSignal): Promise<Lead> {
   return api.get<Lead>(`/leads/${leadId}`, { signal });
 }
 
+/**
+ * Creates lead.
+ */
 export async function createLead(input: CreateLeadInput): Promise<Lead> {
   return api.post<Lead>("/leads", input);
 }
 
+/**
+ * Updates lead.
+ */
 export async function updateLead(leadId: string, input: UpdateLeadInput): Promise<Lead> {
   return api.patch<Lead>(`/leads/${leadId}`, input);
 }
 
+/**
+ * Deletes lead.
+ */
 export async function deleteLead(leadId: string): Promise<void> {
   await api.delete(`/leads/${leadId}`);
 }

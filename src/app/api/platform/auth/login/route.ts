@@ -4,4 +4,7 @@ import { handlePlatformLoginRequest } from "@/lib/server/platform-auth";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Handles post.
+ */
 export const POST = (req: NextRequest) => handlePlatformLoginRequest(req);

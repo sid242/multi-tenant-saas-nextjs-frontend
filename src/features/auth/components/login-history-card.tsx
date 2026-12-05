@@ -63,6 +63,7 @@ function getResultBadge(result: UserLoginEvent["result"]) {
   }
 }
 
+/** Renders the login history card component. */
 export function LoginHistoryCard() {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useLoginHistory(page, 8);

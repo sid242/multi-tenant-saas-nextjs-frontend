@@ -33,6 +33,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useDebouncedCallback, useSearchQueryParams } from "@/lib/hooks";
 
+/** Renders the audit logs page component. */
 export default function AuditLogsPage() {
   const { activeTenant, activeTenantId } = useActiveTenant();
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
@@ -97,11 +98,10 @@ export default function AuditLogsPage() {
       `"${log.resource ?? ""}"`,
       log.status,
     ]);
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r: (string | null | undefined)[]) => r.join(","))].join(
-        "\n",
-      );
+    const csvContent = `data:text/csv;charset=utf-8,${[
+      headers.join(","),
+      ...rows.map((r: (string | null | undefined)[]) => r.join(",")),
+    ].join("\n")}`;
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);

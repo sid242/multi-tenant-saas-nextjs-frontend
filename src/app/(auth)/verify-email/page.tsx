@@ -9,6 +9,7 @@ interface VerifyEmailPageProps {
   searchParams: Promise<{ token?: string | string[] }>;
 }
 
+/** Renders the verify email page component. */
 export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) {
   const { token } = await searchParams;
   const tokenString = typeof token === "string" ? token : undefined;

@@ -10,6 +10,7 @@ interface PageProps {
   }>;
 }
 
+/** Renders the WhatsApp redirect page component. */
 export default async function WhatsAppRedirectPage({ params }: PageProps) {
   const { tenantSlug } = await params;
   const context = getTenantUrlContext(await headers()) ?? getTenantUrlContext(tenantSlug);

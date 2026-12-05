@@ -5,6 +5,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { LeadsTable } from "@/features/leads";
 import { TenantPermissionGate } from "@/features/tenants";
 
+/** Renders the leads page component. */
 export default function LeadsPage() {
   return (
     <TenantPermissionGate module="leads" permission={TENANT_PERMISSIONS.LEADS_READ}>

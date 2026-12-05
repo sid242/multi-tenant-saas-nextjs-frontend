@@ -16,6 +16,7 @@ export const privacyKeys = {
 };
 
 // User hooks
+/** React hook for user data exports. */
 export function useUserDataExports() {
   return useQuery({
     queryKey: privacyKeys.userExports(),
@@ -24,6 +25,7 @@ export function useUserDataExports() {
   });
 }
 
+/** React hook for request user data export. */
 export function useRequestUserDataExport() {
   const queryClient = useQueryClient();
 
@@ -38,6 +40,7 @@ export function useRequestUserDataExport() {
   });
 }
 
+/** React hook for account deletion status. */
 export function useAccountDeletionStatus() {
   return useQuery({
     queryKey: privacyKeys.accountDeletion(),
@@ -46,6 +49,7 @@ export function useAccountDeletionStatus() {
   });
 }
 
+/** React hook for request account deletion. */
 export function useRequestAccountDeletion() {
   const queryClient = useQueryClient();
 
@@ -57,6 +61,7 @@ export function useRequestAccountDeletion() {
   });
 }
 
+/** React hook for cancel account deletion. */
 export function useCancelAccountDeletion() {
   const queryClient = useQueryClient();
 
@@ -69,6 +74,9 @@ export function useCancelAccountDeletion() {
 }
 
 // Tenant hooks
+/**
+ * React hook for tenant data exports.
+ */
 export function useTenantDataExports(tenantId: string) {
   return useQuery({
     queryKey: privacyKeys.tenantExports(tenantId),
@@ -78,6 +86,9 @@ export function useTenantDataExports(tenantId: string) {
   });
 }
 
+/**
+ * React hook for request tenant data export.
+ */
 export function useRequestTenantDataExport(tenantId: string) {
   const queryClient = useQueryClient();
 
@@ -92,6 +103,9 @@ export function useRequestTenantDataExport(tenantId: string) {
   });
 }
 
+/**
+ * React hook for tenant closure status.
+ */
 export function useTenantClosureStatus(tenantId: string) {
   return useQuery({
     queryKey: privacyKeys.tenantClosure(tenantId),
@@ -101,6 +115,9 @@ export function useTenantClosureStatus(tenantId: string) {
   });
 }
 
+/**
+ * React hook for request tenant closure.
+ */
 export function useRequestTenantClosure(tenantId: string) {
   const queryClient = useQueryClient();
 
@@ -112,6 +129,9 @@ export function useRequestTenantClosure(tenantId: string) {
   });
 }
 
+/**
+ * React hook for cancel tenant closure.
+ */
 export function useCancelTenantClosure(tenantId: string) {
   const queryClient = useQueryClient();
 
@@ -124,6 +144,7 @@ export function useCancelTenantClosure(tenantId: string) {
 }
 
 // Consent hooks
+/** React hook for consent status. */
 export function useConsentStatus() {
   return useQuery({
     queryKey: privacyKeys.consentStatus(),
@@ -132,6 +153,7 @@ export function useConsentStatus() {
   });
 }
 
+/** React hook for record consent. */
 export function useRecordConsent() {
   const queryClient = useQueryClient();
 

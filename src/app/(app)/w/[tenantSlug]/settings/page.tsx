@@ -5,6 +5,7 @@ interface SettingsPageProps {
   searchParams: Promise<{ tab?: string }>;
 }
 
+/** Renders the tenant settings page component. */
 export default async function TenantSettingsPage({ params, searchParams }: SettingsPageProps) {
   const { tenantSlug } = await params;
   const resolved = await searchParams;

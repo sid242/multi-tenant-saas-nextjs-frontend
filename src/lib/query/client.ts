@@ -22,6 +22,7 @@ declare module "@tanstack/react-query" {
 const isUnexpected = (error: unknown) =>
   !(error instanceof ApiError) || error.status === 0 || error.status >= 500;
 
+/** Handles make query client. */
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     queryCache: new QueryCache({

@@ -7,6 +7,7 @@ import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Create account" };
 
+/** Renders the tenant register page component. */
 export default async function TenantRegisterPage({
   params,
 }: {

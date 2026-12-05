@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Developers, API Keys & Webhooks",
 };
 
+/** Renders the tenant developer settings page component. */
 export default function TenantDeveloperSettingsPage() {
   return (
     <TenantPermissionGate

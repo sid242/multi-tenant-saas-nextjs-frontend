@@ -28,6 +28,7 @@ interface ChangeSlugDialogProps {
   currentSlug: string;
 }
 
+/** Renders the change slug dialog component. */
 export function ChangeSlugDialog({
   open,
   onOpenChange,

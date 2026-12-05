@@ -50,6 +50,7 @@ const STATUS_BADGES: Record<
   FAILED: { label: "Failed", variant: "destructive" },
 };
 
+/** Renders the delivery logs table component. */
 export function DeliveryLogsTable() {
   const { activeTenantId } = useActiveTenant();
   const canReadLogsRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_READ, activeTenantId);

@@ -255,6 +255,7 @@ function AcceptInviteInner() {
   );
 }
 
+/** Renders the accept invite form component. */
 export function AcceptInviteForm() {
   return (
     <Suspense

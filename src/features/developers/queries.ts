@@ -15,6 +15,9 @@ import type {
 
 // ─── API Keys Queries & Mutations ────────────────────────────────────────────
 
+/**
+ * React hook for api keys.
+ */
 export function useApiKeys(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: developerKeys.apiKeys(tenantId),
@@ -24,6 +27,9 @@ export function useApiKeys(tenantId?: string, options?: { enabled?: boolean }) {
   });
 }
 
+/**
+ * React hook for create api key.
+ */
 export function useCreateApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -42,6 +48,9 @@ export function useCreateApiKey(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for rotate api key.
+ */
 export function useRotateApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -60,6 +69,9 @@ export function useRotateApiKey(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for revoke api key.
+ */
 export function useRevokeApiKey(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -80,6 +92,9 @@ export function useRevokeApiKey(tenantId?: string) {
 
 // ─── Webhooks Queries & Mutations ────────────────────────────────────────────
 
+/**
+ * React hook for webhook endpoints.
+ */
 export function useWebhookEndpoints(tenantId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: developerKeys.webhooks(tenantId),
@@ -89,6 +104,9 @@ export function useWebhookEndpoints(tenantId?: string, options?: { enabled?: boo
   });
 }
 
+/**
+ * React hook for create webhook endpoint.
+ */
 export function useCreateWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -107,6 +125,9 @@ export function useCreateWebhookEndpoint(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for update webhook endpoint.
+ */
 export function useUpdateWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -131,6 +152,9 @@ export function useUpdateWebhookEndpoint(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for delete webhook endpoint.
+ */
 export function useDeleteWebhookEndpoint(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -149,6 +173,9 @@ export function useDeleteWebhookEndpoint(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for rotate webhook secret.
+ */
 export function useRotateWebhookSecret(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -167,6 +194,9 @@ export function useRotateWebhookSecret(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for send test webhook.
+ */
 export function useSendTestWebhook(tenantId?: string) {
   const queryClient = useQueryClient();
 
@@ -185,6 +215,9 @@ export function useSendTestWebhook(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for webhook deliveries.
+ */
 export function useWebhookDeliveries(tenantId?: string, endpointId?: string) {
   return useQuery({
     queryKey: developerKeys.deliveries(tenantId, endpointId),
@@ -197,6 +230,9 @@ export function useWebhookDeliveries(tenantId?: string, endpointId?: string) {
   });
 }
 
+/**
+ * React hook for redeliver webhook.
+ */
 export function useRedeliverWebhook(tenantId?: string, endpointId?: string) {
   const queryClient = useQueryClient();
 

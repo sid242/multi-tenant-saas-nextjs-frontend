@@ -69,6 +69,7 @@ const PLAN_COLUMN_LABELS: Record<PlanColumnId, string> = {
   actions: "Actions",
 };
 
+/** Renders the platform plans table component. */
 export function PlatformPlansTable() {
   const { getNumber, setParam, setParams } = useSearchQueryParams();
   const rawPage = getNumber("page", 1) ?? 1;

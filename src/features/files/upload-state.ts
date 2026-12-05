@@ -12,6 +12,9 @@ export interface UploadItem {
   error?: string;
 }
 
+/**
+ * Checks whether finished.
+ */
 export const isFinished = (status: UploadStatus) =>
   status === "done" || status === "error" || status === "cancelled";
 
@@ -30,8 +33,14 @@ export function patchItem(
   return changed ? next : items;
 }
 
+/**
+ * Removes item.
+ */
 export const removeItem = (items: UploadItem[], id: string): UploadItem[] =>
   items.filter((item) => item.id !== id);
 
+/**
+ * Clears finished.
+ */
 export const clearFinished = (items: UploadItem[]): UploadItem[] =>
   items.filter((item) => !isFinished(item.status));

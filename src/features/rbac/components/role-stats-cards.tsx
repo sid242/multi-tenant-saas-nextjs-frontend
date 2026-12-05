@@ -9,6 +9,7 @@ interface RoleStatsCardsProps {
   modulesCount: number;
 }
 
+/** Renders the role stats cards component. */
 export function RoleStatsCards({
   rolesCount,
   customRolesCount,

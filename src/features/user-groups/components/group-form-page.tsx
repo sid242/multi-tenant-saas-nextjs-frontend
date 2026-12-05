@@ -42,6 +42,7 @@ interface GroupFormPageProps {
   backHref?: string;
 }
 
+/** Renders the group form page component. */
 export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) {
   const router = useRouter();
   const isEdit = Boolean(groupId);

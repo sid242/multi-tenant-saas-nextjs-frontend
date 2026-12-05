@@ -114,6 +114,7 @@ interface StaffModalState {
   staff: StaffMember | null;
 }
 
+/** Renders the staff table component. */
 export function StaffTable() {
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
   const [searchInput, setSearchInput] = useState<string>(() => get("q") ?? "");

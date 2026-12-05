@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "Monitor and administer tenant organizations, database routing, and subscriptions.",
 };
 
+/** Renders the platform tenants page component. */
 export default function PlatformTenantsPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.TENANTS_READ}>

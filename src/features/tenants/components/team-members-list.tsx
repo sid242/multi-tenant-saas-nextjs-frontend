@@ -64,6 +64,7 @@ interface TeamMembersListProps {
   roles?: Array<{ id?: string; name: string; description?: string | null }>;
 }
 
+/** Renders the team members list component. */
 export function TeamMembersList({
   members = [],
   isLoading = false,

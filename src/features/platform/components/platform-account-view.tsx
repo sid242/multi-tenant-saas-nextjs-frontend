@@ -74,6 +74,7 @@ const ACCOUNT_TABS: AccountTabConfig[] = [
 
 const ACCOUNT_TAB_IDS = ACCOUNT_TABS.map((t) => t.id);
 
+/** Renders the platform account view component. */
 export function PlatformAccountView() {
   const [activeTab, setActiveTab] = usePersistedTab({
     paramName: "tab",

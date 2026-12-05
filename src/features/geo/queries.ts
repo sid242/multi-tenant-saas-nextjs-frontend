@@ -6,6 +6,7 @@ import type { GeoItem, GeoPointLookup, PinDetails } from "./types";
 
 const STALE_TIME_24H = 1000 * 60 * 60 * 24;
 
+/** Handles states query options. */
 export const statesQueryOptions = () =>
   queryOptions<GeoItem[]>({
     queryKey: geoKeys.states(),
@@ -13,6 +14,9 @@ export const statesQueryOptions = () =>
     staleTime: STALE_TIME_24H,
   });
 
+/**
+ * Handles children query options.
+ */
 export const childrenQueryOptions = (parentId?: number | null, level?: number | null, q?: string) =>
   queryOptions<GeoItem[]>({
     queryKey: geoKeys.children(parentId, level, q),
@@ -24,6 +28,9 @@ export const childrenQueryOptions = (parentId?: number | null, level?: number | 
     staleTime: STALE_TIME_24H,
   });
 
+/**
+ * Handles pin query options.
+ */
 export const pinQueryOptions = (pin?: string) =>
   queryOptions<PinDetails | null>({
     queryKey: geoKeys.pin(pin ?? ""),
@@ -35,6 +42,9 @@ export const pinQueryOptions = (pin?: string) =>
     staleTime: STALE_TIME_24H,
   });
 
+/**
+ * Handles point lookup query options.
+ */
 export const pointLookupQueryOptions = (lat?: number | null, lng?: number | null) =>
   queryOptions<GeoPointLookup[]>({
     queryKey: geoKeys.point(lat ?? 0, lng ?? 0),
@@ -48,10 +58,14 @@ export const pointLookupQueryOptions = (lat?: number | null, lng?: number | null
     staleTime: STALE_TIME_24H,
   });
 
+/** React hook for geo states. */
 export function useGeoStates() {
   return useQuery(statesQueryOptions());
 }
 
+/**
+ * React hook for geo children.
+ */
 export function useGeoChildren(
   parentId?: number | null,
   level?: number | null,
@@ -64,6 +78,9 @@ export function useGeoChildren(
   });
 }
 
+/**
+ * React hook for geo pin.
+ */
 export function useGeoPin(pin?: string, options?: { enabled?: boolean }) {
   return useQuery({
     ...pinQueryOptions(pin),

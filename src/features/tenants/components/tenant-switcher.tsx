@@ -34,6 +34,7 @@ const PLAN_BADGES: Record<TenantPlan, "default" | "secondary" | "outline"> = {
   FREE: "outline",
 };
 
+/** Renders the tenant switcher component. */
 export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps) {
   const sidebar = useSidebar();
   const collapsed = propCollapsed ?? sidebar.collapsed;

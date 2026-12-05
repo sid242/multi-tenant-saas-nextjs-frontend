@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     "Update pricing, seat capacity, cloud quotas, and feature entitlements for this plan.",
 };
 
+/** Renders the edit platform plan page component. */
 export default function EditPlatformPlanPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BILLING_MANAGE}>

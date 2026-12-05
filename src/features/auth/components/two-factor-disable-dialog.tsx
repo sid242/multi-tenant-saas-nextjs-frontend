@@ -32,6 +32,7 @@ interface DisableFormState {
   errorMsg: string | null;
 }
 
+/** Renders the two factor disable dialog component. */
 export function TwoFactorDisableDialog({
   open,
   onOpenChange,

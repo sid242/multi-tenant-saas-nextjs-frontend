@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
+/**
+ * Deletes the target value.
+ */
 export async function DELETE(req: NextRequest, { params }: Ctx) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;

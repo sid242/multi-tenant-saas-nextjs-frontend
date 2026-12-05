@@ -14,6 +14,7 @@ interface FileUploaderProps {
   folderId?: string | null;
 }
 
+/** Renders the file uploader component. */
 export function FileUploader({ folderId }: FileUploaderProps = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);

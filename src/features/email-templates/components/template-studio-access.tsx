@@ -7,6 +7,7 @@ import { useCan, usePermission } from "@/lib/auth/capabilities";
 import type { EmailTemplate } from "../types";
 import { TemplateStudio } from "./template-studio";
 
+/** Renders the template studio access component. */
 export function TemplateStudioAccess({ initialTemplate }: { initialTemplate?: EmailTemplate }) {
   const { activeTenantId } = useActiveTenant();
   const action = initialTemplate?.id ? "update" : "create";

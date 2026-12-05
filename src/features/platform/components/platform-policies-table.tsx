@@ -37,6 +37,7 @@ import type { Policy } from "@/features/policies";
 import { useDeletePlatformPolicy, usePlatformPolicies } from "../queries";
 import { AttachPlatformRoleDialog } from "./attach-platform-role-dialog";
 
+/** Renders the platform policies table component. */
 export function PlatformPoliciesTable() {
   const [search, setSearch] = useState("");
   const [attachOpen, setAttachOpen] = useState(false);

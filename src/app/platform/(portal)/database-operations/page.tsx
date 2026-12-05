@@ -7,6 +7,7 @@ export const metadata = {
     "Monitor schema versions, hybrid placement strategies, health latency & migration concurrency.",
 };
 
+/** Renders the platform database operations page component. */
 export default function PlatformDatabaseOperationsPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.HEALTH_READ}>

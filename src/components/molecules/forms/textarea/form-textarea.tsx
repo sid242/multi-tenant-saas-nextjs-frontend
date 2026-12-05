@@ -21,6 +21,7 @@ export interface FormTextareaProps extends ComponentProps<"textarea"> {
   errorClassName?: string;
 }
 
+/** Renders the form textarea component. */
 export function FormTextarea({
   id,
   name,

@@ -28,6 +28,7 @@ interface EntityAssignmentsControlProps {
   members: MemberOption[];
 }
 
+/** Renders the entity assignments control component. */
 export function EntityAssignmentsControl({
   entityType,
   entityId,

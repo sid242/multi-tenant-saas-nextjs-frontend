@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Security & Sessions Settings",
 };
 
+/** Renders the security settings page component. */
 export default function SecuritySettingsPage() {
   return (
     <div className="space-y-6">

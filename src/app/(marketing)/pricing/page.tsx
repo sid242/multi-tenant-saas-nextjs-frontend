@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePublicPlans } from "@/features/plans";
 import { formatMinorCurrency } from "@/lib/format";
 
+/** Renders the pricing page component. */
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
   const { data: plans = [], isLoading } = usePublicPlans();

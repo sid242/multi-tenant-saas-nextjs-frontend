@@ -47,6 +47,7 @@ function displayMemberName(node: HierarchyNode): string {
   return full || node.email;
 }
 
+/** Renders the hierarchy tree view component. */
 export function HierarchyTreeView() {
   const { data: nodes = [], isLoading } = useHierarchyTree();
   const setManager = useSetMemberManager();

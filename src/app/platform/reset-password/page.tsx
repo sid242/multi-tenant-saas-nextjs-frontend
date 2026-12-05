@@ -6,6 +6,7 @@ export const metadata = {
   referrer: "no-referrer" as const,
 };
 
+/** Renders the platform password reset page component. */
 export default function PlatformPasswordResetPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">

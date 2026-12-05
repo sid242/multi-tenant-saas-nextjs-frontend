@@ -7,6 +7,9 @@ import { errorResponse } from "@/lib/server/response";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Handles post.
+ */
 export async function POST(req: NextRequest) {
   const token = req.cookies.get(ACCESS_COOKIE)?.value;
   if (!token) return errorResponse(401, "UNAUTHORIZED", "Not signed in");

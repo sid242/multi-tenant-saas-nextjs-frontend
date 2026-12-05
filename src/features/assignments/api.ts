@@ -4,6 +4,9 @@ import { api } from "@/lib/api/http";
 
 import type { AssignmentInput, EntityAssignmentRecord } from "./types";
 
+/**
+ * Lists entity assignees.
+ */
 export async function listEntityAssignees(
   entityType: string,
   entityId: string,
@@ -16,10 +19,16 @@ export async function listEntityAssignees(
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Assigns entity.
+ */
 export async function assignEntity(input: AssignmentInput): Promise<EntityAssignmentRecord> {
   return api.post<EntityAssignmentRecord>("/org/assignments", input);
 }
 
+/**
+ * Handles unassign entity.
+ */
 export async function unassignEntity(input: AssignmentInput): Promise<{ removed: boolean }> {
   return api.delete<{ removed: boolean }>("/org/assignments", { data: input });
 }

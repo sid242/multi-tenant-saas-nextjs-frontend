@@ -10,6 +10,7 @@ interface ImpersonationBannerProps {
   userName?: string;
 }
 
+/** Renders the impersonation banner component. */
 export function ImpersonationBanner({ userName }: ImpersonationBannerProps) {
   const stopMutation = useStopImpersonation();
 

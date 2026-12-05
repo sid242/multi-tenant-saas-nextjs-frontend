@@ -23,16 +23,25 @@ import type {
   VerifyOrderPaymentInput,
 } from "./schemas";
 
+/**
+ * Handles tenant invoices query options.
+ */
 export const tenantInvoicesQueryOptions = (query?: ListInvoicesQuery) =>
   queryOptions({
     queryKey: billingKeys.tenantInvoices(query),
     queryFn: ({ signal }) => getTenantInvoices(query, signal),
   });
 
+/**
+ * React hook for tenant invoices.
+ */
 export function useTenantInvoices(query?: ListInvoicesQuery) {
   return useQuery(tenantInvoicesQueryOptions(query));
 }
 
+/**
+ * Handles tenant invoice detail query options.
+ */
 export const tenantInvoiceDetailQueryOptions = (id: string) =>
   queryOptions({
     queryKey: billingKeys.tenantInvoiceDetail(id),
@@ -40,16 +49,25 @@ export const tenantInvoiceDetailQueryOptions = (id: string) =>
     enabled: Boolean(id),
   });
 
+/**
+ * React hook for tenant invoice detail.
+ */
 export function useTenantInvoiceDetail(id: string) {
   return useQuery(tenantInvoiceDetailQueryOptions(id));
 }
 
+/**
+ * Handles platform invoices query options.
+ */
 export const platformInvoicesQueryOptions = (query?: ListInvoicesQuery & { tenantId?: string }) =>
   queryOptions({
     queryKey: billingKeys.platformInvoices(query),
     queryFn: ({ signal }) => getPlatformInvoices(query, signal),
   });
 
+/**
+ * React hook for platform invoices.
+ */
 export function usePlatformInvoices(query?: ListInvoicesQuery & { tenantId?: string }) {
   return useQuery(platformInvoicesQueryOptions(query));
 }
@@ -58,22 +76,30 @@ export function usePlatformInvoices(query?: ListInvoicesQuery & { tenantId?: str
 // Razorpay Payments Hooks
 // ==========================================
 
+/**
+ * Handles tenant payments query options.
+ */
 export const tenantPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
   queryOptions({
     queryKey: billingKeys.tenantPayments(query),
     queryFn: ({ signal }) => getTenantPayments(query, signal),
   });
 
+/**
+ * React hook for tenant payments.
+ */
 export function useTenantPayments(query?: ListPaymentsQuery) {
   return useQuery(tenantPaymentsQueryOptions(query));
 }
 
+/** React hook for create checkout order. */
 export function useCreateCheckoutOrder() {
   return useMutation({
     mutationFn: (input: CheckoutOrderInput) => createCheckoutOrder(input),
   });
 }
 
+/** React hook for verify order payment. */
 export function useVerifyOrderPayment() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -86,6 +112,7 @@ export function useVerifyOrderPayment() {
   });
 }
 
+/** React hook for cancel tenant subscription. */
 export function useCancelTenantSubscription() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -98,16 +125,23 @@ export function useCancelTenantSubscription() {
   });
 }
 
+/**
+ * Handles platform payments query options.
+ */
 export const platformPaymentsQueryOptions = (query?: ListPaymentsQuery) =>
   queryOptions({
     queryKey: billingKeys.platformPayments(query),
     queryFn: ({ signal }) => getPlatformPayments(query, signal),
   });
 
+/**
+ * React hook for platform payments.
+ */
 export function usePlatformPayments(query?: ListPaymentsQuery) {
   return useQuery(platformPaymentsQueryOptions(query));
 }
 
+/** React hook for issue platform refund. */
 export function useIssuePlatformRefund() {
   const queryClient = useQueryClient();
   return useMutation({

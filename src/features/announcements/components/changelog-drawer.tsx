@@ -18,6 +18,7 @@ import { formatDate } from "@/lib/format";
 import { useChangelog } from "../queries";
 import type { ChangelogEntry } from "../types";
 
+/** Renders the changelog drawer component. */
 export function ChangelogDrawer({ trigger }: { trigger?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { data, isLoading } = useChangelog(1, 20);

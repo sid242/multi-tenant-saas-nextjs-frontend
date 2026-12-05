@@ -19,6 +19,7 @@ import { formatDateTime } from "@/lib/format";
 
 import { usePlatformFeedback, usePlatformTickets } from "../queries";
 
+/** Renders the platform support queue component. */
 export function PlatformSupportQueue() {
   const [ticketStatus, setTicketStatus] = useState<string>("");
   const {

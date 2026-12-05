@@ -39,6 +39,7 @@ export interface FormPhoneInputProps {
   onChange?: (e164Value: string) => void;
 }
 
+/** Renders the form phone input component. */
 export function FormPhoneInput({
   id,
   name,

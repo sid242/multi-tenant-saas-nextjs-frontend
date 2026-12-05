@@ -7,6 +7,7 @@ import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
 export const metadata: Metadata = { title: "Create account" };
 
+/** Renders the register page component. */
 export default async function RegisterPage({
   searchParams,
 }: {

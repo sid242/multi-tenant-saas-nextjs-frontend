@@ -14,6 +14,7 @@ import type {
   TenantContext,
   TenantEmailConfig,
   TenantMember,
+  TenantModule,
   TenantSecurityPolicy,
   TenantSettings,
   TenantUrlSettings,
@@ -23,15 +24,24 @@ import type {
   UpdateTenantUrlSettingsInput,
 } from "./schemas";
 
+/**
+ * Retrieves tenants.
+ */
 export async function getTenants(signal?: AbortSignal): Promise<Tenant[]> {
   const data = await api.get<Tenant[]>("/tenants", { signal });
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Creates tenant.
+ */
 export async function createTenant(input: CreateTenantInput): Promise<Tenant> {
   return await api.post<Tenant>("/tenants", input);
 }
 
+/**
+ * Checks tenant slug.
+ */
 export async function checkTenantSlug(
   slug: string,
   signal?: AbortSignal,
@@ -42,6 +52,9 @@ export async function checkTenantSlug(
   );
 }
 
+/**
+ * Checks member email.
+ */
 export async function checkMemberEmail(
   tenantId: string,
   email: string,
@@ -53,10 +66,16 @@ export async function checkMemberEmail(
   );
 }
 
+/**
+ * Retrieves tenant details.
+ */
 export async function getTenantDetails(tenantId: string, signal?: AbortSignal): Promise<Tenant> {
   return await api.get<Tenant>(`/tenants/${tenantId}`, { signal });
 }
 
+/**
+ * Retrieves tenant members.
+ */
 export async function getTenantMembers(
   tenantId: string,
   signal?: AbortSignal,
@@ -74,6 +93,9 @@ export async function getTenantMembers(
   return [];
 }
 
+/**
+ * Adds tenant member.
+ */
 export async function addTenantMember(
   tenantId: string,
   input: AddMemberInput,
@@ -93,10 +115,16 @@ export async function addTenantMember(
   }>(`/tenants/${tenantId}/members`, input);
 }
 
+/**
+ * Removes tenant member.
+ */
 export async function removeTenantMember(tenantId: string, memberId: string): Promise<void> {
   await api.delete(`/tenants/${tenantId}/members/${memberId}`);
 }
 
+/**
+ * Handles offboard tenant member.
+ */
 export async function offboardTenantMember(
   tenantId: string,
   memberId: string,
@@ -109,6 +137,9 @@ export async function offboardTenantMember(
   return await api.post(`/tenants/${tenantId}/members/${memberId}/offboard`, input ?? {});
 }
 
+/**
+ * Exports tenant members.
+ */
 export async function exportTenantMembers(
   tenantId: string,
   format: "csv" | "json" = "csv",
@@ -128,15 +159,18 @@ export async function exportTenantMembers(
 
   const blob = await response.blob();
   const downloadUrl = window.URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = downloadUrl;
-  a.download = `members-${new Date().toISOString().split("T")[0]}.${format}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  const downloadLink = document.createElement("a");
+  downloadLink.href = downloadUrl;
+  downloadLink.download = `members-${new Date().toISOString().split("T")[0]}.${format}`;
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
   window.URL.revokeObjectURL(downloadUrl);
 }
 
+/**
+ * Updates tenant member role.
+ */
 export async function updateTenantMemberRole(
   tenantId: string,
   memberId: string,
@@ -150,6 +184,9 @@ export async function updateTenantMemberRole(
   });
 }
 
+/**
+ * Retrieves tenant branding.
+ */
 export async function getTenantBranding(
   tenantId: string,
   signal?: AbortSignal,
@@ -158,6 +195,9 @@ export async function getTenantBranding(
   return data ?? null;
 }
 
+/**
+ * Updates tenant branding.
+ */
 export async function updateTenantBranding(
   tenantId: string,
   input: UpdateTenantBrandingInput,
@@ -165,6 +205,9 @@ export async function updateTenantBranding(
   return await api.put<TenantBranding>(`/tenants/${tenantId}/branding`, input);
 }
 
+/**
+ * Verifies tenant custom domain.
+ */
 export async function verifyTenantCustomDomain(
   tenantId: string,
   bypassVerification?: boolean,
@@ -181,6 +224,9 @@ export interface PresignedBrandingUploadResponse {
   publicUrl: string;
 }
 
+/**
+ * Requests branding upload url.
+ */
 export async function requestBrandingUploadUrl(
   tenantId: string,
   input: {
@@ -195,6 +241,9 @@ export async function requestBrandingUploadUrl(
   );
 }
 
+/**
+ * Uploads branding asset.
+ */
 export async function uploadBrandingAsset(
   uploadUrl: string,
   fields: Record<string, string>,
@@ -230,6 +279,9 @@ export async function uploadBrandingAsset(
   });
 }
 
+/**
+ * Retrieves tenant email config.
+ */
 export async function getTenantEmailConfig(
   tenantId: string,
   signal?: AbortSignal,
@@ -237,6 +289,9 @@ export async function getTenantEmailConfig(
   return await api.get<TenantEmailConfig>(`/tenants/${tenantId}/settings/email`, { signal });
 }
 
+/**
+ * Handles save tenant email config.
+ */
 export async function saveTenantEmailConfig(
   tenantId: string,
   input: TenantEmailConfig,
@@ -244,6 +299,9 @@ export async function saveTenantEmailConfig(
   await api.put(`/tenants/${tenantId}/settings/email`, input);
 }
 
+/**
+ * Handles test tenant email config.
+ */
 export async function testTenantEmailConfig(
   tenantId: string,
   input: TestEmailInput,
@@ -254,10 +312,16 @@ export async function testTenantEmailConfig(
   );
 }
 
+/**
+ * Deletes tenant email config.
+ */
 export async function deleteTenantEmailConfig(tenantId: string): Promise<void> {
   await api.delete(`/tenants/${tenantId}/settings/email`);
 }
 
+/**
+ * Retrieves tenant audit logs.
+ */
 export async function getTenantAuditLogs(
   tenantId: string,
   page = 1,
@@ -271,6 +335,9 @@ export async function getTenantAuditLogs(
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Searches tenant audit logs.
+ */
 export async function searchTenantAuditLogs(
   tenantId: string,
   criteria: SearchAuditLogsInput,
@@ -293,24 +360,34 @@ export async function searchTenantAuditLogs(
   return [];
 }
 
+/**
+ * Updates tenant.
+ */
 export async function updateTenant(tenantId: string, input: UpdateTenantInput): Promise<Tenant> {
   return await api.patch<Tenant>(`/tenants/${tenantId}`, input);
 }
 
+/**
+ * Handles change tenant slug.
+ */
 export async function changeTenantSlug(tenantId: string, slug: string): Promise<Tenant> {
   return await api.patch<Tenant>(`/tenants/${tenantId}/slug`, { slug });
 }
 
+/**
+ * Retrieves tenant modules.
+ */
 export async function getTenantModules(
   tenantId: string,
   signal?: AbortSignal,
-): Promise<{ id: string; key: string; name: string; description?: string; isEnabled: boolean }[]> {
-  const data = await api.get<
-    { id: string; key: string; name: string; description?: string; isEnabled: boolean }[]
-  >(`/rbac/tenants/${tenantId}/modules`, { signal });
+): Promise<TenantModule[]> {
+  const data = await api.get<TenantModule[]>(`/rbac/tenants/${tenantId}/modules`, { signal });
   return data ?? [];
 }
 
+/**
+ * Toggles tenant module.
+ */
 export async function toggleTenantModule(
   tenantId: string,
   moduleId: string,
@@ -319,6 +396,9 @@ export async function toggleTenantModule(
   await api.patch(`/rbac/tenants/${tenantId}/modules/${moduleId}`, { isEnabled });
 }
 
+/**
+ * Handles transfer tenant ownership.
+ */
 export async function transferTenantOwnership(
   tenantId: string,
   memberId: string,
@@ -337,6 +417,9 @@ export async function transferTenantOwnership(
   });
 }
 
+/**
+ * Retrieves tenant context.
+ */
 export async function getTenantContext(
   tenantId: string,
   signal?: AbortSignal,
@@ -344,6 +427,9 @@ export async function getTenantContext(
   return api.get<TenantContext>(`/tenants/${tenantId}/context`, { signal });
 }
 
+/**
+ * Retrieves tenant URL settings.
+ */
 export async function getTenantUrlSettings(
   tenantId: string,
   signal?: AbortSignal,
@@ -351,6 +437,9 @@ export async function getTenantUrlSettings(
   return api.get<TenantUrlSettings>(`/tenants/${tenantId}/url-settings`, { signal });
 }
 
+/**
+ * Updates tenant URL settings.
+ */
 export async function updateTenantUrlSettings(
   tenantId: string,
   input: UpdateTenantUrlSettingsInput,
@@ -358,10 +447,16 @@ export async function updateTenantUrlSettings(
   return api.put<TenantUrlSettings>(`/tenants/${tenantId}/url-settings`, input);
 }
 
+/**
+ * Deletes tenant custom domain.
+ */
 export async function deleteTenantCustomDomain(tenantId: string): Promise<TenantUrlSettings> {
   return api.delete<TenantUrlSettings>(`/tenants/${tenantId}/url-settings/custom-domain`);
 }
 
+/**
+ * Retrieves tenant settings.
+ */
 export async function getTenantSettings(
   tenantId: string,
   signal?: AbortSignal,
@@ -369,6 +464,9 @@ export async function getTenantSettings(
   return api.get<TenantSettings>(`/tenants/${tenantId}/settings`, { signal });
 }
 
+/**
+ * Updates tenant settings.
+ */
 export async function updateTenantSettings(
   tenantId: string,
   input: Partial<TenantSettings>,
@@ -376,6 +474,9 @@ export async function updateTenantSettings(
   return api.patch<TenantSettings>(`/tenants/${tenantId}/settings`, input);
 }
 
+/**
+ * Retrieves tenant security policy.
+ */
 export async function getTenantSecurityPolicy(
   tenantId: string,
   signal?: AbortSignal,
@@ -383,6 +484,9 @@ export async function getTenantSecurityPolicy(
   return api.get<TenantSecurityPolicy>(`/tenants/${tenantId}/settings/security`, { signal });
 }
 
+/**
+ * Updates tenant security policy.
+ */
 export async function updateTenantSecurityPolicy(
   tenantId: string,
   input: Partial<TenantSecurityPolicy>,
@@ -392,6 +496,9 @@ export async function updateTenantSecurityPolicy(
 
 // ─── Org Chart & Member Import ───────────────────────────────────────────────
 
+/**
+ * Retrieves tenant org chart.
+ */
 export async function getTenantOrgChart(
   tenantId: string,
   signal?: AbortSignal,
@@ -402,6 +509,9 @@ export async function getTenantOrgChart(
   );
 }
 
+/**
+ * Validates member import.
+ */
 export async function validateMemberImport(
   tenantId: string,
   rows: import("./import-export.types").ImportMemberRow[],
@@ -412,24 +522,33 @@ export async function validateMemberImport(
   );
 }
 
+/**
+ * Handles queue member import.
+ */
 export async function queueMemberImport(
   tenantId: string,
   rows: import("./import-export.types").ImportMemberRow[],
   sendInviteEmails = true,
 ) {
   return api.post<import("./import-export.types").MemberImportJob>(
-    "/tenants/" + tenantId + "/members/import/jobs",
+    `/tenants/${tenantId}/members/import/jobs`,
     { rows, sendInviteEmails },
   );
 }
 
+/**
+ * Retrieves member import job.
+ */
 export async function getMemberImportJob(tenantId: string, jobId: string, signal?: AbortSignal) {
   return api.get<import("./import-export.types").MemberImportJob>(
-    "/tenants/" + tenantId + "/members/import/jobs/" + jobId,
+    `/tenants/${tenantId}/members/import/jobs/${jobId}`,
     { signal },
   );
 }
 
+/**
+ * Executes member import.
+ */
 export async function executeMemberImport(
   tenantId: string,
   rows: import("./import-export.types").ImportMemberRow[],

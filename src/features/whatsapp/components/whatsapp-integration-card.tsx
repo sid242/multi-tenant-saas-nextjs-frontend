@@ -17,6 +17,7 @@ import { useTenantHref } from "@/lib/tenancy";
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
 import { WhatsAppPhoneNumbersTab } from "./whatsapp-phone-numbers-tab";
 
+/** Renders the WhatsApp integration card component. */
 export function WhatsAppIntegrationCard() {
   const tenantHref = useTenantHref();
   const permission = usePermission([

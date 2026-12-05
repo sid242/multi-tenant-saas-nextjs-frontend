@@ -28,6 +28,7 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Renders the root layout component. */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading headers() opts the app into dynamic rendering, which the per-request CSP nonce requires.
   const nonce = (await headers()).get("x-nonce") ?? undefined;

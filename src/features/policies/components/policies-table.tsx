@@ -37,6 +37,7 @@ import { useDeletePolicy, usePolicies } from "../queries";
 import type { Policy } from "../types";
 import { AttachRoleDialog } from "./attach-role-dialog";
 
+/** Renders the policies table component. */
 export function PoliciesTable() {
   const params = useParams<{ tenantSlug: string }>();
   const tenantSlug = params?.tenantSlug ?? "";

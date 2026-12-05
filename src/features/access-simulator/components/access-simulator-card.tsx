@@ -43,6 +43,7 @@ const COMMON_PERMISSIONS = [
   { key: "tenants:delete", label: "Delete Workspace (tenants:delete)" },
 ];
 
+/** Renders the access simulator card component. */
 export function AccessSimulatorCard({
   tenantId,
   defaultUserId = "",

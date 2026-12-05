@@ -40,6 +40,7 @@ import { useDebouncedCallback } from "@/lib/hooks";
 import { useCreateSuppression, useDeleteSuppression, useEmailSuppressions } from "../queries";
 import type { EmailSuppressionReason } from "../types";
 
+/** Renders the suppressions table component. */
 export function SuppressionsTable() {
   const { activeTenantId } = useActiveTenant();
   const canReadRbac = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_READ, activeTenantId);

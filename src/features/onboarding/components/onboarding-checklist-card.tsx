@@ -25,6 +25,7 @@ import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { useOnboardingOverview, useSkipStep, useUpdateStepProgress } from "../queries";
 
+/** Renders the onboarding checklist card component. */
 export function OnboardingChecklistCard() {
   const { activeTenantId } = useActiveTenant();
   const canReadRbac = usePermission(TENANT_PERMISSIONS.ONBOARDING_READ, activeTenantId);

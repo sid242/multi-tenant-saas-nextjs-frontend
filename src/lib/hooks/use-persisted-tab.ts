@@ -61,6 +61,7 @@ function getBrowserQueryParam(name: string): string | null {
   }
 }
 
+/** React hook for persisted tab. */
 export function usePersistedTab<T extends string>({
   paramName = "tab",
   defaultTab,

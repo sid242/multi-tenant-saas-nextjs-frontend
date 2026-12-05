@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Push Notifications · Platform Console",
 };
 
+/** Renders the platform notifications settings page component. */
 export default function PlatformNotificationsSettingsPage() {
   return (
     <div className="space-y-6">

@@ -13,17 +13,29 @@ import type {
 
 // ─── Tenant Support API ──────────────────────────────────────────────────────
 
+/**
+ * Lists tenant tickets.
+ */
 export const listTenantTickets = (tenantId: string, status?: string) => {
   const query = status ? `?status=${encodeURIComponent(status)}` : "";
   return api.get<SupportTicket[]>(`/tenants/${tenantId}/support/tickets${query}`);
 };
 
+/**
+ * Creates tenant ticket.
+ */
 export const createTenantTicket = (tenantId: string, input: CreateTicketInput) =>
   api.post<SupportTicket>(`/tenants/${tenantId}/support/tickets`, input);
 
+/**
+ * Retrieves ticket details.
+ */
 export const getTicketDetails = (tenantId: string, ticketId: string) =>
   api.get<TicketDetailsResponse>(`/tenants/${tenantId}/support/tickets/${ticketId}`);
 
+/**
+ * Adds ticket message.
+ */
 export const addTicketMessage = (
   tenantId: string,
   ticketId: string,
@@ -34,20 +46,32 @@ export const addTicketMessage = (
     input,
   );
 
+/**
+ * Updates tenant ticket.
+ */
 export const updateTenantTicket = (tenantId: string, ticketId: string, input: UpdateTicketInput) =>
   api.patch<SupportTicket>(`/tenants/${tenantId}/support/tickets/${ticketId}`, input);
 
 // ─── Feedback API ────────────────────────────────────────────────────────────
 
+/**
+ * Handles submit feedback.
+ */
 export const submitFeedback = (input: CreateFeedbackInput) =>
   api.post<FeedbackItem>("/feedback", input);
 
 // ─── Platform Support Queue API ──────────────────────────────────────────────
 
+/**
+ * Lists platform tickets.
+ */
 export const listPlatformTickets = (status?: string) => {
   const query = status ? `?status=${encodeURIComponent(status)}` : "";
   return api.get<SupportTicket[]>(`/platform/support/tickets${query}`);
 };
 
+/**
+ * Lists platform feedback.
+ */
 export const listPlatformFeedback = (limit = 50) =>
   api.get<FeedbackItem[]>(`/platform/support/feedback?limit=${limit}`);

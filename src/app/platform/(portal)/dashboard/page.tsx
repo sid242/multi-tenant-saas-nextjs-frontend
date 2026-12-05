@@ -9,6 +9,7 @@ export const metadata: Metadata = {
     "Real-time telemetry, multi-tenant workspace provisioning, and security compliance overview.",
 };
 
+/** Renders the platform dashboard page component. */
 export default function PlatformDashboardPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.TENANTS_READ}>

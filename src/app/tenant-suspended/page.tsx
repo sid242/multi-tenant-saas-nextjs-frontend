@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Workspace Suspended" };
 
+/** Renders the tenant suspended page component. */
 export default function TenantSuspendedPage() {
   return (
     <main id="main" className="grid min-h-dvh place-items-center p-6 text-center">

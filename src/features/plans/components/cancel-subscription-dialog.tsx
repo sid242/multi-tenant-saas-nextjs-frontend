@@ -24,6 +24,7 @@ interface CancelSubscriptionDialogProps {
   currentPeriodEnd?: string | null;
 }
 
+/** Renders the cancel subscription dialog component. */
 export function CancelSubscriptionDialog({
   open,
   onOpenChange,

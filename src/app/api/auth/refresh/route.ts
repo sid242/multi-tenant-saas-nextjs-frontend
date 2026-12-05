@@ -35,6 +35,9 @@ export async function GET(req: NextRequest) {
   );
 }
 
+/**
+ * Handles post.
+ */
 export async function POST(req: NextRequest) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;

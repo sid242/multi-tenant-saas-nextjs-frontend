@@ -22,6 +22,9 @@ export const supportKeys = {
   platformFeedback: () => [...supportKeys.all, "platform", "feedback"] as const,
 };
 
+/**
+ * React hook for tenant tickets.
+ */
 export function useTenantTickets(
   tenantId?: string | null,
   status?: string,
@@ -36,6 +39,9 @@ export function useTenantTickets(
   });
 }
 
+/**
+ * React hook for ticket details.
+ */
 export function useTicketDetails(tenantId?: string | null, ticketId?: string | null) {
   return useQuery({
     queryKey: supportKeys.ticketDetails(tenantId ?? "", ticketId ?? ""),
@@ -48,6 +54,9 @@ export function useTicketDetails(tenantId?: string | null, ticketId?: string | n
   });
 }
 
+/**
+ * React hook for create ticket.
+ */
 export function useCreateTicket(tenantId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -65,6 +74,9 @@ export function useCreateTicket(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for add ticket message.
+ */
 export function useAddTicketMessage(tenantId?: string | null, ticketId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -82,6 +94,9 @@ export function useAddTicketMessage(tenantId?: string | null, ticketId?: string 
   });
 }
 
+/**
+ * React hook for update ticket.
+ */
 export function useUpdateTicket(tenantId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -97,12 +112,16 @@ export function useUpdateTicket(tenantId?: string | null) {
   });
 }
 
+/** React hook for submit feedback. */
 export function useSubmitFeedback() {
   return useMutation({
     mutationFn: (input: CreateFeedbackInput) => api.submitFeedback(input),
   });
 }
 
+/**
+ * React hook for platform tickets.
+ */
 export function usePlatformTickets(status?: string) {
   return useQuery({
     queryKey: supportKeys.platformTickets(status),
@@ -111,6 +130,9 @@ export function usePlatformTickets(status?: string) {
   });
 }
 
+/**
+ * React hook for platform feedback.
+ */
 export function usePlatformFeedback(limit = 50) {
   return useQuery({
     queryKey: supportKeys.platformFeedback(),

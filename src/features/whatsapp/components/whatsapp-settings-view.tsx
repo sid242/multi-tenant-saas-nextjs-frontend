@@ -69,6 +69,7 @@ const tabs = [
   { id: "usage", label: "whatsapp.usageBilling", icon: BarChart3Icon, Content: WhatsAppUsageTab },
 ] as const;
 
+/** Renders the WhatsApp settings view component. */
 export function WhatsAppSettingsView() {
   return (
     <TenantPermissionGate permission={WHATSAPP_SETTINGS_PERMISSIONS}>

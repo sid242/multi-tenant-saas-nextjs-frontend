@@ -6,6 +6,7 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
 }
 
+/** Renders the page header component. */
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

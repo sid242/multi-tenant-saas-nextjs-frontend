@@ -3,18 +3,23 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import * as api from "./api";
 import { whatsappKeys } from "./keys";
 
+/** Handles WhatsApp account query options. */
 export const whatsAppAccountQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.account(),
     queryFn: ({ signal }) => api.getWhatsAppAccount(signal),
   });
 
+/** Handles WhatsApp phone numbers query options. */
 export const whatsAppPhoneNumbersQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.phoneNumbers(),
     queryFn: ({ signal }) => api.getWhatsAppPhoneNumbers(signal),
   });
 
+/**
+ * Handles WhatsApp templates query options.
+ */
 export const whatsAppTemplatesQueryOptions = (params?: {
   category?: string;
   status?: string;
@@ -25,6 +30,9 @@ export const whatsAppTemplatesQueryOptions = (params?: {
     queryFn: ({ signal }) => api.getWhatsAppTemplates(params, signal),
   });
 
+/**
+ * Handles WhatsApp template query options.
+ */
 export const whatsAppTemplateQueryOptions = (id: string) =>
   queryOptions({
     queryKey: whatsappKeys.template(id),
@@ -32,6 +40,9 @@ export const whatsAppTemplateQueryOptions = (id: string) =>
     enabled: Boolean(id),
   });
 
+/**
+ * Handles WhatsApp conversations query options.
+ */
 export const whatsAppConversationsQueryOptions = (status?: string) =>
   queryOptions({
     queryKey: whatsappKeys.conversations(status),
@@ -39,6 +50,9 @@ export const whatsAppConversationsQueryOptions = (status?: string) =>
     refetchInterval: 60_000,
   });
 
+/**
+ * Handles WhatsApp conversation messages query options.
+ */
 export const whatsAppConversationMessagesQueryOptions = (conversationId?: string) =>
   queryOptions({
     queryKey: whatsappKeys.conversationMessages(conversationId || ""),
@@ -50,30 +64,41 @@ export const whatsAppConversationMessagesQueryOptions = (conversationId?: string
     refetchInterval: 60_000,
   });
 
+/**
+ * Handles WhatsApp messages query options.
+ */
 export const whatsAppMessagesQueryOptions = (filters?: { limit?: number }) =>
   queryOptions({
     queryKey: whatsappKeys.messages(filters),
     queryFn: ({ signal }) => api.getWhatsAppMessages(filters, signal),
   });
 
+/** Handles WhatsApp campaigns query options. */
 export const whatsAppCampaignsQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.campaigns(),
     queryFn: ({ signal }) => api.getWhatsAppCampaigns(signal),
   });
 
+/**
+ * Handles WhatsApp contacts query options.
+ */
 export const whatsAppContactsQueryOptions = (search?: string) =>
   queryOptions({
     queryKey: whatsappKeys.contacts(search),
     queryFn: ({ signal }) => api.getWhatsAppContacts(search, signal),
   });
 
+/** Handles WhatsApp usage summary query options. */
 export const whatsAppUsageSummaryQueryOptions = () =>
   queryOptions({
     queryKey: whatsappKeys.usageSummary(),
     queryFn: ({ signal }) => api.getWhatsAppUsageSummary(signal),
   });
 
+/**
+ * Handles WhatsApp usage messages query options.
+ */
 export const whatsAppUsageMessagesQueryOptions = (limit = 50) =>
   queryOptions({
     queryKey: whatsappKeys.usageMessages(limit),
@@ -82,6 +107,7 @@ export const whatsAppUsageMessagesQueryOptions = (limit = 50) =>
 
 // --- Mutation Hooks ---
 
+/** React hook for complete onboarding mutation. */
 export function useCompleteOnboardingMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -93,6 +119,7 @@ export function useCompleteOnboardingMutation() {
   });
 }
 
+/** React hook for disconnect account mutation. */
 export function useDisconnectAccountMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -103,6 +130,7 @@ export function useDisconnectAccountMutation() {
   });
 }
 
+/** React hook for update phone number mutation. */
 export function useUpdatePhoneNumberMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -117,6 +145,7 @@ export function useUpdatePhoneNumberMutation() {
   });
 }
 
+/** React hook for create template mutation. */
 export function useCreateTemplateMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -127,6 +156,7 @@ export function useCreateTemplateMutation() {
   });
 }
 
+/** React hook for update template mutation. */
 export function useUpdateTemplateMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -143,6 +173,7 @@ export function useUpdateTemplateMutation() {
   });
 }
 
+/** React hook for submit template mutation. */
 export function useSubmitTemplateMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -153,6 +184,7 @@ export function useSubmitTemplateMutation() {
   });
 }
 
+/** React hook for sync templates mutation. */
 export function useSyncTemplatesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -163,6 +195,7 @@ export function useSyncTemplatesMutation() {
   });
 }
 
+/** React hook for delete template mutation. */
 export function useDeleteTemplateMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -173,6 +206,7 @@ export function useDeleteTemplateMutation() {
   });
 }
 
+/** React hook for send template message mutation. */
 export function useSendTemplateMessageMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -185,6 +219,7 @@ export function useSendTemplateMessageMutation() {
   });
 }
 
+/** React hook for send text message mutation. */
 export function useSendTextMessageMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -196,6 +231,9 @@ export function useSendTextMessageMutation() {
   });
 }
 
+/**
+ * React hook for reply conversation mutation.
+ */
 export function useReplyConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -209,6 +247,7 @@ export function useReplyConversationMutation(conversationId: string) {
   });
 }
 
+/** React hook for create campaign mutation. */
 export function useCreateCampaignMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -219,6 +258,7 @@ export function useCreateCampaignMutation() {
   });
 }
 
+/** React hook for schedule campaign mutation. */
 export function useScheduleCampaignMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -230,6 +270,7 @@ export function useScheduleCampaignMutation() {
   });
 }
 
+/** React hook for cancel campaign mutation. */
 export function useCancelCampaignMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -240,6 +281,7 @@ export function useCancelCampaignMutation() {
   });
 }
 
+/** React hook for update consent mutation. */
 export function useUpdateConsentMutation() {
   const queryClient = useQueryClient();
   return useMutation({

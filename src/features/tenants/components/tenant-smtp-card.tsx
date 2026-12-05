@@ -329,6 +329,7 @@ function SmtpForm({
   );
 }
 
+/** Renders the tenant smtp card component. */
 export function TenantSmtpCard() {
   const { activeTenant, activeTenantId } = useActiveTenant();
   const { data: config, isLoading } = useTenantEmailConfig(activeTenantId);

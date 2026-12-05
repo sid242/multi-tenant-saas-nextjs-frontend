@@ -12,6 +12,9 @@ export const PLATFORM_ROLES = {
 
 export type PlatformRoleKey = (typeof PLATFORM_ROLES)[keyof typeof PLATFORM_ROLES];
 
+/**
+ * Checks whether platform permission.
+ */
 export function hasPlatformPermission(
   staff: StaffAuthProfile | null | undefined,
   required: string | string[],
@@ -27,6 +30,9 @@ export function hasPlatformPermission(
   return userPerms.includes(required);
 }
 
+/**
+ * Checks whether all platform permissions.
+ */
 export function hasAllPlatformPermissions(
   staff: StaffAuthProfile | null | undefined,
   required: string[],

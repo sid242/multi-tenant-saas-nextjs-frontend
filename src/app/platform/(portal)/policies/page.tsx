@@ -7,6 +7,7 @@ export const metadata = {
     "Author and govern attribute-based access control policies across platform operations.",
 };
 
+/** Renders the platform policies page component. */
 export default function PlatformPoliciesPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ROLES_READ}>

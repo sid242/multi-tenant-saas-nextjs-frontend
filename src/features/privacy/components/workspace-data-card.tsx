@@ -30,6 +30,7 @@ import {
   useTenantDataExports,
 } from "../queries";
 
+/** Renders the workspace data card component. */
 export function WorkspaceDataCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id ?? "";

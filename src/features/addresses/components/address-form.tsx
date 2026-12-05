@@ -35,6 +35,7 @@ export interface AddressFormProps {
   onCancel?: () => void;
 }
 
+/** Renders the address form component. */
 export function AddressForm({ initialData, onSubmit, isLoading, onCancel }: AddressFormProps) {
   const methods = useForm<AddressInput>({
     resolver: zodResolver(addressSchema) as unknown as Resolver<AddressInput>,

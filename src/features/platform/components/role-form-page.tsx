@@ -37,6 +37,7 @@ interface RoleFormPageProps {
   roleId?: string;
 }
 
+/** Renders the role form page component. */
 export function RoleFormPage({ roleId }: RoleFormPageProps) {
   const router = useRouter();
   const isEdit = Boolean(roleId);

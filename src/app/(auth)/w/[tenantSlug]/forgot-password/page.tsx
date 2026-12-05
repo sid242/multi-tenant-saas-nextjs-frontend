@@ -8,6 +8,7 @@ import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Forgot Password" };
 
+/** Renders the tenant forgot password page component. */
 export default async function TenantForgotPasswordPage({
   params,
 }: {

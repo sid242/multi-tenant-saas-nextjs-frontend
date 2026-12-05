@@ -62,6 +62,7 @@ function formatCurrency(cents: number, currency = "USD"): string {
   });
 }
 
+/** Renders the invoices table component. */
 export function InvoicesTable() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [activeStatusTab, setActiveStatusTab] = useState<string>("ALL");

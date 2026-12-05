@@ -106,6 +106,7 @@ const DATABASE_COLUMNS: TableColumnDef<DatabaseColumnId>[] = [
   { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
 ];
 
+/** Renders the database operations table component. */
 export function DatabaseOperationsTable() {
   const { data: me } = usePlatformMe();
   const canManageTenants = hasPlatformPermission(me, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE);

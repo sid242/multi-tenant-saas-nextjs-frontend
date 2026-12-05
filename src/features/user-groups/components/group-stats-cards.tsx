@@ -9,6 +9,7 @@ interface GroupStatsCardsProps {
   scope: "TENANT" | "PLATFORM";
 }
 
+/** Renders the group stats cards component. */
 export function GroupStatsCards({
   totalGroups,
   activeGroups,

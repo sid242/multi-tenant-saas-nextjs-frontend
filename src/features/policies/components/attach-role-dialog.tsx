@@ -92,6 +92,7 @@ function AttachRoleFormInner({ policy, onClose }: { policy: Policy; onClose: () 
   );
 }
 
+/** Renders the attach role dialog component. */
 export function AttachRoleDialog({ open, onOpenChange, policy }: AttachRoleDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

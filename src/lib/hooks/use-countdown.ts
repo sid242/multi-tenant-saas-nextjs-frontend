@@ -57,14 +57,14 @@ export interface UseCountdownReturn {
 /** Formats total seconds into a mm:ss or hh:mm:ss string */
 export function formatCountdownTime(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(safeSeconds / 3600);
-  const m = Math.floor((safeSeconds % 3600) / 60);
-  const s = safeSeconds % 60;
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const seconds = safeSeconds % 60;
 
-  if (h > 0) {
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  if (hours > 0) {
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   }
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 /**
@@ -100,7 +100,7 @@ export function useCountdown(options?: UseCountdownOptions | number): UseCountdo
 
   const start = useCallback(
     (customSeconds?: number) => {
-      const initial = customSeconds !== undefined ? customSeconds : seconds;
+      const initial = customSeconds ?? seconds;
       setCount(initial);
       countRef.current = initial;
 

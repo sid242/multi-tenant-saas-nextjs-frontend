@@ -103,6 +103,9 @@ const DEFAULT_PLATFORM_ROLES: Role[] = [
   },
 ];
 
+/**
+ * Retrieves tenant roles.
+ */
 export async function getTenantRoles(
   tenantId: string,
   params?: ListRolesFilter,
@@ -117,6 +120,9 @@ export async function getTenantRoles(
   }
 }
 
+/**
+ * Creates tenant role.
+ */
 export async function createTenantRole(tenantId: string, input: CreateRoleInput): Promise<Role> {
   try {
     return await api.post<Role>(`/rbac/tenants/${tenantId}/roles`, input);
@@ -138,6 +144,9 @@ export async function createTenantRole(tenantId: string, input: CreateRoleInput)
   }
 }
 
+/**
+ * Updates tenant role.
+ */
 export async function updateTenantRole(
   tenantId: string,
   roleId: string,
@@ -146,6 +155,9 @@ export async function updateTenantRole(
   return await api.patch<Role>(`/rbac/tenants/${tenantId}/roles/${roleId}`, input);
 }
 
+/**
+ * Deletes tenant role.
+ */
 export async function deleteTenantRole(tenantId: string, roleId: string): Promise<void> {
   try {
     await api.delete(`/rbac/tenants/${tenantId}/roles/${roleId}`);
@@ -154,6 +166,9 @@ export async function deleteTenantRole(tenantId: string, roleId: string): Promis
   }
 }
 
+/**
+ * Handles clone tenant role.
+ */
 export async function cloneTenantRole(
   tenantId: string,
   roleId: string,
@@ -162,6 +177,9 @@ export async function cloneTenantRole(
   return await api.post<Role>(`/rbac/tenants/${tenantId}/roles/${roleId}/clone`, input);
 }
 
+/**
+ * Handles explain member access.
+ */
 export async function explainMemberAccess(
   tenantId: string,
   memberId: string,
@@ -174,6 +192,9 @@ export async function explainMemberAccess(
   });
 }
 
+/**
+ * Retrieves platform roles.
+ */
 export async function getPlatformRoles(signal?: AbortSignal): Promise<Role[]> {
   try {
     const data = await api.get<Role[]>("/platform/roles", { signal });
@@ -189,6 +210,9 @@ export async function getPlatformRoles(signal?: AbortSignal): Promise<Role[]> {
   }
 }
 
+/**
+ * Creates platform role.
+ */
 export async function createPlatformRole(input: CreateRoleInput): Promise<Role> {
   try {
     return await api.post<Role>("/platform/roles", input);
@@ -205,6 +229,9 @@ export async function createPlatformRole(input: CreateRoleInput): Promise<Role> 
   }
 }
 
+/**
+ * Updates platform role.
+ */
 export async function updatePlatformRole(
   roleId: string,
   input: Partial<CreateRoleInput>,
@@ -212,10 +239,16 @@ export async function updatePlatformRole(
   return await api.patch<Role>(`/platform/roles/${roleId}`, input);
 }
 
+/**
+ * Deletes platform role.
+ */
 export async function deletePlatformRole(roleId: string): Promise<void> {
   await api.delete(`/platform/roles/${roleId}`);
 }
 
+/**
+ * Retrieves platform permissions.
+ */
 export async function getPlatformPermissions(signal?: AbortSignal): Promise<Permission[]> {
   try {
     const data = await api.get<Permission[]>("/rbac/permissions", { signal });
@@ -417,6 +450,9 @@ const DEFAULT_MODULES: AppModule[] = [
   },
 ];
 
+/**
+ * Retrieves platform modules.
+ */
 export async function getPlatformModules(signal?: AbortSignal): Promise<AppModule[]> {
   try {
     const data = await api.get<AppModule[]>("/rbac/modules", { signal });

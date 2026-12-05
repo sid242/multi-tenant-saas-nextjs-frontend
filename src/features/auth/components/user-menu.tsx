@@ -14,7 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { User } from "@/lib/api/types";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
 import { resetAllStores } from "@/lib/stores/reset";
@@ -22,6 +21,7 @@ import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { logout } from "../api";
 
+/** Renders the user menu component. */
 export function UserMenu({
   user,
 }: {

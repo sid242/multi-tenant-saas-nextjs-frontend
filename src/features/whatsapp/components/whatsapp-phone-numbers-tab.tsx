@@ -25,6 +25,7 @@ import { useUpdatePhoneNumberMutation, whatsAppPhoneNumbersQueryOptions } from "
 import { phoneNumberSettingsSchema, type PhoneNumberSettingsValues } from "../schemas";
 import type { WhatsAppPhoneNumber } from "../types";
 
+/** Renders the WhatsApp phone numbers tab component. */
 export function WhatsAppPhoneNumbersTab() {
   const readPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_READ);
   const writePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_PHONE_NUMBER_MANAGE);

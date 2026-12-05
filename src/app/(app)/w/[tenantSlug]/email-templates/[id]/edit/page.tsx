@@ -10,6 +10,7 @@ import { TemplateStudio, useEmailTemplate } from "@/features/email-templates";
 import { TENANT_PERMISSIONS, TenantPermissionGate } from "@/features/tenants";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
+/** Renders the edit email template page component. */
 export default function EditEmailTemplatePage() {
   const tenantHref = useTenantHref();
   const params = useParams<{ id: string }>();

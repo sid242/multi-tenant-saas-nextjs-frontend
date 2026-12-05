@@ -35,6 +35,7 @@ interface SsoApiError {
   };
 }
 
+/** Renders the login form component. */
 export function LoginForm({
   next,
   targetTenant,

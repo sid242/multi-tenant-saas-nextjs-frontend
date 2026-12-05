@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description: "Define a new user group for organizing members, bulk assignment, and workflows.",
 };
 
+/** Renders the new tenant group page component. */
 export default function NewTenantGroupPage() {
   return <GroupFormPage scope="TENANT" />;
 }

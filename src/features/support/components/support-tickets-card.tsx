@@ -54,6 +54,7 @@ import {
 } from "../queries";
 import type { TicketCategory, TicketPriority } from "../types";
 
+/** Renders the support tickets card component. */
 export function SupportTicketsCard() {
   const { activeTenantId } = useActiveTenant();
   const canReadRbac = usePermission(TENANT_PERMISSIONS.SUPPORT_READ, activeTenantId);

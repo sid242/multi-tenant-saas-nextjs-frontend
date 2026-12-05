@@ -28,12 +28,18 @@ export const PROTECTED_PREFIXES = [
 ] as const;
 export const AUTH_PAGES = ["/login", "/register", "/forgot-password"] as const;
 
+/**
+ * Checks whether tenant auth path.
+ */
 export function isTenantAuthPath(pathname: string): boolean {
   return /^\/w\/[^/]+\/(login|register|forgot-password|reset-password|verify-email|magic-link|accept-invite)$/.test(
     pathname,
   );
 }
 
+/**
+ * Handles tenant slug from path.
+ */
 export function tenantSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/w\/([^/]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : null;
@@ -69,6 +75,9 @@ export const RESERVED_ROOT_SEGMENTS = new Set([
 export const PLATFORM_PREFIX = PLATFORM_ROUTES.ROOT;
 export const PLATFORM_LOGIN_PATH = PLATFORM_ROUTES.LOGIN;
 
+/**
+ * Checks whether protected path.
+ */
 export const isProtectedPath = (pathname: string): boolean => {
   if (isTenantAuthPath(pathname)) return false;
   if (pathname === "/select-workspace" || pathname.startsWith("/select-workspace/")) return true;
@@ -76,11 +85,20 @@ export const isProtectedPath = (pathname: string): boolean => {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 };
 
+/**
+ * Checks whether auth page.
+ */
 export const isAuthPage = (pathname: string): boolean =>
   (AUTH_PAGES as readonly string[]).includes(pathname) ||
   /^\/w\/[^/]+\/(login|register|forgot-password)$/.test(pathname);
 
+/**
+ * Checks whether platform path.
+ */
 export const isPlatformPath = (pathname: string) =>
   pathname === PLATFORM_PREFIX || pathname.startsWith(`${PLATFORM_PREFIX}/`);
 
+/**
+ * Checks whether platform login.
+ */
 export const isPlatformLogin = (pathname: string) => pathname === PLATFORM_LOGIN_PATH;

@@ -11,6 +11,9 @@ import type { GroupFilters } from "./types";
 // TENANT QUERIES & MUTATIONS
 // ============================================================================
 
+/**
+ * Handles tenant groups query options.
+ */
 export const tenantGroupsQueryOptions = (tenantId?: string, filters?: GroupFilters) =>
   queryOptions({
     queryKey: groupKeys.tenantList(tenantId, filters),
@@ -18,10 +21,16 @@ export const tenantGroupsQueryOptions = (tenantId?: string, filters?: GroupFilte
     enabled: Boolean(tenantId),
   });
 
+/**
+ * React hook for tenant groups.
+ */
 export function useTenantGroups(tenantId?: string, filters?: GroupFilters) {
   return useQuery(tenantGroupsQueryOptions(tenantId, filters));
 }
 
+/**
+ * Handles tenant group detail query options.
+ */
 export const tenantGroupDetailQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.tenantDetail(tenantId, groupId),
@@ -29,10 +38,16 @@ export const tenantGroupDetailQueryOptions = (tenantId?: string, groupId?: strin
     enabled: Boolean(tenantId && groupId),
   });
 
+/**
+ * React hook for tenant group.
+ */
 export function useTenantGroup(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupDetailQueryOptions(tenantId, groupId));
 }
 
+/**
+ * Handles tenant group members query options.
+ */
 export const tenantGroupMembersQueryOptions = (
   tenantId?: string,
   groupId?: string,
@@ -44,6 +59,9 @@ export const tenantGroupMembersQueryOptions = (
     enabled: Boolean(tenantId && groupId),
   });
 
+/**
+ * React hook for tenant group members.
+ */
 export function useTenantGroupMembers(
   tenantId?: string,
   groupId?: string,
@@ -52,6 +70,9 @@ export function useTenantGroupMembers(
   return useQuery(tenantGroupMembersQueryOptions(tenantId, groupId, params));
 }
 
+/**
+ * React hook for create tenant group.
+ */
 export function useCreateTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -62,6 +83,9 @@ export function useCreateTenantGroup(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for update tenant group.
+ */
 export function useUpdateTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -74,6 +98,9 @@ export function useUpdateTenantGroup(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for archive tenant group.
+ */
 export function useArchiveTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -84,6 +111,9 @@ export function useArchiveTenantGroup(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for add tenant group members.
+ */
 export function useAddTenantGroupMembers(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -96,6 +126,9 @@ export function useAddTenantGroupMembers(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for remove tenant group member.
+ */
 export function useRemoveTenantGroupMember(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -108,6 +141,9 @@ export function useRemoveTenantGroupMember(tenantId?: string) {
   });
 }
 
+/**
+ * Handles tenant group roles query options.
+ */
 export const tenantGroupRolesQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.tenantRoles(tenantId, groupId),
@@ -115,10 +151,16 @@ export const tenantGroupRolesQueryOptions = (tenantId?: string, groupId?: string
     enabled: Boolean(tenantId && groupId),
   });
 
+/**
+ * React hook for tenant group roles.
+ */
 export function useTenantGroupRoles(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupRolesQueryOptions(tenantId, groupId));
 }
 
+/**
+ * Handles tenant group permissions query options.
+ */
 export const tenantGroupPermissionsQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.tenantPermissions(tenantId, groupId),
@@ -126,10 +168,16 @@ export const tenantGroupPermissionsQueryOptions = (tenantId?: string, groupId?: 
     enabled: Boolean(tenantId && groupId),
   });
 
+/**
+ * React hook for tenant group permissions.
+ */
 export function useTenantGroupPermissions(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupPermissionsQueryOptions(tenantId, groupId));
 }
 
+/**
+ * React hook for bind tenant group role.
+ */
 export function useBindTenantGroupRole(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -151,6 +199,9 @@ export function useBindTenantGroupRole(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for unbind tenant group role.
+ */
 export function useUnbindTenantGroupRole(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -167,6 +218,9 @@ export function useUnbindTenantGroupRole(tenantId?: string) {
   });
 }
 
+/**
+ * Handles tenant group policies query options.
+ */
 export const tenantGroupPoliciesQueryOptions = (tenantId?: string, groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.tenantPolicies(tenantId, groupId),
@@ -174,10 +228,16 @@ export const tenantGroupPoliciesQueryOptions = (tenantId?: string, groupId?: str
     enabled: Boolean(tenantId && groupId),
   });
 
+/**
+ * React hook for tenant group policies.
+ */
 export function useTenantGroupPolicies(tenantId?: string, groupId?: string) {
   return useQuery(tenantGroupPoliciesQueryOptions(tenantId, groupId));
 }
 
+/**
+ * React hook for bind tenant group policy.
+ */
 export function useBindTenantGroupPolicy(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -195,6 +255,9 @@ export function useBindTenantGroupPolicy(tenantId?: string) {
   });
 }
 
+/**
+ * React hook for unbind tenant group policy.
+ */
 export function useUnbindTenantGroupPolicy(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -211,16 +274,25 @@ export function useUnbindTenantGroupPolicy(tenantId?: string) {
 // PLATFORM QUERIES & MUTATIONS
 // ============================================================================
 
+/**
+ * Handles platform groups query options.
+ */
 export const platformGroupsQueryOptions = (filters?: GroupFilters) =>
   queryOptions({
     queryKey: groupKeys.platformList(filters),
     queryFn: ({ signal }) => api.getPlatformGroups(filters, signal),
   });
 
+/**
+ * React hook for platform groups.
+ */
 export function usePlatformGroups(filters?: GroupFilters) {
   return useQuery(platformGroupsQueryOptions(filters));
 }
 
+/**
+ * Handles platform group detail query options.
+ */
 export const platformGroupDetailQueryOptions = (groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.platformDetail(groupId),
@@ -228,10 +300,16 @@ export const platformGroupDetailQueryOptions = (groupId?: string) =>
     enabled: Boolean(groupId),
   });
 
+/**
+ * React hook for platform group.
+ */
 export function usePlatformGroup(groupId?: string) {
   return useQuery(platformGroupDetailQueryOptions(groupId));
 }
 
+/**
+ * Handles platform group members query options.
+ */
 export const platformGroupMembersQueryOptions = (
   groupId?: string,
   params?: { page?: number; limit?: number },
@@ -242,6 +320,9 @@ export const platformGroupMembersQueryOptions = (
     enabled: Boolean(groupId),
   });
 
+/**
+ * React hook for platform group members.
+ */
 export function usePlatformGroupMembers(
   groupId?: string,
   params?: { page?: number; limit?: number },
@@ -249,6 +330,7 @@ export function usePlatformGroupMembers(
   return useQuery(platformGroupMembersQueryOptions(groupId, params));
 }
 
+/** React hook for create platform group. */
 export function useCreatePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -259,6 +341,7 @@ export function useCreatePlatformGroup() {
   });
 }
 
+/** React hook for update platform group. */
 export function useUpdatePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -271,6 +354,7 @@ export function useUpdatePlatformGroup() {
   });
 }
 
+/** React hook for archive platform group. */
 export function useArchivePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -281,6 +365,7 @@ export function useArchivePlatformGroup() {
   });
 }
 
+/** React hook for add platform group members. */
 export function useAddPlatformGroupMembers() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -293,6 +378,7 @@ export function useAddPlatformGroupMembers() {
   });
 }
 
+/** React hook for remove platform group member. */
 export function useRemovePlatformGroupMember() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -305,6 +391,9 @@ export function useRemovePlatformGroupMember() {
   });
 }
 
+/**
+ * Handles platform group roles query options.
+ */
 export const platformGroupRolesQueryOptions = (groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.platformRoles(groupId),
@@ -312,10 +401,16 @@ export const platformGroupRolesQueryOptions = (groupId?: string) =>
     enabled: Boolean(groupId),
   });
 
+/**
+ * React hook for platform group roles.
+ */
 export function usePlatformGroupRoles(groupId?: string) {
   return useQuery(platformGroupRolesQueryOptions(groupId));
 }
 
+/**
+ * Handles platform group permissions query options.
+ */
 export const platformGroupPermissionsQueryOptions = (groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.platformPermissions(groupId),
@@ -323,10 +418,14 @@ export const platformGroupPermissionsQueryOptions = (groupId?: string) =>
     enabled: Boolean(groupId),
   });
 
+/**
+ * React hook for platform group permissions.
+ */
 export function usePlatformGroupPermissions(groupId?: string) {
   return useQuery(platformGroupPermissionsQueryOptions(groupId));
 }
 
+/** React hook for bind platform group role. */
 export function useBindPlatformGroupRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -347,6 +446,7 @@ export function useBindPlatformGroupRole() {
   });
 }
 
+/** React hook for unbind platform group role. */
 export function useUnbindPlatformGroupRole() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -362,6 +462,9 @@ export function useUnbindPlatformGroupRole() {
   });
 }
 
+/**
+ * Handles platform group policies query options.
+ */
 export const platformGroupPoliciesQueryOptions = (groupId?: string) =>
   queryOptions({
     queryKey: groupKeys.platformPolicies(groupId),
@@ -369,10 +472,14 @@ export const platformGroupPoliciesQueryOptions = (groupId?: string) =>
     enabled: Boolean(groupId),
   });
 
+/**
+ * React hook for platform group policies.
+ */
 export function usePlatformGroupPolicies(groupId?: string) {
   return useQuery(platformGroupPoliciesQueryOptions(groupId));
 }
 
+/** React hook for bind platform group policy. */
 export function useBindPlatformGroupPolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -390,6 +497,7 @@ export function useBindPlatformGroupPolicy() {
   });
 }
 
+/** React hook for unbind platform group policy. */
 export function useUnbindPlatformGroupPolicy() {
   const queryClient = useQueryClient();
   return useMutation({

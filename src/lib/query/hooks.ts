@@ -25,18 +25,46 @@ export type QueryOverrides<TData = unknown, TError = DefaultError> = Partial<
   queryKey?: QueryKey;
 };
 
-export function useAppQuery<
+export type BaseQueryInput<
   TQueryFnData = unknown,
   TError = DefaultError,
   TData = TQueryFnData,
-  TQueryKey extends QueryKey = QueryKey,
->(
+> = Partial<
+  Pick<
+    UseQueryOptions<TQueryFnData, TError, TData, QueryKey>,
+    | "gcTime"
+    | "retry"
+    | "retryDelay"
+    | "select"
+    | "meta"
+    | "initialData"
+    | "initialDataUpdatedAt"
+    | "networkMode"
+    | "structuralSharing"
+    | "subscribed"
+  >
+> & {
+  queryKey: QueryKey;
+  queryFn?:
+    | UseQueryOptions<TQueryFnData, TError, TData, never>["queryFn"]
+    | ((...args: never[]) => unknown);
+  enabled?: boolean | ((...args: never[]) => boolean);
+  staleTime?: number | "static" | ((...args: never[]) => number | "static");
+  refetchInterval?: number | false | ((...args: never[]) => number | false | undefined);
+  refetchOnWindowFocus?: boolean | "always" | ((...args: never[]) => boolean | "always");
+  refetchOnMount?: boolean | "always" | ((...args: never[]) => boolean | "always");
+  refetchOnReconnect?: boolean | "always" | ((...args: never[]) => boolean | "always");
+  throwOnError?: boolean | ((error: TError, query: never) => boolean);
+};
+
+/**
+ * React hook for app query.
+ */
+export function useAppQuery<TQueryFnData = unknown, TError = DefaultError, TData = TQueryFnData>(
   baseOptions:
-    | UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>
-    | (() => UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    | any,
-  overrides?: QueryOverrides<TData, TError> | Record<string, unknown>,
+    | BaseQueryInput<TQueryFnData, TError, TData>
+    | (() => BaseQueryInput<TQueryFnData, TError, TData>),
+  overrides?: QueryOverrides<TData, TError>,
 ): UseQueryResult<TData, TError> {
   const resolvedBase = typeof baseOptions === "function" ? baseOptions() : baseOptions;
 
@@ -44,10 +72,9 @@ export function useAppQuery<
     ...DEFAULT_QUERY_CONFIG,
     ...resolvedBase,
     ...overrides,
-  };
+  } as unknown as UseQueryOptions<TQueryFnData, TError, TData, QueryKey>;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return useQuery(mergedOptions as UseQueryOptions<any, TError, TData, any>);
+  return useQuery(mergedOptions);
 }
 
 export interface AppMutationOptions<
@@ -68,6 +95,9 @@ export type MutationOverrides<
   TContext = unknown,
 > = Partial<AppMutationOptions<TData, TError, TVariables, TContext>>;
 
+/**
+ * React hook for app mutation.
+ */
 export function useAppMutation<
   TData = unknown,
   TError = DefaultError,
@@ -76,9 +106,7 @@ export function useAppMutation<
 >(
   baseOptions:
     | AppMutationOptions<TData, TError, TVariables, TContext>
-    | (() => AppMutationOptions<TData, TError, TVariables, TContext>)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    | any,
+    | (() => AppMutationOptions<TData, TError, TVariables, TContext>),
   overrides?: MutationOverrides<TData, TVariables, TError, TContext> | Record<string, unknown>,
 ): UseMutationResult<TData, TError, TVariables, TContext> {
   const queryClient = useQueryClient();
@@ -167,6 +195,5 @@ export function useAppMutation<
     },
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return useMutation(mutationOptions as any);
+  return useMutation(mutationOptions);
 }

@@ -60,6 +60,9 @@ export const sendTextMessageSchema = z.object({
 
 export type SendTextMessageFormValues = z.infer<typeof sendTextMessageSchema>;
 
+/**
+ * Handles split campaign recipients.
+ */
 export function splitCampaignRecipients(value: string) {
   return [
     ...new Set(

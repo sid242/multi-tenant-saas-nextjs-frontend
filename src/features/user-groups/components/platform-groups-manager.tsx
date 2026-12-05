@@ -20,6 +20,7 @@ import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatsCards } from "./group-stats-cards";
 import { GroupsTable } from "./groups-table";
 
+/** Renders the platform groups manager component. */
 export function PlatformGroupsManager() {
   const { data: staff } = usePlatformMe();
 

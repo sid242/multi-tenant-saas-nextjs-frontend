@@ -48,6 +48,9 @@ function mapSeverityToType(severity?: string, type?: string): NotificationType {
   return "info";
 }
 
+/**
+ * Retrieves notifications.
+ */
 export async function getNotifications(signal?: AbortSignal): Promise<NotificationItem[]> {
   const res = await api.get<BackendNotificationsResponse | BackendNotificationRecord[]>(
     "/notifications",
@@ -71,27 +74,45 @@ export async function getNotifications(signal?: AbortSignal): Promise<Notificati
   }));
 }
 
+/**
+ * Retrieves unread count.
+ */
 export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
   const res = await api.get<{ unreadCount: number }>("/notifications/unread-count", { signal });
   return res?.unreadCount ?? 0;
 }
 
+/**
+ * Handles mark notification read.
+ */
 export async function markNotificationRead(id: string): Promise<void> {
   await api.post(`/notifications/${id}/read`);
 }
 
+/**
+ * Handles mark all notifications read.
+ */
 export async function markAllNotificationsRead(category?: string): Promise<void> {
   await api.post("/notifications/read-all", { category });
 }
 
+/**
+ * Handles archive notification.
+ */
 export async function archiveNotification(id: string): Promise<void> {
   await api.post(`/notifications/${id}/archive`);
 }
 
+/**
+ * Deletes notification.
+ */
 export async function deleteNotification(id: string): Promise<void> {
   await api.delete(`/notifications/${id}`);
 }
 
+/**
+ * Retrieves notification preferences.
+ */
 export async function getNotificationPreferences(
   signal?: AbortSignal,
 ): Promise<NotificationPreference[]> {
@@ -102,6 +123,9 @@ export async function getNotificationPreferences(
   return res?.preferences ?? [];
 }
 
+/**
+ * Updates notification preferences.
+ */
 export async function updateNotificationPreferences(
   preferences: NotificationPreference[],
 ): Promise<NotificationPreference[]> {
@@ -112,6 +136,9 @@ export async function updateNotificationPreferences(
   return res?.preferences ?? [];
 }
 
+/**
+ * Retrieves push public key.
+ */
 export async function getPushPublicKey(
   scope: PushScope = "tenant",
   signal?: AbortSignal,
@@ -119,6 +146,9 @@ export async function getPushPublicKey(
   return api.get<PushPublicKeyConfig>(`${pushBase(scope)}/public-key`, { signal });
 }
 
+/**
+ * Lists push devices.
+ */
 export async function listPushDevices(
   scope: PushScope = "tenant",
   signal?: AbortSignal,
@@ -129,6 +159,9 @@ export async function listPushDevices(
   return res?.devices ?? [];
 }
 
+/**
+ * Subscribes push device.
+ */
 export async function subscribePushDevice(
   scope: PushScope,
   payload: {
@@ -142,6 +175,9 @@ export async function subscribePushDevice(
   return api.post<{ subscribed: boolean; id: string }>(`${pushBase(scope)}/subscribe`, payload);
 }
 
+/**
+ * Unsubscribes push device.
+ */
 export async function unsubscribePushDevice(
   scope: PushScope,
   endpoint: string,
@@ -151,6 +187,9 @@ export async function unsubscribePushDevice(
   });
 }
 
+/**
+ * Removes push device.
+ */
 export async function removePushDevice(
   scope: PushScope,
   deviceId: string,
@@ -158,6 +197,9 @@ export async function removePushDevice(
   return api.delete<{ removed: boolean }>(`${pushBase(scope)}/subscriptions/${deviceId}`);
 }
 
+/**
+ * Sends test push.
+ */
 export async function sendTestPush(
   scope: PushScope,
 ): Promise<{ queued: boolean; deviceCount: number }> {

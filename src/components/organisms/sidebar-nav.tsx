@@ -98,6 +98,7 @@ interface SidebarNavProps {
   permissions?: string[];
 }
 
+/** Renders the sidebar nav component. */
 export function SidebarNav({
   orientation = "vertical",
   collapsed: collapsedProp,

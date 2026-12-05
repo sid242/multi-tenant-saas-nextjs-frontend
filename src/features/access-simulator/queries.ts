@@ -4,6 +4,9 @@ import * as api from "./api";
 import { accessSimulatorKeys } from "./keys";
 import type { SimulateAccessInput } from "./types";
 
+/**
+ * React hook for effective access.
+ */
 export function useEffectiveAccess(tenantId?: string | null, userId?: string | null) {
   return useQuery({
     queryKey:
@@ -18,6 +21,9 @@ export function useEffectiveAccess(tenantId?: string | null, userId?: string | n
   });
 }
 
+/**
+ * React hook for simulate access.
+ */
 export function useSimulateAccess(tenantId?: string | null) {
   return useMutation({
     mutationFn: (input: SimulateAccessInput) => {

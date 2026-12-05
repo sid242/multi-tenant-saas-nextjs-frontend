@@ -21,6 +21,7 @@ export interface FormCheckboxProps {
   containerClassName?: string;
 }
 
+/** Renders the form checkbox component. */
 export function FormCheckbox({
   id,
   name,

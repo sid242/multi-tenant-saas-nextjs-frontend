@@ -57,6 +57,7 @@ interface LeadFormPageProps {
   leadId?: string;
 }
 
+/** Renders the lead form page component. */
 export function LeadFormPage({ leadId }: LeadFormPageProps) {
   const router = useRouter();
   const tenantHref = useTenantHref();

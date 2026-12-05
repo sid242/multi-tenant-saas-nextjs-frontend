@@ -69,6 +69,9 @@ export interface TableColumnsState<TId extends string> {
   visible: Record<TId, boolean>;
 }
 
+/**
+ * Handles move column in order.
+ */
 export function moveColumnInOrder<TId extends string>(
   order: TId[],
   id: TId,
@@ -88,6 +91,9 @@ export function moveColumnInOrder<TId extends string>(
   return nextOrder;
 }
 
+/**
+ * Handles reorder columns in order.
+ */
 export function reorderColumnsInOrder<TId extends string>(
   order: TId[],
   startIndex: number,
@@ -112,6 +118,9 @@ export function reorderColumnsInOrder<TId extends string>(
   return nextOrder;
 }
 
+/**
+ * Handles reconcile table columns state.
+ */
 export function reconcileTableColumnsState<TId extends string>(
   storedOrder: string[] | undefined,
   storedVisibility: Record<string, boolean> | undefined,

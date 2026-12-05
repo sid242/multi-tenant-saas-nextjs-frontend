@@ -51,6 +51,7 @@ const DATE_FORMAT_OPTIONS = [
   { label: "MM/DD/YYYY (11/20/2026)", value: "MM/DD/YYYY" },
 ];
 
+/** Renders the profile form component. */
 export function ProfileForm({ user }: { user?: User }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);

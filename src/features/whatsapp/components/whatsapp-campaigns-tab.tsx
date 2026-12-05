@@ -54,6 +54,7 @@ import type { WhatsAppCampaign } from "../types";
 
 const DEFAULT_SENDER = "default";
 
+/** Renders the WhatsApp campaigns tab component. */
 export function WhatsAppCampaignsTab() {
   const [dialog, setDialog] = useState<
     { kind: "create" } | { kind: "schedule"; id: string } | null

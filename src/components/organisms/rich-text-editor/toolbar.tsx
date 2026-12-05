@@ -2,6 +2,7 @@
 
 import React from "react";
 
+/** Renders the toolbar button component. */
 export const ToolbarButton = ({
   onClick,
   active,
@@ -29,4 +30,5 @@ export const ToolbarButton = ({
   </button>
 );
 
+/** Renders the sep component. */
 export const Sep = () => <span className="tiptap-sep" />;

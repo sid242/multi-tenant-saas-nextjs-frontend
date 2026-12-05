@@ -11,6 +11,7 @@ import { usePersistedTab } from "@/lib/hooks";
 
 const ANALYTICS_TABS = ["overview", "activity", "reports"] as const;
 
+/** Renders the analytics page component. */
 export default function AnalyticsPage() {
   const { activeTenant } = useActiveTenant();
   const overviewPolicy = useCan("analytics", "read", activeTenant?.id ?? null);

@@ -40,6 +40,7 @@ function pixels(value: unknown): string {
 }
 
 export const CustomImage = Image.extend({
+  /** Adds attributes. */
   addAttributes() {
     return {
       ...this.parent?.(),
@@ -80,6 +81,7 @@ export const CustomImage = Image.extend({
       },
     };
   },
+  /** Adds node view. */
   addNodeView() {
     if (!this.options.resize || !this.options.resize.enabled || typeof document === "undefined") {
       return null;

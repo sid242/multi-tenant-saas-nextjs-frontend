@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import { useRecordConsent } from "../queries";
 
+/** Renders the cookie banner component. */
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const { mutate: recordConsent } = useRecordConsent();

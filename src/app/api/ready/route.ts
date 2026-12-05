@@ -5,6 +5,7 @@ import { backendUrl } from "@/lib/server/backend";
 export const dynamic = "force-dynamic";
 
 // Readiness: can we reach the backend? Use this for load-balancer target health, not for container restarts.
+/** Retrieves the target value. */
 export async function GET() {
   try {
     const base = backendUrl("/").replace(/\/api\/v1\/?$/, "");

@@ -28,6 +28,7 @@ export interface RenameFolderDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the rename folder dialog component. */
 export function RenameFolderDialog({ folder, open, onOpenChange }: RenameFolderDialogProps) {
   const updateFolderMutation = useUpdateFolder();
 

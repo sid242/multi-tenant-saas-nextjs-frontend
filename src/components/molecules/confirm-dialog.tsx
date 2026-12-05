@@ -24,6 +24,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
 }
 
+/** Renders the confirm dialog component. */
 export function ConfirmDialog({
   open,
   onOpenChange,

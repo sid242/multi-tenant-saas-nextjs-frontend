@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Notifications & Push Settings",
 };
 
+/** Renders the notifications settings page component. */
 export default async function NotificationsSettingsPage() {
   await requireUser();
 

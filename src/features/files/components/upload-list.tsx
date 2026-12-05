@@ -27,6 +27,7 @@ function statusText(item: UploadItem): string {
   }
 }
 
+/** Renders the upload list component. */
 export function UploadList() {
   const items = useUploadStore((state) => state.items);
   const remove = useUploadStore((state) => state.remove);

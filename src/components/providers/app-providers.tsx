@@ -11,6 +11,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { QueryProvider } from "./query-provider";
 import { StoreHydrator } from "./store-hydrator";
 
+/** Renders the app providers component. */
 export function AppProviders({
   children,
   nonce,

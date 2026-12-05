@@ -15,6 +15,7 @@ const HIGHLIGHTS = [
   { title: "Realtime ready", text: "Socket.IO events keep lists fresh without polling." },
 ];
 
+/** Renders the home page component. */
 export default function HomePage() {
   return (
     <div className="mx-auto grid max-w-5xl gap-12 px-4 py-16">

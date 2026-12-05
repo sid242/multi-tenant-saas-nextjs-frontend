@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     "Manage your profile credentials, workspace configuration, SMTP email server, and security sessions.",
 };
 
+/** Renders the settings layout component. */
 export default async function SettingsLayout({ children }: { children: ReactNode }) {
   await requireUser();
 

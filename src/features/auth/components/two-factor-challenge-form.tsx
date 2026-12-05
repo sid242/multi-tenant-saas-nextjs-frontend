@@ -25,6 +25,7 @@ interface TwoFactorChallengeFormProps {
   onCancel: () => void;
 }
 
+/** Renders the two factor challenge form component. */
 export function TwoFactorChallengeForm({
   challengeToken,
   next,

@@ -83,6 +83,7 @@ function renderBodyWithMentions(body: string, participants: ChatParticipantProfi
   });
 }
 
+/** Renders the chat message item component. */
 export function ChatMessageItem({
   scope,
   message,

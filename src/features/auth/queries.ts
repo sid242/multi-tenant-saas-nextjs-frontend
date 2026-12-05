@@ -37,6 +37,7 @@ import type {
   VerifyMagicLinkValues,
 } from "./schemas";
 
+/** Handles two factor status query options. */
 export const twoFactorStatusQueryOptions = () =>
   queryOptions({
     queryKey: authKeys.twoFactorStatus(),
@@ -44,16 +45,19 @@ export const twoFactorStatusQueryOptions = () =>
     staleTime: 60 * 1000,
   });
 
+/** React hook for two factor status. */
 export function useTwoFactorStatus() {
   return useQuery(twoFactorStatusQueryOptions());
 }
 
+/** React hook for setup two factor. */
 export function useSetupTwoFactor() {
   return useMutation({
     mutationFn: () => setupTwoFactor(),
   });
 }
 
+/** React hook for enable two factor. */
 export function useEnableTwoFactor() {
   const queryClient = useQueryClient();
 
@@ -68,6 +72,7 @@ export function useEnableTwoFactor() {
   });
 }
 
+/** React hook for disable two factor. */
 export function useDisableTwoFactor() {
   const queryClient = useQueryClient();
 
@@ -82,6 +87,7 @@ export function useDisableTwoFactor() {
   });
 }
 
+/** React hook for verify two factor challenge. */
 export function useVerifyTwoFactorChallenge() {
   return useMutation({
     mutationFn: (values: TwoFactorChallengeValues) => verifyTwoFactorChallenge(values),
@@ -89,6 +95,7 @@ export function useVerifyTwoFactorChallenge() {
   });
 }
 
+/** Handles sessions query options. */
 export const sessionsQueryOptions = () =>
   queryOptions({
     queryKey: authKeys.sessions(),
@@ -96,10 +103,12 @@ export const sessionsQueryOptions = () =>
     staleTime: 60 * 1000,
   });
 
+/** React hook for user sessions. */
 export function useUserSessions() {
   return useQuery(sessionsQueryOptions());
 }
 
+/** React hook for revoke session. */
 export function useRevokeSession() {
   const queryClient = useQueryClient();
 
@@ -113,6 +122,7 @@ export function useRevokeSession() {
   });
 }
 
+/** React hook for revoke other sessions. */
 export function useRevokeOtherSessions() {
   const queryClient = useQueryClient();
 
@@ -124,6 +134,7 @@ export function useRevokeOtherSessions() {
   });
 }
 
+/** React hook for regenerate recovery codes. */
 export function useRegenerateRecoveryCodes() {
   const queryClient = useQueryClient();
 
@@ -135,6 +146,9 @@ export function useRegenerateRecoveryCodes() {
   });
 }
 
+/**
+ * Handles login history query options.
+ */
 export const loginHistoryQueryOptions = (page = 1, limit = 10) =>
   queryOptions({
     queryKey: authKeys.loginHistory(page, limit),
@@ -142,10 +156,14 @@ export const loginHistoryQueryOptions = (page = 1, limit = 10) =>
     staleTime: 30 * 1000,
   });
 
+/**
+ * React hook for login history.
+ */
 export function useLoginHistory(page = 1, limit = 10) {
   return useQuery(loginHistoryQueryOptions(page, limit));
 }
 
+/** React hook for stop impersonation. */
 export function useStopImpersonation() {
   return useMutation({
     mutationFn: () => stopImpersonation(),
@@ -156,36 +174,44 @@ export function useStopImpersonation() {
   });
 }
 
+/** React hook for change password. */
 export function useChangePassword() {
   return useMutation({
     mutationFn: (values: ChangePasswordValues) => changePassword(values),
   });
 }
 
+/** React hook for verify email. */
 export function useVerifyEmail() {
   return useMutation({
     mutationFn: (token: string) => verifyEmail(token),
   });
 }
 
+/** React hook for request email verification. */
 export function useRequestEmailVerification() {
   return useMutation({
     mutationFn: (values?: RequestEmailVerificationValues) => requestEmailVerification(values),
   });
 }
 
+/** React hook for request magic link. */
 export function useRequestMagicLink() {
   return useMutation({
     mutationFn: (values: RequestMagicLinkValues) => requestMagicLink(values),
   });
 }
 
+/** React hook for verify magic link. */
 export function useVerifyMagicLink() {
   return useMutation({
     mutationFn: (values: VerifyMagicLinkValues) => verifyMagicLink(values),
   });
 }
 
+/**
+ * React hook for preview workspace invite.
+ */
 export function usePreviewWorkspaceInvite(token: string) {
   return useQuery({
     queryKey: ["auth", "invitation-preview", token],
@@ -195,6 +221,7 @@ export function usePreviewWorkspaceInvite(token: string) {
   });
 }
 
+/** React hook for accept workspace invite. */
 export function useAcceptWorkspaceInvite() {
   return useMutation({
     mutationFn: (values: AcceptWorkspaceInviteValues) => acceptWorkspaceInvite(values),

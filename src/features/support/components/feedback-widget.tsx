@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useSubmitFeedback } from "../queries";
 
+/** Renders the feedback widget component. */
 export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(5);

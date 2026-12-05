@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
 import type { AppModule } from "../schemas";
 import { ActionBadge } from "./role-card";
 
+/**
+ * Retrieves module icon.
+ */
 export function getModuleIcon(key: string) {
   switch (key?.toLowerCase()) {
     case "files":
@@ -39,6 +42,7 @@ interface ModulePermissionCardProps {
   onToggleModulePermissions: (moduleKeys: string[]) => void;
 }
 
+/** Renders the module permission card component. */
 export function ModulePermissionCard({
   module,
   selectedPermissions,

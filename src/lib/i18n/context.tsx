@@ -62,6 +62,9 @@ function getInitialLocale(): SupportedLocale {
   return DEFAULT_LOCALE;
 }
 
+/**
+ * Resolves nested key.
+ */
 export function resolveNestedKey(obj: unknown, path: string): string | undefined {
   if (!obj || typeof obj !== "object") return undefined;
   const parts = path.split(".");
@@ -78,6 +81,7 @@ export function resolveNestedKey(obj: unknown, path: string): string | undefined
   return typeof current === "string" ? current : undefined;
 }
 
+/** Renders the i18n provider component. */
 export function I18nProvider({
   children,
   initialLocale,
@@ -146,7 +150,7 @@ export function I18nProvider({
       // If still not found, return key and warn in dev
       if (text === undefined) {
         if (process.env.NODE_ENV === "development") {
-          console.warn(`[i18n] Missing translation key: "${key}" in locale: "${locale}"`);
+          console.warn('[i18n] Missing translation key: "%s" in locale: "%s"', key, locale);
         }
         return key;
       }
@@ -167,8 +171,8 @@ export function I18nProvider({
   const formatDate = useCallback(
     (date: Date | string | number, options?: Intl.DateTimeFormatOptions): string => {
       try {
-        const d = date instanceof Date ? date : new Date(date);
-        return new Intl.DateTimeFormat(locale, options).format(d);
+        const parsedDate = date instanceof Date ? date : new Date(date);
+        return new Intl.DateTimeFormat(locale, options).format(parsedDate);
       } catch {
         return String(date);
       }
@@ -219,6 +223,7 @@ export function I18nProvider({
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/** React hook for translation. */
 export function useTranslation(): I18nContextValue {
   const context = useContext(I18nContext);
   if (!context) {

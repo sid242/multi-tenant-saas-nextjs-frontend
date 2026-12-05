@@ -36,6 +36,7 @@ import {
 import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
+/** Renders the team page component. */
 export default function TeamPage() {
   const router = useRouter();
   const tenantHref = useTenantHref();

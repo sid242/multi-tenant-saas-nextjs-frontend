@@ -89,7 +89,7 @@ function resolveStorageTarget(req: NextRequest, path: string[]) {
   }
 
   // Preserve the host used for signing while connecting to the configured origin.
-  upstream.pathname = "/" + objectPath.map(encodeURIComponent).join("/");
+  upstream.pathname = `/${objectPath.map(encodeURIComponent).join("/")}`;
   upstream.search = req.nextUrl.search;
   return {
     url: upstream.toString(),
@@ -152,6 +152,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
   }
 }
 
+/**
+ * Handles post.
+ */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (process.env.NODE_ENV === "production") {
     return new NextResponse("Not Found", { status: 404, headers: cacheHeaders });

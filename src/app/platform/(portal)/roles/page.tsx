@@ -7,6 +7,7 @@ export const metadata = {
     "Configure system & custom platform roles with canonical resource:action permissions.",
 };
 
+/** Renders the platform roles page component. */
 export default function PlatformRolesPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ROLES_READ}>

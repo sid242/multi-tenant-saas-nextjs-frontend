@@ -14,6 +14,7 @@ interface PlatformChatViewProps {
   initialChannelId?: string | null;
 }
 
+/** Renders the platform chat view component. */
 export function PlatformChatView({ initialChannelId }: PlatformChatViewProps) {
   const { data: staff } = usePlatformMe();
 

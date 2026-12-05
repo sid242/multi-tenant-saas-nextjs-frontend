@@ -7,6 +7,7 @@ export const metadata = {
   description: "Manage internal operator groups, cohorts, and assignment rosters.",
 };
 
+/** Renders the platform groups page component. */
 export default function PlatformGroupsPage() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.GROUPS_READ}>

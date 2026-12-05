@@ -6,7 +6,6 @@ import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { User } from "@/lib/api/types";
 import { useSidebar } from "@/lib/context/sidebar-context";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
@@ -24,6 +23,7 @@ interface UserProfileFooterProps {
   onToggleCollapse?: () => void;
 }
 
+/** Renders the user profile footer component. */
 export function UserProfileFooter({
   user,
   collapsed: propCollapsed,

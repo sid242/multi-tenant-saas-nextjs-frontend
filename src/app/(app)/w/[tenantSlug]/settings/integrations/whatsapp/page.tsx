@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "Manage WhatsApp Business Account credentials, Meta webhook, and verified phone numbers.",
 };
 
+/** Renders the WhatsApp settings page component. */
 export default function WhatsAppSettingsPage() {
   return <WhatsAppIntegrationCard />;
 }

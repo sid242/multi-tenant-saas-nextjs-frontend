@@ -9,16 +9,25 @@ import type { AddressScope } from "./api";
 import { addressKeys } from "./keys";
 import type { Address, AddressInput } from "./schemas";
 
+/**
+ * Handles addresses query options.
+ */
 export const addressesQueryOptions = (scope: AddressScope) =>
   queryOptions<Address[]>({
     queryKey: addressKeys.list(scope),
     queryFn: ({ signal }) => api.listAddresses(scope, signal),
   });
 
+/**
+ * React hook for addresses.
+ */
 export function useAddresses(scope: AddressScope) {
   return useAppQuery<Address[]>(addressesQueryOptions(scope));
 }
 
+/**
+ * React hook for create address.
+ */
 export function useCreateAddress(
   scope: AddressScope,
   options?: MutationOverrides<Address, AddressInput>,
@@ -34,6 +43,9 @@ export function useCreateAddress(
   );
 }
 
+/**
+ * React hook for update address.
+ */
 export function useUpdateAddress(
   scope: AddressScope,
   options?: MutationOverrides<Address, { id: string; body: Partial<AddressInput> }>,
@@ -50,6 +62,9 @@ export function useUpdateAddress(
   );
 }
 
+/**
+ * React hook for delete address.
+ */
 export function useDeleteAddress(scope: AddressScope, options?: MutationOverrides<void, string>) {
   return useAppMutation(
     {
@@ -62,6 +77,9 @@ export function useDeleteAddress(scope: AddressScope, options?: MutationOverride
   );
 }
 
+/**
+ * React hook for set default address.
+ */
 export function useSetDefaultAddress(
   scope: AddressScope,
   options?: MutationOverrides<Address, string>,

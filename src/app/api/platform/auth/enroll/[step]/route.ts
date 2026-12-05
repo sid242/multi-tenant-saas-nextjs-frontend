@@ -6,6 +6,9 @@ import { backendFetch } from "@/lib/server/backend";
 import { assertSameOrigin, forwardedHeaders } from "@/lib/server/request";
 import { errorResponse } from "@/lib/server/response";
 
+/**
+ * Handles post.
+ */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ step: string }> }) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;

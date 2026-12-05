@@ -49,6 +49,7 @@ import {
 import type { WhatsAppMessage } from "../types";
 import { resolveTemplateMessageDisplay } from "../utils/template-render";
 
+/** Renders the WhatsApp messages tab component. */
 export function WhatsAppMessagesTab() {
   const sendPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_MESSAGE_SEND);
   const sendPolicy = useCan("whatsapp-conversations", "reply");
@@ -283,7 +284,7 @@ export function WhatsAppMessagesTab() {
                     </TableCell>
                     <TableCell>{getStatusBadge(msg.internalStatus)}</TableCell>
                     <TableCell className="text-muted-foreground font-mono text-xs">
-                      {msg.providerMessageId ? msg.providerMessageId.slice(0, 14) + "..." : "—"}
+                      {msg.providerMessageId ? `${msg.providerMessageId.slice(0, 14)}...` : "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-xs">
                       {new Date(msg.createdAt).toLocaleString()}

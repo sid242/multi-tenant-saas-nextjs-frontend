@@ -25,6 +25,9 @@ export interface ResolvedTenantBranding {
   [key: string]: unknown;
 }
 
+/**
+ * Checks whether tenant unavailable.
+ */
 export function isTenantUnavailable(status?: string | null): boolean {
   return status === "SUSPENDED" || status === "DEACTIVATED";
 }
@@ -83,6 +86,7 @@ function setInCache(key: string, data: PublicTenantResolution | null, ttlMs: num
   resolveCache.set(key, { data, expiresAt: Date.now() + ttlMs });
 }
 
+/** Clears resolve cache. */
 export function clearResolveCache(): void {
   resolveCache.clear();
 }

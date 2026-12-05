@@ -2,6 +2,9 @@ import { api } from "@/lib/api/http";
 
 import type { EffectiveAccessResult, SimulateAccessInput, SimulationResult } from "./types";
 
+/**
+ * Retrieves effective access.
+ */
 export async function getEffectiveAccess(
   tenantId: string,
   userId: string,
@@ -12,6 +15,9 @@ export async function getEffectiveAccess(
   });
 }
 
+/**
+ * Handles simulate access.
+ */
 export async function simulateAccess(
   tenantId: string,
   input: SimulateAccessInput,

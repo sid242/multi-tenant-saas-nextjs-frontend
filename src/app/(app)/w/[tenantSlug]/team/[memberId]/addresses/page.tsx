@@ -17,6 +17,7 @@ import {
 import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
+/** Renders the member addresses page component. */
 export default function MemberAddressesPage() {
   const policyCreate = useCan("addresses", "create");
   const policyUpdate = useCan("addresses", "update");

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
+/** Renders the not found component. */
 export default function NotFound() {
   return (
     <main id="main" className="grid min-h-dvh place-items-center p-6 text-center">

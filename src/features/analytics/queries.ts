@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as api from "./api";
-import type { CreateReportDefinitionInput, ReportDefinition, ReportRun } from "./types";
+import type { CreateReportDefinitionInput } from "./types";
 
 export const analyticsKeys = {
   all: ["analytics"] as const,
@@ -20,6 +20,9 @@ export const analyticsKeys = {
   platformMetrics: () => ["platform", "metrics", "overview"] as const,
 };
 
+/**
+ * React hook for analytics overview.
+ */
 export function useAnalyticsOverview(
   tenantId?: string | null,
   range: "7d" | "30d" | "90d" = "30d",
@@ -35,6 +38,9 @@ export function useAnalyticsOverview(
   });
 }
 
+/**
+ * React hook for tenant usage.
+ */
 export function useTenantUsage(
   tenantId?: string | null,
   params?: { from?: string; to?: string; meter?: string },
@@ -48,6 +54,9 @@ export function useTenantUsage(
   });
 }
 
+/**
+ * React hook for activity feed.
+ */
 export function useActivityFeed(
   tenantId?: string | null,
   params?: { limit?: number; cursor?: string; entityType?: string },
@@ -61,6 +70,9 @@ export function useActivityFeed(
   });
 }
 
+/**
+ * React hook for report definitions.
+ */
 export function useReportDefinitions(tenantId?: string | null) {
   return useQuery({
     queryKey: analyticsKeys.reportDefinitions(tenantId ?? ""),
@@ -71,6 +83,9 @@ export function useReportDefinitions(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for create report definition.
+ */
 export function useCreateReportDefinition(tenantId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -86,6 +101,9 @@ export function useCreateReportDefinition(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for trigger report run.
+ */
 export function useTriggerReportRun(tenantId?: string | null) {
   const queryClient = useQueryClient();
 
@@ -103,6 +121,9 @@ export function useTriggerReportRun(tenantId?: string | null) {
   });
 }
 
+/**
+ * React hook for report runs.
+ */
 export function useReportRuns(tenantId?: string | null, definitionId?: string) {
   return useQuery({
     queryKey: analyticsKeys.reportRuns(tenantId ?? "", definitionId),
@@ -115,6 +136,7 @@ export function useReportRuns(tenantId?: string | null, definitionId?: string) {
   });
 }
 
+/** React hook for platform metrics. */
 export function usePlatformMetrics() {
   return useQuery({
     queryKey: analyticsKeys.platformMetrics(),

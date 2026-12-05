@@ -48,6 +48,7 @@ const reportSchema = z.object({
 });
 type ReportValues = z.infer<typeof reportSchema>;
 
+/** Renders the reports manager component. */
 export function ReportsManager() {
   const { activeTenantId } = useActiveTenant();
   const [isCreateOpen, setIsCreateOpen] = useState(false);

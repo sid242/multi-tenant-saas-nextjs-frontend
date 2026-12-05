@@ -122,6 +122,7 @@ function OrgChartMemberCard({ node, level = 0 }: OrgChartMemberCardProps) {
   );
 }
 
+/** Renders the team org chart component. */
 export function TeamOrgChart({ tenantId }: { tenantId?: string | null }) {
   const [selectedDept, setSelectedDept] = useState<string>("ALL");
   const { data: chartData, isLoading, refetch } = useTenantOrgChart(tenantId);

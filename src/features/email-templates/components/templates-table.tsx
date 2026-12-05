@@ -99,6 +99,7 @@ const TEMPLATE_COLUMN_LABELS: Record<TemplateColumnId, string> = {
   actions: "Actions",
 };
 
+/** Renders the templates table component. */
 export function TemplatesTable() {
   const router = useRouter();
   const tenantHref = useTenantHref();

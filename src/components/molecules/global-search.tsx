@@ -104,6 +104,7 @@ function getCategoryIcon(category: SearchCategory, iconName?: string) {
   return LayoutDashboardIcon;
 }
 
+/** Renders the global search component. */
 export function GlobalSearch({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -155,16 +156,21 @@ export function GlobalSearch({ className }: { className?: string }) {
   const handleDialogKeyDown = (e: React.KeyboardEvent) => {
     if (items.length === 0) return;
 
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % items.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const current = items[safeSelectedIndex];
-      if (current) handleSelect(current.href);
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev + 1) % items.length);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
+        break;
+      case "Enter": {
+        e.preventDefault();
+        const current = items[safeSelectedIndex];
+        if (current) handleSelect(current.href);
+        break;
+      }
     }
   };
 

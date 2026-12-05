@@ -11,15 +11,24 @@ import type {
 } from "./schemas";
 import type { Department, GeoScopeItem, MemberScopes, Shift } from "./types";
 
+/**
+ * Lists departments.
+ */
 export async function listDepartments(signal?: AbortSignal): Promise<Department[]> {
   const data = await api.get<Department[]>("/org/departments", { signal });
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Creates department.
+ */
 export async function createDepartment(input: CreateDepartmentInput): Promise<Department> {
   return api.post<Department>("/org/departments", input);
 }
 
+/**
+ * Updates department.
+ */
 export async function updateDepartment(
   departmentId: string,
   input: UpdateDepartmentInput,
@@ -27,27 +36,45 @@ export async function updateDepartment(
   return api.patch<Department>(`/org/departments/${departmentId}`, input);
 }
 
+/**
+ * Deletes department.
+ */
 export async function deleteDepartment(departmentId: string): Promise<Department> {
   return api.delete<Department>(`/org/departments/${departmentId}`);
 }
 
+/**
+ * Lists shifts.
+ */
 export async function listShifts(signal?: AbortSignal): Promise<Shift[]> {
   const data = await api.get<Shift[]>("/org/shifts", { signal });
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Creates shift.
+ */
 export async function createShift(input: CreateShiftInput): Promise<Shift> {
   return api.post<Shift>("/org/shifts", input);
 }
 
+/**
+ * Updates shift.
+ */
 export async function updateShift(shiftId: string, input: UpdateShiftInput): Promise<Shift> {
   return api.patch<Shift>(`/org/shifts/${shiftId}`, input);
 }
 
+/**
+ * Deletes shift.
+ */
 export async function deleteShift(shiftId: string): Promise<Shift> {
   return api.delete<Shift>(`/org/shifts/${shiftId}`);
 }
 
+/**
+ * Retrieves member scopes.
+ */
 export async function getMemberScopes(
   memberId: string,
   signal?: AbortSignal,
@@ -55,6 +82,9 @@ export async function getMemberScopes(
   return api.get<MemberScopes>(`/org/members/${memberId}/scopes`, { signal });
 }
 
+/**
+ * Updates member scopes.
+ */
 export async function updateMemberScopes(
   memberId: string,
   input: UpdateMemberScopesInput,
@@ -62,11 +92,17 @@ export async function updateMemberScopes(
   return api.put<MemberScopes>(`/org/members/${memberId}/scopes`, input);
 }
 
+/**
+ * Retrieves tenant geo access.
+ */
 export async function getTenantGeoAccess(signal?: AbortSignal): Promise<GeoScopeItem[]> {
   const data = await api.get<GeoScopeItem[]>("/org/geo-access", { signal });
   return Array.isArray(data) ? data : [];
 }
 
+/**
+ * Updates tenant geo access.
+ */
 export async function updateTenantGeoAccess(items: GeoScopeItem[]): Promise<GeoScopeItem[]> {
   return api.put<GeoScopeItem[]>("/org/geo-access", { items });
 }

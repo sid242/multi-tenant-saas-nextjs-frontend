@@ -54,6 +54,9 @@ export async function completeStaffPasswordReset(
   return platformAuthApi.post<{ message: string }>("/password-reset/complete", input);
 }
 
+/**
+ * Handles enter support workspace.
+ */
 export async function enterSupportWorkspace(sessionId: string): Promise<string> {
   const response = await fetch("/api/platform/support-session/enter", {
     method: "POST",
@@ -78,6 +81,9 @@ export interface PaginatedResult<T> {
 // 1. Staff Management
 // ==========================================
 
+/**
+ * Retrieves staff members.
+ */
 export async function getStaffMembers(
   params?: { page?: number; limit?: number; status?: string; roleId?: string },
   signal?: AbortSignal,
@@ -86,10 +92,16 @@ export async function getStaffMembers(
   return api.get<PaginatedResult<StaffMember>>(`/platform/staff${qs}`, { signal });
 }
 
+/**
+ * Retrieves staff member.
+ */
 export async function getStaffMember(id: string, signal?: AbortSignal): Promise<StaffMember> {
   return api.get<StaffMember>(`/platform/staff/${id}`, { signal });
 }
 
+/**
+ * Checks staff email.
+ */
 export async function checkStaffEmail(
   email: string,
   signal?: AbortSignal,
@@ -100,10 +112,16 @@ export async function checkStaffEmail(
   );
 }
 
+/**
+ * Creates staff member.
+ */
 export async function createStaffMember(input: CreateStaffInput): Promise<StaffMember> {
   return api.post<StaffMember>("/platform/staff", input);
 }
 
+/**
+ * Invites staff member.
+ */
 export async function inviteStaffMember(input: InviteStaffInput): Promise<{
   staff: StaffMember;
   inviteToken?: string;
@@ -116,6 +134,9 @@ export async function inviteStaffMember(input: InviteStaffInput): Promise<{
   }>("/platform/staff/invite", input);
 }
 
+/**
+ * Handles resend staff invite.
+ */
 export async function resendStaffInvite(
   id: string,
 ): Promise<{ success: boolean; inviteToken?: string; inviteUrl?: string }> {
@@ -124,10 +145,16 @@ export async function resendStaffInvite(
   );
 }
 
+/**
+ * Revokes staff invite.
+ */
 export async function revokeStaffInvite(id: string): Promise<{ success: boolean }> {
   return api.post<{ success: boolean }>(`/platform/staff/${id}/revoke-invite`);
 }
 
+/**
+ * Accepts staff invite.
+ */
 export async function acceptStaffInvite(input: {
   token: string;
   password: string;
@@ -139,10 +166,16 @@ export async function acceptStaffInvite(input: {
   );
 }
 
+/**
+ * Updates staff member.
+ */
 export async function updateStaffMember(id: string, input: UpdateStaffInput): Promise<StaffMember> {
   return api.patch<StaffMember>(`/platform/staff/${id}`, input);
 }
 
+/**
+ * Handles suspend staff member.
+ */
 export async function suspendStaffMember(
   id: string,
   reason?: string,
@@ -156,6 +189,9 @@ export async function suspendStaffMember(
 // 1b. Customer Users Management (Platform)
 // ==========================================
 
+/**
+ * Retrieves platform users.
+ */
 export async function getPlatformUsers(
   params?: { page?: number; limit?: number; status?: string; search?: string },
   signal?: AbortSignal,
@@ -164,10 +200,16 @@ export async function getPlatformUsers(
   return api.get<PaginatedResult<PlatformUser>>(`/platform/users${qs}`, { signal });
 }
 
+/**
+ * Retrieves platform user.
+ */
 export async function getPlatformUser(id: string, signal?: AbortSignal): Promise<PlatformUser> {
   return api.get<PlatformUser>(`/platform/users/${id}`, { signal });
 }
 
+/**
+ * Updates platform user status.
+ */
 export async function updatePlatformUserStatus(
   userId: string,
   status: "PENDING_VERIFICATION" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED",
@@ -175,12 +217,18 @@ export async function updatePlatformUserStatus(
   return api.patch<PlatformUser>(`/platform/users/${userId}/status`, { status });
 }
 
+/**
+ * Handles activate staff member.
+ */
 export async function activateStaffMember(
   id: string,
 ): Promise<{ success: boolean; message: string }> {
   return api.post<{ success: boolean; message: string }>(`/platform/staff/${id}/activate`);
 }
 
+/**
+ * Resets staff member password.
+ */
 export async function resetStaffMemberPassword(
   id: string,
   input: StaffPasswordResetRequest,
@@ -192,18 +240,30 @@ export async function resetStaffMemberPassword(
 // 2. Platform Roles & Permissions
 // ==========================================
 
+/**
+ * Retrieves platform roles.
+ */
 export async function getPlatformRoles(signal?: AbortSignal): Promise<PlatformRole[]> {
   return api.get<PlatformRole[]>("/platform/roles", { signal });
 }
 
+/**
+ * Retrieves platform role.
+ */
 export async function getPlatformRole(id: string, signal?: AbortSignal): Promise<PlatformRole> {
   return api.get<PlatformRole>(`/platform/roles/${id}`, { signal });
 }
 
+/**
+ * Creates platform role.
+ */
 export async function createPlatformRole(input: CreatePlatformRoleInput): Promise<PlatformRole> {
   return api.post<PlatformRole>("/platform/roles", input);
 }
 
+/**
+ * Updates platform role.
+ */
 export async function updatePlatformRole(
   id: string,
   input: UpdatePlatformRoleInput,
@@ -211,6 +271,9 @@ export async function updatePlatformRole(
   return api.patch<PlatformRole>(`/platform/roles/${id}`, input);
 }
 
+/**
+ * Retrieves platform permissions.
+ */
 export async function getPlatformPermissions(signal?: AbortSignal): Promise<PlatformPermission[]> {
   return api.get<PlatformPermission[]>("/platform/permissions", { signal });
 }
@@ -219,6 +282,9 @@ export async function getPlatformPermissions(signal?: AbortSignal): Promise<Plat
 // 3. Audited Support Sessions
 // ==========================================
 
+/**
+ * Retrieves support sessions.
+ */
 export async function getSupportSessions(
   params?: { page?: number; limit?: number },
   signal?: AbortSignal,
@@ -229,6 +295,9 @@ export async function getSupportSessions(
   });
 }
 
+/**
+ * Starts support session.
+ */
 export async function startSupportSession(
   input: StartSupportSessionInput,
 ): Promise<StartSupportSessionResponse> {
@@ -247,6 +316,9 @@ export async function startSupportSession(
   );
 }
 
+/**
+ * Retrieves tenant members.
+ */
 export async function getTenantMembers(
   tenantId: string,
   signal?: AbortSignal,
@@ -254,6 +326,9 @@ export async function getTenantMembers(
   return api.get<PlatformTenantMember[]>(`/platform/tenants/${tenantId}/members`, { signal });
 }
 
+/**
+ * Handles end support session.
+ */
 export async function endSupportSession(
   sessionId: string,
   outcome?: string,
@@ -267,6 +342,9 @@ export async function endSupportSession(
 // 4. Platform Audit Trail
 // ==========================================
 
+/**
+ * Retrieves platform audit logs.
+ */
 export async function getPlatformAuditLogs(
   params?: {
     page?: number;
@@ -302,6 +380,9 @@ export type PlatformLoginResult =
       method: "totp";
     };
 
+/**
+ * Handles login platform staff.
+ */
 export async function loginPlatformStaff(
   credentials: PlatformLoginInput,
 ): Promise<PlatformLoginResult> {
@@ -324,6 +405,9 @@ export const setupStaffEnrollment = () =>
 export const enableStaffEnrollment = (input: { code: string }) =>
   platformAuthApi.post<{ recoveryCodes: string[] }>("/enroll/enable", input);
 
+/**
+ * Verifies platform two factor.
+ */
 export async function verifyPlatformTwoFactor(input: {
   challengeToken: string;
   code: string;
@@ -331,6 +415,7 @@ export async function verifyPlatformTwoFactor(input: {
   return platformAuthApi.post<{ token?: string; staff: StaffAuthProfile }>("/2fa/verify", input);
 }
 
+/** Handles setup platform two factor. */
 export async function setupPlatformTwoFactor(): Promise<{
   secret: string;
   otpauthUri: string;
@@ -338,12 +423,18 @@ export async function setupPlatformTwoFactor(): Promise<{
   return api.post<{ secret: string; otpauthUri: string }>("/platform/auth/2fa/setup");
 }
 
+/**
+ * Enables platform two factor.
+ */
 export async function enablePlatformTwoFactor(input: {
   code: string;
 }): Promise<{ message: string; recoveryCodes: string[] }> {
   return api.post<{ message: string; recoveryCodes: string[] }>("/platform/auth/2fa/enable", input);
 }
 
+/**
+ * Disables platform two factor.
+ */
 export async function disablePlatformTwoFactor(input: {
   password: string;
   code: string;
@@ -351,6 +442,9 @@ export async function disablePlatformTwoFactor(input: {
   return api.post<{ message: string }>("/platform/auth/2fa/disable", input);
 }
 
+/**
+ * Retrieves platform two factor status.
+ */
 export async function getPlatformTwoFactorStatus(
   signal?: AbortSignal,
 ): Promise<{ enabled: boolean; enabledAt: string | null }> {
@@ -359,22 +453,32 @@ export async function getPlatformTwoFactorStatus(
   });
 }
 
+/**
+ * Retrieves platform me.
+ */
 export async function getPlatformMe(signal?: AbortSignal): Promise<StaffAuthProfile> {
   return api.get<StaffAuthProfile>("/platform/auth/me", { signal });
 }
 
+/**
+ * Updates platform me.
+ */
 export async function updatePlatformMe(
   input: UpdatePlatformProfileInput,
 ): Promise<StaffAuthProfile> {
   return api.patch<StaffAuthProfile>("/platform/auth/me", input);
 }
 
+/**
+ * Handles change platform password.
+ */
 export async function changePlatformPassword(
   input: Omit<ChangePlatformPasswordInput, "confirmPassword">,
 ): Promise<{ message: string }> {
   return api.post<{ message: string }>("/platform/auth/change-password", input);
 }
 
+/** Handles logout platform staff. */
 export async function logoutPlatformStaff(): Promise<void> {
   const { unsubscribeBrowserPushOnLogout } = await import("@/features/notifications");
   await unsubscribeBrowserPushOnLogout("platform");
@@ -385,6 +489,9 @@ export async function logoutPlatformStaff(): Promise<void> {
 // 6. Platform Tenant Oversight & Provisioning
 // ==========================================
 
+/**
+ * Retrieves platform tenants.
+ */
 export async function getPlatformTenants(
   params?: {
     page?: number;
@@ -402,6 +509,9 @@ export async function getPlatformTenants(
   });
 }
 
+/**
+ * Retrieves platform tenant.
+ */
 export async function getPlatformTenant(
   id: string,
   signal?: AbortSignal,
@@ -409,6 +519,9 @@ export async function getPlatformTenant(
   return api.get<PlatformTenantDetail>(`/platform/tenants/${id}`, { signal });
 }
 
+/**
+ * Provisions tenant.
+ */
 export async function provisionTenant(input: ProvisionTenantInput): Promise<{
   tenant: PlatformTenant;
   owner: { id: string; email: string; name: string };
@@ -423,6 +536,9 @@ export async function provisionTenant(input: ProvisionTenantInput): Promise<{
   }>("/platform/tenants", input);
 }
 
+/**
+ * Updates platform tenant.
+ */
 export async function updatePlatformTenant(
   id: string,
   input: UpdatePlatformTenantInput,
@@ -430,14 +546,23 @@ export async function updatePlatformTenant(
   return api.patch<PlatformTenant>(`/platform/tenants/${id}`, input);
 }
 
+/**
+ * Handles suspend tenant.
+ */
 export async function suspendTenant(id: string, reason: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/suspend`, { reason });
 }
 
+/**
+ * Handles activate tenant.
+ */
 export async function activateTenant(id: string, reason?: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/activate`, { reason });
 }
 
+/**
+ * Handles retry tenant provisioning.
+ */
 export async function retryTenantProvisioning(
   id: string,
   reason?: string,
@@ -448,10 +573,16 @@ export async function retryTenantProvisioning(
   );
 }
 
+/**
+ * Closes tenant.
+ */
 export async function closeTenant(id: string, reason: string): Promise<PlatformTenant> {
   return api.post<PlatformTenant>(`/platform/tenants/${id}/close`, { reason });
 }
 
+/**
+ * Retrieves platform tenant subscription.
+ */
 export async function getPlatformTenantSubscription(
   tenantId: string,
   signal?: AbortSignal,
@@ -459,6 +590,9 @@ export async function getPlatformTenantSubscription(
   return api.get<Record<string, unknown>>(`/platform/tenants/${tenantId}/subscription`, { signal });
 }
 
+/**
+ * Updates platform tenant subscription.
+ */
 export async function updatePlatformTenantSubscription(
   tenantId: string,
   input: UpdatePlatformTenantSubscriptionInput,
@@ -479,6 +613,9 @@ export interface TenantDbHealth {
   error?: string;
 }
 
+/**
+ * Retrieves tenant database health.
+ */
 export async function getTenantDatabaseHealth(
   tenantId: string,
   signal?: AbortSignal,
@@ -499,6 +636,9 @@ export interface MigrateTenantDatabaseResult {
   recordsMigrated: Record<string, number>;
 }
 
+/**
+ * Migrates tenant database.
+ */
 export async function migrateTenantDatabase(
   tenantId: string,
   input?: MigrateTenantDatabaseInput,
@@ -515,6 +655,9 @@ export interface RollbackTenantDatabaseResult {
   rolledBackAt: string;
 }
 
+/**
+ * Handles rollback tenant database.
+ */
 export async function rollbackTenantDatabase(
   tenantId: string,
 ): Promise<RollbackTenantDatabaseResult> {
@@ -524,6 +667,9 @@ export async function rollbackTenantDatabase(
   );
 }
 
+/**
+ * Retrieves tenant databases.
+ */
 export async function getTenantDatabases(
   params?: ListTenantDatabasesQuery,
   signal?: AbortSignal,
@@ -534,6 +680,9 @@ export async function getTenantDatabases(
   });
 }
 
+/**
+ * Executes tenant database operation.
+ */
 export async function executeTenantDatabaseOperation(
   tenantId: string,
   input: ExecuteTenantDatabaseOperationInput,
@@ -544,6 +693,9 @@ export async function executeTenantDatabaseOperation(
   );
 }
 
+/**
+ * Retrieves tenant db operation.
+ */
 export async function getTenantDbOperation(
   operationId: string,
   signal?: AbortSignal,
@@ -553,6 +705,9 @@ export async function getTenantDbOperation(
   });
 }
 
+/**
+ * Retrieves tenant db operations.
+ */
 export async function getTenantDbOperations(
   tenantId: string,
   signal?: AbortSignal,
@@ -562,6 +717,9 @@ export async function getTenantDbOperations(
   });
 }
 
+/**
+ * Approves tenant db operation.
+ */
 export async function approveTenantDbOperation(
   operationId: string,
   reason: string,
@@ -574,6 +732,9 @@ export async function approveTenantDbOperation(
   );
 }
 
+/**
+ * Cancels tenant db operation.
+ */
 export async function cancelTenantDbOperation(operationId: string): Promise<TenantDbOperation> {
   return api.post<TenantDbOperation>(
     `/platform/database-operations/history/${operationId}/cancel`,
@@ -585,6 +746,9 @@ export async function cancelTenantDbOperation(operationId: string): Promise<Tena
 // 10. Platform PBAC Policies
 // ==========================================
 
+/**
+ * Retrieves platform policies.
+ */
 export async function getPlatformPolicies(
   params?: ListPoliciesFilter,
   signal?: AbortSignal,
@@ -623,14 +787,23 @@ export async function getPlatformPolicies(
   return { items: [], total: 0, page: 1, limit: 20 };
 }
 
+/**
+ * Retrieves platform policy.
+ */
 export async function getPlatformPolicy(policyId: string, signal?: AbortSignal): Promise<Policy> {
   return api.get<Policy>(`/platform/policies/${policyId}`, { signal });
 }
 
+/**
+ * Creates platform policy.
+ */
 export async function createPlatformPolicy(input: CreatePolicyInput): Promise<Policy> {
   return api.post<Policy>("/platform/policies", input);
 }
 
+/**
+ * Updates platform policy.
+ */
 export async function updatePlatformPolicy(
   policyId: string,
   input: UpdatePolicyInput,
@@ -638,14 +811,23 @@ export async function updatePlatformPolicy(
   return api.patch<Policy>(`/platform/policies/${policyId}`, input);
 }
 
+/**
+ * Deletes platform policy.
+ */
 export async function deletePlatformPolicy(policyId: string): Promise<void> {
   await api.delete(`/platform/policies/${policyId}`);
 }
 
+/**
+ * Attaches platform policy to role.
+ */
 export async function attachPlatformPolicyToRole(policyId: string, roleId: string): Promise<void> {
   await api.post(`/platform/policies/${policyId}/roles/${roleId}`, {});
 }
 
+/**
+ * Detaches platform policy from role.
+ */
 export async function detachPlatformPolicyFromRole(
   policyId: string,
   roleId: string,
@@ -653,6 +835,9 @@ export async function detachPlatformPolicyFromRole(
   await api.delete(`/platform/policies/${policyId}/roles/${roleId}`);
 }
 
+/**
+ * Retrieves platform role policies.
+ */
 export async function getPlatformRolePolicies(
   roleId: string,
   signal?: AbortSignal,

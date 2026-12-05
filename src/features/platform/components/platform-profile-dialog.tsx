@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Briefcase, Building, Camera, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -146,6 +146,7 @@ function PlatformProfileFormInner({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Renders the platform profile dialog component. */
 export function PlatformProfileDialog({ open, onOpenChange }: PlatformProfileDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

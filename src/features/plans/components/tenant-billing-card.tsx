@@ -23,6 +23,7 @@ import { useTenantSubscription } from "../queries";
 import { CancelSubscriptionDialog } from "./cancel-subscription-dialog";
 import { ChangePlanDialog } from "./change-plan-dialog";
 
+/** Renders the tenant billing card component. */
 export function TenantBillingCard() {
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);

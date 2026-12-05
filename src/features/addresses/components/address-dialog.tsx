@@ -19,6 +19,7 @@ export interface AddressDialogProps {
   isLoading?: boolean;
 }
 
+/** Renders the address dialog component. */
 export function AddressDialog({
   open,
   onOpenChange,

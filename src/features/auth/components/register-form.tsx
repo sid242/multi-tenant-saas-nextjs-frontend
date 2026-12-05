@@ -18,6 +18,7 @@ import { resetAllStores } from "@/lib/stores/reset";
 import { register } from "../api";
 import { registerSchema, type RegisterValues } from "../schemas";
 
+/** Renders the register form component. */
 export function RegisterForm({
   targetTenant,
 }: {

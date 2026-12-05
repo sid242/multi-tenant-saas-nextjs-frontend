@@ -7,6 +7,9 @@ import { errorResponse } from "@/lib/server/response";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Handles post.
+ */
 export async function POST(req: NextRequest) {
   const blocked = assertSameOrigin(req);
   if (blocked) return blocked;

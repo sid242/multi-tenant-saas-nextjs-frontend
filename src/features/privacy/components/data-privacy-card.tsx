@@ -30,6 +30,7 @@ import {
   useUserDataExports,
 } from "../queries";
 
+/** Renders the data privacy card component. */
 export function DataPrivacyCard() {
   const { data: exportsList, isLoading: exportsLoading } = useUserDataExports();
   const { mutate: requestExport, isPending: exportPending } = useRequestUserDataExport();

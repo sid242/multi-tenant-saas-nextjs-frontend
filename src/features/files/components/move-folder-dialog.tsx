@@ -32,6 +32,7 @@ export interface MoveFolderDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Renders the move folder dialog component. */
 export function MoveFolderDialog({
   folder,
   allFolders,

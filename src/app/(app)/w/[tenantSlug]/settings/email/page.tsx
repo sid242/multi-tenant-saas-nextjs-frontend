@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Email (SMTP) Settings",
 };
 
+/** Renders the email settings page component. */
 export default function EmailSettingsPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.TENANTS_UPDATE}>

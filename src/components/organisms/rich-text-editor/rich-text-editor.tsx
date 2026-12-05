@@ -51,6 +51,7 @@ export interface RichTextEditorProps {
   disabled?: boolean;
 }
 
+/** Renders the rich text editor component. */
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   label,
   id,
@@ -163,6 +164,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       attributes: {
         tabindex: "0",
       },
+      /**
+       * Handles paste.
+       */
       handlePaste(view: EditorView, event: ClipboardEvent) {
         if (!event.clipboardData) return false;
         let imagePasted = false;
@@ -200,11 +204,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     extensions,
     content: initialContent,
     editable: !disabled,
+    /** Handles on update. */
     onUpdate({ editor }) {
       const html = editor.getHTML();
       lastEmittedRef.current = html;
       onChange?.(html);
     },
+    /** Handles on blur. */
     onBlur() {
       onBlur?.();
     },
@@ -386,32 +392,22 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           title="Heading"
           className="tiptap-select"
           onChange={(e) => {
-            const v = e.target.value;
-            if (v === "paragraph") {
+            const selectedHeading = e.target.value;
+            if (selectedHeading === "paragraph") {
               editor.chain().focus().setParagraph().run();
             } else {
               editor
                 .chain()
                 .focus()
-                .setHeading({ level: parseInt(v) as 1 | 2 | 3 | 4 | 5 | 6 })
+                .setHeading({ level: parseInt(selectedHeading) as 1 | 2 | 3 | 4 | 5 | 6 })
                 .run();
             }
           }}
-          value={
-            editor.isActive("heading", { level: 1 })
-              ? "1"
-              : editor.isActive("heading", { level: 2 })
-                ? "2"
-                : editor.isActive("heading", { level: 3 })
-                  ? "3"
-                  : editor.isActive("heading", { level: 4 })
-                    ? "4"
-                    : editor.isActive("heading", { level: 5 })
-                      ? "5"
-                      : editor.isActive("heading", { level: 6 })
-                        ? "6"
-                        : "paragraph"
-          }
+          value={String(
+            ([1, 2, 3, 4, 5, 6] as const).find((lvl) =>
+              editor.isActive("heading", { level: lvl }),
+            ) ?? "paragraph",
+          )}
         >
           <option value="paragraph" className="bg-popover text-popover-foreground">
             Normal

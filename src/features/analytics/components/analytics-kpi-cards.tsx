@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  Activity,
   HardDrive,
   KeyRound,
   ShieldAlert,
@@ -28,6 +27,7 @@ import { formatBytes } from "@/lib/format";
 
 import { useAnalyticsOverview } from "../queries";
 
+/** Renders the analytics kpi cards component. */
 export function AnalyticsKpiCards() {
   const { activeTenantId } = useActiveTenant();
   const [range, setRange] = useState<"7d" | "30d" | "90d">("30d");

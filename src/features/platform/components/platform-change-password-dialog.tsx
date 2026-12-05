@@ -129,6 +129,7 @@ function PlatformChangePasswordFormInner({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Renders the platform change password dialog component. */
 export function PlatformChangePasswordDialog({
   open,
   onOpenChange,

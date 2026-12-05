@@ -32,6 +32,9 @@ interface AssignGroupRolesDialogProps {
   alreadyBoundRoleIds: string[];
 }
 
+/**
+ * Renders the assign group roles dialog component.
+ */
 export function AssignGroupRolesDialog(props: AssignGroupRolesDialogProps) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>

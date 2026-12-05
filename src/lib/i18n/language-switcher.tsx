@@ -20,6 +20,7 @@ interface LanguageSwitcherProps {
   variant?: "icon" | "full" | "outline";
 }
 
+/** Renders the language switcher component. */
 export function LanguageSwitcher({ className, variant = "icon" }: LanguageSwitcherProps) {
   const router = useRouter();
   const { locale, setLocale, locales, currentLocaleInfo } = useTranslation();

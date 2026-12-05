@@ -87,6 +87,7 @@ interface StudioState {
   htmlContent: string;
 }
 
+/** Renders the template studio component. */
 export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
   const router = useRouter();
   const tenantHref = useTenantHref();

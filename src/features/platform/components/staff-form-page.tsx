@@ -32,6 +32,7 @@ import { useDebouncedValue } from "@/lib/hooks";
 import { useCheckStaffEmail, useCreateStaff, usePlatformRoles } from "../queries";
 import { createStaffSchema, type CreateStaffInput } from "../schemas";
 
+/** Renders the staff form page component. */
 export function StaffFormPage() {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);

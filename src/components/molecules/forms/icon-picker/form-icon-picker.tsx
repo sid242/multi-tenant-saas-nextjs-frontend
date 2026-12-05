@@ -22,6 +22,7 @@ export interface FormIconPickerProps extends IconPickerProps {
   errorClassName?: string;
 }
 
+/** Renders the form icon picker component. */
 export function FormIconPicker({
   id,
   name,

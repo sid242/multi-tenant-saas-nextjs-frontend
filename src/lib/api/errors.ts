@@ -1,5 +1,6 @@
 import type { ApiErrorBody } from "./types";
 
+/** Normalized client API error carrying HTTP status, machine code, and request correlation ID. */
 export class ApiError extends Error {
   constructor(
     /** HTTP status, or 0 when no response was received (offline, DNS, CORS, timeout). */
@@ -28,6 +29,9 @@ export function isCanceledError(err: unknown): boolean {
   );
 }
 
+/**
+ * Checks whether api error.
+ */
 export function isApiError(err: unknown, status?: number): err is ApiError {
   return err instanceof ApiError && (status === undefined || err.status === status);
 }
