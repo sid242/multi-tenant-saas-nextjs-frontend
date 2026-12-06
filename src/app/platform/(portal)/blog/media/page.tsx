@@ -1,2 +1,5 @@
-import {MediaManager} from "@/features/blog-admin";
-export default function Page(){return <MediaManager/>;}
+import { MediaManager } from "@/features/blog-admin";
+
+export default function Page() {
+  return <MediaManager />;
+}

@@ -1,12 +1,11 @@
 "use client";
-import {PLATFORM_PERMISSION_KEYS} from "@/config/permissions";
-
 
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
+import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -14,7 +13,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { transitionPost } from "../api";
 import { blogKeys } from "../keys";
 import { postsOptions } from "../queries";
-import { BlogFilters,initialBlogFilters } from "./blog-filters";
+import { BlogFilters, initialBlogFilters } from "./blog-filters";
 import { EditorialTools } from "./editorial-tools";
 import { SchedulePost } from "./schedule-post";
 
@@ -26,8 +25,8 @@ export function BlogManager() {
   );
 }
 function BlogList() {
-  const [pagination, setPagination] = useState({ page: 1,filters:initialBlogFilters });
-  const query = useQuery(postsOptions(pagination.page,pagination.filters));
+  const [pagination, setPagination] = useState({ page: 1, filters: initialBlogFilters });
+  const query = useQuery(postsOptions(pagination.page, pagination.filters));
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: ({ id, version, action }: { id: string; version: number; action: string }) =>
@@ -37,14 +36,36 @@ function BlogList() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-balance">Blog management</h1><PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_MEDIA} hideInsteadOfBanner><Button asChild variant="outline"><Link href={ROUTES.PLATFORM.BLOG_MEDIA}>Media</Link></Button></PlatformPermissionGate><PlatformPermissionGate permission={[PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY,PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS]} hideInsteadOfBanner><Button asChild variant="outline"><Link href={ROUTES.PLATFORM.BLOG_TAXONOMY}>Categories, tags and authors</Link></Button></PlatformPermissionGate>
-        <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_CREATE} hideInsteadOfBanner>
+        <h1 className="text-2xl font-bold text-balance">Blog management</h1>
+        <PlatformPermissionGate
+          permission={PLATFORM_PERMISSION_KEYS.BLOG_MEDIA}
+          hideInsteadOfBanner
+        >
+          <Button asChild variant="outline">
+            <Link href={ROUTES.PLATFORM.BLOG_MEDIA}>Media</Link>
+          </Button>
+        </PlatformPermissionGate>
+        <PlatformPermissionGate
+          permission={[
+            PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY,
+            PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS,
+          ]}
+          hideInsteadOfBanner
+        >
+          <Button asChild variant="outline">
+            <Link href={ROUTES.PLATFORM.BLOG_TAXONOMY}>Categories, tags and authors</Link>
+          </Button>
+        </PlatformPermissionGate>
+        <PlatformPermissionGate
+          permission={PLATFORM_PERMISSION_KEYS.BLOG_CREATE}
+          hideInsteadOfBanner
+        >
           <Button asChild>
             <Link href={ROUTES.PLATFORM.BLOG_NEW}>Create draft</Link>
           </Button>
         </PlatformPermissionGate>
       </div>
-      <BlogFilters onApply={filters=>setPagination({page:1,filters})}/>
+      <BlogFilters onApply={(filters) => setPagination({ page: 1, filters })} />
       {query.isPending ? (
         <p role="status">Loading posts…</p>
       ) : query.isError ? (
@@ -63,18 +84,31 @@ function BlogList() {
                   {post.status} · {post.slug}
                 </p>
               </div>
-              <p className="text-muted-foreground w-full text-xs">{post.author?.displayName??"No author"} · {post.categories?.map(term=>term.name).join(", ")||"Uncategorized"}{post.publishedAt&&<> · Published {new Date(post.publishedAt).toLocaleDateString()}</>}{post.updatedAt&&<> · Updated {new Date(post.updatedAt).toLocaleDateString()}</>}</p>
+              <p className="text-muted-foreground w-full text-xs">
+                {post.author?.displayName ?? "No author"} ·{" "}
+                {post.categories?.map((term) => term.name).join(", ") || "Uncategorized"}
+                {post.publishedAt && (
+                  <> · Published {new Date(post.publishedAt).toLocaleDateString()}</>
+                )}
+                {post.updatedAt && <> · Updated {new Date(post.updatedAt).toLocaleDateString()}</>}
+              </p>
               <div className="flex flex-wrap gap-2">
-                <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_UPDATE} hideInsteadOfBanner>
+                <PlatformPermissionGate
+                  permission={PLATFORM_PERMISSION_KEYS.BLOG_UPDATE}
+                  hideInsteadOfBanner
+                >
                   {post.status !== "published" && post.status !== "scheduled" && (
                     <Button asChild variant="outline">
                       <Link href={ROUTES.PLATFORM.BLOG_EDIT(post.id)}>Edit</Link>
                     </Button>
                   )}
                 </PlatformPermissionGate>
-                <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_PUBLISH} hideInsteadOfBanner>
+                <PlatformPermissionGate
+                  permission={PLATFORM_PERMISSION_KEYS.BLOG_PUBLISH}
+                  hideInsteadOfBanner
+                >
                   <Button
-                    disabled={mutation.isPending||post.status==="in_review"}
+                    disabled={mutation.isPending || post.status === "in_review"}
                     onClick={() =>
                       mutation.mutate({
                         id: post.id,
@@ -94,7 +128,7 @@ function BlogList() {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={mutation.isPending||post.status==="in_review"}
+                    disabled={mutation.isPending || post.status === "in_review"}
                     onClick={() =>
                       mutation.mutate({ id: post.id, version: post.version, action: "archive" })
                     }
@@ -104,11 +138,20 @@ function BlogList() {
                 </PlatformPermissionGate>
               </div>
               {post.status !== "published" && (
-                <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_SCHEDULE} hideInsteadOfBanner>
+                <PlatformPermissionGate
+                  permission={PLATFORM_PERMISSION_KEYS.BLOG_SCHEDULE}
+                  hideInsteadOfBanner
+                >
                   <SchedulePost id={post.id} version={post.version} />
                 </PlatformPermissionGate>
               )}
-              <EditorialTools post={post} busy={mutation.isPending} onAction={action=>mutation.mutate({id:post.id,version:post.version,action})}/>
+              <EditorialTools
+                post={post}
+                busy={mutation.isPending}
+                onAction={(action) =>
+                  mutation.mutate({ id: post.id, version: post.version, action })
+                }
+              />
             </article>
           ))}
         </div>
@@ -118,7 +161,7 @@ function BlogList() {
         <Button
           variant="outline"
           disabled={pagination.page === 1 || query.isFetching}
-          onClick={() => setPagination((p) => ({...p, page: p.page - 1 }))}
+          onClick={() => setPagination((p) => ({ ...p, page: p.page - 1 }))}
         >
           Previous
         </Button>
@@ -126,7 +169,7 @@ function BlogList() {
         <Button
           variant="outline"
           disabled={(query.data?.length ?? 0) < 20 || query.isFetching}
-          onClick={() => setPagination((p) => ({...p, page: p.page + 1 }))}
+          onClick={() => setPagination((p) => ({ ...p, page: p.page + 1 }))}
         >
           Next
         </Button>

@@ -21,11 +21,12 @@ export const AUTH_ROUTES = {
 export const PLATFORM_ROUTES = {
   BLOG: "/platform/blog",
   BLOG_NEW: "/platform/blog/new",
-  BLOG_MEDIA:"/platform/blog/media",
-  BLOG_CATEGORY_NEW:"/platform/blog/taxonomy/categories/new",
-  BLOG_CATEGORY_EDIT:(id:string)=>`/platform/blog/taxonomy/categories/${encodeURIComponent(id)}/edit`,
+  BLOG_MEDIA: "/platform/blog/media",
+  BLOG_CATEGORY_NEW: "/platform/blog/taxonomy/categories/new",
+  BLOG_CATEGORY_EDIT: (id: string) =>
+    `/platform/blog/taxonomy/categories/${encodeURIComponent(id)}/edit`,
   BLOG_TAXONOMY: "/platform/blog/taxonomy",
-  BLOG_PREVIEW: (id:string) => `/platform/blog/${encodeURIComponent(id)}/preview`,
+  BLOG_PREVIEW: (id: string) => `/platform/blog/${encodeURIComponent(id)}/preview`,
   BLOG_EDIT: (id: string) => `/platform/blog/${encodeURIComponent(id)}/edit`,
   ROOT: "/platform",
   LOGIN: "/platform/login",
@@ -113,8 +114,8 @@ export const TENANT_PATHS = {
  */
 export const ROUTES = {
   MARKETING: {
-    BLOG_CATEGORY:(slug:string)=>`/blog/category/${encodeURIComponent(slug)}`,
-    BLOG_TAG:(slug:string)=>`/blog/tag/${encodeURIComponent(slug)}`,
+    BLOG_CATEGORY: (slug: string) => `/blog/category/${encodeURIComponent(slug)}`,
+    BLOG_TAG: (slug: string) => `/blog/tag/${encodeURIComponent(slug)}`,
     HOME: "/",
     SITEMAP: "/sitemap.xml",
     BLOG: "/blog",

@@ -1,7 +1,4 @@
 "use client";
-import {PLATFORM_PERMISSION_KEYS} from "@/config/permissions";
-
-import { ControlledRichTextEditor } from "@/components/organisms/rich-text-editor";
 
 import { useEffect } from "react";
 import Link from "next/link";
@@ -11,32 +8,57 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { ControlledSelect,ControlledSwitch, ControlledCheckbox, ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
+import {
+  ControlledCheckbox,
+  ControlledInput,
+  ControlledSelect,
+  ControlledSwitch,
+  ControlledTextarea,
+  FormWrapper,
+} from "@/components/molecules/forms";
+import { ControlledRichTextEditor } from "@/components/organisms/rich-text-editor";
 import { Button } from "@/components/ui/button";
+import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 
-import { getMedia } from "../media";
-import { getTerms } from "../taxonomy";
 import { savePost } from "../api";
 import { blogKeys } from "../keys";
+import { getMedia } from "../media";
 import { postOptions } from "../queries";
 import { editorSchema, type EditorValues } from "../schemas";
 import { suggestPostSlug } from "../slug.utils";
+import { getTerms } from "../taxonomy";
 
 export function BlogFormPage({ postId }: { postId?: string }) {
   return (
-    <PlatformPermissionGate permission={postId ? PLATFORM_PERMISSION_KEYS.BLOG_UPDATE : PLATFORM_PERMISSION_KEYS.BLOG_CREATE}>
+    <PlatformPermissionGate
+      permission={
+        postId ? PLATFORM_PERMISSION_KEYS.BLOG_UPDATE : PLATFORM_PERMISSION_KEYS.BLOG_CREATE
+      }
+    >
       <Editor postId={postId} />
     </PlatformPermissionGate>
   );
 }
 function Editor({ postId }: { postId?: string }) {
-  const categories=useQuery({queryKey:["blog-admin","categories"],queryFn:({signal})=>getTerms("categories",signal)});
-  const tags=useQuery({queryKey:["blog-admin","tags"],queryFn:({signal})=>getTerms("tags",signal)});
-  const authors=useQuery({queryKey:["blog-admin","authors"],queryFn:({signal})=>getTerms("authors",signal)});
-  const media=useQuery({queryKey:["blog-admin","media"],queryFn:({signal})=>getMedia(signal)});
+  const categories = useQuery({
+    queryKey: ["blog-admin", "categories"],
+    queryFn: ({ signal }) => getTerms("categories", signal),
+  });
+  const tags = useQuery({
+    queryKey: ["blog-admin", "tags"],
+    queryFn: ({ signal }) => getTerms("tags", signal),
+  });
+  const authors = useQuery({
+    queryKey: ["blog-admin", "authors"],
+    queryFn: ({ signal }) => getTerms("authors", signal),
+  });
+  const media = useQuery({
+    queryKey: ["blog-admin", "media"],
+    queryFn: ({ signal }) => getMedia(signal),
+  });
   const router = useRouter();
   const client = useQueryClient();
   const query = useQuery(postOptions(postId ?? ""));
@@ -47,8 +69,16 @@ function Editor({ postId }: { postId?: string }) {
       slug: "",
       excerpt: "",
       content: "",
-      authorId:"none",coverUrl:"none",coverAlt:"",featured:false,robotsIndex:true,robotsFollow:true,ogTitle:"",ogDescription:"",
-      categorySelection:{},tagSelection:{},
+      authorId: "none",
+      coverUrl: "none",
+      coverAlt: "",
+      featured: false,
+      robotsIndex: true,
+      robotsFollow: true,
+      ogTitle: "",
+      ogDescription: "",
+      categorySelection: {},
+      tagSelection: {},
       seoTitle: "",
       metaDescription: "",
     },
@@ -58,11 +88,27 @@ function Editor({ postId }: { postId?: string }) {
       const p = query.data;
       methods.reset({
         title: p.title,
-        authorId:p.authorId??"none",coverUrl:p.coverUrl??"none",coverAlt:p.coverAlt??"",featured:p.featured??false,robotsIndex:p.robotsIndex??true,robotsFollow:p.robotsFollow??true,ogTitle:p.ogTitle??"",ogDescription:p.ogDescription??"",
-        categorySelection:Object.fromEntries((p.categoryIds??[]).map(id=>[id,true])),tagSelection:Object.fromEntries((p.tagIds??[]).map(id=>[id,true])),
+        authorId: p.authorId ?? "none",
+        coverUrl: p.coverUrl ?? "none",
+        coverAlt: p.coverAlt ?? "",
+        featured: p.featured ?? false,
+        robotsIndex: p.robotsIndex ?? true,
+        robotsFollow: p.robotsFollow ?? true,
+        ogTitle: p.ogTitle ?? "",
+        ogDescription: p.ogDescription ?? "",
+        categorySelection: Object.fromEntries((p.categoryIds ?? []).map((id) => [id, true])),
+        tagSelection: Object.fromEntries((p.tagIds ?? []).map((id) => [id, true])),
         slug: p.slug,
         excerpt: p.excerpt ?? "",
-        content: p.body?.html ?? p.body?.paragraphs?.map(text=>`<p>${text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</p>`).join("") ?? "",
+        content:
+          p.body?.html ??
+          p.body?.paragraphs
+            ?.map(
+              (text) =>
+                `<p>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</p>`,
+            )
+            .join("") ??
+          "",
         seoTitle: p.seoTitle ?? "",
         metaDescription: p.metaDescription ?? "",
       });
@@ -103,18 +149,54 @@ function Editor({ postId }: { postId?: string }) {
           className="bg-card border-border/80 grid gap-5 rounded-2xl border p-6 shadow-xs"
         >
           <legend className="px-2 font-semibold">Article</legend>
-          <ControlledInput name="title" label="Title" required handleChange={event=>{
-            if(!postId&&!methods.getFieldState("slug").isDirty){
-              methods.setValue("slug",suggestPostSlug(event?.target?.value??""));
-            }
-          }} />
+          <ControlledInput
+            name="title"
+            label="Title"
+            required
+            handleChange={(event) => {
+              if (!postId && !methods.getFieldState("slug").isDirty) {
+                methods.setValue("slug", suggestPostSlug(event?.target?.value ?? ""));
+              }
+            }}
+          />
           <ControlledInput name="slug" label="URL slug" required />
           <ControlledTextarea name="excerpt" label="Excerpt" />
-          <ControlledSelect name="authorId" label="Author" returnPrimitiveValue options={[{value:"none",label:"No author"},...(authors.data?.filter(author=>author.isActive||author.id===query.data?.authorId).map(author=>({value:author.id,label:author.name}))??[])]}/>
-          <ControlledSelect name="coverUrl" label="Cover image" returnPrimitiveValue options={[{value:"none",label:"No cover image"},...(media.data?.map(image=>({value:`/api/blog/media/${image.id}`,label:image.filename}))??[])]} handleChange={value=>{if(typeof value==='string'){const selected=media.data?.find(row=>`/api/blog/media/${row.id}`===value);methods.setValue('coverAlt',selected?.alt??'');}}}/>
-          <ControlledInput name="coverAlt" label="Cover image description"/>
-          <ControlledSwitch name="featured" label="Featured article"/>
-          <ControlledRichTextEditor name="content" label="Article content" description="For inline images, paste a verified image URL copied from the media library. External and embedded data images are removed when saving." />
+          <ControlledSelect
+            name="authorId"
+            label="Author"
+            returnPrimitiveValue
+            options={[
+              { value: "none", label: "No author" },
+              ...(authors.data
+                ?.filter((author) => author.isActive || author.id === query.data?.authorId)
+                .map((author) => ({ value: author.id, label: author.name })) ?? []),
+            ]}
+          />
+          <ControlledSelect
+            name="coverUrl"
+            label="Cover image"
+            returnPrimitiveValue
+            options={[
+              { value: "none", label: "No cover image" },
+              ...(media.data?.map((image) => ({
+                value: `/api/blog/media/${image.id}`,
+                label: image.filename,
+              })) ?? []),
+            ]}
+            handleChange={(value) => {
+              if (typeof value === "string") {
+                const selected = media.data?.find((row) => `/api/blog/media/${row.id}` === value);
+                methods.setValue("coverAlt", selected?.alt ?? "");
+              }
+            }}
+          />
+          <ControlledInput name="coverAlt" label="Cover image description" />
+          <ControlledSwitch name="featured" label="Featured article" />
+          <ControlledRichTextEditor
+            name="content"
+            label="Article content"
+            description="For inline images, paste a verified image URL copied from the media library. External and embedded data images are removed when saving."
+          />
         </fieldset>
         <fieldset
           disabled={mutation.isPending}
@@ -123,13 +205,47 @@ function Editor({ postId }: { postId?: string }) {
           <legend className="px-2 font-semibold">Search metadata</legend>
           <ControlledInput name="seoTitle" label="SEO title" />
           <ControlledTextarea name="metaDescription" label="Meta description" />
-          <ControlledInput name="ogTitle" label="Social title"/><ControlledTextarea name="ogDescription" label="Social description"/>
-          <ControlledSwitch name="robotsIndex" label="Allow search indexing"/><ControlledSwitch name="robotsFollow" label="Allow search engines to follow links"/>
+          <ControlledInput name="ogTitle" label="Social title" />
+          <ControlledTextarea name="ogDescription" label="Social description" />
+          <ControlledSwitch name="robotsIndex" label="Allow search indexing" />
+          <ControlledSwitch name="robotsFollow" label="Allow search engines to follow links" />
         </fieldset>
-        <fieldset disabled={mutation.isPending} className="space-y-4 rounded-2xl border p-6"><legend>Categories and tags</legend>{categories.data?.filter(term=>term.isActive||query.data?.categoryIds?.includes(term.id)).map(term=><ControlledCheckbox key={term.id} name={`categorySelection.${term.id}`} label={term.name}/>)}{tags.data?.filter(term=>term.isActive||query.data?.tagIds?.includes(term.id)).map(term=><ControlledCheckbox key={term.id} name={`tagSelection.${term.id}`} label={term.name}/>)}{(categories.isError||tags.isError)&&<p role="alert">Unable to load categories or tags. Retry before saving.</p>}</fieldset>
+        <fieldset disabled={mutation.isPending} className="space-y-4 rounded-2xl border p-6">
+          <legend>Categories and tags</legend>
+          {categories.data
+            ?.filter((term) => term.isActive || query.data?.categoryIds?.includes(term.id))
+            .map((term) => (
+              <ControlledCheckbox
+                key={term.id}
+                name={`categorySelection.${term.id}`}
+                label={term.name}
+              />
+            ))}
+          {tags.data
+            ?.filter((term) => term.isActive || query.data?.tagIds?.includes(term.id))
+            .map((term) => (
+              <ControlledCheckbox
+                key={term.id}
+                name={`tagSelection.${term.id}`}
+                label={term.name}
+              />
+            ))}
+          {(categories.isError || tags.isError) && (
+            <p role="alert">Unable to load categories or tags. Retry before saving.</p>
+          )}
+        </fieldset>
         {mutation.isError && <p role="alert">{getErrorMessage(mutation.error)}</p>}
         <div className="flex gap-3">
-          <Button type="submit" disabled={mutation.isPending||categories.isPending||tags.isPending||categories.isError||tags.isError}>
+          <Button
+            type="submit"
+            disabled={
+              mutation.isPending ||
+              categories.isPending ||
+              tags.isPending ||
+              categories.isError ||
+              tags.isError
+            }
+          >
             {mutation.isPending ? "Saving…" : "Save draft"}
           </Button>
           <Button asChild variant="outline">
@@ -140,4 +256,3 @@ function Editor({ postId }: { postId?: string }) {
     </div>
   );
 }
-

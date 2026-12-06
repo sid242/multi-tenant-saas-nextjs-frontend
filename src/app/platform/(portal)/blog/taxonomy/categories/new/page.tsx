@@ -1,2 +1,5 @@
-import {CategoryFormPage} from "@/features/blog-admin";
-export default function Page(){return <CategoryFormPage/>;}
+import { CategoryFormPage } from "@/features/blog-admin";
+
+export default function Page() {
+  return <CategoryFormPage />;
+}

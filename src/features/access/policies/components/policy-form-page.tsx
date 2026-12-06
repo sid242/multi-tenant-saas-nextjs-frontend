@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CheckCircle2, Code2, Play, Shield, ShieldAlert, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import {
   ControlledInput,
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import {
@@ -37,6 +39,27 @@ const EFFECT_OPTIONS = [
   { label: "ALLOW — Permit Operation when conditions match", value: "allow" },
   { label: "DENY — Forbid matching operations at this priority", value: "deny" },
 ];
+
+const testActorSchema = z
+  .object({
+    userId: z.string().optional(),
+    memberId: z.string().optional(),
+    roleKeys: z.array(z.string()).optional(),
+    departmentId: z.string().nullable().optional(),
+    primaryDepartmentId: z.string().nullable().optional(),
+    departmentIds: z.array(z.string()).optional(),
+    shiftId: z.string().nullable().optional(),
+    shiftIds: z.array(z.string()).optional(),
+    geoIds: z.array(z.string()).optional(),
+    geoStateIds: z.array(z.number()).optional(),
+    geoDistrictIds: z.array(z.number()).optional(),
+    geoLocalityIds: z.array(z.number()).optional(),
+    teamMemberIds: z.array(z.string()).nullable().optional(),
+    groupIds: z.array(z.string()).optional(),
+    groupSlugs: z.array(z.string()).optional(),
+    regionId: z.string().nullable().optional(),
+  })
+  .strict();
 
 const CONDITION_PRESETS = [
   {
@@ -172,11 +195,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
     value: a,
   }));
 
-  const availableAttributes = [
-    ...(currentResourceDef?.attributes ?? []),
-    ...(registry?.commonActorAttributes ?? []),
-    ...(registry?.commonEnvAttributes ?? []),
-  ];
+  const availableAttributes = currentResourceDef?.attributes ?? [];
 
   const handleTestPolicy = async () => {
     setDryRunError(null);
@@ -184,7 +203,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
 
     let parsedConditions: Record<string, unknown> = {};
     let parsedRecord: Record<string, unknown> = {};
-    let parsedActor: Record<string, unknown> = {};
+    let parsedActor: z.infer<typeof testActorSchema>;
 
     try {
       parsedConditions = JSON.parse(methods.getValues("conditionsJson"));
@@ -201,9 +220,9 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
     }
 
     try {
-      parsedActor = JSON.parse(testActorJson);
+      parsedActor = testActorSchema.parse(JSON.parse(testActorJson));
     } catch {
-      setDryRunError("Test Actor Context must be valid JSON");
+      setDryRunError("Test Actor Context must be valid JSON with supported fields and types");
       return;
     }
 
@@ -211,15 +230,10 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
       const res = await dryRunMutation.mutateAsync({
         resource: methods.getValues("resource"),
         action: methods.getValues("action"),
+        effect: methods.getValues("effect"),
         conditions: parsedConditions,
         record: parsedRecord,
-        actor: {
-          departmentId: (parsedActor.departmentId as string) || null,
-          regionId: (parsedActor.regionId as string) || null,
-          memberId: (parsedActor.memberId as string) || undefined,
-          userId: (parsedActor.userId as string) || undefined,
-          roleKeys: Array.isArray(parsedActor.roleKeys) ? (parsedActor.roleKeys as string[]) : [],
-        },
+        actor: parsedActor,
       });
       setDryRunResult(res);
     } catch (err: unknown) {
@@ -266,7 +280,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
         });
         toast.success(`Policy "${values.name}" created successfully!`);
       }
-      router.push(`/w/${tenantSlug}/policies`);
+      router.push(ROUTES.tenant(tenantSlug).POLICIES);
     } catch (err: unknown) {
       setFormError(
         getErrorMessage(err, isEditing ? "Failed to update policy" : "Failed to create policy"),
@@ -297,7 +311,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
             asChild
             className="text-muted-foreground hover:text-foreground -ml-2 gap-1.5"
           >
-            <Link href={`/w/${tenantSlug}/policies`}>
+            <Link href={ROUTES.tenant(tenantSlug).POLICIES}>
               <ArrowLeft className="h-4 w-4" />
               Back to Policies
             </Link>
@@ -469,6 +483,17 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                     </Badge>
                   ))}
                 </div>
+                <p className="text-muted-foreground text-xs">
+                  Conditions use a resource attribute on the left. Actor and environment paths can
+                  be used as values:{" "}
+                  {[
+                    ...(registry?.commonActorAttributes ?? []),
+                    ...(registry?.commonEnvAttributes ?? []),
+                  ]
+                    .map((attribute) => attribute.path)
+                    .join(", ")}
+                  .
+                </p>
               </div>
             )}
 
