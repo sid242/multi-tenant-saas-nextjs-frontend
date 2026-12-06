@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { ROUTES } from "@/config/routes";
-import { BlogCards,getPublicPosts } from "@/features/blog";
+import { BlogCards, getPublicPosts } from "@/features/blog";
 
 export async function LatestInsights() {
   let posts;
@@ -25,7 +25,7 @@ export async function LatestInsights() {
           View all articles
         </Link>
       </div>
-      <BlogCards posts={posts}/>
+      <BlogCards posts={posts} />
     </section>
   );
 }

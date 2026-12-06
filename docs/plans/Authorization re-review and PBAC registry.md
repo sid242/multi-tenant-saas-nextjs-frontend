@@ -19,6 +19,8 @@
 
 Verification on the isolated main-based branches: frontend preflight passed (451 tests); backend preflight passed (861 tests, 2 skipped), including typechecks, lint, builds and the migration consistency check. The backend had 497 lint warnings and the frontend had 8. These checks cover the current staged implementation, not the remaining open work.
 
+Both authorization PR branches also include repository-wide Prettier formatting against their respective `main` bases. Separate, uncommitted homepage/blog changes in the original checkouts are not part of these PRs.
+
 5 December 2026 · backend `72adba8`, frontend `ec32821`. Mostly code reading. The registry, validator and explain-access logic were run in small scripts. The test suite and typecheck were **not** run (packages are not installed here). Both repos are publicly readable, so limit who sees this.
 
 ## Verdict

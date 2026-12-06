@@ -1,6 +1,6 @@
-import {MobileNavigation} from "@/components/molecules/mobile-navigation";
 import Link from "next/link";
 
+import { MobileNavigation } from "@/components/molecules/mobile-navigation";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -19,7 +19,17 @@ export function MarketingHeader() {
           <Link href={ROUTES.MARKETING.BLOG}>Insights</Link>
           <Link href={`${ROUTES.MARKETING.HOME}#faq`}>FAQ</Link>
         </nav>
-        <div className="flex items-center gap-2"><MobileNavigation items={[{href:`${ROUTES.MARKETING.HOME}#platform`,label:"Platform"},{href:`${ROUTES.MARKETING.HOME}#how-it-works`,label:"How it works"},{href:ROUTES.AUTH.PRICING,label:"Pricing"},{href:ROUTES.MARKETING.BLOG,label:"Insights"},{href:`${ROUTES.MARKETING.HOME}#faq`,label:"FAQ"},{href:ROUTES.AUTH.LOGIN,label:"Sign in"}]}/>
+        <div className="flex items-center gap-2">
+          <MobileNavigation
+            items={[
+              { href: `${ROUTES.MARKETING.HOME}#platform`, label: "Platform" },
+              { href: `${ROUTES.MARKETING.HOME}#how-it-works`, label: "How it works" },
+              { href: ROUTES.AUTH.PRICING, label: "Pricing" },
+              { href: ROUTES.MARKETING.BLOG, label: "Insights" },
+              { href: `${ROUTES.MARKETING.HOME}#faq`, label: "FAQ" },
+              { href: ROUTES.AUTH.LOGIN, label: "Sign in" },
+            ]}
+          />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href={ROUTES.AUTH.LOGIN}>Sign in</Link>
           </Button>
@@ -28,7 +38,6 @@ export function MarketingHeader() {
           </Button>
         </div>
       </div>
-
     </header>
   );
 }
