@@ -1,21 +1,20 @@
 "use client";
 
-import * as React from "react";
-import { Building2Icon, ClockIcon, PlusIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Building2Icon, ClockIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 
 import { Can } from "@/components/auth/can";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -34,8 +33,20 @@ import {
   useDeleteShift,
   useDepartments,
   useShifts,
+  useUpdateDepartment,
+  useUpdateShift,
 } from "../queries";
+import type { Department, Shift } from "../types";
 import { MemberScopesPanel } from "./member-scopes-panel";
+import { DepartmentForm, ShiftForm } from "./org-record-form";
+import { TenantGeoAccessPanel } from "./tenant-geo-access-panel";
+
+type RecordAction =
+  | { kind: "editDepartment"; department: Department }
+  | { kind: "editShift"; shift: Shift }
+  | { kind: "deleteDepartment"; department: Department }
+  | { kind: "deleteShift"; shift: Shift }
+  | null;
 
 /** Renders the org management view component. */
 export function OrgManagementView() {
@@ -44,47 +55,19 @@ export function OrgManagementView() {
 
   const createDept = useCreateDepartment();
   const deleteDept = useDeleteDepartment();
+  const updateDept = useUpdateDepartment();
   const createShift = useCreateShift();
   const deleteShift = useDeleteShift();
+  const updateShift = useUpdateShift();
+  const [action, setAction] = useState<RecordAction>(null);
 
-  const [deptName, setDeptName] = React.useState("");
-  const [deptCode, setDeptCode] = React.useState("");
-  const [deptParentId, setDeptParentId] = React.useState<string>("NONE");
+  const deptById = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
-  const [shiftName, setShiftName] = React.useState("");
-  const [shiftStart, setShiftStart] = React.useState("09:00");
-  const [shiftEnd, setShiftEnd] = React.useState("18:00");
-  const [shiftTimezone, setShiftTimezone] = React.useState("UTC");
-
-  const handleCreateDept = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!deptName.trim()) return;
-    await createDept.mutateAsync({
-      name: deptName.trim(),
-      code: deptCode.trim() || null,
-      parentId: deptParentId === "NONE" ? null : deptParentId,
-    });
-    setDeptName("");
-    setDeptCode("");
-    setDeptParentId("NONE");
+  const confirmDelete = async () => {
+    if (action?.kind === "deleteDepartment") await deleteDept.mutateAsync(action.department.id);
+    if (action?.kind === "deleteShift") await deleteShift.mutateAsync(action.shift.id);
+    setAction(null);
   };
-
-  const handleCreateShift = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!shiftName.trim()) return;
-    await createShift.mutateAsync({
-      name: shiftName.trim(),
-      startTime: shiftStart,
-      endTime: shiftEnd,
-      timezone: shiftTimezone.trim() || "UTC",
-    });
-    setShiftName("");
-  };
-
-  const deptById = React.useMemo(
-    () => new Map(departments.map((d) => [d.id, d.name])),
-    [departments],
-  );
 
   return (
     <div className="space-y-6">
@@ -92,6 +75,7 @@ export function OrgManagementView() {
         <h1 className="text-2xl font-semibold tracking-tight">Organization &amp; Shifts</h1>
         <p className="text-muted-foreground text-sm">
           Configure workspace departments and work shifts used for member scopes and policy rules.
+          Shift hours describe schedules; they do not restrict access.
         </p>
       </div>
 
@@ -109,6 +93,9 @@ export function OrgManagementView() {
             <ShieldCheckIcon className="h-4 w-4" />
             Member Scopes
           </TabsTrigger>
+          <TabsTrigger value="geo" className="gap-2">
+            Workspace Geo Access
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="departments" className="space-y-4">
@@ -119,50 +106,13 @@ export function OrgManagementView() {
                 <CardDescription>Create a top-level or nested department.</CardDescription>
               </CardHeader>
               <CardContent>
-                <form
-                  onSubmit={handleCreateDept}
-                  className="grid gap-4 sm:grid-cols-4 sm:items-end"
-                >
-                  <div className="space-y-1.5">
-                    <Label htmlFor="dept-name">Name</Label>
-                    <Input
-                      id="dept-name"
-                      value={deptName}
-                      onChange={(e) => setDeptName(e.target.value)}
-                      placeholder="Enterprise Sales"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="dept-code">Code</Label>
-                    <Input
-                      id="dept-code"
-                      value={deptCode}
-                      onChange={(e) => setDeptCode(e.target.value)}
-                      placeholder="ENT-SLS"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Parent Department</Label>
-                    <Select value={deptParentId} onValueChange={setDeptParentId}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="None (top-level)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="NONE">None (top-level)</SelectItem>
-                        {departments.map((d) => (
-                          <SelectItem key={d.id} value={d.id}>
-                            {d.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button type="submit" disabled={createDept.isPending}>
-                    <PlusIcon className="mr-2 h-4 w-4" />
-                    Create
-                  </Button>
-                </form>
+                <DepartmentForm
+                  departments={departments}
+                  pending={createDept.isPending}
+                  onSubmit={async (input) => {
+                    await createDept.mutateAsync(input);
+                  }}
+                />
               </CardContent>
             </Card>
           </Can>
@@ -175,7 +125,7 @@ export function OrgManagementView() {
                     <TableHead>Name</TableHead>
                     <TableHead>Code</TableHead>
                     <TableHead>Parent</TableHead>
-                    <TableHead className="w-[80px] text-right">Actions</TableHead>
+                    <TableHead className="w-20 text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -206,11 +156,25 @@ export function OrgManagementView() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => deleteDept.mutate(dept.id)}
+                              onClick={() =>
+                                setAction({ kind: "deleteDepartment", department: dept })
+                              }
                               disabled={deleteDept.isPending}
                               aria-label={`Archive ${dept.name}`}
                             >
                               <Trash2Icon className="text-destructive h-4 w-4" />
+                            </Button>
+                          </Can>
+                          <Can do={TENANT_PERMISSIONS.DEPARTMENTS_UPDATE}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() =>
+                                setAction({ kind: "editDepartment", department: dept })
+                              }
+                              aria-label={`Edit ${dept.name}`}
+                            >
+                              <PencilIcon className="size-4" />
                             </Button>
                           </Can>
                         </TableCell>
@@ -228,58 +192,17 @@ export function OrgManagementView() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Add Shift</CardTitle>
-                <CardDescription>Define shift schedules in 24-hour HH:MM format.</CardDescription>
+                <CardDescription>
+                  Shift hours are descriptive and do not restrict access.
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <form
-                  onSubmit={handleCreateShift}
-                  className="grid gap-4 sm:grid-cols-5 sm:items-end"
-                >
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shift-name">Name</Label>
-                    <Input
-                      id="shift-name"
-                      value={shiftName}
-                      onChange={(e) => setShiftName(e.target.value)}
-                      placeholder="Day Shift"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shift-start">Start (HH:MM)</Label>
-                    <Input
-                      id="shift-start"
-                      value={shiftStart}
-                      onChange={(e) => setShiftStart(e.target.value)}
-                      placeholder="09:00"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shift-end">End (HH:MM)</Label>
-                    <Input
-                      id="shift-end"
-                      value={shiftEnd}
-                      onChange={(e) => setShiftEnd(e.target.value)}
-                      placeholder="18:00"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shift-tz">Timezone</Label>
-                    <Input
-                      id="shift-tz"
-                      value={shiftTimezone}
-                      onChange={(e) => setShiftTimezone(e.target.value)}
-                      placeholder="Asia/Kolkata"
-                      required
-                    />
-                  </div>
-                  <Button type="submit" disabled={createShift.isPending}>
-                    <PlusIcon className="mr-2 h-4 w-4" />
-                    Create
-                  </Button>
-                </form>
+                <ShiftForm
+                  pending={createShift.isPending}
+                  onSubmit={async (input) => {
+                    await createShift.mutateAsync(input);
+                  }}
+                />
               </CardContent>
             </Card>
           </Can>
@@ -292,7 +215,7 @@ export function OrgManagementView() {
                     <TableHead>Name</TableHead>
                     <TableHead>Hours</TableHead>
                     <TableHead>Timezone</TableHead>
-                    <TableHead className="w-[80px] text-right">Actions</TableHead>
+                    <TableHead className="w-20 text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -323,11 +246,21 @@ export function OrgManagementView() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => deleteShift.mutate(shift.id)}
+                              onClick={() => setAction({ kind: "deleteShift", shift })}
                               disabled={deleteShift.isPending}
                               aria-label={`Delete ${shift.name}`}
                             >
                               <Trash2Icon className="text-destructive h-4 w-4" />
+                            </Button>
+                          </Can>
+                          <Can do={TENANT_PERMISSIONS.SHIFTS_UPDATE}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => setAction({ kind: "editShift", shift })}
+                              aria-label={`Edit ${shift.name}`}
+                            >
+                              <PencilIcon className="size-4" />
                             </Button>
                           </Can>
                         </TableCell>
@@ -345,7 +278,80 @@ export function OrgManagementView() {
             <MemberScopesPanel />
           </Can>
         </TabsContent>
+        <TabsContent value="geo" className="space-y-4">
+          <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_READ}>
+            <TenantGeoAccessPanel />
+          </Can>
+        </TabsContent>
       </Tabs>
+      <Dialog
+        open={Boolean(action)}
+        onOpenChange={(open) => {
+          if (!open) setAction(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {action?.kind === "editDepartment"
+                ? "Edit department"
+                : action?.kind === "editShift"
+                  ? "Edit shift"
+                  : action?.kind === "deleteDepartment"
+                    ? "Archive department?"
+                    : "Delete shift?"}
+            </DialogTitle>
+            <DialogDescription>
+              {action?.kind === "deleteDepartment"
+                ? `Archive ${action.department.name}? Existing member scopes and records may be affected.`
+                : action?.kind === "deleteShift"
+                  ? `Delete ${action.shift.name}? Existing member scopes and records may be affected.`
+                  : "Update the organization record."}
+            </DialogDescription>
+          </DialogHeader>
+          {action?.kind === "editDepartment" && (
+            <DepartmentForm
+              key={action.department.id}
+              compact
+              department={action.department}
+              departments={departments}
+              pending={updateDept.isPending}
+              onCancel={() => setAction(null)}
+              onSubmit={async (input) => {
+                await updateDept.mutateAsync({ id: action.department.id, input });
+                setAction(null);
+              }}
+            />
+          )}
+          {action?.kind === "editShift" && (
+            <ShiftForm
+              key={action.shift.id}
+              compact
+              shift={action.shift}
+              pending={updateShift.isPending}
+              onCancel={() => setAction(null)}
+              onSubmit={async (input) => {
+                await updateShift.mutateAsync({ id: action.shift.id, input });
+                setAction(null);
+              }}
+            />
+          )}
+          {(action?.kind === "deleteDepartment" || action?.kind === "deleteShift") && (
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAction(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => void confirmDelete()}
+                disabled={deleteDept.isPending || deleteShift.isPending}
+              >
+                {action.kind === "deleteDepartment" ? "Archive department" : "Delete shift"}
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

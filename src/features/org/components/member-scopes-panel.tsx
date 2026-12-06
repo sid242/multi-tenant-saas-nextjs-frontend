@@ -1,15 +1,15 @@
 "use client";
 
-import * as React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircleIcon, GlobeIcon, PlusIcon, SaveIcon, Trash2Icon } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
 import { Can } from "@/components/auth/can";
-import { Badge } from "@/components/ui/badge";
+import { ControlledCheckbox, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -34,16 +34,40 @@ interface OrgMemberSummary {
 interface GeoItem {
   id: number;
   name: string;
-  levelId?: number;
 }
 
-function memberLabel(m: OrgMemberSummary): string {
-  if (m.displayName) return m.displayName;
-  const full = `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim();
-  return full ? `${full} (${m.email})` : m.email;
+const formSchema = z.object({
+  departments: z.record(z.string(), z.boolean()),
+  shifts: z.record(z.string(), z.boolean()),
+  geoScopes: z.array(
+    z.object({
+      geoLevel: z.number().int().min(1).max(10),
+      geoEntityId: z.number().int().positive(),
+      includeChildren: z.boolean(),
+    }),
+  ),
+  countryId: z.string(),
+  stateId: z.string(),
+  districtId: z.string(),
+});
+type FormValues = z.infer<typeof formSchema>;
+
+const emptyValues: FormValues = {
+  departments: {},
+  shifts: {},
+  geoScopes: [],
+  countryId: "",
+  stateId: "",
+  districtId: "",
+};
+
+function memberLabel(member: OrgMemberSummary): string {
+  if (member.displayName) return member.displayName;
+  const full = `${member.firstName ?? ""} ${member.lastName ?? ""}`.trim();
+  return full ? `${full} (${member.email})` : member.email;
 }
 
-/** Renders the member scopes panel component. */
+/** Edit a member's department, shift, and geographic data scopes. */
 export function MemberScopesPanel() {
   const { data: members = [] } = useQuery({
     queryKey: ["org", "members-directory"],
@@ -56,92 +80,62 @@ export function MemberScopesPanel() {
   const { data: shifts = [] } = useShifts();
   const { data: countries = [] } = useQuery({
     queryKey: ["geo", "countries"],
-    queryFn: async ({ signal }) => {
-      const data = await api.get<GeoItem[]>("/geo/countries", { signal });
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: ({ signal }) => api.get<GeoItem[]>("/geo/countries", { signal }),
   });
   const { data: states = [] } = useQuery({
     queryKey: ["geo", "states"],
-    queryFn: async ({ signal }) => {
-      const data = await api.get<GeoItem[]>("/geo/states", { signal });
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: ({ signal }) => api.get<GeoItem[]>("/geo/states", { signal }),
   });
-
-  const [selectedMemberId, setSelectedMemberId] = React.useState<string>("");
+  const [selectedMemberId, setSelectedMemberId] = useState("");
   const activeMemberId = selectedMemberId || members[0]?.id || "";
   const { data: scopes, isLoading: scopesLoading } = useMemberScopes(activeMemberId || null);
   const updateScopes = useUpdateMemberScopes(activeMemberId);
-
-  const [draftDeptIds, setDraftDeptIds] = React.useState<string[] | null>(null);
-  const [draftShiftIds, setDraftShiftIds] = React.useState<string[] | null>(null);
-  const [draftGeoScopes, setDraftGeoScopes] = React.useState<GeoScopeItem[] | null>(null);
-  const [selectedCountryId, setSelectedCountryId] = React.useState<string>("");
-  const [selectedStateId, setSelectedStateId] = React.useState<string>("");
-  const [selectedDistrictId, setSelectedDistrictId] = React.useState<string>("");
-
-  const { data: districts = [] } = useQuery({
-    queryKey: ["geo", "districts", selectedStateId],
-    queryFn: async ({ signal }) => {
-      const data = await api.get<GeoItem[]>(
-        `/geo/children?parentId=${encodeURIComponent(selectedStateId)}&level=3`,
-        { signal },
-      );
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: Boolean(selectedStateId),
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: emptyValues,
   });
-
-  const deptIds = draftDeptIds ?? scopes?.departmentIds ?? [];
-  const shiftIds = draftShiftIds ?? scopes?.shiftIds ?? [];
-  const geoScopes = draftGeoScopes ?? scopes?.geoScopes ?? [];
-
-  const handleSelectMember = (nextId: string) => {
-    setSelectedMemberId(nextId);
-    setDraftDeptIds(null);
-    setDraftShiftIds(null);
-    setDraftGeoScopes(null);
-    setSelectedStateId("");
-  };
-
-  const geoNameById = React.useMemo(() => {
-    const map = new Map<number, string>();
-    for (const c of countries) map.set(c.id, `Country: ${c.name}`);
-    for (const s of states) map.set(s.id, `State: ${s.name}`);
-    for (const d of districts) map.set(d.id, `District: ${d.name}`);
-    return map;
-  }, [countries, states, districts]);
-
-  const toggleItem = (
-    list: string[],
-    id: string,
-    setter: React.Dispatch<React.SetStateAction<string[] | null>>,
-  ) => {
-    setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  };
-
-  const handleAddGeoScope = (geoLevel: number, rawId: string, reset: () => void) => {
-    const geoEntityId = Number(rawId);
-    if (!geoEntityId) return;
-    if (geoScopes.some((g) => g.geoLevel === geoLevel && g.geoEntityId === geoEntityId)) return;
-    setDraftGeoScopes([...geoScopes, { geoLevel, geoEntityId, includeChildren: true }]);
-    reset();
-  };
-
-  const handleSave = async () => {
-    if (!activeMemberId) return;
-    await updateScopes.mutateAsync({
-      departmentIds: deptIds,
-      shiftIds,
-      geoScopes,
+  const stateId = useWatch({ control: form.control, name: "stateId" });
+  const geoScopes = useWatch({ control: form.control, name: "geoScopes" }) ?? [];
+  const departmentsSelected = useWatch({ control: form.control, name: "departments" }) ?? {};
+  const shiftsSelected = useWatch({ control: form.control, name: "shifts" }) ?? {};
+  const { data: districts = [] } = useQuery({
+    queryKey: ["geo", "districts", stateId],
+    queryFn: ({ signal }) =>
+      api.get<GeoItem[]>("/geo/children", { params: { parentId: stateId, level: 3 }, signal }),
+    enabled: Boolean(stateId),
+  });
+  const initializedMember = useRef("");
+  useEffect(() => {
+    if (!activeMemberId || !scopes || initializedMember.current === activeMemberId) return;
+    form.reset({
+      ...emptyValues,
+      departments: Object.fromEntries(scopes.departmentIds.map((id) => [id, true])),
+      shifts: Object.fromEntries(scopes.shiftIds.map((id) => [id, true])),
+      geoScopes: scopes.geoScopes,
     });
-    setDraftDeptIds(null);
-    setDraftShiftIds(null);
-    setDraftGeoScopes(null);
-  };
+    initializedMember.current = activeMemberId;
+  }, [activeMemberId, scopes, form]);
 
-  const hasNoScopes = deptIds.length === 0 && shiftIds.length === 0 && geoScopes.length === 0;
+  const geoNames = useMemo(
+    () => new Map([...countries, ...states, ...districts].map((item) => [item.id, item.name])),
+    [countries, states, districts],
+  );
+
+  const addGeoScope = (level: number, field: "countryId" | "stateId" | "districtId") => {
+    const geoEntityId = Number(form.getValues(field));
+    if (
+      !geoEntityId ||
+      geoScopes.some((scope) => scope.geoLevel === level && scope.geoEntityId === geoEntityId)
+    )
+      return;
+    const next: GeoScopeItem = { geoLevel: level, geoEntityId, includeChildren: true };
+    form.setValue("geoScopes", [...geoScopes, next], { shouldDirty: true });
+    form.setValue(field, "");
+  };
+  const hasNoScopes =
+    !Object.values(departmentsSelected).some(Boolean) &&
+    !Object.values(shiftsSelected).some(Boolean) &&
+    geoScopes.length === 0;
 
   return (
     <Card>
@@ -153,214 +147,199 @@ export function MemberScopesPanel() {
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="max-w-sm space-y-1.5">
-          <Label>Workspace Member</Label>
-          <Select value={activeMemberId} onValueChange={handleSelectMember}>
+          <span className="text-sm font-medium">Workspace Member</span>
+          <Select
+            value={activeMemberId}
+            onValueChange={(id) => {
+              setSelectedMemberId(id);
+              initializedMember.current = "";
+              form.reset(emptyValues);
+            }}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select member..." />
             </SelectTrigger>
             <SelectContent>
-              {members.map((m) => (
-                <SelectItem key={m.id} value={m.id}>
-                  {memberLabel(m)}
+              {members.map((member) => (
+                <SelectItem key={member.id} value={member.id}>
+                  {memberLabel(member)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-
         {activeMemberId && !scopesLoading && hasNoScopes && (
-          <div className="bg-muted/50 flex items-center gap-2 rounded-md border p-3 text-xs">
-            <AlertCircleIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-            <span>
-              No department, shift, or region scope assigned: this member can only access own and
-              assigned records.
-            </span>
-          </div>
+          <p className="bg-muted/50 rounded-md border p-3 text-xs">
+            No department, shift, or region scope assigned: this member can only access own and
+            assigned records.
+          </p>
         )}
-
         {activeMemberId && (
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Departments</Label>
-              <div className="space-y-2 rounded-md border p-3">
-                {departments.length === 0 ? (
-                  <p className="text-muted-foreground text-xs">No departments configured.</p>
-                ) : (
-                  departments.map((dept) => (
-                    <label key={dept.id} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={deptIds.includes(dept.id)}
-                        onCheckedChange={() => toggleItem(deptIds, dept.id, setDraftDeptIds)}
-                      />
-                      <span>{dept.name}</span>
-                    </label>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Shifts</Label>
-              <div className="space-y-2 rounded-md border p-3">
-                {shifts.length === 0 ? (
-                  <p className="text-muted-foreground text-xs">No shifts configured.</p>
-                ) : (
-                  shifts.map((shift) => (
-                    <label key={shift.id} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={shiftIds.includes(shift.id)}
-                        onCheckedChange={() => toggleItem(shiftIds, shift.id, setDraftShiftIds)}
-                      />
-                      <span>{shift.name}</span>
-                    </label>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Geographic Regions</Label>
-              <div className="space-y-3 rounded-md border p-3">
-                {countries.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Country (e.g. All India)..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {countries.map((c) => (
-                          <SelectItem key={c.id} value={String(c.id)}>
-                            {c.name} (All)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        handleAddGeoScope(1, selectedCountryId, () => setSelectedCountryId(""))
-                      }
-                      disabled={!selectedCountryId}
-                    >
-                      <PlusIcon className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-2">
-                  <Select
-                    value={selectedStateId}
-                    onValueChange={(val) => {
-                      setSelectedStateId(val);
-                      setSelectedDistrictId("");
-                    }}
-                  >
-                    <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="State (e.g. Gujarat)..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {states.map((s) => (
-                        <SelectItem key={s.id} value={String(s.id)}>
-                          {s.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      handleAddGeoScope(2, selectedStateId, () => setSelectedStateId(""))
-                    }
-                    disabled={!selectedStateId}
-                  >
-                    <PlusIcon className="h-3.5 w-3.5" />
-                  </Button>
+          <FormWrapper
+            methods={form}
+            className="space-y-5"
+            onSubmit={async (values) => {
+              await updateScopes.mutateAsync({
+                departmentIds: Object.keys(values.departments).filter(
+                  (id) => values.departments[id],
+                ),
+                shiftIds: Object.keys(values.shifts).filter((id) => values.shifts[id]),
+                geoScopes: values.geoScopes,
+              });
+              form.reset(values);
+            }}
+          >
+            <div className="grid gap-6 md:grid-cols-3">
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium">Departments</h3>
+                <div className="space-y-2 rounded-md border p-3">
+                  {departments.length === 0 ? (
+                    <p className="text-muted-foreground text-xs">No departments configured.</p>
+                  ) : (
+                    departments.map((department) => (
+                      <Can
+                        key={department.id}
+                        do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}
+                        fallback={<span className="block text-sm">{department.name}</span>}
+                      >
+                        <ControlledCheckbox
+                          name={`departments.${department.id}`}
+                          label={department.name}
+                        />
+                      </Can>
+                    ))
+                  )}
                 </div>
-
-                {selectedStateId && (
-                  <div className="flex items-center gap-2">
-                    <Select value={selectedDistrictId} onValueChange={setSelectedDistrictId}>
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="District / City (e.g. Ahmedabad)..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {districts.map((d) => (
-                          <SelectItem key={d.id} value={String(d.id)}>
-                            {d.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        handleAddGeoScope(3, selectedDistrictId, () => setSelectedDistrictId(""))
-                      }
-                      disabled={!selectedDistrictId}
-                    >
-                      <PlusIcon className="h-3.5 w-3.5" />
-                    </Button>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium">Shifts</h3>
+                <div className="space-y-2 rounded-md border p-3">
+                  {shifts.length === 0 ? (
+                    <p className="text-muted-foreground text-xs">No shifts configured.</p>
+                  ) : (
+                    shifts.map((shift) => (
+                      <Can
+                        key={shift.id}
+                        do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}
+                        fallback={<span className="block text-sm">{shift.name}</span>}
+                      >
+                        <ControlledCheckbox name={`shifts.${shift.id}`} label={shift.name} />
+                      </Can>
+                    ))
+                  )}
+                </div>
+              </div>
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium">Geographic Regions</h3>
+                <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}>
+                  <div className="space-y-3">
+                    <div className="flex items-end gap-2">
+                      <ControlledSelect
+                        name="countryId"
+                        label="Country"
+                        returnPrimitiveValue
+                        options={countries.map((item) => ({
+                          value: String(item.id),
+                          label: item.name,
+                        }))}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => addGeoScope(1, "countryId")}
+                      >
+                        Add
+                      </Button>
+                    </div>
+                    <div className="flex items-end gap-2">
+                      <ControlledSelect
+                        name="stateId"
+                        label="State"
+                        returnPrimitiveValue
+                        options={states.map((item) => ({
+                          value: String(item.id),
+                          label: item.name,
+                        }))}
+                        handleChange={() => form.setValue("districtId", "")}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => addGeoScope(2, "stateId")}
+                      >
+                        Add
+                      </Button>
+                    </div>
+                    {stateId && (
+                      <div className="flex items-end gap-2">
+                        <ControlledSelect
+                          name="districtId"
+                          label="District"
+                          returnPrimitiveValue
+                          options={districts.map((item) => ({
+                            value: String(item.id),
+                            label: item.name,
+                          }))}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => addGeoScope(3, "districtId")}
+                        >
+                          Add
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                )}
-
-                <div className="flex flex-wrap gap-1.5">
+                </Can>
+                <div className="space-y-2">
                   {geoScopes.length === 0 ? (
                     <span className="text-muted-foreground text-xs">No regions selected.</span>
                   ) : (
-                    geoScopes.map((g) => (
-                      <Badge
-                        key={`${g.geoLevel}:${g.geoEntityId}`}
-                        variant="secondary"
-                        className="gap-1"
+                    geoScopes.map((scope, index) => (
+                      <div
+                        key={`${scope.geoLevel}:${scope.geoEntityId}`}
+                        className="flex flex-wrap items-center gap-2 text-sm"
                       >
-                        <GlobeIcon className="h-3 w-3" />
                         <span>
-                          {geoNameById.get(g.geoEntityId) ?? `L${g.geoLevel} #${g.geoEntityId}`}
+                          {geoNames.get(scope.geoEntityId) ??
+                            `L${scope.geoLevel} #${scope.geoEntityId}`}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDraftGeoScopes(
-                              geoScopes.filter(
-                                (item) =>
-                                  !(
-                                    item.geoLevel === g.geoLevel &&
-                                    item.geoEntityId === g.geoEntityId
-                                  ),
-                              ),
-                            )
-                          }
-                          aria-label="Remove geo scope"
-                        >
-                          <Trash2Icon className="text-destructive h-3 w-3" />
-                        </button>
-                      </Badge>
+                        <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}>
+                          <ControlledCheckbox
+                            name={`geoScopes.${index}.includeChildren`}
+                            label="Include children"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              form.setValue(
+                                "geoScopes",
+                                geoScopes.filter((_, itemIndex) => itemIndex !== index),
+                                { shouldDirty: true },
+                              )
+                            }
+                          >
+                            Remove
+                          </Button>
+                        </Can>
+                      </div>
                     ))
                   )}
                 </div>
               </div>
             </div>
-          </div>
+            <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}>
+              <div className="flex justify-end">
+                <Button type="submit" disabled={!form.formState.isDirty || updateScopes.isPending}>
+                  Save Scopes
+                </Button>
+              </div>
+            </Can>
+          </FormWrapper>
         )}
-
-        <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_UPDATE}>
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              onClick={handleSave}
-              disabled={!activeMemberId || updateScopes.isPending}
-            >
-              <SaveIcon className="mr-2 h-4 w-4" />
-              Save Scopes
-            </Button>
-          </div>
-        </Can>
       </CardContent>
     </Card>
   );

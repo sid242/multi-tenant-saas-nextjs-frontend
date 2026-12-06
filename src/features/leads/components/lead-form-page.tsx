@@ -28,6 +28,7 @@ import { useTenantHref } from "@/lib/tenancy";
 
 import { useCreateLead, useLead, useUpdateLead } from "../queries";
 import { createLeadSchema, type CreateLeadFormValues } from "../schemas";
+import { LeadAssignmentsPanel } from "./lead-assignments-panel";
 
 const STATUS_OPTIONS = [
   { label: "New Lead", value: "new" },
@@ -377,6 +378,9 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
           </SubmitButton>
         </div>
       </FormWrapper>
+      {isEditing && leadId && (
+        <LeadAssignmentsPanel leadId={leadId} canManage={lead?.canReassign === true} />
+      )}
     </div>
   );
 }
