@@ -109,7 +109,7 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
           label="Inspect permission"
           options={permissionOptions.map((option) => ({
             value: option.key,
-            label: `${option.key} ? ${option.name}`,
+            label: `${option.key} - ${option.name}`,
           }))}
         />
         {(explanation?.policyTargets?.length ?? 0) > 1 && (
