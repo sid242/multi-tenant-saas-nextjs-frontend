@@ -15,9 +15,10 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit --incremental false",
     "lint:hrefs": "node scripts/check-tenant-hrefs.mjs",
+    "lint:design-tokens": "node scripts/check-design-tokens.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run lint:design-tokens && npm run test",
     "preflight": "npm run check && npm run build",
     "prepare": "husky",
     "test:e2e": "playwright test"
