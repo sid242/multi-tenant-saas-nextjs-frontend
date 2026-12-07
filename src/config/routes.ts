@@ -73,6 +73,7 @@ export const TENANT_PATHS = {
   LEAD_EDIT: (id: string) => `/leads/${id}/edit` as const,
   FILES: "/files",
   CHAT: "/chat",
+  NOTIFICATIONS: "/notifications",
   ROLES: "/roles",
   GROUPS: "/groups",
   ORG: "/org",

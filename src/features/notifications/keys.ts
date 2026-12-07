@@ -1,5 +1,7 @@
 export const notificationKeys = {
   all: ["notifications"] as const,
+  inbox: (status: "all" | "unread" | "archived") =>
+    [...notificationKeys.all, "inbox", status] as const,
   list: () => [...notificationKeys.all, "list"] as const,
   unreadCount: () => [...notificationKeys.all, "unread-count"] as const,
   preferences: () => [...notificationKeys.all, "preferences"] as const,

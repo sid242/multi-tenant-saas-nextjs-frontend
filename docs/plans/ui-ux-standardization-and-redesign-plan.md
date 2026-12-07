@@ -20,6 +20,10 @@
 
 ---
 
+**Phase 6 frontend progress**: Added a cursor-paginated tenant notification inbox with All, Unread and Archived filters, mark-read/archive controls, realtime refresh, retry and restricted states, and links from the notification bell. The bell now uses semantic status colors. WhatsApp sections use permission-filtered vertical navigation grouped into Operations and Assets & Setup. Platform notifications, chat grouping/lightbox, email studio/diff, support and developer table migrations, and announcement refinements remain open.
+
+**Phase 7 frontend progress**: Blog management now offers list/grid layouts, editorial status badges, loading skeletons, retry and empty states. Public articles have a reading-time pill, responsive cover, sticky section navigation, reading progress and copy-link feedback. The unified platform shell was delivered earlier; dashboard aggregation, platform table migrations, inspector tabs and marketing/pricing refinements remain open. No new backend contracts are assumed by this increment. Browser and paired accessibility verification remain outstanding.
+
 ## 1. Executive Summary & Current Stage Assessment
 
 Both repositories have completed deep functional, security, and architectural foundations (Waves 1–7 in `docs/plans/implementation-progress.md`), including:

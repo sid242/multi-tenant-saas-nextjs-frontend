@@ -2,6 +2,8 @@ import Image from "next/image";
 
 import { RichTextPreview } from "@/components/organisms/rich-text-editor";
 
+import { BlogReadingTools } from "./blog-reading-tools";
+
 export function BlogArticle({
   title,
   excerpt,
@@ -45,7 +47,11 @@ export function BlogArticle({
             </time>
           </>
         )}
-        {readingMinutes && <> · {readingMinutes} min read</>}
+        {readingMinutes && (
+          <span className="bg-muted text-muted-foreground ml-2 inline-flex rounded-full px-2.5 py-1 text-xs font-medium">
+            {readingMinutes} min read
+          </span>
+        )}
       </p>
       {coverUrl && (
         <Image
@@ -57,20 +63,22 @@ export function BlogArticle({
           className="aspect-video w-full rounded-2xl object-cover"
         />
       )}
-      <div className="mt-10 space-y-5 leading-relaxed">
-        {html ? (
-          <RichTextPreview
-            className="[&_.ProseMirror-static]:min-h-0! [&_.ProseMirror-static]:border-0! [&_.ProseMirror-static]:p-0! [&_.ProseMirror-static]:text-base! [&_.ProseMirror-static]:leading-relaxed! [&_table]:block [&_table]:overflow-x-auto"
-            content={
-              preview
-                ? html.replace(/(src="\/api\/blog\/media\/[0-9a-f-]{36})"/g, '$1?preview=1"')
-                : html
-            }
-          />
-        ) : (
-          paragraphs?.map((paragraph, index) => <p key={index}>{paragraph}</p>)
-        )}
-      </div>
+      <BlogReadingTools>
+        <div className="mt-10 space-y-5 leading-relaxed">
+          {html ? (
+            <RichTextPreview
+              className="[&_.ProseMirror-static]:min-h-0! [&_.ProseMirror-static]:border-0! [&_.ProseMirror-static]:p-0! [&_.ProseMirror-static]:text-base! [&_.ProseMirror-static]:leading-relaxed! [&_table]:block [&_table]:overflow-x-auto"
+              content={
+                preview
+                  ? html.replace(/(src="\/api\/blog\/media\/[0-9a-f-]{36})"/g, '$1?preview=1"')
+                  : html
+              }
+            />
+          ) : (
+            paragraphs?.map((paragraph, index) => <p key={index}>{paragraph}</p>)
+          )}
+        </div>
+      </BlogReadingTools>
     </article>
   );
 }

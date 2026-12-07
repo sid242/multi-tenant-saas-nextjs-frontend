@@ -74,6 +74,18 @@ export async function getNotifications(signal?: AbortSignal): Promise<Notificati
   }));
 }
 
+export async function getNotificationPage(
+  status: "all" | "unread" | "archived",
+  cursor: string | undefined,
+  signal?: AbortSignal,
+) {
+  const res = await api.get<BackendNotificationsResponse>("/notifications", {
+    signal,
+    params: { limit: 50, status, cursor },
+  });
+  return res;
+}
+
 /**
  * Retrieves unread count.
  */
