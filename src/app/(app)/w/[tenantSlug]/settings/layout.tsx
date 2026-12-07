@@ -23,9 +23,12 @@ export default async function SettingsLayout({ children }: { children: ReactNode
         description="Manage your profile credentials, workspace configuration, SMTP email server, and security sessions."
       />
 
-      <SettingsNav />
-
-      <div className="min-w-0">{children}</div>
+      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-3">
+          <SettingsNav />
+        </div>
+        <div className="min-w-0 lg:col-span-9">{children}</div>
+      </div>
     </div>
   );
 }

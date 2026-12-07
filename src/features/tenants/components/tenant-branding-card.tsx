@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/molecules/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -235,6 +236,14 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
   const contrastRatio = getContrastRatio(activePrimary, activePrimaryFg);
   const contrastPassesAA = contrastRatio >= 4.5;
   const contrastPassesAAA = contrastRatio >= 7.0;
+  const primaryLightContrast = getContrastRatio(
+    previewTokens.primary,
+    previewTokens.primaryForeground,
+  );
+  const accentLightContrast = getContrastRatio(
+    previewTokens.accent,
+    previewTokens.accentForeground,
+  );
 
   const handleApplyPreset = (preset: BrandingPreset) => {
     setFormData((prev) => ({
@@ -776,6 +785,10 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
                     {formData.primaryColor}
                   </span>
                 </div>
+                <StatusBadge
+                  tone={primaryLightContrast >= 4.5 ? "success" : "destructive"}
+                  label={`Text contrast ${primaryLightContrast.toFixed(2)}:1 · AA ${primaryLightContrast >= 4.5 ? "pass" : "fail"}`}
+                />
                 <div className="flex items-center gap-3">
                   <input
                     id="primary-color"
@@ -866,6 +879,10 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
                     {formData.accentColor}
                   </span>
                 </div>
+                <StatusBadge
+                  tone={accentLightContrast >= 4.5 ? "success" : "destructive"}
+                  label={`Text contrast ${accentLightContrast.toFixed(2)}:1 · AA ${accentLightContrast >= 4.5 ? "pass" : "fail"}`}
+                />
                 <div className="flex items-center gap-3">
                   <input
                     id="accent-color"

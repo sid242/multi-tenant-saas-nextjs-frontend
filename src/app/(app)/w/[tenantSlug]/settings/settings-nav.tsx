@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BellIcon,
   Building2Icon,
+  ChevronDownIcon,
   Code2Icon,
   CreditCardIcon,
   FileTextIcon,
@@ -75,64 +76,77 @@ export function SettingsNav() {
 
   const allTabs = [
     {
-      href: "/settings/profile",
+      href: TENANT_PATHS.SETTINGS_PROFILE,
       label: "Profile & Account",
+      section: "Personal",
       icon: UserIcon,
-      active: normalizedPathname === "/settings" || normalizedPathname === "/settings/profile",
+      active:
+        normalizedPathname === TENANT_PATHS.SETTINGS ||
+        normalizedPathname === TENANT_PATHS.SETTINGS_PROFILE,
       visible: true,
     },
     {
-      href: "/settings/notifications",
+      href: TENANT_PATHS.SETTINGS_NOTIFICATIONS,
       label: "Notifications & Push",
+      section: "Personal",
       icon: BellIcon,
-      active: normalizedPathname === "/settings/notifications",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_NOTIFICATIONS,
       visible: true,
     },
     {
-      href: "/settings/workspace",
+      href: TENANT_PATHS.SETTINGS_WORKSPACE,
       label: "Workspace",
+      section: "Workspace & Brand",
       icon: Building2Icon,
-      active: normalizedPathname === "/settings/workspace",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_WORKSPACE,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_READ),
     },
     {
-      href: "/settings/branding",
+      href: TENANT_PATHS.SETTINGS_BRANDING,
       label: "Branding & Theme",
+      section: "Workspace & Brand",
       icon: PaletteIcon,
-      active: normalizedPathname === "/settings/branding",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_BRANDING,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
-      href: "/settings/url",
+      href: TENANT_PATHS.SETTINGS_URL,
       label: "Domains & URLs",
+      section: "Workspace & Brand",
       icon: GlobeIcon,
-      active: normalizedPathname === "/settings/url",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_URL,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
-      href: "/settings/sso",
+      href: TENANT_PATHS.SETTINGS_SSO,
       label: "SSO & SCIM",
+      section: "Security & Access",
       icon: KeyRoundIcon,
-      active: normalizedPathname === "/settings/sso",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_SSO,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
-      href: "/settings/billing",
+      href: TENANT_PATHS.SETTINGS_BILLING,
       label: "Plans & Billing",
+      section: "Integrations & Billing",
       icon: CreditCardIcon,
-      active: normalizedPathname === "/settings/billing",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_BILLING,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
-      href: "/settings/email",
+      href: TENANT_PATHS.SETTINGS_EMAIL,
       label: "Email (SMTP)",
+      section: "Integrations & Billing",
       icon: MailIcon,
-      active: normalizedPathname === "/settings/email" || normalizedPathname === "/settings/smtp",
+      active:
+        normalizedPathname === TENANT_PATHS.SETTINGS_EMAIL ||
+        normalizedPathname === TENANT_PATHS.SETTINGS_SMTP,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
       href: TENANT_PATHS.SETTINGS_INTEGRATIONS_WHATSAPP,
       label: "WhatsApp Business",
+      section: "Integrations & Billing",
       icon: MessageSquareIcon,
       active:
         normalizedPathname === TENANT_PATHS.SETTINGS_INTEGRATIONS_WHATSAPP ||
@@ -140,63 +154,88 @@ export function SettingsNav() {
       visible: hasTenantPermission(permissions, WHATSAPP_SETTINGS_PERMISSIONS),
     },
     {
-      href: "/settings/security",
+      href: TENANT_PATHS.SETTINGS_SECURITY,
       label: "Security & Sessions",
+      section: "Security & Access",
       icon: ShieldIcon,
-      active: normalizedPathname === "/settings/security",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_SECURITY,
       visible: true,
     },
     {
-      href: "/settings/audit",
+      href: TENANT_PATHS.SETTINGS_AUDIT,
       label: "Audit Logs",
+      section: "Security & Access",
       icon: FileTextIcon,
-      active: normalizedPathname === "/settings/audit",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_AUDIT,
       visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.AUDIT_READ),
     },
     {
-      href: "/settings/access",
+      href: TENANT_PATHS.SETTINGS_ACCESS,
       label: "Access & Simulator",
+      section: "Security & Access",
       icon: SparklesIcon,
-      active: normalizedPathname === "/settings/access",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_ACCESS,
       visible:
         hasTenantPermission(permissions, TENANT_PERMISSIONS.ROLES_READ) ||
         hasTenantPermission(permissions, TENANT_PERMISSIONS.ACCESS_READ),
     },
     {
-      href: "/settings/developer",
+      href: TENANT_PATHS.SETTINGS_DEVELOPER,
       label: "Developers & API",
+      section: "Integrations & Billing",
       icon: Code2Icon,
-      active: normalizedPathname === "/settings/developer",
+      active: normalizedPathname === TENANT_PATHS.SETTINGS_DEVELOPER,
       visible:
         hasTenantPermission(permissions, TENANT_PERMISSIONS.API_KEYS_READ) ||
         hasTenantPermission(permissions, TENANT_PERMISSIONS.WEBHOOKS_READ),
     },
   ];
 
-  const tabs = allTabs.filter((t) => t.visible);
+  const visibleTabs = allTabs.filter((tab) => tab.visible);
+  const currentTab = visibleTabs.find((tab) => tab.active);
+  const sections = ["Personal", "Workspace & Brand", "Security & Access", "Integrations & Billing"];
+
+  const menu = sections.map((section) => {
+    const items = visibleTabs.filter((tab) => tab.section === section);
+    if (!items.length) return null;
+    return (
+      <div key={section} className="space-y-1" role="group" aria-label={section}>
+        <p className="text-muted-foreground px-3 text-xs font-semibold">{section}</p>
+        {items.map(({ href, icon: Icon, label, active }) => (
+          <Link
+            key={href}
+            href={tenantHref(href)}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "focus-visible:ring-ring hover:bg-muted flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset",
+              active
+                ? "bg-accent text-accent-foreground font-semibold"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            <span>{translateTabLabel(label)}</span>
+          </Link>
+        ))}
+      </div>
+    );
+  });
 
   return (
-    <nav aria-label="Settings navigation" className="overflow-x-auto pb-1">
-      <div className="bg-muted/70 text-muted-foreground border-border/50 inline-flex h-10 w-fit items-center justify-center rounded-lg border p-1 shadow-2xs">
-        {tabs?.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <Link
-              key={tab.href}
-              href={tenantHref(tab.href)}
-              className={cn(
-                "focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50",
-                tab.active
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:bg-background/50 hover:text-foreground",
-              )}
-            >
-              <Icon className="size-3.5" />
-              <span>{translateTabLabel(tab.label)}</span>
-            </Link>
-          );
-        })}
+    <nav aria-label="Settings navigation" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
+      <div className="bg-card border-border/80 hidden space-y-4 rounded-2xl border p-3 shadow-xs lg:block">
+        {menu}
       </div>
+      <details
+        key={pathname}
+        className="group bg-card border-border/80 rounded-xl border shadow-xs lg:hidden"
+      >
+        <summary className="focus-visible:ring-ring flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 text-sm font-medium outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
+          {currentTab ? translateTabLabel(currentTab.label) : "Settings sections"}
+          <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
+        </summary>
+        <div className="border-border/80 space-y-4 border-t p-3">{menu}</div>
+      </details>
     </nav>
   );
 }

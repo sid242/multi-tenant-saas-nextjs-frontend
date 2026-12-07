@@ -60,23 +60,7 @@ test("platform staff sign in independently and lose protected access on sign-out
   const staffCookies = await page.context().cookies();
   expect(staffCookies.some(({ name }) => name === PLATFORM_STAFF_COOKIE)).toBe(true);
 
-  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-  await expect(page).toHaveURL(/\/platform\/login/);
-  await page.goto("/platform/tenants");
-  await expect(page).toHaveURL(/\/platform\/login\?next=/);
-});
-
-test("platform staff can search with the keyboard and navigate through the mobile drawer", async ({
-  page,
-}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await signIn(
-    page,
-    "/platform/login?next=%2Fplatform%2Ftenants",
-    staffEmail,
-    "/platform/tenants",
-    "Authenticate Platform Session",
-  );
   await expect(page.getByRole("button", { name: "Search platform pages" })).toBeVisible();
   await page.keyboard.press("Control+k");
   const search = page.getByRole("combobox", { name: "Search platform pages" });
@@ -89,7 +73,11 @@ test("platform staff can search with the keyboard and navigate through the mobil
   await search.press("Enter");
   await expect(page).toHaveURL(/\/platform\/dashboard$/);
   await page.keyboard.press("Control+k");
-  await expect(page.getByRole("option", { name: "operations control" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", { name: "Recent searches" })
+      .getByRole("option", { name: "operations control", exact: true }),
+  ).toBeVisible();
   await search.press("Escape");
   await expect(search).toHaveCount(0);
 
@@ -100,6 +88,12 @@ test("platform staff can search with the keyboard and navigate through the mobil
   await drawer.getByRole("link", { name: "Workspaces", exact: true }).click();
   await expect(page).toHaveURL(/\/platform\/tenants$/);
   await expect(drawer).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+  await expect(page).toHaveURL(/\/platform\/login/);
+  await page.goto("/platform/tenants");
+  await expect(page).toHaveURL(/\/platform\/login\?next=/);
 });
 
 test("tenant owner can use Files and sees the configured module state", async ({ page }) => {
@@ -123,6 +117,14 @@ test("tenant owner can use Files and sees the configured module state", async ({
   if (leadsAvailable) {
     await expect(page.getByRole("heading", { name: "CRM Leads", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create Lead", exact: true })).toBeVisible();
+    const won = page.getByRole("button", { name: "Won", exact: true });
+    const response = page.waitForResponse((result) => {
+      const url = new URL(result.url());
+      return url.pathname === "/api/proxy/leads" && url.searchParams.get("status") === "won";
+    });
+    await won.click();
+    expect((await response).ok()).toBe(true);
+    await expect(won).toHaveAttribute("aria-pressed", "true");
   } else {
     await expect(
       page.getByRole("heading", { name: "Module unavailable", exact: true }),

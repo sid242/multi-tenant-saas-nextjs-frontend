@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { StatusBadge } from "@/components/molecules/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,13 @@ import { MEMBER_ROLE_OPTIONS } from "../constants";
 import type { TenantMember } from "../schemas";
 
 type MemberStatusFilter = "ALL" | "ACTIVE" | "INVITED" | "SUSPENDED" | "REMOVED";
+
+const memberStatus = {
+  ACTIVE: { label: "Active", tone: "success" },
+  INVITED: { label: "Invited", tone: "warning" },
+  SUSPENDED: { label: "Suspended", tone: "destructive" },
+  REMOVED: { label: "Removed", tone: "neutral" },
+} as const;
 
 interface TeamMembersListProps {
   members: TenantMember[];
@@ -290,14 +298,6 @@ export function TeamMembersList({
                           {member.memberCode}
                         </Badge>
                       ) : null}
-                      {member?.status === "INVITED" ? (
-                        <Badge
-                          variant="outline"
-                          className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
-                        >
-                          Pending Acceptance
-                        </Badge>
-                      ) : null}
                     </span>
                     <span className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-2 text-xs">
                       <span className="flex min-w-0 items-center gap-1">
@@ -317,18 +317,9 @@ export function TeamMembersList({
                 </button>
 
                 <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
-                  <Badge
-                    variant={
-                      member?.status === "ACTIVE"
-                        ? "outline"
-                        : member?.status === "INVITED"
-                          ? "secondary"
-                          : "default"
-                    }
-                    className="text-[11px] tracking-wider uppercase"
-                  >
-                    {member?.status}
-                  </Badge>
+                  <StatusBadge
+                    {...(memberStatus[member.status] ?? { label: member.status, tone: "neutral" })}
+                  />
 
                   {(() => {
                     const currentRole = member?.role ?? "MEMBER";

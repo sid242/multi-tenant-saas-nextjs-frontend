@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/http";
+import { api, http } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
 import type { CreateLeadInput, Lead, ListLeadsFilter, UpdateLeadInput } from "./types";
@@ -11,27 +11,35 @@ export async function getLeads(
   signal?: AbortSignal,
 ): Promise<{ items: Lead[]; total: number; page: number; limit: number }> {
   const qs = buildQueryString(params);
-  const res = await api.get<
+  // The standard API helper unwraps array data and drops the envelope's pagination metadata.
+  const { data: res } = await http.get<
     | Lead[]
-    | { items?: Lead[]; data?: Lead[]; meta?: { total?: number; page?: number; limit?: number } }
+    | {
+        items?: Lead[];
+        data?: Lead[];
+        total?: number;
+        page?: number;
+        limit?: number;
+        meta?: { total?: number; page?: number; limit?: number };
+      }
   >(`/leads${qs}`, { signal });
   if (Array.isArray(res)) {
-    return { items: res, total: res.length, page: 1, limit: res.length };
+    return { items: res, total: res.length, page: params?.page ?? 1, limit: params?.limit ?? 20 };
   }
   if (res && Array.isArray(res.items)) {
     return {
       items: res.items,
-      total: res.meta?.total ?? res.items.length,
-      page: res.meta?.page ?? 1,
-      limit: res.meta?.limit ?? 20,
+      total: res.meta?.total ?? res.total ?? res.items.length,
+      page: res.meta?.page ?? res.page ?? params?.page ?? 1,
+      limit: res.meta?.limit ?? res.limit ?? params?.limit ?? 20,
     };
   }
   if (res && Array.isArray(res.data)) {
     return {
       items: res.data,
-      total: res.meta?.total ?? res.data.length,
-      page: res.meta?.page ?? 1,
-      limit: res.meta?.limit ?? 20,
+      total: res.meta?.total ?? res.total ?? res.data.length,
+      page: res.meta?.page ?? res.page ?? params?.page ?? 1,
+      limit: res.meta?.limit ?? res.limit ?? params?.limit ?? 20,
     };
   }
   return { items: [], total: 0, page: 1, limit: 20 };

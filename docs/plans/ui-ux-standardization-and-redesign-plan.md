@@ -8,6 +8,12 @@
 
 **Phase 2 frontend progress**: The tenant and platform consoles share the responsive shell. The platform command palette searches permission-filtered pages and actions, and the tenant palette uses the existing search API. Both support grouped results, keyboard selection, and recent queries. Shared status, restricted-access, and error states are in use. Platform entity search, expanded tenant search adapters, and the remaining reusable components are follow-up work.
 
+**Phase 3 frontend progress**: Tenant sign-in copy uses the configured primary foreground, with cover art displayed separately. The workspace selector has search, plan labels, and launch feedback. Settings navigation is grouped and adapts to narrow screens. Branding shows live primary and accent text contrast results.
+
+**Phase 4 frontend progress**: The member directory uses semantic status badges. Reporting hierarchy branches can be searched and collapsed, show direct-report counts, and use a validated manager assignment form.
+
+**Phase 5 frontend progress**: CRM now uses a shared table with stage filters, server-side pagination, and separate loading, empty, error, and restricted states. Lead deletion uses an accessible confirmation dialog and checks both workspace and record permissions. Pipeline summaries and the broader billing, files, analytics, audit, and privacy redesigns remain follow-up work.
+
 ---
 
 ## 1. Executive Summary & Current Stage Assessment
