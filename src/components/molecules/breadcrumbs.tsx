@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRightIcon, HomeIcon } from "lucide-react";
 
+import { PLATFORM_ROUTES, ROUTES, TENANT_PATHS } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -48,37 +49,37 @@ export function parseBreadcrumbs(pathname: string | null | undefined): {
   crumbs: Array<{ href: string; label: string; isLast: boolean }>;
 } {
   if (!pathname) {
-    return { homeHref: "/dashboard", homeLabel: "Dashboard", crumbs: [] };
+    return { homeHref: TENANT_PATHS.DASHBOARD, homeLabel: "Dashboard", crumbs: [] };
   }
 
   const rawSegments = pathname.split("/").filter(Boolean);
   if (rawSegments.length === 0) {
-    return { homeHref: "/dashboard", homeLabel: "Dashboard", crumbs: [] };
+    return { homeHref: TENANT_PATHS.DASHBOARD, homeLabel: "Dashboard", crumbs: [] };
   }
 
   let basePath = "";
-  let homeHref = "/dashboard";
+  let homeHref: string = TENANT_PATHS.DASHBOARD;
   let homeLabel = "Dashboard";
   let displaySegments: string[] = [];
 
   // 1. Path-based tenant: /w/[tenantSlug]/...
   if (rawSegments[0] === "w" && rawSegments[1]) {
     basePath = `/w/${rawSegments[1]}`;
-    homeHref = `${basePath}/dashboard`;
+    homeHref = ROUTES.tenant(rawSegments[1]).DASHBOARD;
     homeLabel = "Workspace Dashboard";
     displaySegments = rawSegments.slice(2);
   }
   // 2. Platform portal: /platform/...
   else if (rawSegments[0] === "platform") {
-    basePath = "/platform";
-    homeHref = "/platform/dashboard";
+    basePath = PLATFORM_ROUTES.ROOT;
+    homeHref = PLATFORM_ROUTES.DASHBOARD;
     homeLabel = "Platform Dashboard";
     displaySegments = rawSegments.slice(1);
   }
   // 3. Root app
   else {
     basePath = "";
-    homeHref = "/dashboard";
+    homeHref = TENANT_PATHS.DASHBOARD;
     homeLabel = "Dashboard";
     displaySegments = rawSegments;
   }
@@ -108,7 +109,13 @@ export function parseBreadcrumbs(pathname: string | null | undefined): {
 }
 
 /** Renders the breadcrumbs component. */
-export function Breadcrumbs({ className }: { className?: string }) {
+export function Breadcrumbs({
+  className,
+  allowedLinks,
+}: {
+  className?: string;
+  allowedLinks?: readonly string[];
+}) {
   const pathname = usePathname();
   const { homeHref, homeLabel, crumbs } = parseBreadcrumbs(pathname);
 
@@ -117,30 +124,34 @@ export function Breadcrumbs({ className }: { className?: string }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={cn("hidden items-center gap-1.5 text-sm sm:flex", className)}
+      className={cn("hidden min-w-0 items-center gap-1.5 text-sm sm:flex", className)}
     >
-      <Link
-        href={homeHref}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-      >
-        <HomeIcon className="size-3.5" />
-        <span className="sr-only">{homeLabel}</span>
-      </Link>
+      {(!allowedLinks || allowedLinks.includes(homeHref)) && (
+        <Link
+          href={homeHref}
+          className="text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-1 transition-colors"
+        >
+          <HomeIcon className="size-3.5" />
+          <span className="sr-only">{homeLabel}</span>
+        </Link>
+      )}
 
       {crumbs.map((crumb) => (
-        <div key={crumb.href} className="flex items-center gap-1.5">
+        <div key={crumb.href} className="flex min-w-0 items-center gap-1.5">
           <ChevronRightIcon className="text-muted-foreground/60 size-3.5 shrink-0" />
           {crumb.isLast ? (
-            <span className="text-foreground font-medium capitalize" aria-current="page">
+            <span className="text-foreground truncate font-medium capitalize" aria-current="page">
               {crumb.label}
             </span>
-          ) : (
+          ) : !allowedLinks || allowedLinks.includes(crumb.href) ? (
             <Link
               href={crumb.href}
-              className="text-muted-foreground hover:text-foreground capitalize transition-colors"
+              className="text-muted-foreground hover:text-foreground truncate capitalize transition-colors"
             >
               {crumb.label}
             </Link>
+          ) : (
+            <span className="text-muted-foreground truncate capitalize">{crumb.label}</span>
           )}
         </div>
       ))}

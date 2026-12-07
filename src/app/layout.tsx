@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Geist, Inter, Outfit, Plus_Jakarta_Sans, Poppins, Roboto } from "next/font/google";
 import { cookies, headers } from "next/headers";
 
 import { AppProviders } from "@/components/providers/app-providers";
@@ -14,6 +15,15 @@ const poppins = Poppins({
   display: "swap",
   variable: "--font-poppins",
 });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", preload: false });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta-sans",
+  preload: false,
+});
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", preload: false });
+const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto", preload: false });
 
 export const metadata: Metadata = {
   title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
@@ -29,7 +39,7 @@ export const viewport: Viewport = {
 };
 
 /** Renders the root layout component. */
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   // Reading headers() opts the app into dynamic rendering, which the per-request CSP nonce requires.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const cookieStore = await cookies();
@@ -39,7 +49,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : DEFAULT_LOCALE;
 
   return (
-    <html lang={initialLocale} className={poppins.variable} suppressHydrationWarning>
+    <html
+      lang={initialLocale}
+      className={[
+        poppins.variable,
+        inter.variable,
+        jakarta.variable,
+        geist.variable,
+        outfit.variable,
+        roboto.variable,
+      ].join(" ")}
+      suppressHydrationWarning
+    >
       <body className="font-sans">
         <a
           href="#main"

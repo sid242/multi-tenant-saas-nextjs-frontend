@@ -85,7 +85,7 @@ export {
   hexToRgb,
   getLuminance,
   getContrastRatio,
-  GOOGLE_FONTS,
+  TENANT_FONTS,
   BRANDING_PRESETS,
   type BrandingPreset,
 } from "./theme";

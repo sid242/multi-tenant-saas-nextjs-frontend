@@ -11,6 +11,7 @@ interface RgbColor {
 export function hexToRgb(rawHex?: string | null): RgbColor | null {
   if (!rawHex) return null;
   const clean = rawHex.trim().replace(/^#/, "");
+  if (!/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(clean)) return null;
 
   if (clean.length === 3) {
     const r = parseInt(`${clean[0]}${clean[0]}`, 16);
@@ -72,7 +73,7 @@ export interface ComputedThemeTokens {
   accentForeground: string;
   ring: string;
   radius: string;
-  fontFamily: string;
+  fontFamily: TenantFontFamily;
   sidebarTheme: "DARK" | "LIGHT" | "BRAND";
   sidebarBg: string;
   sidebarFg: string;
@@ -95,32 +96,16 @@ export interface ComputedThemeTokens {
   darkSidebarAccentFg: string;
 }
 
-export const GOOGLE_FONTS: Record<string, { family: string; href: string }> = {
-  Inter: {
-    family: "Inter",
-    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-  },
-  "Plus Jakarta Sans": {
-    family: "Plus Jakarta Sans",
-    href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
-  },
-  Geist: {
-    family: "Geist",
-    href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
-  },
-  Poppins: {
-    family: "Poppins",
-    href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
-  },
-  Outfit: {
-    family: "Outfit",
-    href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
-  },
-  Roboto: {
-    family: "Roboto",
-    href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
-  },
-};
+export const TENANT_FONTS = {
+  Inter: "--font-inter",
+  "Plus Jakarta Sans": "--font-plus-jakarta-sans",
+  Geist: "--font-geist",
+  Poppins: "--font-poppins",
+  Outfit: "--font-outfit",
+  Roboto: "--font-roboto",
+} as const;
+
+type TenantFontFamily = keyof typeof TENANT_FONTS;
 
 export interface BrandingPreset {
   id: string;
@@ -132,7 +117,7 @@ export interface BrandingPreset {
   primaryDarkColor: string;
   secondaryDarkColor: string;
   accentDarkColor: string;
-  fontFamily: "Inter" | "Plus Jakarta Sans" | "Geist" | "Poppins" | "Outfit" | "Roboto";
+  fontFamily: TenantFontFamily;
   sidebarTheme: "DARK" | "LIGHT" | "BRAND";
   borderRadius: string;
 }
@@ -231,6 +216,11 @@ const DEFAULT_ACCENT = "#06B6D4";
 const DEFAULT_RADIUS = "0.5rem";
 const DEFAULT_FONT = "Inter";
 const DEFAULT_SIDEBAR_THEME: "DARK" | "LIGHT" | "BRAND" = "DARK";
+const LIGHT_SURFACE = "#ffffff";
+const DARK_SURFACE = "#18181b";
+const DARK_INK = "#09090b";
+// Pure black covers the narrow luminance range where the two preferred inks miss AA.
+const BLACK = "#000000";
 
 export const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 export const CSS_RADIUS_REGEX = /^(0|[0-9]+(?:\.[0-9]+)?(?:rem|px|em|%))$/;
@@ -250,11 +240,53 @@ function sanitizeBorderRadius(radius: unknown, fallback: string): string {
   return fallback;
 }
 
-function sanitizeFontFamily(font: unknown, fallback: string): string {
-  if (typeof font === "string" && Object.prototype.hasOwnProperty.call(GOOGLE_FONTS, font.trim())) {
-    return font.trim();
+function isTenantFont(font: string): font is TenantFontFamily {
+  return Object.hasOwn(TENANT_FONTS, font);
+}
+
+function sanitizeFontFamily(font: unknown): TenantFontFamily {
+  const name = typeof font === "string" ? font.trim() : "";
+  return isTenantFont(name) ? name : DEFAULT_FONT;
+}
+
+export function tenantFontStack(font: unknown): string {
+  return `var(${TENANT_FONTS[sanitizeFontFamily(font)]}), ui-sans-serif, system-ui, sans-serif`;
+}
+
+function readableForeground(background: string): string {
+  if (getContrastRatio(background, DARK_INK) >= 4.5) return DARK_INK;
+  if (getContrastRatio(background, LIGHT_SURFACE) >= 4.5) return LIGHT_SURFACE;
+  return BLACK;
+}
+
+function mixColor(base: RgbColor, target: RgbColor, fraction: number): string {
+  const mix = (channel: number, end: number) =>
+    Math.round(channel + (end - channel) * fraction)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix(base.r, target.r)}${mix(base.g, target.g)}${mix(base.b, target.b)}`;
+}
+
+function colorWithContrast(color: string, background: string, minimum: number): string {
+  if (getContrastRatio(color, background) >= minimum) return color;
+  const base = hexToRgb(color);
+  const targetColor = readableForeground(background);
+  const target = hexToRgb(targetColor);
+  if (!base || !target) return targetColor;
+
+  for (let step = 1; step < 20; step++) {
+    const candidate = mixColor(base, target, step / 20);
+    if (getContrastRatio(candidate, background) >= minimum) return candidate;
   }
-  return fallback;
+  return targetColor;
+}
+
+function sidebarAccentColor(background: string, foreground: string): string {
+  const base = hexToRgb(background);
+  const target = hexToRgb(foreground);
+  if (!base || !target) return background;
+  const tint = mixColor(base, target, 0.08);
+  return colorWithContrast(tint, foreground, 4.5);
 }
 
 function sanitizeSelector(selector: string, fallback = ":root"): string {
@@ -284,80 +316,66 @@ export function computeTenantThemeTokens(branding?: TenantThemeInput | null): Co
   const primary = sanitizeHexColor(branding?.primaryColor, DEFAULT_PRIMARY);
   const secondary = sanitizeHexColor(branding?.secondaryColor, DEFAULT_SECONDARY);
   const accent = sanitizeHexColor(branding?.accentColor, DEFAULT_ACCENT);
-  const darkPrimary = sanitizeHexColor(branding?.primaryDarkColor, primary);
+  const darkPrimary = sanitizeHexColor(
+    branding?.primaryDarkColor,
+    colorWithContrast(primary, DARK_SURFACE, 4.5),
+  );
   const darkSecondary = sanitizeHexColor(
     branding?.secondaryDarkColor,
     branding?.secondaryColor && HEX_COLOR_REGEX.test(branding.secondaryColor.trim())
       ? secondary
       : DEFAULT_SECONDARY_DARK,
   );
-  const darkAccent = sanitizeHexColor(branding?.accentDarkColor, accent);
+  const darkAccent = sanitizeHexColor(
+    branding?.accentDarkColor,
+    colorWithContrast(accent, DARK_SURFACE, 4.5),
+  );
   const radius = sanitizeBorderRadius(branding?.borderRadius, DEFAULT_RADIUS);
-  const fontFamily = sanitizeFontFamily(branding?.fontFamily, DEFAULT_FONT);
+  const fontFamily = sanitizeFontFamily(branding?.fontFamily);
   const rawSidebarTheme =
     (branding?.sidebarTheme as "DARK" | "LIGHT" | "BRAND") || DEFAULT_SIDEBAR_THEME;
   const sidebarTheme = ["DARK", "LIGHT", "BRAND"].includes(rawSidebarTheme)
     ? rawSidebarTheme
     : "DARK";
 
-  // Light mode foregrounds
-  const isPrimaryLight = getLuminance(primary) > 0.45;
-  const primaryForeground = isPrimaryLight ? "#09090b" : "#ffffff";
-
-  const isSecondaryLight = getLuminance(secondary) > 0.45;
-  const secondaryForeground = isSecondaryLight ? "#09090b" : "#ffffff";
-
-  const isAccentLight = getLuminance(accent) > 0.45;
-  const accentForeground = isAccentLight ? "#09090b" : "#ffffff";
-
-  // Dark mode foregrounds
-  const isDarkPrimaryLight = getLuminance(darkPrimary) > 0.45;
-  const darkPrimaryForeground = isDarkPrimaryLight ? "#09090b" : "#ffffff";
-
-  const isDarkSecondaryLight = getLuminance(darkSecondary) > 0.45;
-  const darkSecondaryForeground = isDarkSecondaryLight ? "#09090b" : "#ffffff";
-
-  const isDarkAccentLight = getLuminance(darkAccent) > 0.45;
-  const darkAccentForeground = isDarkAccentLight ? "#09090b" : "#ffffff";
-
-  // Sidebar tokens (Light Mode)
-  let sidebarBg = "#09090b";
+  let sidebarBg = DARK_INK;
   if (sidebarTheme === "LIGHT") {
-    sidebarBg = "#ffffff";
+    sidebarBg = LIGHT_SURFACE;
   } else if (sidebarTheme === "BRAND") {
     sidebarBg = primary;
   }
 
-  // Sidebar tokens (Dark Mode)
-  let darkSidebarBg = "#09090b";
+  let darkSidebarBg = DARK_INK;
   if (sidebarTheme === "LIGHT") {
-    darkSidebarBg = "#18181b";
+    darkSidebarBg = DARK_SURFACE;
   } else if (sidebarTheme === "BRAND") {
     darkSidebarBg = darkPrimary;
   }
 
-  const isSidebarDark = getLuminance(sidebarBg) < 0.45;
-  const sidebarFg = isSidebarDark ? "#fafafa" : "#09090b";
+  const sidebarFg = readableForeground(sidebarBg);
+  const isSidebarDark = sidebarFg === LIGHT_SURFACE;
   const sidebarBorder = isSidebarDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.08)";
-  const sidebarMuted = isSidebarDark ? "#a1a1aa" : "#71717a";
-  const sidebarAccent = isSidebarDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.05)";
-  const sidebarAccentFg = isSidebarDark ? "#ffffff" : "#09090b";
+  const sidebarMuted = colorWithContrast(isSidebarDark ? "#a1a1aa" : "#71717a", sidebarBg, 4.5);
+  const sidebarAccent = sidebarAccentColor(sidebarBg, sidebarFg);
 
-  const isDarkSidebarDark = getLuminance(darkSidebarBg) < 0.45;
-  const darkSidebarFg = isDarkSidebarDark ? "#fafafa" : "#09090b";
+  const darkSidebarFg = readableForeground(darkSidebarBg);
+  const isDarkSidebarDark = darkSidebarFg === LIGHT_SURFACE;
   const darkSidebarBorder = isDarkSidebarDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.08)";
-  const darkSidebarMuted = isDarkSidebarDark ? "#a1a1aa" : "#71717a";
-  const darkSidebarAccent = isDarkSidebarDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.05)";
-  const darkSidebarAccentFg = isDarkSidebarDark ? "#ffffff" : "#09090b";
+  const darkSidebarMuted = colorWithContrast(
+    isDarkSidebarDark ? "#a1a1aa" : "#71717a",
+    darkSidebarBg,
+    4.5,
+  );
+  const darkSidebarAccent = sidebarAccentColor(darkSidebarBg, darkSidebarFg);
 
   return {
     primary,
-    primaryForeground,
+    primaryForeground: readableForeground(primary),
     secondary,
-    secondaryForeground,
+    secondaryForeground: readableForeground(secondary),
     accent,
-    accentForeground,
-    ring: primary,
+    accentForeground: readableForeground(accent),
+    ring: colorWithContrast(primary, LIGHT_SURFACE, 3),
     radius,
     fontFamily,
     sidebarTheme,
@@ -366,20 +384,20 @@ export function computeTenantThemeTokens(branding?: TenantThemeInput | null): Co
     sidebarBorder,
     sidebarMuted,
     sidebarAccent,
-    sidebarAccentFg,
+    sidebarAccentFg: sidebarFg,
     darkPrimary,
-    darkPrimaryForeground,
+    darkPrimaryForeground: readableForeground(darkPrimary),
     darkSecondary,
-    darkSecondaryForeground,
+    darkSecondaryForeground: readableForeground(darkSecondary),
     darkAccent,
-    darkAccentForeground,
-    darkRing: darkPrimary,
+    darkAccentForeground: readableForeground(darkAccent),
+    darkRing: colorWithContrast(darkPrimary, DARK_SURFACE, 3),
     darkSidebarBg,
     darkSidebarFg,
     darkSidebarBorder,
     darkSidebarMuted,
     darkSidebarAccent,
-    darkSidebarAccentFg,
+    darkSidebarAccentFg: darkSidebarFg,
   };
 }
 
@@ -402,8 +420,9 @@ export function generateTenantThemeCss(
       --accent: ${tokens.accent};
       --accent-foreground: ${tokens.accentForeground};
       --ring: ${tokens.ring};
+      --chart-1: ${tokens.ring};
       --radius: ${tokens.radius};
-      --font-tenant: "${tokens.fontFamily}", sans-serif;
+      --font-tenant: ${tenantFontStack(tokens.fontFamily)};
       --sidebar: ${tokens.sidebarBg};
       --sidebar-foreground: ${tokens.sidebarFg};
       --sidebar-border: ${tokens.sidebarBorder};
@@ -422,18 +441,13 @@ export function generateTenantThemeCss(
       --accent: ${tokens.darkAccent};
       --accent-foreground: ${tokens.darkAccentForeground};
       --ring: ${tokens.darkRing};
+      --chart-1: ${tokens.darkRing};
       --sidebar: ${tokens.darkSidebarBg};
       --sidebar-foreground: ${tokens.darkSidebarFg};
       --sidebar-border: ${tokens.darkSidebarBorder};
       --sidebar-muted: ${tokens.darkSidebarMuted};
       --sidebar-accent: ${tokens.darkSidebarAccent};
       --sidebar-accent-foreground: ${tokens.darkSidebarAccentFg};
-    }
-
-    aside.bg-sidebar {
-      background-color: var(--sidebar);
-      color: var(--sidebar-foreground);
-      border-color: var(--sidebar-border);
     }
   `.trim();
 }

@@ -66,6 +66,42 @@ test("platform staff sign in independently and lose protected access on sign-out
   await expect(page).toHaveURL(/\/platform\/login\?next=/);
 });
 
+test("platform staff can search with the keyboard and navigate through the mobile drawer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(
+    page,
+    "/platform/login?next=%2Fplatform%2Ftenants",
+    staffEmail,
+    "/platform/tenants",
+    "Authenticate Platform Session",
+  );
+  await expect(page.getByRole("button", { name: "Search platform pages" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("combobox", { name: "Search platform pages" });
+  await expect(search).toBeFocused();
+  await search.fill("operations control");
+  await expect(page.getByRole("option", { name: /overview/i })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/platform\/dashboard$/);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("option", { name: "operations control" })).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open mobile navigation drawer" }).click();
+  const drawer = page.getByRole("dialog", { name: "Navigation Menu" });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole("link", { name: "Workspaces", exact: true }).click();
+  await expect(page).toHaveURL(/\/platform\/tenants$/);
+  await expect(drawer).toHaveCount(0);
+});
+
 test("tenant owner can use Files and sees the configured module state", async ({ page }) => {
   await signIn(page, workspace + "/login", ownerEmail, workspace + "/dashboard");
   await page.goto(workspace + "/files");

@@ -56,7 +56,8 @@ import {
   BRANDING_PRESETS,
   computeTenantThemeTokens,
   getContrastRatio,
-  GOOGLE_FONTS,
+  TENANT_FONTS,
+  tenantFontStack,
   type BrandingPreset,
 } from "../theme";
 import { ImageCropperDialog, type CropAssetType } from "./image-cropper-dialog";
@@ -537,7 +538,7 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.keys(GOOGLE_FONTS)?.map((font) => (
+                    {Object.keys(TENANT_FONTS)?.map((font) => (
                       <SelectItem key={font} value={font}>
                         <span style={{ fontFamily: `"${font}", sans-serif` }}>{font}</span>
                       </SelectItem>
@@ -546,7 +547,7 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
                 </Select>
                 <div
                   className="border-border/60 bg-muted/30 text-foreground/90 rounded-md border p-2.5 text-xs transition-all"
-                  style={{ fontFamily: `"${formData.fontFamily}", sans-serif` }}
+                  style={{ fontFamily: tenantFontStack(formData?.fontFamily) }}
                 >
                   The quick brown fox jumps over the lazy dog. 0123456789
                 </div>
@@ -1387,7 +1388,7 @@ function TenantBrandingForm({ branding, activeTenant, activeTenantId }: TenantBr
                   previewDark ? "dark bg-zinc-950 text-white" : "bg-white text-zinc-900",
                 )}
                 style={{
-                  fontFamily: `"${previewTokens.fontFamily}", sans-serif`,
+                  fontFamily: tenantFontStack(previewTokens?.fontFamily),
                   ["--primary" as string]: activePrimary,
                   ["--primary-foreground" as string]: activePrimaryFg,
                   ["--secondary" as string]: activeSecondary,

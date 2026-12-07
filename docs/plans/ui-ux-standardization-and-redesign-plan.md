@@ -4,6 +4,10 @@
 **Target Standard**: Industry-grade B2B SaaS UX (Linear / Vercel / Stripe / BrixUI elevated minimalism), WCAG 2.1 AA accessibility, strict multi-tenant white-labeling, and 100% component & token reusability
 **Status**: Phase 0 started in the frontend. `npm run lint:design-tokens` checks current source against the initial inventory in `scripts/design-tokens-baseline.txt` locally and in CI. Run `node scripts/check-design-tokens.mjs --inventory` to list current findings. Each baseline entry records the file, rule, token, and occurrence count. Remove corresponding entries or reduce counts as styling is migrated. Browser screenshots, axe coverage, and the backend contract audit are the next Phase 0 deliverables.
 
+**Phase 1 frontend progress**: Added shared semantic, focus, and chart tokens. Tenant branding computes readable foregrounds and dark-mode defaults. The six supported fonts are bundled with the application. Core controls and surfaces now use the shared size, radius, and elevation styles.
+
+**Phase 2 frontend progress**: The tenant and platform consoles share the responsive shell. The platform command palette searches permission-filtered pages and actions, and the tenant palette uses the existing search API. Both support grouped results, keyboard selection, and recent queries. Shared status, restricted-access, and error states are in use. Platform entity search, expanded tenant search adapters, and the remaining reusable components are follow-up work.
+
 ---
 
 ## 1. Executive Summary & Current Stage Assessment

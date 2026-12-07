@@ -7,8 +7,8 @@ import {
   generateTenantThemeCss,
   getContrastRatio,
   getLuminance,
-  GOOGLE_FONTS,
   hexToRgb,
+  TENANT_FONTS,
 } from "./theme";
 
 describe("Theme Engine & Color Calculations", () => {
@@ -20,6 +20,7 @@ describe("Theme Engine & Color Calculations", () => {
     expect(hexToRgb("#ffffff")).toEqual({ r: 255, g: 255, b: 255 });
     expect(hexToRgb("#000000")).toEqual({ r: 0, g: 0, b: 0 });
     expect(hexToRgb("#f00")).toEqual({ r: 255, g: 0, b: 0 });
+    expect(hexToRgb("#4fg6e5")).toBeNull();
     expect(hexToRgb("invalid")).toBeNull();
   });
 
@@ -70,7 +71,7 @@ describe("Theme Engine & Color Calculations", () => {
     expect(tokens.darkSidebarBg).toBe("#10B981");
   });
 
-  it("generates CSS with light, dark and scoped aside rules", () => {
+  it("generates CSS with scoped light and dark tokens and a bundled font", () => {
     const css = generateTenantThemeCss({
       primaryColor: "#4F46E5",
       sidebarTheme: "LIGHT",
@@ -79,10 +80,12 @@ describe("Theme Engine & Color Calculations", () => {
 
     expect(css).toContain("--primary: #4F46E5;");
     expect(css).toContain("--secondary: #f4f4f5;");
-    expect(css).toContain('--font-tenant: "Geist", sans-serif;');
+    expect(css).toContain(
+      "--font-tenant: var(--font-geist), ui-sans-serif, system-ui, sans-serif;",
+    );
     expect(css).toContain(".dark :root");
     expect(css).toContain("--secondary: #27272a;");
-    expect(css).toContain("aside.bg-sidebar");
+    expect(css).toContain("--chart-1:");
   });
 
   it("contains curated presets with valid fonts and hex colors", () => {
@@ -94,7 +97,31 @@ describe("Theme Engine & Color Calculations", () => {
       expect(preset.primaryDarkColor).toMatch(/^#[0-9a-fA-F]{6}$/);
       expect(preset.secondaryDarkColor).toMatch(/^#[0-9a-fA-F]{6}$/);
       expect(preset.accentDarkColor).toMatch(/^#[0-9a-fA-F]{6}$/);
-      expect(GOOGLE_FONTS[preset.fontFamily]).toBeDefined();
+      expect(TENANT_FONTS[preset.fontFamily]).toBeDefined();
+    }
+  });
+
+  it("keeps text and focus indicators readable on mid-tone, light and dark branding", () => {
+    for (const color of ["#777777", "#888888", "#ccf", "#130323", "#060508"]) {
+      const tokens = computeTenantThemeTokens({
+        primaryColor: color,
+        accentColor: color,
+        sidebarTheme: "BRAND",
+      });
+      expect(getContrastRatio(tokens.primary, tokens.primaryForeground)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(getContrastRatio(tokens.accent, tokens.accentForeground)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(tokens.sidebarBg, tokens.sidebarMuted)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(tokens.sidebarAccent, tokens.sidebarAccentFg)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        getContrastRatio(tokens.darkPrimary, tokens.darkPrimaryForeground),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(tokens.darkPrimary, "#18181b")).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(tokens.ring, "#ffffff")).toBeGreaterThanOrEqual(3);
+      expect(getContrastRatio(tokens.darkRing, "#18181b")).toBeGreaterThanOrEqual(3);
     }
   });
 

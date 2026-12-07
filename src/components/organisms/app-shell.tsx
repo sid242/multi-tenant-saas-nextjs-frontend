@@ -3,16 +3,23 @@
 import { type ReactNode } from "react";
 
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
-import { GlobalSearch } from "@/components/molecules/global-search";
+import { GlobalSearch, type SearchItem } from "@/components/molecules/global-search";
 import { OfflineBanner } from "@/components/molecules/offline-banner";
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
 import { LanguageSwitcher } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 import { AppSidebar } from "./app-sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
 
 interface AppShellProps {
   children: ReactNode;
+  surface?: "tenant" | "platform";
+  containerWidth?: "default" | "wide";
+  searchScope?: string;
+  platformSearchItems?: readonly SearchItem[];
+  breadcrumbLinks?: readonly string[];
+  sidebarHeaderSlot?: ReactNode;
   /** Slot for the user avatar dropdown menu in the navbar */
   userMenu: ReactNode;
   /** Slot for the user profile footer in the sidebar */
@@ -39,6 +46,12 @@ interface AppShellProps {
  */
 export function AppShell({
   children,
+  surface = "tenant",
+  containerWidth = "default",
+  searchScope,
+  platformSearchItems,
+  breadcrumbLinks,
+  sidebarHeaderSlot,
   userMenu,
   userProfile,
   tenantSwitcher,
@@ -50,10 +63,13 @@ export function AppShell({
   mobileNavigationSlot,
 }: AppShellProps) {
   return (
-    <div className="bg-background flex min-h-dvh">
+    <div
+      className={cn("bg-background flex min-h-dvh", surface === "platform" && "platform-surface")}
+    >
       {/* Desktop Collapsible Sidebar */}
       <AppSidebar
         tenantSwitcher={tenantSwitcher}
+        headerSlot={sidebarHeaderSlot}
         userProfile={userProfile}
         navigationSlot={navigationSlot}
       />
@@ -64,23 +80,45 @@ export function AppShell({
         <OfflineBanner />
 
         {/* Global Navbar / Header */}
-        <header className="bg-background/80 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md">
+        <header
+          className={cn(
+            "bg-background/80 sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b px-4 backdrop-blur-md sm:gap-3",
+            surface === "platform" && "border-t-primary border-t-2",
+          )}
+        >
           {/* Left section: Mobile hamburger + Breadcrumbs */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileSidebar
-              tenantBrand={tenantBrand}
+              tenantBrand={sidebarHeaderSlot ?? tenantBrand}
               tenantSwitcher={tenantSwitcher}
               userProfile={userProfile}
               navigationSlot={mobileNavigationSlot ?? navigationSlot}
             />
 
-            <Breadcrumbs />
+            <Breadcrumbs allowedLinks={breadcrumbLinks} />
+            {surface === "platform" && (
+              <span className="text-primary truncate text-xs font-semibold sm:hidden">
+                Platform
+              </span>
+            )}
           </div>
 
           {/* Right section: Global Search + Status + Notifications + Language Switcher + Theme + User Menu */}
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-            <GlobalSearch />
-            {headerSlot ? <div className="hidden shrink-0 sm:block">{headerSlot}</div> : null}
+            {surface === "tenant" || platformSearchItems?.length ? (
+              <GlobalSearch
+                surface={surface}
+                scope={searchScope}
+                platformItems={platformSearchItems}
+              />
+            ) : null}
+            {headerSlot ? (
+              <div
+                className={cn("hidden shrink-0", surface === "platform" ? "lg:block" : "sm:block")}
+              >
+                {headerSlot}
+              </div>
+            ) : null}
             {notifications}
             <LanguageSwitcher />
             <ThemeToggle />
@@ -89,7 +127,13 @@ export function AppShell({
         </header>
 
         {/* Page Content */}
-        <main id="main" className="mx-auto w-full max-w-6xl min-w-0 flex-1 p-4 md:p-8">
+        <main
+          id="main"
+          className={cn(
+            "mx-auto w-full min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8",
+            containerWidth === "wide" ? "max-w-none" : "max-w-7xl",
+          )}
+        >
           {children}
         </main>
       </div>
