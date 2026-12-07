@@ -4,7 +4,12 @@ import { Activity, BarChart3, FileSpreadsheet } from "lucide-react";
 
 import { PageHeader } from "@/components/molecules/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ActivityFeedTimeline, AnalyticsKpiCards, ReportsManager } from "@/features/analytics";
+import {
+  ActivityFeedTimeline,
+  AnalyticsActivityChart,
+  AnalyticsKpiCards,
+  ReportsManager,
+} from "@/features/analytics";
 import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
@@ -71,6 +76,7 @@ export default function AnalyticsPage() {
           {canOverview && (
             <TabsContent value="overview" className="space-y-6 outline-none">
               <AnalyticsKpiCards />
+              <AnalyticsActivityChart />
             </TabsContent>
           )}
 

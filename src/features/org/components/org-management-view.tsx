@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Building2Icon, ClockIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 
 import { Can } from "@/components/auth/can";
+import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,7 @@ import {
   useDeleteDepartment,
   useDeleteShift,
   useDepartments,
+  useOrgSummary,
   useShifts,
   useUpdateDepartment,
   useUpdateShift,
@@ -53,6 +55,7 @@ type RecordAction =
 export function OrgManagementView() {
   const { data: departments = [], isLoading: deptsLoading } = useDepartments();
   const { data: shifts = [], isLoading: shiftsLoading } = useShifts();
+  const { data: summary } = useOrgSummary();
 
   const createDept = useCreateDepartment();
   const deleteDept = useDeleteDepartment();
@@ -79,6 +82,23 @@ export function OrgManagementView() {
           Shift hours describe schedules; they do not restrict access.
         </p>
       </div>
+
+      {summary && (
+        <div aria-label="Organization counts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(
+            [
+              ["Departments", summary.departmentCount],
+              ["Shifts", summary.shiftCount],
+              ["Unassigned members", summary.unassignedMembers],
+              ["Active organization policies", summary.scopedPolicies],
+            ] as const
+          ).map(([label, count]) =>
+            count === null ? null : (
+              <KpiStatCard key={label} label={label} value={count.toLocaleString()} />
+            ),
+          )}
+        </div>
+      )}
 
       <Tabs defaultValue="departments" className="space-y-4">
         <TabsList>

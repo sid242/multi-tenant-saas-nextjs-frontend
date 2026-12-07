@@ -16,6 +16,7 @@ import {
   FormWrapper,
 } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
+import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -183,7 +184,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-12">
+    <div className="mx-auto max-w-7xl space-y-6 pb-8">
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
@@ -217,154 +218,157 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
 
       {/* FormWrapper with Controlled Components */}
       <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-6">
-        {/* Card 1: Contact Information */}
-        <Card className="border-border/80 shadow-xs">
-          <CardHeader className="pb-4">
-            <div className="flex items-center gap-2">
-              <div className="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                <User className="h-4 w-4" />
-              </div>
-              <div>
-                <CardTitle className="text-base font-semibold">Contact Details</CardTitle>
-                <CardDescription className="text-xs">
-                  Primary stakeholder name, email address, phone, and organization.
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ControlledInput
-              control={methods.control}
-              name="name"
-              label="Contact Full Name"
-              placeholder="e.g. Jane Doe"
-              required
-            />
-            <ControlledInput
-              control={methods.control}
-              name="email"
-              type="email"
-              label="Business Email"
-              placeholder="e.g. jane@acme.com"
-              required
-            />
-            <ControlledInput
-              control={methods.control}
-              name="company"
-              label="Company / Organization"
-              placeholder="e.g. Acme Corporation"
-            />
-            <ControlledInput
-              control={methods.control}
-              name="phone"
-              label="Direct Phone Number"
-              placeholder="e.g. +1 (555) 019-2834"
-            />
-          </CardContent>
-        </Card>
-
-        {/* Card 2: Deal & Pipeline Parameters */}
-        <Card className="border-border/80 shadow-xs">
-          <CardHeader className="pb-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <DollarSign className="h-4 w-4" />
-              </div>
-              <div>
-                <CardTitle className="text-base font-semibold">Sales Pipeline & Value</CardTitle>
-                <CardDescription className="text-xs">
-                  Lifecycle stage, contract value, and sales routing attributes.
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ControlledSelect
-              control={methods.control}
-              name="status"
-              returnPrimitiveValue
-              label="Pipeline Status"
-              options={STATUS_OPTIONS}
-              required
-            />
-            <ControlledInput
-              control={methods.control}
-              name="value"
-              type="number"
-              label={`Deal Value (minor units${lead?.currency ? `, ${lead.currency}` : ""})`}
-              placeholder="0"
-            />
-            <ControlledSelect
-              control={methods.control}
-              name="departmentId"
-              returnPrimitiveValue
-              label="Department Label"
-              options={DEPARTMENT_OPTIONS}
-            />
-            <ControlledSelect
-              control={methods.control}
-              name="regionId"
-              returnPrimitiveValue
-              label="Region Label"
-              options={REGION_OPTIONS}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Card 3: Ownership & Policy Constraints */}
-        <Card className="border-border/80 shadow-xs">
-          <CardHeader className="pb-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                <Shield className="h-4 w-4" />
-              </div>
-              <div>
-                <CardTitle className="text-base font-semibold">
-                  Ownership & Access Governance
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Attribute matching used by dynamic PBAC rules (assigned rep & confidentiality).
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ControlledInput
-              control={methods.control}
-              name="assignedMemberId"
-              label="Assigned Team Member (Member UUID)"
-              disabled={isEditing && lead?.canReassign !== true}
-              placeholder="e.g. 11111111-1111-1111-1111-111111111111"
-              description="Policy condition 'actor.memberId == resource.assignedMemberId' evaluates against this field."
-            />
-
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  <Lock className="h-4 w-4" />
+        <ResourceFormLayout
+          aside={
+            <Card className="border-border/80 shadow-xs">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2">
+                  <div className="bg-info/10 text-info flex h-8 w-8 items-center justify-center rounded-lg">
+                    <Shield className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold">
+                      Ownership & Access Governance
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Attribute matching used by dynamic PBAC rules (assigned rep &
+                      confidentiality).
+                    </CardDescription>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <ControlledSwitch
-                    control={methods.control}
-                    name="isConfidential"
-                    disabled={isEditing && lead?.canSetConfidential !== true}
-                    label="Confidential Record (Strict Security Policy)"
-                    description="When enabled, only actors holding policies that permit confidential records can view or edit this lead."
-                  />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <ControlledInput
+                  control={methods.control}
+                  name="assignedMemberId"
+                  label="Assigned Team Member (Member UUID)"
+                  disabled={isEditing && lead?.canReassign !== true}
+                  placeholder="e.g. 11111111-1111-1111-1111-111111111111"
+                  description="Policy condition 'actor.memberId == resource.assignedMemberId' evaluates against this field."
+                />
+
+                <div className="border-warning/20 bg-warning/5 rounded-xl border p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-warning/15 text-warning flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                      <Lock className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1">
+                      <ControlledSwitch
+                        control={methods.control}
+                        name="isConfidential"
+                        disabled={isEditing && lead?.canSetConfidential !== true}
+                        label="Confidential Record (Strict Security Policy)"
+                        description="When enabled, only actors holding policies that permit confidential records can view or edit this lead."
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <ControlledTextarea
+                  control={methods.control}
+                  name="notes"
+                  label="Internal Deal Notes"
+                  placeholder="Add key context, customer requirements, or competitor insights..."
+                  rows={4}
+                />
+              </CardContent>
+            </Card>
+          }
+        >
+          {/* Card 1: Contact Information */}
+          <Card className="border-border/80 shadow-xs">
+            <CardHeader className="pb-4">
+              <div className="flex items-center gap-2">
+                <div className="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
+                  <User className="h-4 w-4" />
+                </div>
+                <div>
+                  <CardTitle className="text-base font-semibold">Contact Details</CardTitle>
+                  <CardDescription className="text-xs">
+                    Primary stakeholder name, email address, phone, and organization.
+                  </CardDescription>
                 </div>
               </div>
-            </div>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ControlledInput
+                control={methods.control}
+                name="name"
+                label="Contact Full Name"
+                placeholder="e.g. Jane Doe"
+                required
+              />
+              <ControlledInput
+                control={methods.control}
+                name="email"
+                type="email"
+                label="Business Email"
+                placeholder="e.g. jane@acme.com"
+                required
+              />
+              <ControlledInput
+                control={methods.control}
+                name="company"
+                label="Company / Organization"
+                placeholder="e.g. Acme Corporation"
+              />
+              <ControlledInput
+                control={methods.control}
+                name="phone"
+                label="Direct Phone Number"
+                placeholder="e.g. +1 (555) 019-2834"
+              />
+            </CardContent>
+          </Card>
 
-            <ControlledTextarea
-              control={methods.control}
-              name="notes"
-              label="Internal Deal Notes"
-              placeholder="Add key context, customer requirements, or competitor insights..."
-              rows={4}
-            />
-          </CardContent>
-        </Card>
-
+          {/* Card 2: Deal & Pipeline Parameters */}
+          <Card className="border-border/80 shadow-xs">
+            <CardHeader className="pb-4">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <DollarSign className="h-4 w-4" />
+                </div>
+                <div>
+                  <CardTitle className="text-base font-semibold">Sales Pipeline & Value</CardTitle>
+                  <CardDescription className="text-xs">
+                    Lifecycle stage, contract value, and sales routing attributes.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ControlledSelect
+                control={methods.control}
+                name="status"
+                returnPrimitiveValue
+                label="Pipeline Status"
+                options={STATUS_OPTIONS}
+                required
+              />
+              <ControlledInput
+                control={methods.control}
+                name="value"
+                type="number"
+                label={`Deal Value (minor units${lead?.currency ? `, ${lead.currency}` : ""})`}
+                placeholder="0"
+              />
+              <ControlledSelect
+                control={methods.control}
+                name="departmentId"
+                returnPrimitiveValue
+                label="Department Label"
+                options={DEPARTMENT_OPTIONS}
+              />
+              <ControlledSelect
+                control={methods.control}
+                name="regionId"
+                returnPrimitiveValue
+                label="Region Label"
+                options={REGION_OPTIONS}
+              />
+            </CardContent>
+          </Card>
+        </ResourceFormLayout>
         {/* Form Actions Footer */}
         <div className="flex items-center justify-end gap-3 pt-2">
           <Button variant="outline" asChild disabled={isPending}>

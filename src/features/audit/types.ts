@@ -25,6 +25,7 @@ export interface AuditLog {
   metadata?: Record<string, unknown> | null;
   metadataBefore?: Record<string, unknown> | null;
   metadataAfter?: Record<string, unknown> | null;
+  metadataChange?: { hasBefore: boolean; hasAfter: boolean; changedFieldCount: number };
   createdAt: string;
 }
 

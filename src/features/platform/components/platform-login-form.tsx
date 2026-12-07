@@ -172,6 +172,9 @@ export function PlatformLoginForm({ next }: { next?: string }) {
                 name="code"
                 label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
                 autoComplete="one-time-code"
+                inputMode={useRecoveryCode ? "text" : "numeric"}
+                maxLength={useRecoveryCode ? undefined : 6}
+                className="font-mono tracking-widest"
                 disabled={isVerifying}
                 required
               />

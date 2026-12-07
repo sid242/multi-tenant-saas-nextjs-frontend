@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/lib/api/errors";
+import { useTenantUrl } from "@/lib/tenancy";
 
 import {
   createDepartment,
@@ -11,6 +12,7 @@ import {
   deleteDepartment,
   deleteShift,
   getMemberScopes,
+  getOrgSummary,
   getTenantGeoAccess,
   listDepartments,
   listShifts,
@@ -30,11 +32,22 @@ import type { GeoScopeItem } from "./types";
 
 export const orgKeys = {
   all: ["org"] as const,
+  summary: () => [...orgKeys.all, "summary"] as const,
   departments: () => [...orgKeys.all, "departments"] as const,
   shifts: () => [...orgKeys.all, "shifts"] as const,
   memberScopes: (memberId: string) => [...orgKeys.all, "member-scopes", memberId] as const,
   geoAccess: () => [...orgKeys.all, "geo-access"] as const,
 };
+
+export function useOrgSummary() {
+  const slug = useTenantUrl()?.slug;
+  return useQuery({
+    queryKey: [...orgKeys.summary(), slug],
+    enabled: Boolean(slug),
+    retry: false,
+    queryFn: ({ signal }) => getOrgSummary(signal),
+  });
+}
 
 /** React hook for departments. */
 export function useDepartments() {
@@ -51,6 +64,7 @@ export function useCreateDepartment() {
     mutationFn: (input: CreateDepartmentInput) => createDepartment(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: orgKeys.departments() });
+      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
       toast.success("Department created");
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -79,6 +93,7 @@ export function useDeleteDepartment() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: orgKeys.departments() });
       toast.success("Department archived");
+      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
@@ -100,6 +115,7 @@ export function useCreateShift() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: orgKeys.shifts() });
       toast.success("Shift created");
+      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
@@ -126,6 +142,7 @@ export function useDeleteShift() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: orgKeys.shifts() });
       toast.success("Shift deleted");
+      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });

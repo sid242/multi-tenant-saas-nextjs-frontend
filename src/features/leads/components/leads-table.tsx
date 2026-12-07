@@ -16,6 +16,7 @@ import { AccessRestrictedState } from "@/components/molecules/access-restricted-
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
+import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -37,9 +38,9 @@ import { formatMinorCurrency } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
-import { useDeleteLead, useLeads } from "../queries";
+import { useDeleteLead, useLeads, useLeadSummary } from "../queries";
 import { leadStatusSchema } from "../schemas";
-import type { Lead, LeadStatus } from "../types";
+import type { Lead, LeadStatus, ListLeadsFilter } from "../types";
 
 const statusDisplay = {
   new: { label: "New", tone: "info" },
@@ -55,7 +56,7 @@ const stageOptions = [
   ...leadStatusSchema.options.map((value) => ({ label: statusDisplay[value].label, value })),
 ];
 
-export function LeadsTable() {
+export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const tenantHref = useTenantHref();
   const { activeTenant, activeTenantId } = useActiveTenant();
   const [view, setView] = useState<{
@@ -63,20 +64,24 @@ export function LeadsTable() {
     status: LeadStatus | "all";
     page: number;
     limit: number;
+    sorting: Pick<ListLeadsFilter, "sortBy" | "sortOrder">;
   }>({
-    search: "",
+    search: initialSearch,
     status: "all",
     page: 1,
     limit: 20,
+    sorting: { sortBy: "createdAt", sortOrder: "desc" },
   });
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
   const search = useDebouncedValue(view.search.trim(), 200);
   const list = useLeads({
+    ...view.sorting,
     search: search || undefined,
     status: view.status === "all" ? undefined : view.status,
     page: view.page,
     limit: view.limit,
   });
+  const summary = useLeadSummary(search || undefined);
   const deleteMutation = useDeleteLead();
 
   const createPolicy = useCan("leads", "create", activeTenantId);
@@ -251,6 +256,50 @@ export function LeadsTable() {
             aria-pressed={value === view.status}
             variant={value === view.status ? "secondary" : "outline"}
             onClick={() => setView((previous) => ({ ...previous, status: value, page: 1 }))}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+      {summary.data && summary.data.length > 0 && (
+        <div
+          aria-label="Pipeline totals by stage"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6"
+        >
+          {leadStatusSchema.options.map((stage) => {
+            const groups = summary.data?.filter((item) => item.status === stage) ?? [];
+            return (
+              <KpiStatCard
+                key={stage}
+                label={statusDisplay[stage].label}
+                value={groups.reduce((sum, item) => sum + item.count, 0).toLocaleString()}
+                detail={
+                  groups
+                    .filter((item) => item.currency)
+                    .map((item) => formatMinorCurrency(item.valueMinor, item.currency ?? undefined))
+                    .join(" · ") || undefined
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+      <div role="group" aria-label="Sort leads" className="flex flex-wrap gap-1.5">
+        {(
+          [
+            { sortBy: "createdAt", sortOrder: "desc", label: "Newest" },
+            { sortBy: "name", sortOrder: "asc", label: "Name A–Z" },
+          ] as const
+        ).map(({ sortBy, sortOrder, label }) => (
+          <Button
+            key={sortBy}
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-pressed={sortBy === view.sorting.sortBy && sortOrder === view.sorting.sortOrder}
+            onClick={() =>
+              setView((previous) => ({ ...previous, sorting: { sortBy, sortOrder }, page: 1 }))
+            }
           >
             {label}
           </Button>

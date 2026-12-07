@@ -18,12 +18,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -269,20 +269,23 @@ export function InvoicesTable() {
       </Card>
 
       {/* Itemized Line Items Detail Dialog */}
-      <Dialog
+      <Sheet
         open={Boolean(selectedInvoice)}
         onOpenChange={(open) => !open && setSelectedInvoice(null)}
       >
-        <DialogContent className="border-border/80 max-w-lg rounded-2xl shadow-xl">
-          <DialogHeader>
-            <DialogTitle id={dialogTitleId} className="flex items-center gap-2">
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto p-5 sm:max-w-xl print:absolute print:inset-0 print:h-auto print:w-full print:max-w-none print:overflow-visible print:border-0 print:shadow-none"
+        >
+          <SheetHeader className="p-0 pr-6">
+            <SheetTitle id={dialogTitleId} className="flex items-center gap-2">
               <Receipt className="text-primary size-5" />
               Invoice {selectedInvoice?.invoiceNumber}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Statement issued on {formatDate(selectedInvoice?.createdAt)}
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           {selectedInvoice ? (
             <div className="space-y-4 pt-2">
@@ -370,8 +373,8 @@ export function InvoicesTable() {
               </div>
             </div>
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

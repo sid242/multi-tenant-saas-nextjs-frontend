@@ -19,15 +19,62 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { TENANT_PATHS } from "@/config/routes";
 import { useActiveTenant } from "@/features/tenants";
-import { useCan, usePermission } from "@/lib/auth/capabilities";
+import {
+  hasPermissionKey,
+  hasResourceCapability,
+  useCan,
+  useCapabilities,
+  usePermission,
+} from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { useOnboardingOverview, useSkipStep, useUpdateStepProgress } from "../queries";
+import type { OnboardingStepKey } from "../types";
+
+const stepActions: Record<
+  OnboardingStepKey,
+  { path: string; permission?: string; resource?: string }
+> = {
+  verify_email: { path: TENANT_PATHS.SETTINGS_PROFILE },
+  setup_branding: {
+    path: TENANT_PATHS.SETTINGS_BRANDING,
+    permission: TENANT_PERMISSIONS.TENANTS_UPDATE,
+    resource: "tenants",
+  },
+  invite_members: {
+    path: TENANT_PATHS.TEAM,
+    permission: TENANT_PERMISSIONS.MEMBERS_READ,
+    resource: "members",
+  },
+  create_role: {
+    path: TENANT_PATHS.ROLES,
+    permission: TENANT_PERMISSIONS.ROLES_READ,
+    resource: "roles",
+  },
+  upload_file: {
+    path: TENANT_PATHS.FILES,
+    permission: TENANT_PERMISSIONS.FILES_READ,
+    resource: "files",
+  },
+  configure_smtp: {
+    path: TENANT_PATHS.SETTINGS_EMAIL,
+    permission: TENANT_PERMISSIONS.TENANTS_UPDATE,
+    resource: "tenants",
+  },
+  enable_2fa: { path: TENANT_PATHS.SETTINGS_SECURITY },
+  configure_sso: {
+    path: TENANT_PATHS.SETTINGS_SSO,
+    permission: TENANT_PERMISSIONS.TENANTS_UPDATE,
+    resource: "tenants",
+  },
+};
 
 /** Renders the onboarding checklist card component. */
 export function OnboardingChecklistCard() {
   const { activeTenantId } = useActiveTenant();
+  const { data: capabilities } = useCapabilities(activeTenantId);
   const canReadRbac = usePermission(TENANT_PERMISSIONS.ONBOARDING_READ, activeTenantId);
   const canReadPolicy = useCan("onboarding", "read", activeTenantId);
   const canRead = canReadRbac && canReadPolicy;
@@ -96,6 +143,10 @@ export function OnboardingChecklistCard() {
             <Button
               variant="ghost"
               size="icon"
+              aria-expanded={!isCollapsed}
+              aria-label={
+                isCollapsed ? "Expand onboarding checklist" : "Collapse onboarding checklist"
+              }
               onClick={() => setIsCollapsed(!isCollapsed)}
               className="size-7"
             >
@@ -103,7 +154,11 @@ export function OnboardingChecklistCard() {
             </Button>
           </div>
         </div>
-        <Progress value={progressPercent} className="mt-2 h-1.5" />
+        <Progress
+          value={progressPercent}
+          aria-label="Workspace setup progress"
+          className="mt-2 h-1.5"
+        />
       </CardHeader>
 
       {!isCollapsed && (
@@ -112,6 +167,19 @@ export function OnboardingChecklistCard() {
             {steps.map((step) => {
               const isDone = step.status === "COMPLETED";
               const isSkipped = step.status === "SKIPPED";
+              const action = stepActions[step.key];
+              const target = step.actionPath ?? step.href;
+              const canOpen =
+                action &&
+                target === action.path &&
+                (!action.permission ||
+                  hasPermissionKey(capabilities?.permissions, action.permission)) &&
+                (!action.resource ||
+                  hasResourceCapability(
+                    capabilities,
+                    action.resource,
+                    action.permission === TENANT_PERMISSIONS.TENANTS_UPDATE ? "update" : "read",
+                  ));
 
               return (
                 <div
@@ -146,6 +214,11 @@ export function OnboardingChecklistCard() {
                       <p className="text-muted-foreground line-clamp-1 text-[11px]">
                         {step.description}
                       </p>
+                      {!isDone && !isSkipped && step.estimatedMinutes != null && (
+                        <p className="text-muted-foreground text-xs">
+                          About {step.estimatedMinutes} min
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -163,16 +236,13 @@ export function OnboardingChecklistCard() {
                             Skip
                           </Button>
                         )}
-                        <Button
-                          asChild
-                          variant="secondary"
-                          size="sm"
-                          className="h-6 px-2 text-[10px]"
-                        >
-                          <Link href={tenantHref(step.href)}>
-                            Set up <ArrowRight className="ml-1 size-2.5" />
-                          </Link>
-                        </Button>
+                        {canOpen && (
+                          <Button asChild variant="secondary" size="sm">
+                            <Link href={tenantHref(target)}>
+                              Set up <ArrowRight aria-hidden="true" />
+                            </Link>
+                          </Button>
+                        )}
                       </>
                     )}
                     {isSkipped && canUpdate && (

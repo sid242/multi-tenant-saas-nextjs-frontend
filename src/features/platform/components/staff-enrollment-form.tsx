@@ -100,6 +100,9 @@ export function StaffEnrollmentForm() {
                 name="code"
                 label="Authenticator code"
                 autoComplete="one-time-code"
+                inputMode="numeric"
+                maxLength={6}
+                className="font-mono tracking-widest"
                 disabled={pending}
                 required
               />

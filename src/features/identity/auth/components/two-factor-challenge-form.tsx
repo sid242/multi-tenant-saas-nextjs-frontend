@@ -99,6 +99,7 @@ export function TwoFactorChallengeForm({
           placeholder={useRecoveryCode ? "e.g. A1B2C3D4E5" : "••••••"}
           autoComplete="one-time-code"
           inputMode={useRecoveryCode ? "text" : "numeric"}
+          maxLength={useRecoveryCode ? undefined : 6}
           autoCapitalize={useRecoveryCode ? "characters" : "none"}
           disabled={verifyMutation?.isPending}
           autoFocus

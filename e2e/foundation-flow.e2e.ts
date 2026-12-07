@@ -60,10 +60,23 @@ test("platform staff sign in independently and lose protected access on sign-out
   const staffCookies = await page.context().cookies();
   expect(staffCookies.some(({ name }) => name === PLATFORM_STAFF_COOKIE)).toBe(true);
 
+  const platformResults = await page.request.get(
+    `/api/proxy/platform/search?q=${encodeURIComponent(ownerSlug)}`,
+  );
+  expect(platformResults.ok()).toBe(true);
+  const platformData: unknown = await platformResults.json();
+  expect(platformData).toMatchObject({
+    data: {
+      results: expect.arrayContaining([
+        expect.objectContaining({ category: "Workspaces", subtitle: ownerSlug }),
+      ]),
+    },
+  });
+
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.getByRole("button", { name: "Search platform pages" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search platform" })).toBeVisible();
   await page.keyboard.press("Control+k");
-  const search = page.getByRole("combobox", { name: "Search platform pages" });
+  const search = page.getByRole("combobox", { name: "Search platform" });
   await expect(search).toBeFocused();
   await search.fill("operations control");
   await expect(page.getByRole("option", { name: /overview/i })).toHaveAttribute(
@@ -125,6 +138,11 @@ test("tenant owner can use Files and sees the configured module state", async ({
     await won.click();
     expect((await response).ok()).toBe(true);
     await expect(won).toHaveAttribute("aria-pressed", "true");
+    const leadSummary = await page.evaluate(async () => {
+      const result = await fetch("/api/proxy/leads/summary");
+      return { status: result.status, isList: Array.isArray((await result.json())?.data) };
+    });
+    expect(leadSummary).toEqual({ status: 200, isList: true });
   } else {
     await expect(
       page.getByRole("heading", { name: "Module unavailable", exact: true }),

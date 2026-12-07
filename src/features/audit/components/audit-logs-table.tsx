@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/molecules/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,19 +71,25 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
   const [activeLogForDetails, setActiveLogForDetails] = React.useState<AuditLog | null>(null);
   const [isExporting, setIsExporting] = React.useState(false);
   const [isVerifying, setIsVerifying] = React.useState(false);
+  const [chainStatus, setChainStatus] = React.useState<"unchecked" | "verified" | "unverified">(
+    "unchecked",
+  );
 
   const handleVerifyChain = async () => {
     setIsVerifying(true);
     try {
       const result = await verifyTenantAuditChain(tenantId);
       if (result?.verified) {
+        setChainStatus("verified");
         toast.success(
           `Cryptographic Audit Chain Verified: ${result.totalChecked} records validated without tampering.`,
         );
       } else {
+        setChainStatus("unverified");
         toast.error(result?.error || "Audit chain verification detected potential tampering");
       }
     } catch (verifyError) {
+      setChainStatus("unchecked");
       toast.error(getErrorMessage(verifyError) || "Failed to verify cryptographic audit chain");
     } finally {
       setIsVerifying(false);
@@ -196,6 +203,26 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
         </div>
 
         <div className="flex items-center gap-2">
+          <span role="status">
+            <StatusBadge
+              tone={
+                chainStatus === "verified"
+                  ? "success"
+                  : chainStatus === "unverified"
+                    ? "warning"
+                    : "neutral"
+              }
+              label={
+                isVerifying
+                  ? "Checking audit chain"
+                  : chainStatus === "verified"
+                    ? "Audit chain verified"
+                    : chainStatus === "unverified"
+                      ? "Audit chain could not be verified"
+                      : "Audit chain unchecked"
+              }
+            />
+          </span>
           <Button variant="outline" size="sm" onClick={handleVerifyChain} disabled={isVerifying}>
             <ShieldCheckIcon
               className={`mr-2 h-4 w-4 text-emerald-600 ${isVerifying ? "animate-spin" : ""}`}
@@ -417,28 +444,35 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
                 </div>
               )}
 
-              {activeLogForDetails.metadataBefore && (
-                <div>
-                  <div className="text-muted-foreground mb-1 font-semibold">
-                    Before State (Redacted):
-                  </div>
-                  <pre className="overflow-x-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
-                    {JSON.stringify(activeLogForDetails.metadataBefore, null, 2)}
-                  </pre>
-                </div>
+              {activeLogForDetails.metadataChange && (
+                <StatusBadge
+                  tone="info"
+                  label={activeLogForDetails.metadataChange.changedFieldCount + " changed fields"}
+                />
               )}
-
-              {activeLogForDetails.metadataAfter && (
-                <div>
-                  <div className="text-muted-foreground mb-1 font-semibold">
-                    After State (Redacted):
+              <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                {activeLogForDetails.metadataBefore && (
+                  <div>
+                    <div className="text-muted-foreground mb-1 font-semibold">
+                      Before State (Redacted):
+                    </div>
+                    <pre className="overflow-x-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
+                      {JSON.stringify(activeLogForDetails.metadataBefore, null, 2)}
+                    </pre>
                   </div>
-                  <pre className="overflow-x-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
-                    {JSON.stringify(activeLogForDetails.metadataAfter, null, 2)}
-                  </pre>
-                </div>
-              )}
+                )}
 
+                {activeLogForDetails.metadataAfter && (
+                  <div>
+                    <div className="text-muted-foreground mb-1 font-semibold">
+                      After State (Redacted):
+                    </div>
+                    <pre className="overflow-x-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
+                      {JSON.stringify(activeLogForDetails.metadataAfter, null, 2)}
+                    </pre>
+                  </div>
+                )}
+              </div>
               {activeLogForDetails.metadata &&
                 !activeLogForDetails.metadataBefore &&
                 !activeLogForDetails.metadataAfter && (

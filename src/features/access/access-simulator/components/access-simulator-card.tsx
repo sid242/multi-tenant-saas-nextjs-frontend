@@ -1,29 +1,20 @@
 "use client";
 
-import * as React from "react";
-import {
-  PlayIcon,
-  ShieldAlertIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  TerminalIcon,
-} from "lucide-react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { PlayIcon, SparklesIcon, TerminalIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { StatusBadge } from "@/components/molecules/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { getErrorMessage } from "@/lib/api/errors";
 
 import { useSimulateAccess } from "../queries";
+import { simulateAccessSchema, type SimulateAccessFormInput } from "../schemas";
 import type { SimulationResult } from "../types";
 
 interface AccessSimulatorCardProps {
@@ -49,39 +40,20 @@ export function AccessSimulatorCard({
   defaultUserId = "",
   members = [],
 }: AccessSimulatorCardProps) {
-  const [userId, setUserId] = React.useState(defaultUserId);
-  const [permission, setPermission] = React.useState("files:read");
-  const [customPermission, setCustomPermission] = React.useState("");
-  const [useCustomPerm, setUseCustomPerm] = React.useState(false);
-  const [result, setResult] = React.useState<SimulationResult | null>(null);
-
+  const [useCustomPerm, setUseCustomPerm] = useState(false);
+  const [result, setResult] = useState<SimulationResult | null>(null);
+  const methods = useForm<SimulateAccessFormInput>({
+    resolver: zodResolver(simulateAccessSchema),
+    defaultValues: { userId: defaultUserId, permission: "files:read" },
+  });
   const simulateMutation = useSimulateAccess(tenantId);
 
-  const handleSimulate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const effectiveTargetUserId = userId.trim();
-    const effectivePerm = useCustomPerm ? customPermission.trim() : permission;
-
-    if (!effectiveTargetUserId) {
-      toast.error("Please select or enter a target user ID");
-      return;
-    }
-
-    if (!effectivePerm) {
-      toast.error("Please select or specify a permission to test");
-      return;
-    }
-
+  const handleSimulate = async (input: SimulateAccessFormInput) => {
+    setResult(null);
     try {
-      const res = await simulateMutation.mutateAsync({
-        userId: effectiveTargetUserId,
-        permission: effectivePerm,
-      });
-      setResult(res);
-      toast.success("Access simulation completed with 0 database mutations");
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to execute simulation";
-      toast.error(message);
+      setResult(await simulateMutation.mutateAsync(input));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -99,101 +71,68 @@ export function AccessSimulatorCard({
       </CardHeader>
 
       <CardContent className="space-y-6">
-        <form onSubmit={handleSimulate} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Target Member Selector */}
-            <div className="space-y-2">
-              <Label htmlFor="simUser">Target Member</Label>
-              {members.length > 0 ? (
-                <Select value={userId} onValueChange={setUserId}>
-                  <SelectTrigger id="simUser">
-                    <SelectValue placeholder="Select workspace member" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {members.map((m) => (
-                      <SelectItem key={m.userId} value={m.userId}>
-                        {m.name ? `${m.name} (${m.email})` : m.email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input
-                  id="simUser"
-                  placeholder="Enter User UUID..."
-                  value={userId}
-                  onChange={(e) => setUserId(e.target.value)}
-                />
-              )}
-            </div>
+        <FormWrapper methods={methods} onSubmit={handleSimulate}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {members.length ? (
+              <ControlledSelect
+                name="userId"
+                label="Target member"
+                returnPrimitiveValue
+                isClearable={false}
+                options={members.map((member) => ({
+                  value: member.userId,
+                  label: member.name ? member.name + " (" + member.email + ")" : member.email,
+                }))}
+              />
+            ) : (
+              <ControlledInput name="userId" label="Target user ID" />
+            )}
 
-            {/* Permission Selector */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="simPerm">Target Permission</Label>
-                <button
-                  type="button"
-                  onClick={() => setUseCustomPerm(!useCustomPerm)}
-                  className="text-primary text-xs underline hover:opacity-80"
-                >
-                  {useCustomPerm ? "Select from list" : "Enter custom key"}
-                </button>
-              </div>
-
               {useCustomPerm ? (
-                <Input
-                  id="simPerm"
-                  placeholder="e.g. files:export or billing:manage"
-                  value={customPermission}
-                  onChange={(e) => setCustomPermission(e.target.value)}
+                <ControlledInput
+                  name="permission"
+                  label="Permission key"
+                  placeholder="e.g. files:read"
                 />
               ) : (
-                <Select value={permission} onValueChange={setPermission}>
-                  <SelectTrigger id="simPerm">
-                    <SelectValue placeholder="Select permission" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COMMON_PERMISSIONS.map((p) => (
-                      <SelectItem key={p.key} value={p.key}>
-                        {p.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ControlledSelect
+                  name="permission"
+                  label="Target permission"
+                  returnPrimitiveValue
+                  isClearable={false}
+                  options={COMMON_PERMISSIONS.map(({ key, label }) => ({ value: key, label }))}
+                />
               )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (useCustomPerm)
+                    methods.setValue("permission", "files:read", { shouldValidate: true });
+                  setUseCustomPerm(!useCustomPerm);
+                }}
+              >
+                {useCustomPerm ? "Select from list" : "Enter custom key"}
+              </Button>
             </div>
           </div>
-
-          <div className="flex justify-end pt-2">
-            <Button type="submit" disabled={simulateMutation.isPending}>
-              <PlayIcon className="mr-2 h-4 w-4" />
-              {simulateMutation.isPending ? "Evaluating Trace..." : "Simulate Access Rule"}
+          <div className="flex justify-end">
+            <Button type="submit" loading={simulateMutation.isPending}>
+              {!simulateMutation.isPending && <PlayIcon aria-hidden="true" />} Simulate Access Rule
             </Button>
           </div>
-        </form>
-
+        </FormWrapper>
         {/* Simulation Output */}
         {result && (
           <div className="bg-muted/20 space-y-4 rounded-lg border p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
-                {result.allowed ? (
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-500/40 bg-emerald-50 px-3 py-1 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  >
-                    <ShieldCheckIcon className="mr-1.5 h-4 w-4 text-emerald-600" />
-                    DECISION: ALLOWED
-                  </Badge>
-                ) : (
-                  <Badge
-                    variant="outline"
-                    className="border-rose-500/40 bg-rose-50 px-3 py-1 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                  >
-                    <ShieldAlertIcon className="mr-1.5 h-4 w-4 text-rose-600" />
-                    DECISION: DENIED
-                  </Badge>
-                )}
+                <StatusBadge
+                  tone={result.allowed ? "success" : "destructive"}
+                  label={result.allowed ? "Allowed" : "Denied"}
+                />
                 <span className="text-muted-foreground font-mono text-xs">
                   Read-only simulation
                 </span>
@@ -207,11 +146,7 @@ export function AccessSimulatorCard({
                     </Badge>
                   ))}
                   {result.matchedGroups.map((g) => (
-                    <Badge
-                      key={g}
-                      variant="outline"
-                      className="border-sky-500/40 text-xs text-sky-700 dark:text-sky-300"
-                    >
+                    <Badge key={g} variant="outline" className="border-info/30 text-info text-xs">
                       Group: {g}
                     </Badge>
                   ))}
@@ -220,12 +155,12 @@ export function AccessSimulatorCard({
             </div>
 
             <div className="bg-background rounded-md border p-3 text-xs">
-              <span className="text-muted-foreground font-semibold">Explanation: </span>
+              <span className="text-muted-foreground font-semibold">
+                {result.allowed ? "Why access was granted" : "Why access was denied"}{" "}
+              </span>
               <span
                 className={
-                  result.allowed
-                    ? "font-medium text-emerald-600 dark:text-emerald-400"
-                    : "font-medium text-rose-600 dark:text-rose-400"
+                  result.allowed ? "text-success font-medium" : "text-destructive font-medium"
                 }
               >
                 {result.reason}
@@ -238,7 +173,7 @@ export function AccessSimulatorCard({
                 <TerminalIcon className="h-4 w-4" />
                 Step-by-Step Evaluation Trace ({result.evaluationTrace?.length ?? 0} steps)
               </div>
-              <div className="max-h-56 overflow-x-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
+              <div className="bg-muted text-foreground max-h-56 overflow-x-auto rounded-md p-3 font-mono text-xs">
                 {result.evaluationTrace?.map((step, idx) => (
                   <div
                     key={idx}
@@ -246,10 +181,10 @@ export function AccessSimulatorCard({
                       step.includes("[DECISION: ALLOW]") ||
                       step.includes("[PASS]") ||
                       step.includes("[MATCH]")
-                        ? "text-emerald-400"
+                        ? "text-success"
                         : step.includes("[DENY]") || step.includes("[FAIL]")
-                          ? "font-semibold text-rose-400"
-                          : "text-zinc-400"
+                          ? "text-destructive font-semibold"
+                          : "text-muted-foreground"
                     }`}
                   >
                     {step}

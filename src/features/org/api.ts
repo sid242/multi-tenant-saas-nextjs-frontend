@@ -1,5 +1,7 @@
 "use client";
 
+import { z } from "zod";
+
 import { api } from "@/lib/api/http";
 
 import type {
@@ -10,6 +12,18 @@ import type {
   UpdateShiftInput,
 } from "./schemas";
 import type { Department, GeoScopeItem, MemberScopes, Shift } from "./types";
+
+const orgCount = z.number().int().nonnegative().nullable();
+const orgSummarySchema = z.object({
+  departmentCount: orgCount,
+  shiftCount: orgCount,
+  unassignedMembers: orgCount,
+  scopedPolicies: orgCount,
+});
+
+export async function getOrgSummary(signal?: AbortSignal) {
+  return orgSummarySchema.parse(await api.get<unknown>("/org/summary", { signal }));
+}
 
 /**
  * Lists departments.

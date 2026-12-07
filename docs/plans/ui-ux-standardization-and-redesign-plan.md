@@ -14,6 +14,10 @@
 
 **Phase 5 frontend progress**: CRM now uses a shared table with stage filters, server-side pagination, and separate loading, empty, error, and restricted states. Lead deletion uses an accessible confirmation dialog and checks both workspace and record permissions. Pipeline summaries and the broader billing, files, analytics, audit, and privacy redesigns remain follow-up work.
 
+**Paired implementation update**: The backend and frontend branches now cover expanded workspace search, policy-scoped platform search, onboarding step estimates, organization metrics, lead totals grouped by currency, daily analytics, and audit metadata change counts. Branding updates validate CSS radius values against the supported syntax. The frontend adds a shared KPI card, chart card, and resource form grid, adapts the access simulator to the validated form pattern, and uses the shared payment table and invoice drawer. [Companion backend PR #49](https://github.com/sid242/nodejs-backend/pull/49)
+
+**Remaining Phase 1–5 work**: The full primitive and component inventory, complete branding studio decomposition, several sign-in and team management refinements, and the broader billing, audit, file, and privacy redesigns still require work. The backend department and shift lists accept search and pagination, and the organization screen still uses its existing full-list controls. The optional pipeline board and the paired screenshot and axe baselines also remain open.
+
 ---
 
 ## 1. Executive Summary & Current Stage Assessment

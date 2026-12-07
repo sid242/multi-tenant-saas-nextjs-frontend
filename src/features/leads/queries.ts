@@ -4,7 +4,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 
 import { useTenantUrl } from "@/lib/tenancy";
 
-import { createLead, deleteLead, getLead, getLeads, updateLead } from "./api";
+import { createLead, deleteLead, getLead, getLeads, getLeadSummary, updateLead } from "./api";
 import type { CreateLeadInput, ListLeadsFilter, UpdateLeadInput } from "./types";
 
 export const leadsKeys = {
@@ -33,6 +33,16 @@ export const leadsListQueryOptions = (slug: string, filters?: ListLeadsFilter) =
 export function useLeads(filters?: ListLeadsFilter) {
   const slug = useTenantUrl()?.slug ?? "";
   return useQuery(leadsListQueryOptions(slug, filters));
+}
+
+export function useLeadSummary(search?: string) {
+  const slug = useTenantUrl()?.slug ?? "";
+  return useQuery({
+    queryKey: [...leadsKeys.lists(slug), "summary", search],
+    queryFn: ({ signal }) => getLeadSummary(search, signal),
+    enabled: Boolean(slug),
+    retry: false,
+  });
 }
 
 /**

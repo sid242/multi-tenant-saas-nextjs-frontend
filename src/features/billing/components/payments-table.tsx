@@ -1,185 +1,136 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Receipt,
-  RotateCcw,
-  XCircle,
-} from "lucide-react";
+import { CreditCardIcon, ReceiptIcon } from "lucide-react";
 
-import { TablePagination } from "@/components/molecules/table-pagination";
-import { Badge } from "@/components/ui/badge";
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
+import { StatusBadge } from "@/components/molecules/status-badge";
+import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
 
 import { useTenantPayments } from "../queries";
 import type { Payment } from "../schemas";
 
-const STATUS_CONFIG: Record<
-  string,
+const statuses = {
+  PAID: { label: "Paid", tone: "success" },
+  CAPTURED: { label: "Captured", tone: "success" },
+  AUTHORIZED: { label: "Authorized", tone: "info" },
+  CREATED: { label: "Pending", tone: "warning" },
+  PENDING: { label: "Pending", tone: "warning" },
+  FAILED: { label: "Failed", tone: "destructive" },
+  REFUNDED: { label: "Refunded", tone: "neutral" },
+  PARTIALLY_REFUNDED: { label: "Partially Refunded", tone: "neutral" },
+} as const;
+
+const columns: DataTableColumn<Payment>[] = [
   {
-    label: string;
-    variant: "default" | "secondary" | "destructive" | "outline";
-    icon: typeof CheckCircle2;
-  }
-> = {
-  PAID: { label: "Paid", variant: "default", icon: CheckCircle2 },
-  CAPTURED: { label: "Captured", variant: "default", icon: CheckCircle2 },
-  AUTHORIZED: { label: "Authorized", variant: "secondary", icon: Clock },
-  CREATED: { label: "Pending", variant: "outline", icon: Clock },
-  PENDING: { label: "Pending", variant: "outline", icon: Clock },
-  FAILED: { label: "Failed", variant: "destructive", icon: XCircle },
-  REFUNDED: { label: "Refunded", variant: "secondary", icon: RotateCcw },
-  PARTIALLY_REFUNDED: { label: "Partially Refunded", variant: "secondary", icon: RotateCcw },
-};
+    id: "date",
+    heading: "Date",
+    cell: (payment) => formatDate(payment.paidAt || payment.createdAt),
+  },
+  {
+    id: "reference",
+    heading: "Gateway Reference",
+    className: "font-mono text-xs",
+    cell: (payment) => (
+      <>
+        <p>{payment.providerPaymentId || payment.providerOrderId || payment.id.slice(0, 8)}</p>
+        {payment.providerPaymentId && payment.providerOrderId && (
+          <p className="text-muted-foreground">Order: {payment.providerOrderId}</p>
+        )}
+      </>
+    ),
+  },
+  {
+    id: "method",
+    heading: "Method",
+    cell: (payment) => (
+      <span className="text-muted-foreground flex items-center gap-1.5 capitalize">
+        <CreditCardIcon aria-hidden="true" className="size-4" />
+        {payment.paymentMethod || "Online (Razorpay)"}
+      </span>
+    ),
+  },
+  {
+    id: "amount",
+    heading: "Amount",
+    className: "text-right font-semibold tabular-nums",
+    cell: (payment) =>
+      formatMinorCurrency(payment.amountMinor ?? 0, payment.currency ?? "INR", {
+        maximumFractionDigits: 2,
+      }),
+  },
+  {
+    id: "status",
+    heading: "Status",
+    cell: (payment) => {
+      const status = statuses[payment.status as keyof typeof statuses] ?? {
+        label: payment.status ?? "Pending",
+        tone: "neutral" as const,
+      };
+      return <StatusBadge {...status} />;
+    },
+  },
+];
 
-function formatCurrency(minor: number, currency = "INR"): string {
-  return formatMinorCurrency(minor, currency, { maximumFractionDigits: 2 });
-}
-
-/** Renders the payments table component. */
 export function PaymentsTable() {
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
-
-  const { data, isLoading, error } = useTenantPayments({
-    page,
-    limit: pageSize,
-  });
-
-  const payments = data?.items ?? [];
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 10 });
+  const { page, pageSize } = pagination;
+  const { data, isLoading, error, refetch } = useTenantPayments({ page, limit: pageSize });
+  const rows = data?.items ?? [];
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const forbidden = error instanceof ApiError && error.status === 403;
 
   return (
-    <Card className="border-border/80 bg-card/50 rounded-2xl shadow-xs">
-      <CardHeader className="pb-4">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">Payment History</CardTitle>
-              <Badge variant="secondary" className="font-mono text-[10px]">
-                {total} {total === 1 ? "payment" : "payments"}
-              </Badge>
-            </div>
-            <CardDescription className="text-xs">
-              Complete transaction logs, receipt identifiers, and gateway status.
-            </CardDescription>
-          </div>
-        </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Payment History</CardTitle>
+        <CardDescription>Workspace transactions and their payment status.</CardDescription>
       </CardHeader>
-
       <CardContent>
-        {isLoading ? (
-          <div className="space-y-2 py-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
+        {forbidden ? (
+          <AccessRestrictedState description="Your workspace role does not allow you to view payments." />
         ) : error ? (
-          <div className="border-destructive/20 bg-destructive/5 text-destructive flex items-center gap-2 rounded-lg border p-4 text-xs">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>Unable to load transaction history. Please refresh the page.</span>
-          </div>
-        ) : payments.length === 0 ? (
-          <div className="text-muted-foreground flex flex-col items-center justify-center py-10 text-center">
-            <div className="bg-muted/60 mb-3 flex h-12 w-12 items-center justify-center rounded-2xl">
-              <Receipt className="h-6 w-6 opacity-60" />
-            </div>
-            <p className="text-foreground text-sm font-medium">No payments on file</p>
-            <p className="text-muted-foreground mt-1 max-w-sm text-xs">
-              When your workspace completes plan purchases or subscription renewals, transactions
-              will appear here.
-            </p>
-          </div>
+          <ErrorState message="Could not load payment history." onRetry={() => void refetch()} />
         ) : (
-          <div className="space-y-4">
-            <div className="border-border/60 overflow-hidden rounded-xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs">Date</TableHead>
-                    <TableHead className="text-xs">Gateway Ref</TableHead>
-                    <TableHead className="text-xs">Method</TableHead>
-                    <TableHead className="text-right text-xs">Amount</TableHead>
-                    <TableHead className="text-center text-xs">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {payments.map((payment: Payment) => {
-                    const fallbackStatus = {
-                      label: "Pending",
-                      variant: "outline" as const,
-                      icon: Clock,
-                    };
-                    const statusCfg = STATUS_CONFIG[payment?.status ?? ""] ?? fallbackStatus;
-                    const StatusIcon = statusCfg.icon;
-
-                    return (
-                      <TableRow key={payment?.id}>
-                        <TableCell className="font-mono text-xs">
-                          {formatDate(payment?.paidAt || payment?.createdAt)}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div className="text-foreground font-mono text-[11px]">
-                            {payment?.providerPaymentId ||
-                              payment?.providerOrderId ||
-                              payment?.id?.slice(0, 8)}
-                          </div>
-                          {payment?.providerPaymentId && payment?.providerOrderId ? (
-                            <div className="text-muted-foreground font-mono text-[10px]">
-                              Order: {payment.providerOrderId}
-                            </div>
-                          ) : null}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div className="text-muted-foreground flex items-center gap-1.5 capitalize">
-                            <CreditCard className="text-muted-foreground/70 h-3.5 w-3.5" />
-                            {payment?.paymentMethod || "Online (Razorpay)"}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-foreground text-right text-xs font-semibold">
-                          {formatCurrency(payment?.amountMinor ?? 0, payment?.currency ?? "INR")}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Badge
-                            variant={statusCfg.variant}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] uppercase"
-                          >
-                            <StatusIcon className="h-3 w-3" />
-                            {statusCfg.label}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-
-            {totalPages > 1 ? (
-              <TablePagination
-                currentPage={page}
-                totalPages={totalPages}
-                totalItems={total}
-                pageSize={pageSize}
-                onPageChange={setPage}
+          <DataTable
+            label="Payment history"
+            columns={columns}
+            rows={rows}
+            getRowId={(payment) => payment.id}
+            loading={isLoading}
+            emptyState={
+              <EmptyState
+                icon={<ReceiptIcon aria-hidden="true" />}
+                title="No payments on file"
+                action={
+                  page > 1 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setPagination({ page: 1, pageSize })}
+                    >
+                      Back to first page
+                    </Button>
+                  ) : undefined
+                }
               />
-            ) : null}
-          </div>
+            }
+            pagination={{
+              currentPage: page,
+              pageSize,
+              totalPages: Math.max(1, Math.ceil(total / pageSize)),
+              totalItems: total,
+              itemLabel: "payments",
+              onPageChange: (next) => setPagination({ page: next, pageSize }),
+              onPageSizeChange: (limit) => setPagination({ page: 1, pageSize: limit }),
+            }}
+          />
         )}
       </CardContent>
     </Card>

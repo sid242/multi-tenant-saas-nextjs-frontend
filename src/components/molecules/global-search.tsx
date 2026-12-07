@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ClockIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { z } from "zod";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { TENANT_PATHS } from "@/config/routes";
+import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { api } from "@/lib/api/http";
 import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
@@ -26,9 +27,28 @@ const searchItemSchema = z.object({
   id: z.string(),
   title: z.string(),
   subtitle: z.string().nullish(),
-  category: z.enum(["Pages", "Actions", "Members", "Files", "Roles", "Groups", "Templates"]),
+  category: z.enum([
+    "Pages",
+    "Actions",
+    "Members",
+    "Files",
+    "Roles",
+    "Groups",
+    "Templates",
+    "Leads",
+    "Invoices",
+    "Organization",
+    "Support",
+    "WhatsApp",
+    "Workspaces",
+    "Staff",
+    "Users",
+    "Plans",
+    "Posts",
+  ]),
   href: z.string().regex(/^\/(?!\/)[^\\\s]*$/),
   icon: z.string().optional(),
+  badge: z.string().optional(),
 });
 
 const searchResultSchema = z.object({ results: z.array(searchItemSchema) });
@@ -78,7 +98,7 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
   const tenantHref = useTenantHref();
   const router = useRouter();
   const isTenant = surface === "tenant";
-  const label = isTenant ? "Search workspace" : "Search platform pages";
+  const label = isTenant ? "Search workspace" : "Search platform";
   const workspacePath = isTenant ? tenantHref(TENANT_PATHS.DASHBOARD) : "";
   const storageKey = scope
     ? ["command-search", surface, scope, workspacePath].join(":")
@@ -92,10 +112,15 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
     queryKey: ["global-search", surface, scope, workspacePath, debouncedQuery],
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ q: debouncedQuery, limit: "20" });
-      const response = await api.get<unknown>("/search?" + params.toString(), { signal });
+      const endpoint = isTenant ? "/search" : "/platform/search";
+      const response = await api.get<unknown>(endpoint + "?" + params.toString(), { signal });
       return searchResultSchema.parse(response);
     },
-    enabled: state.open && isTenant && normalizedQuery.length > 0 && !waitingForDebounce,
+    enabled:
+      state.open &&
+      (isTenant || Boolean(scope)) &&
+      normalizedQuery.length > 0 &&
+      !waitingForDebounce,
     staleTime: 30_000,
   });
 
@@ -110,8 +135,8 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
-  const pending = isTenant && Boolean(query) && (waitingForDebounce || search.isLoading);
-  const hasError = isTenant && Boolean(query) && !waitingForDebounce && search.isError;
+  const pending = Boolean(query) && (waitingForDebounce || search.isLoading);
+  const hasError = Boolean(query) && !waitingForDebounce && search.isError;
   const recent: SearchOption[] =
     state.open && !query
       ? readRecentQueries(storageKey).map((value) => ({
@@ -120,15 +145,17 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
           category: "Recent searches",
         }))
       : [];
+  const remote = query && !pending && !hasError ? (search.data?.results ?? []) : [];
   const results = isTenant
     ? query
-      ? pending || hasError
-        ? []
-        : (search.data?.results ?? [])
+      ? remote
       : [tenantStartPage]
-    : platformItems.filter((item) =>
-        [item.title, item.subtitle].some((text) => text?.toLowerCase().includes(normalizedQuery)),
-      );
+    : [
+        ...platformItems.filter((item) =>
+          [item.title, item.subtitle].some((text) => text?.toLowerCase().includes(normalizedQuery)),
+        ),
+        ...remote.filter((item) => item.href.startsWith(PLATFORM_ROUTES.ROOT + "/")),
+      ];
 
   const groups = new Map<string, SearchOption[]>();
   for (const option of [...recent, ...results]) {
@@ -267,6 +294,11 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
                         <span className="block truncate text-xs">{item.subtitle}</span>
                       )}
                     </span>
+                    {"badge" in item && item.badge && (
+                      <Badge variant="neutral" className="ml-auto">
+                        {item.badge}
+                      </Badge>
+                    )}
                   </div>
                 );
               })}

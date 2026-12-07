@@ -1,6 +1,7 @@
 import { api, http } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
+import { leadSummarySchema } from "./schemas";
 import type { CreateLeadInput, Lead, ListLeadsFilter, UpdateLeadInput } from "./types";
 
 /**
@@ -43,6 +44,11 @@ export async function getLeads(
     };
   }
   return { items: [], total: 0, page: 1, limit: 20 };
+}
+
+export async function getLeadSummary(search?: string, signal?: AbortSignal) {
+  const data = await api.get<unknown>("/leads/summary" + buildQueryString({ search }), { signal });
+  return leadSummarySchema.parse(data);
 }
 
 /**

@@ -13,6 +13,8 @@ export interface OnboardingStepItem {
   title: string;
   description: string;
   href: string;
+  actionPath?: string;
+  estimatedMinutes?: number;
   status: "PENDING" | "COMPLETED" | "SKIPPED";
   completedAt?: string | null;
   autoDetected?: boolean;
