@@ -33,7 +33,12 @@ export function EntityAssignmentsControl({
   members,
   canManage = true,
 }: EntityAssignmentsControlProps) {
-  const { data: assignees = [], isLoading } = useEntityAssignees(entityType, entityId);
+  const {
+    data: assignees = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useEntityAssignees(entityType, entityId);
   const assign = useAssignEntity(entityType, entityId);
   const unassign = useUnassignEntity(entityType, entityId);
   const form = useForm<AssignMemberValues>({
@@ -53,6 +58,15 @@ export function EntityAssignmentsControl({
     form.reset();
   };
 
+  if (isError)
+    return (
+      <div role="alert" className="text-destructive space-y-2 text-sm">
+        <p>Unable to load record assignees. Check your access to this record.</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">

@@ -33,6 +33,7 @@ import {
   getPlatformPermissions,
   getPlatformPolicies,
   getPlatformPolicy,
+  getPlatformPolicyRegistry,
   getPlatformRolePolicies,
   getPlatformRoles,
   getPlatformTenant,
@@ -989,5 +990,13 @@ export function usePlatformRolePolicies(roleId: string) {
     queryKey: platformPoliciesKeys.rolePolicies(roleId),
     queryFn: ({ signal }) => getPlatformRolePolicies(roleId, signal),
     enabled: Boolean(roleId),
+  });
+}
+
+export function usePlatformPolicyRegistry() {
+  return useQuery({
+    queryKey: ["platform", "policy-registry"],
+    queryFn: ({ signal }) => getPlatformPolicyRegistry(signal),
+    staleTime: 300_000,
   });
 }

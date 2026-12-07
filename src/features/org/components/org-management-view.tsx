@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { RecordAssignmentsPanel } from "@/features/assignments";
 
 import {
   useCreateDepartment,
@@ -96,6 +97,9 @@ export function OrgManagementView() {
           <TabsTrigger value="geo" className="gap-2">
             Workspace Geo Access
           </TabsTrigger>
+          <Can do={TENANT_PERMISSIONS.HIERARCHY_READ}>
+            <TabsTrigger value="assignments">Record assignments</TabsTrigger>
+          </Can>
         </TabsList>
 
         <TabsContent value="departments" className="space-y-4">
@@ -282,6 +286,9 @@ export function OrgManagementView() {
           <Can do={TENANT_PERMISSIONS.MEMBER_SCOPES_READ}>
             <TenantGeoAccessPanel />
           </Can>
+        </TabsContent>
+        <TabsContent value="assignments">
+          <RecordAssignmentsPanel />
         </TabsContent>
       </Tabs>
       <Dialog

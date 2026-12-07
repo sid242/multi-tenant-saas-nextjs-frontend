@@ -85,6 +85,8 @@ export interface AttributeDefinition {
   path: string;
   type: string;
   description: string;
+  targetTypes?: string[];
+  values?: string[];
 }
 
 export interface ResourceDefinition {

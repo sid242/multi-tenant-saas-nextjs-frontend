@@ -5,6 +5,7 @@ import type {
   CreatePolicyInput,
   ListPoliciesFilter,
   Policy,
+  PolicyRegistry,
   UpdatePolicyInput,
 } from "@/features/access/policies";
 import { api, platformAuthApi } from "@/lib/api/http";
@@ -848,4 +849,10 @@ export async function getPlatformRolePolicies(
   if (Array.isArray(res)) return res;
   if (res && "data" in res && Array.isArray(res.data)) return res.data;
   return [];
+}
+
+export async function getPlatformPolicyRegistry(
+  signal?: AbortSignal,
+): Promise<Pick<PolicyRegistry, "resources" | "operators">> {
+  return api.get("/platform/policies/registry", { signal });
 }

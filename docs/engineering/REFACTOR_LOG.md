@@ -29,3 +29,7 @@
   - `npm run test`: Passed (43 test files, 246 tests passed).
   - `npm run format:check`: Passed (All matched files use Prettier code style).
   - `npm run lint`: Passed with 0 errors (31 warnings recorded in quality backlog).
+
+## 7 December 2026 ? Authorization follow-up
+
+Added stored-record and operation-aware access explanations, platform policy field metadata, variant field guidance, and an organization assignment surface covering 16 record types. Assignment controls use backend-evaluated mutation access and refresh affected resource queries. Added cache-isolation and response-contract regressions. Deployment gates and verification are recorded in the authorization re-review plan.

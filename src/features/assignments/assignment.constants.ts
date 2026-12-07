@@ -1,0 +1,18 @@
+export const ASSIGNMENT_RESOURCE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
+  Lead: ["leads"],
+  files: ["files"],
+  "file-folders": ["files"],
+  groups: ["groups", "user-groups"],
+  addresses: ["addresses"],
+  reports: ["reports", "analytics"],
+  "email-templates": ["email-templates"],
+  "support-tickets": ["support"],
+  chat: ["chat"],
+  "api-keys": ["developers"],
+  webhooks: ["developers"],
+  "whatsapp-accounts": ["whatsapp"],
+  "whatsapp-contacts": ["whatsapp"],
+  "whatsapp-templates": ["whatsapp"],
+  "whatsapp-campaigns": ["whatsapp"],
+  "whatsapp-conversations": ["whatsapp"],
+};

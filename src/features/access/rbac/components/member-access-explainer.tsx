@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,15 +12,12 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
+import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useExplainMemberAccess, usePermissions } from "../queries";
@@ -42,16 +40,46 @@ const COMMON_PERMISSIONS = [
   { key: "tenants:update", name: "Update Workspace", module: "Workspace" },
 ];
 
-/** Renders the member access explainer component. */
+const explainFormSchema = z.object({
+  permission: z.string().min(1),
+  operation: z.string(),
+  recordId: z.union([z.string().uuid(), z.literal("")]),
+  targetType: z.string().max(80),
+});
+type ExplainFormValues = z.infer<typeof explainFormSchema>;
+
+/** Explain a permission or a stored workspace record without trusting supplied attributes. */
 export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplainerProps) {
   const { data: platformPermissions = [] } = usePermissions();
-  const [selectedPermission, setSelectedPermission] = useState<string>("files:read");
-
+  const methods = useForm<ExplainFormValues>({
+    resolver: zodResolver(explainFormSchema),
+    defaultValues: { permission: "files:read", operation: "", recordId: "", targetType: "" },
+  });
+  const [selection, setSelection] = useState<{
+    permission: string;
+    recordId?: string;
+    targetType?: string;
+    policyResource?: string;
+    policyAction?: string;
+  }>({ permission: "files:read" });
+  const { permission: selectedPermission, ...target } = selection;
   const {
     data: explanation,
     isLoading,
     isError,
-  } = useExplainMemberAccess(tenantId, memberId, selectedPermission);
+  } = useExplainMemberAccess(tenantId, memberId, selectedPermission, target);
+  const inspect = (values: ExplainFormValues) => {
+    if (values.permission !== selectedPermission) methods.setValue("operation", "");
+    const [policyResource, policyAction] =
+      values.permission === selectedPermission ? values.operation.split(":") : [];
+    setSelection({
+      permission: values.permission,
+      recordId: values.recordId || undefined,
+      targetType: values.targetType || undefined,
+      policyResource: policyResource || undefined,
+      policyAction: policyAction || undefined,
+    });
+  };
 
   const permissionOptions =
     platformPermissions.length > 0
@@ -69,27 +97,49 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
           <HelpCircle className="text-primary size-3.5" /> Permission Access Explainer
         </h4>
         <p className="text-muted-foreground text-[11px]">
-          Trace exact authorization reasoning, role assignments, and group inheritance for any
-          permission.
+          Inspect RBAC grants and policy decisions. Record checks load attributes from the workspace
+          database; other business guards still apply.
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-muted-foreground text-[11px] font-medium">Inspect Permission</label>
-        <Select value={selectedPermission} onValueChange={setSelectedPermission}>
-          <SelectTrigger className="h-8 font-mono text-xs">
-            <SelectValue placeholder="Select permission" />
-          </SelectTrigger>
-          <SelectContent className="max-h-56">
-            {permissionOptions.map((opt) => (
-              <SelectItem key={opt.key} value={opt.key} className="text-xs">
-                <span className="font-mono font-medium">{opt.key}</span>
-                <span className="text-muted-foreground ml-2 text-[10px]">({opt.name})</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FormWrapper methods={methods} onSubmit={inspect} className="space-y-3">
+        <ControlledSelect
+          control={methods.control}
+          name="permission"
+          label="Inspect permission"
+          options={permissionOptions.map((option) => ({
+            value: option.key,
+            label: `${option.key} ? ${option.name}`,
+          }))}
+        />
+        {(explanation?.policyTargets?.length ?? 0) > 1 && (
+          <ControlledSelect
+            control={methods.control}
+            name="operation"
+            label="Policy operation"
+            placeholder="Choose an operation"
+            options={(explanation?.policyTargets ?? []).map((operation) => ({
+              value: `${operation.resource}:${operation.action}`,
+              label: `${operation.resource}:${operation.action}`,
+            }))}
+          />
+        )}
+        <ControlledInput
+          control={methods.control}
+          name="recordId"
+          label="Record ID (optional)"
+          placeholder="Workspace record UUID"
+        />
+        <ControlledInput
+          control={methods.control}
+          name="targetType"
+          label="Target type (optional)"
+          description="Use FileFolder for folders, Shift for shifts, Payment or Subscription for billing variants."
+        />
+        <Button type="submit" size="sm" disabled={isLoading}>
+          Explain access
+        </Button>
+      </FormWrapper>
 
       {isLoading ? (
         <div className="space-y-2 pt-1">
@@ -105,9 +155,9 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
         <div className="space-y-2.5 pt-1">
           <div className="border-border/60 bg-background/80 flex items-center justify-between rounded-lg border px-2.5 py-1.5">
             <span className="text-muted-foreground text-xs font-medium">Effective Decision:</span>
-            {explanation.requiresRecord ? (
+            {explanation.requiresRecord || explanation.requiresOperation ? (
               <Badge variant="outline" className="gap-1 text-[10px]">
-                DEPENDS ON RECORD
+                NEEDS TARGET OR OPERATION
               </Badge>
             ) : explanation.allowed ? (
               <Badge className="gap-1 bg-emerald-600 text-[10px] text-white hover:bg-emerald-700">

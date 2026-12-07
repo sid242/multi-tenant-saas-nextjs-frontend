@@ -32,3 +32,14 @@ export async function assignEntity(input: AssignmentInput): Promise<EntityAssign
 export async function unassignEntity(input: AssignmentInput): Promise<{ removed: boolean }> {
   return api.delete<{ removed: boolean }>("/org/assignments", { data: input });
 }
+
+export async function getAssignmentAccess(
+  entityType: string,
+  entityId: string,
+  signal?: AbortSignal,
+): Promise<{ canManage: boolean }> {
+  return api.get(
+    `/org/assignments/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}/access`,
+    { signal },
+  );
+}

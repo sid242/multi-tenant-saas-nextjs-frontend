@@ -100,6 +100,8 @@ export const accessExplanationReasonSchema = z.object({
     "MODULE_DISABLED",
     "PBAC_DENY",
     "PBAC_CONDITIONAL",
+    "MEMBER_INACTIVE",
+    "CONTEXT_INACTIVE",
   ]),
   granted: z.boolean(),
   name: z.string(),
@@ -110,6 +112,9 @@ export type AccessExplanationReason = z.infer<typeof accessExplanationReasonSche
 export const accessExplanationSchema = z.object({
   allowed: z.boolean(),
   requiresRecord: z.boolean().optional(),
+  requiresOperation: z.boolean().optional(),
+  policyTargets: z.array(z.object({ resource: z.string(), action: z.string() })).optional(),
+  recordId: z.string().nullable().optional(),
   permission: z.string(),
   permissionName: z.string(),
   moduleName: z.string(),
