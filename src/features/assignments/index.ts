@@ -6,3 +6,5 @@ export {
   EntityAssignmentsControl,
   type MemberOption,
 } from "./components/entity-assignments-control";
+
+export { RecordAssignmentsPanel } from "./components/record-assignments-panel";

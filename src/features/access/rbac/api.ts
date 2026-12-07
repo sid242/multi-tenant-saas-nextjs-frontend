@@ -185,8 +185,14 @@ export async function explainMemberAccess(
   memberId: string,
   permission: string,
   signal?: AbortSignal,
+  target: {
+    recordId?: string;
+    targetType?: string;
+    policyResource?: string;
+    policyAction?: string;
+  } = {},
 ): Promise<AccessExplanation> {
-  const qs = buildQueryString({ memberId, permission });
+  const qs = buildQueryString({ memberId, permission, ...target });
   return await api.get<AccessExplanation>(`/rbac/tenants/${tenantId}/access/explain${qs}`, {
     signal,
   });

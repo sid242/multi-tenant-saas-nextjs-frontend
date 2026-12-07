@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Code2, Shield } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import {
@@ -24,7 +24,12 @@ import { PLATFORM_ROUTES } from "@/config/routes";
 import { createPolicySchema, type CreatePolicyFormValues } from "@/features/access/policies";
 import { getErrorMessage } from "@/lib/api/errors";
 
-import { useCreatePlatformPolicy, usePlatformPolicy, useUpdatePlatformPolicy } from "../queries";
+import {
+  useCreatePlatformPolicy,
+  usePlatformPolicy,
+  usePlatformPolicyRegistry,
+  useUpdatePlatformPolicy,
+} from "../queries";
 
 const EFFECT_OPTIONS = [
   { label: "ALLOW — Permit Operation when conditions match", value: "allow" },
@@ -33,6 +38,14 @@ const EFFECT_OPTIONS = [
 
 const PLATFORM_PRESETS = [
   { label: "Unconditional policy", value: JSON.stringify({ always: true }, null, 2) },
+  {
+    label: "Active records",
+    value: JSON.stringify(
+      { attribute: "resource.status", operator: "$eq", value: "ACTIVE" },
+      null,
+      2,
+    ),
+  },
 ];
 
 interface PlatformPolicyFormPageProps {
@@ -42,6 +55,7 @@ interface PlatformPolicyFormPageProps {
 /** Renders the platform policy form page component. */
 export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps) {
   const router = useRouter();
+  const { data: registry } = usePlatformPolicyRegistry();
   const isEditing = Boolean(policyId);
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -129,6 +143,10 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
     }
   };
 
+  const selectedResource = useWatch({ control: methods.control, name: "resource" });
+  const attributes =
+    registry?.resources.find((resource) => resource.resource === selectedResource)?.attributes ??
+    [];
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   if (isEditing && policyLoading) {
@@ -261,8 +279,9 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
                   Attribute Condition Tree (JSON)
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Platform policies currently support unconditional conditions. Record-dependent
-                  conditions are not supported.
+                  Record policies evaluate stored targets and filter lists before pagination. Record
+                  conditions are supported for the resources listed below; other operations require
+                  an unconditional policy.
                 </CardDescription>
               </div>
             </div>
@@ -290,6 +309,17 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
               </div>
             </div>
 
+            <p className="text-muted-foreground text-xs">
+              Record resources:{" "}
+              {registry?.resources.map((resource) => resource.resource).join(", ") ??
+                "Loading registry..."}
+            </p>
+            {attributes.length > 0 && (
+              <p className="text-muted-foreground text-xs">
+                Fields:{" "}
+                {attributes.map((attribute) => `${attribute.path} (${attribute.type})`).join(", ")}
+              </p>
+            )}
             <ControlledTextarea
               control={methods.control}
               name="conditionsJson"

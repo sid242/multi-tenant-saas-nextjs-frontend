@@ -480,12 +480,14 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                       }}
                     >
                       {attr.path}
+                      {attr.targetTypes?.length ? ` (${attr.targetTypes.join(", ")})` : ""}
                     </Badge>
                   ))}
                 </div>
                 <p className="text-muted-foreground text-xs">
-                  Conditions use a resource attribute on the left. Actor and environment paths can
-                  be used as values:{" "}
+                  Variant fields require an all group containing resource.targetType $eq with the
+                  listed target type. Conditions use a resource attribute on the left. Actor and
+                  environment paths can be used as values:{" "}
                   {[
                     ...(registry?.commonActorAttributes ?? []),
                     ...(registry?.commonEnvAttributes ?? []),

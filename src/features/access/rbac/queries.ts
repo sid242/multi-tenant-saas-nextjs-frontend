@@ -124,10 +124,16 @@ export function useExplainMemberAccess(
   tenantId?: string | null,
   memberId?: string | null,
   permission?: string | null,
+  target: {
+    recordId?: string;
+    targetType?: string;
+    policyResource?: string;
+    policyAction?: string;
+  } = {},
 ) {
   return useQuery({
-    queryKey: rbacKeys.accessExplain(tenantId ?? "", memberId ?? "", permission ?? ""),
-    queryFn: ({ signal }) => explainMemberAccess(tenantId!, memberId!, permission!, signal),
+    queryKey: rbacKeys.accessExplain(tenantId ?? "", memberId ?? "", permission ?? "", target),
+    queryFn: ({ signal }) => explainMemberAccess(tenantId!, memberId!, permission!, signal, target),
     enabled: Boolean(tenantId && memberId && permission),
     staleTime: 30 * 1000,
   });
