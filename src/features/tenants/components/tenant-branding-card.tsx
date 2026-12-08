@@ -85,6 +85,7 @@ function BrandingStudio({
     <FormWrapper methods={form} onSubmit={save} className="space-y-6">
       <ResourceFormLayout
         aside={<BrandingPreview />}
+        asideSize="wide"
         footer={
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <p role="status" className="text-muted-foreground text-xs">
