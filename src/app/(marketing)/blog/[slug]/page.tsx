@@ -53,10 +53,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     url: new URL(ROUTES.MARKETING.BLOG_POST(post.slug), origin).href,
   };
   return (
-    <article className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <Link
         href={ROUTES.MARKETING.BLOG}
-        className="text-primary text-sm underline underline-offset-4"
+        className="text-primary mb-4 inline-block text-sm underline underline-offset-4"
       >
         All insights
       </Link>
@@ -102,6 +102,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </section>
         )}
       </div>
-    </article>
+    </div>
   );
 }

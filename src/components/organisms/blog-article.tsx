@@ -5,30 +5,8 @@ import { RichTextPreview } from "@/components/organisms/rich-text-editor";
 import { cn } from "@/lib/utils";
 
 import { BlogReadingTools } from "./blog-reading-tools";
-import { extractBlogToc, type BlogTocItem } from "./blog-toc.utils";
-
-function TableOfContentsList({ items }: { items: BlogTocItem[] }) {
-  return (
-    <ul className="space-y-1.5 text-sm">
-      {items.map((item) => (
-        <li
-          key={item.id}
-          className={cn(
-            item.level === 3 && "pl-3",
-            item.level === 4 && "pl-6",
-          )}
-        >
-          <a
-            href={`#${item.id}`}
-            className="text-muted-foreground hover:text-foreground block py-0.5 leading-snug transition-colors"
-          >
-            {item.text}
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { BlogTocNav } from "./blog-toc-nav";
+import { extractBlogToc } from "./blog-toc.utils";
 
 export function BlogArticle({
   title,
@@ -62,8 +40,8 @@ export function BlogArticle({
   const hasToc = toc.items.length > 0;
 
   return (
-    <article className={cn("mx-auto px-4 py-12 sm:px-6", hasToc ? "max-w-5xl" : "max-w-3xl")}>
-      <div className={cn(hasToc && "lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12")}>
+    <article className={cn("mx-auto px-4 py-12 sm:px-6", hasToc ? "max-w-7xl" : "max-w-4xl")}>
+      <div className={cn(hasToc && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12")}>
         <div className="min-w-0">
           <h1 className="text-4xl font-bold tracking-tight text-balance">{title}</h1>
           {excerpt && (
@@ -111,7 +89,7 @@ export function BlogArticle({
                 Table of contents
               </summary>
               <nav aria-label="Table of contents" className="mt-3">
-                <TableOfContentsList items={toc.items} />
+                <BlogTocNav items={toc.items} />
               </nav>
             </details>
           )}
@@ -135,16 +113,16 @@ export function BlogArticle({
         </div>
 
         {hasToc && (
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:sticky lg:top-24 lg:z-10 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
             <nav
               aria-label="Table of contents"
-              className="border-border/80 bg-card/60 sticky top-24 rounded-2xl border p-4"
+              className="border-border/80 bg-card/80 rounded-2xl border p-4 backdrop-blur-sm"
             >
               <p className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
                 <ListOrderedIcon className="text-muted-foreground size-3.5" />
                 On this page
               </p>
-              <TableOfContentsList items={toc.items} />
+              <BlogTocNav items={toc.items} />
             </nav>
           </aside>
         )}

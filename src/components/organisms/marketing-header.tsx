@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 
 export function MarketingHeader() {
   return (
-    <header className="bg-background/95 border-border/80 border-b">
+    <header className="bg-background/90 border-border/80 sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={ROUTES.MARKETING.HOME} className="text-lg font-semibold tracking-tight">
           {siteConfig.name}

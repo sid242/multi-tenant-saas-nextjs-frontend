@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 
@@ -40,11 +41,13 @@ export const initialBlogFilters: BlogFiltersValue = {
   publishedFrom: "",
   publishedTo: "",
 };
+
 export function BlogFilters({ onApply }: { onApply: (value: BlogFiltersValue) => void }) {
   const methods = useForm<BlogFiltersValue>({
     resolver: zodResolver(filtersSchema),
     defaultValues: initialBlogFilters,
   });
+  const values = methods.watch();
   const categories = useQuery({
     queryKey: ["blog-admin", "categories"],
     queryFn: ({ signal }) => getTerms("categories", signal),
@@ -57,71 +60,163 @@ export function BlogFilters({ onApply }: { onApply: (value: BlogFiltersValue) =>
     queryKey: ["blog-admin", "authors"],
     queryFn: ({ signal }) => getTerms("authors", signal),
   });
+
+  const handleReset = () => {
+    methods.reset(initialBlogFilters);
+    onApply(initialBlogFilters);
+  };
+
   return (
-    <FormWrapper
-      methods={methods}
-      onSubmit={onApply}
-      className="grid gap-3 rounded-2xl border p-5 sm:grid-cols-2 lg:grid-cols-4"
-    >
-      <ControlledInput name="search" label="Search title, slug or author" />
-      <ControlledSelect
-        name="status"
-        label="Status"
-        returnPrimitiveValue
-        options={["all", "draft", "in_review", "scheduled", "published", "archived"].map(
-          (value) => ({ value, label: value.replace("_", " ") }),
-        )}
-      />
-      <ControlledSelect
-        name="category"
-        label="Category"
-        returnPrimitiveValue
-        options={[
-          { value: "all", label: "All categories" },
-          ...(categories.data?.map((row) => ({ value: row.slug, label: row.name })) ?? []),
+    <FormWrapper methods={methods} onSubmit={onApply}>
+      <FilterBar
+        label="Filter blog posts"
+        onResetFilters={handleReset}
+        filters={[
+          {
+            id: "search",
+            label: "Search",
+            priority: "always",
+            active: Boolean(values.search),
+            render: (
+              <ControlledInput
+                name="search"
+                aria-label="Search title, slug or author"
+                placeholder="Search title, slug or author…"
+              />
+            ),
+          },
+          {
+            id: "status",
+            label: "Status",
+            priority: "primary",
+            active: values.status !== "all",
+            render: (
+              <div className="md:w-36">
+                <ControlledSelect
+                  name="status"
+                  aria-label="Status"
+                  returnPrimitiveValue
+                  options={["all", "draft", "in_review", "scheduled", "published", "archived"].map(
+                    (value) => ({
+                      value,
+                      label: value === "all" ? "All statuses" : value.replace("_", " "),
+                    }),
+                  )}
+                />
+              </div>
+            ),
+          },
+          {
+            id: "category",
+            label: "Category",
+            priority: "primary",
+            active: values.category !== "all",
+            render: (
+              <div className="md:w-44">
+                <ControlledSelect
+                  name="category"
+                  aria-label="Category"
+                  returnPrimitiveValue
+                  options={[
+                    { value: "all", label: "All categories" },
+                    ...(categories.data?.map((row) => ({ value: row.slug, label: row.name })) ??
+                      []),
+                  ]}
+                />
+              </div>
+            ),
+          },
+          {
+            id: "tag",
+            label: "Tag",
+            priority: "secondary",
+            active: values.tag !== "all",
+            render: (
+              <ControlledSelect
+                name="tag"
+                aria-label="Tag"
+                returnPrimitiveValue
+                options={[
+                  { value: "all", label: "All tags" },
+                  ...(tags.data?.map((row) => ({ value: row.slug, label: row.name })) ?? []),
+                ]}
+              />
+            ),
+          },
+          {
+            id: "author",
+            label: "Author",
+            priority: "secondary",
+            active: values.author !== "all",
+            render: (
+              <ControlledSelect
+                name="author"
+                aria-label="Author"
+                returnPrimitiveValue
+                options={[
+                  { value: "all", label: "All authors" },
+                  ...(authors.data?.map((row) => ({ value: row.id, label: row.name })) ?? []),
+                ]}
+              />
+            ),
+          },
+          {
+            id: "sortBy",
+            label: "Sort by",
+            priority: "secondary",
+            active: values.sortBy !== "updated",
+            render: (
+              <ControlledSelect
+                name="sortBy"
+                aria-label="Sort by"
+                returnPrimitiveValue
+                options={["updated", "created", "published", "title"].map((value) => ({
+                  value,
+                  label: value,
+                }))}
+              />
+            ),
+          },
+          {
+            id: "sortOrder",
+            label: "Sort direction",
+            priority: "secondary",
+            active: values.sortOrder !== "desc",
+            render: (
+              <ControlledSelect
+                name="sortOrder"
+                aria-label="Sort direction"
+                returnPrimitiveValue
+                options={[
+                  { value: "desc", label: "Descending" },
+                  { value: "asc", label: "Ascending" },
+                ]}
+              />
+            ),
+          },
+          {
+            id: "publishedFrom",
+            label: "Published from (UTC)",
+            priority: "secondary",
+            active: Boolean(values.publishedFrom),
+            render: <ControlledInput name="publishedFrom" aria-label="Published from" type="date" />,
+          },
+          {
+            id: "publishedTo",
+            label: "Published through (UTC)",
+            priority: "secondary",
+            active: Boolean(values.publishedTo),
+            render: (
+              <ControlledInput name="publishedTo" aria-label="Published through" type="date" />
+            ),
+          },
         ]}
+        actions={
+          <Button type="submit" size="sm" className="h-9 rounded-xl">
+            Apply
+          </Button>
+        }
       />
-      <ControlledSelect
-        name="tag"
-        label="Tag"
-        returnPrimitiveValue
-        options={[
-          { value: "all", label: "All tags" },
-          ...(tags.data?.map((row) => ({ value: row.slug, label: row.name })) ?? []),
-        ]}
-      />
-      <ControlledSelect
-        name="author"
-        label="Author"
-        returnPrimitiveValue
-        options={[
-          { value: "all", label: "All authors" },
-          ...(authors.data?.map((row) => ({ value: row.id, label: row.name })) ?? []),
-        ]}
-      />
-      <ControlledSelect
-        name="sortBy"
-        label="Sort by"
-        returnPrimitiveValue
-        options={["updated", "created", "published", "title"].map((value) => ({
-          value,
-          label: value,
-        }))}
-      />
-      <ControlledSelect
-        name="sortOrder"
-        label="Sort direction"
-        returnPrimitiveValue
-        options={[
-          { value: "desc", label: "Descending" },
-          { value: "asc", label: "Ascending" },
-        ]}
-      />
-      <ControlledInput name="publishedFrom" label="Published from (UTC)" type="date" />
-      <ControlledInput name="publishedTo" label="Published through (UTC)" type="date" />
-      <Button type="submit" className="self-end">
-        Apply filters
-      </Button>
     </FormWrapper>
   );
 }
