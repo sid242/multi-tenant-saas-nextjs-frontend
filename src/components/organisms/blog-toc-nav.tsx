@@ -13,7 +13,7 @@ export function BlogTocNav({ items }: { items: BlogTocItem[] }) {
     if (!items.length) return;
 
     const updateActiveHeading = () => {
-      const threshold = 144;
+      const threshold = 176;
       let current = items[0]?.id ?? null;
 
       for (const item of items) {

@@ -94,7 +94,10 @@ export function BlogReadingTools({
           className="accent-primary h-1 w-full"
         />
       </div>
-      <div ref={content} className="[&_h2]:scroll-mt-28 [&_h3]:scroll-mt-28">
+      <div
+        ref={content}
+        className="[&_h2]:scroll-mt-38 [&_h3]:scroll-mt-38 [&_h4]:scroll-mt-38"
+      >
         {children}
       </div>
     </>

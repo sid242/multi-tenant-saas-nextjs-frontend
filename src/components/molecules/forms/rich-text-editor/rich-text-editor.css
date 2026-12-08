@@ -166,7 +166,7 @@
   font-weight: 700;
   line-height: 1.25;
   margin: 1.5rem 0 0.75rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 9.5rem;
 }
 .tiptap-content .ProseMirror h2,
 .tiptap-preview .ProseMirror-static h2 {
@@ -174,7 +174,7 @@
   font-weight: 600;
   line-height: 1.3;
   margin: 1.5rem 0 0.6rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 9.5rem;
 }
 .tiptap-content .ProseMirror h3,
 .tiptap-preview .ProseMirror-static h3 {
@@ -182,7 +182,7 @@
   font-weight: 600;
   line-height: 1.35;
   margin: 1.25rem 0 0.5rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 9.5rem;
 }
 .tiptap-content .ProseMirror h4,
 .tiptap-content .ProseMirror h5,
@@ -194,7 +194,7 @@
   font-weight: 600;
   line-height: 1.4;
   margin: 1rem 0 0.4rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 9.5rem;
 }
 
 .tiptap-content .ProseMirror p,
