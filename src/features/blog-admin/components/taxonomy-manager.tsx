@@ -4,8 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FolderTreeIcon, TagsIcon, UserRoundIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+
+import { EmptyState } from "@/components/molecules/empty-state";
 
 import {
   ControlledInput,
@@ -107,6 +110,39 @@ function Terms({ kind }: { kind: TermKind }) {
           <p role="status">Loading…</p>
         ) : query.isError ? (
           <p role="alert">{getErrorMessage(query.error)}</p>
+        ) : (query.data ?? []).length === 0 ? (
+          <EmptyState
+            icon={
+              kind === "categories" ? (
+                <FolderTreeIcon />
+              ) : kind === "authors" ? (
+                <UserRoundIcon />
+              ) : (
+                <TagsIcon />
+              )
+            }
+            title={
+              kind === "categories"
+                ? "No categories yet"
+                : kind === "authors"
+                  ? "No authors yet"
+                  : "No tags yet"
+            }
+            description={
+              kind === "categories"
+                ? "Create your first category to organize blog articles."
+                : kind === "authors"
+                  ? "Add an author profile using the form on the right."
+                  : "Add a tag using the form on the right."
+            }
+            action={
+              kind === "categories" ? (
+                <Button asChild size="sm">
+                  <Link href={ROUTES.PLATFORM.BLOG_CATEGORY_NEW}>Create category</Link>
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           query.data?.map((term) => (
             <div key={term.id} className="rounded-xl border p-4">
