@@ -10,6 +10,7 @@ import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropd
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,14 +24,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
@@ -67,7 +60,7 @@ function SessionCountdown({ expiresAt }: { expiresAt: string }) {
   return (
     <span
       className={`flex items-center gap-1 font-mono text-xs ${
-        isExpired ? "text-destructive" : "font-semibold text-emerald-500"
+        isExpired ? "text-destructive" : "text-success font-semibold"
       }`}
     >
       <Timer className="h-3 w-3" />
@@ -143,29 +136,29 @@ export function SupportSessionsTable() {
     switch (colId) {
       case "session":
         return (
-          <TableCell key="session">
+          <div key="session">
             <div className="flex flex-col">
-              <code className="text-foreground font-mono text-[10px] font-bold">
+              <code className="text-foreground font-mono text-xs font-bold">
                 {session.id.slice(0, 8)}...
               </code>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {session.staffDisplayName ?? session.staffEmail ?? session.staffId.slice(0, 8)}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       case "tenant":
         return (
-          <TableCell key="tenant">
+          <div key="tenant">
             <div className="flex flex-col">
               <span className="text-foreground text-xs font-medium">
                 {session.tenantName || "Unknown Tenant"}
               </span>
-              <span className="text-muted-foreground font-mono text-[11px]">
+              <span className="text-muted-foreground font-mono text-xs">
                 {session.tenantSlug ? `/w/${session.tenantSlug}` : session.tenantId.slice(0, 8)}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       case "impersonated": {
         const fullName = [session.targetUserFirstName, session.targetUserLastName]
@@ -177,16 +170,16 @@ export function SupportSessionsTable() {
 
         if (!hasImpersonation) {
           return (
-            <TableCell key="impersonated">
+            <div key="impersonated">
               <span className="text-muted-foreground/80 font-mono text-xs italic">
                 Workspace-wide
               </span>
-            </TableCell>
+            </div>
           );
         }
 
         return (
-          <TableCell key="impersonated">
+          <div key="impersonated">
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
                 <span className="text-foreground text-xs font-medium">
@@ -196,31 +189,31 @@ export function SupportSessionsTable() {
                 </span>
                 <Badge
                   variant="outline"
-                  className="h-4 border-amber-500/30 bg-amber-500/10 px-1 font-mono text-[9px] text-amber-600 dark:text-amber-400"
+                  className="border-warning/30 bg-warning/10 text-warning dark:text-warning h-4 px-1 font-mono text-xs"
                 >
                   Member
                 </Badge>
               </div>
               {session.targetUserEmail && (fullName || session.targetUserFirstName) ? (
-                <span className="text-muted-foreground text-[11px]">{session.targetUserEmail}</span>
+                <span className="text-muted-foreground text-xs">{session.targetUserEmail}</span>
               ) : null}
             </div>
-          </TableCell>
+          </div>
         );
       }
       case "reason":
         return (
-          <TableCell key="reason" className="max-w-xs">
+          <div key="reason" className="max-w-xs">
             <p className="text-foreground line-clamp-2 text-xs">{session.reason}</p>
-          </TableCell>
+          </div>
         );
       case "status":
         return (
-          <TableCell key="status">
+          <div key="status">
             {isActive ? (
               <div className="space-y-1">
-                <Badge variant="success" className="gap-1 font-mono text-[10px]">
-                  <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+                <Badge variant="success" className="gap-1 font-mono text-xs">
+                  <span className="bg-success h-1.5 w-1.5 animate-ping rounded-full" />
                   ACTIVE
                 </Badge>
                 <SessionCountdown expiresAt={session.expiresAt} />
@@ -228,29 +221,29 @@ export function SupportSessionsTable() {
             ) : session.status === "TERMINATED" ? (
               <Badge
                 variant="outline"
-                className="border-muted text-muted-foreground font-mono text-[10px]"
+                className="border-muted text-muted-foreground font-mono text-xs"
               >
                 TERMINATED
               </Badge>
             ) : (
               <Badge
                 variant="outline"
-                className="border-destructive/30 text-destructive font-mono text-[10px]"
+                className="border-destructive/30 text-destructive font-mono text-xs"
               >
                 EXPIRED
               </Badge>
             )}
-          </TableCell>
+          </div>
         );
       case "started":
         return (
-          <TableCell key="started" className="text-muted-foreground text-xs">
+          <div key="started" className="text-muted-foreground text-xs">
             {formatDate(session.startedAt)}
-          </TableCell>
+          </div>
         );
       case "actions":
         return (
-          <TableCell key="actions" className="w-65 min-w-65 pr-4 text-right">
+          <div key="actions" className="w-65 min-w-65 pr-4 text-right">
             {isActive && (
               <div className="flex items-center justify-end gap-1.5">
                 <Button
@@ -263,7 +256,7 @@ export function SupportSessionsTable() {
                       toast.error(getErrorMessage(error, "Could not enter this support session."));
                     }
                   }}
-                  className="h-7 gap-1 border-emerald-500/30 text-xs text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+                  className="border-success/30 text-success hover:bg-success/10 dark:text-success h-7 gap-1 text-xs"
                 >
                   <ExternalLink className="h-3 w-3" />
                   Access Workspace
@@ -284,7 +277,7 @@ export function SupportSessionsTable() {
                 </PlatformPermissionGate>
               </div>
             )}
-          </TableCell>
+          </div>
         );
     }
   }
@@ -306,7 +299,7 @@ export function SupportSessionsTable() {
         >
           <Button
             asChild
-            className="h-10 gap-2 rounded-xl bg-emerald-600 text-white shadow-xs hover:bg-emerald-700"
+            className="bg-success text-primary-foreground hover:bg-success h-10 gap-2 rounded-xl shadow-xs"
           >
             <Link href={PLATFORM_ROUTES.SUPPORT_SESSION_NEW}>
               <LifeBuoy className="size-4" />
@@ -317,8 +310,8 @@ export function SupportSessionsTable() {
       </div>
 
       {/* Security Architecture Principle Alert */}
-      <div className="text-foreground flex items-start gap-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4 text-xs shadow-xs">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-indigo-500" />
+      <div className="text-foreground border-primary/25 bg-primary/5 flex items-start gap-3 rounded-2xl border p-4 text-xs shadow-xs">
+        <ShieldCheck className="text-primary mt-0.5 size-5 shrink-0" />
         <div className="space-y-1">
           <p className="text-foreground font-semibold">
             Immutable Tenant Isolation &amp; Controlled Access
@@ -336,12 +329,12 @@ export function SupportSessionsTable() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="border-border/80 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-emerald-500 uppercase">
+            <CardDescription className="text-success font-mono text-xs uppercase">
               Active Delegations
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold tracking-tight text-emerald-500">
+            <CardTitle className="text-success flex items-center justify-between text-2xl font-bold tracking-tight">
               {activeSessions.length}
-              <Radio className="size-5 animate-pulse text-emerald-500/60" />
+              <Radio className="text-success/60 size-5 animate-pulse" />
             </CardTitle>
           </CardHeader>
         </Card>
@@ -360,12 +353,12 @@ export function SupportSessionsTable() {
 
         <Card className="border-border/80 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-amber-500 uppercase">
+            <CardDescription className="text-warning font-mono text-xs uppercase">
               Max Session Window
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold tracking-tight text-amber-500">
+            <CardTitle className="text-warning flex items-center justify-between text-2xl font-bold tracking-tight">
               120 min
-              <Clock className="size-5 text-amber-500/60" />
+              <Clock className="text-warning/60 size-5" />
             </CardTitle>
           </CardHeader>
         </Card>
@@ -402,16 +395,17 @@ export function SupportSessionsTable() {
           ) : (
             <div>
               <div className="w-full overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="font-mono text-xs uppercase">
-                      {tableColumns.orderedVisibleColumns.map((colId) => (
-                        <TableHead
-                          key={colId}
-                          className={
-                            colId === "actions" ? "w-65 min-w-65 pr-4 text-right" : undefined
-                          }
-                        >
+                <DataTable<PlatformSupportSession>
+                  label="support sessions table"
+                  rows={paginatedSessions ?? []}
+                  getRowId={(session) => String(session.id)}
+                  loading={false}
+                  emptyState={null}
+                  columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                    return {
+                      id: colId,
+                      heading: (
+                        <>
                           {colId === "actions" ? (
                             <div className="flex items-center justify-end gap-1">
                               <span className="text-muted-foreground text-xs font-semibold">
@@ -428,20 +422,13 @@ export function SupportSessionsTable() {
                           ) : (
                             SUPPORT_SESSION_COLUMN_LABELS[colId]
                           )}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedSessions.map((session) => (
-                      <TableRow key={session.id} className="text-xs">
-                        {tableColumns.orderedVisibleColumns.map((colId) =>
-                          renderCell(colId, session),
-                        )}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                        </>
+                      ),
+                      className: colId === "actions" ? "w-65 min-w-65 pr-4 text-right" : undefined,
+                      cell: (session) => renderCell(colId, session),
+                    };
+                  })}
+                />
               </div>
               <TablePagination
                 currentPage={safePage}

@@ -17,11 +17,11 @@ export function ImpersonationBanner({ userName }: ImpersonationBannerProps) {
   return (
     <aside
       aria-label="Impersonation mode notification"
-      className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-amber-900 dark:text-amber-200"
+      className="border-warning/30 bg-warning/15 text-warning dark:text-warning border-b px-4 py-2"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
         <div className="flex items-center gap-2.5 text-xs font-medium">
-          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
+          <div className="bg-warning/20 text-warning dark:text-warning flex size-6 shrink-0 items-center justify-center rounded-full">
             <VenetianMaskIcon className="size-3.5" />
           </div>
           <span>
@@ -36,7 +36,7 @@ export function ImpersonationBanner({ userName }: ImpersonationBannerProps) {
           variant="outline"
           onClick={() => stopMutation.mutate()}
           disabled={stopMutation.isPending}
-          className="bg-background/80 h-7 shrink-0 gap-1.5 border-amber-500/40 text-xs font-semibold hover:bg-amber-500/20"
+          className="bg-background/80 border-warning/40 hover:bg-warning/20 h-7 shrink-0 gap-1.5 text-xs font-semibold"
         >
           <LogOutIcon className="size-3" />
           {stopMutation.isPending ? "Exiting…" : "Exit Impersonation"}

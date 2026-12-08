@@ -10,6 +10,10 @@ export * from "./section-wrapper";
 export * from "./submit-button";
 export * from "./table-pagination";
 export * from "./theme-toggle";
+export * from "./confirmation";
+export * from "./copyable-value";
+export * from "./filter-bar";
+export * from "./user-avatar-chip";
 
 // Forms subsystem (FormWrapper, pure fields, and controlled RHF fields)
 export * from "./forms";

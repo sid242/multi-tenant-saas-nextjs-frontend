@@ -57,6 +57,7 @@ export interface CreatedWebhookEndpointResult extends WebhookEndpointItem {
 }
 
 export interface WebhookDeliveryItem {
+  payload?: Record<string, unknown>;
   id: string;
   endpointId: string;
   event: string;

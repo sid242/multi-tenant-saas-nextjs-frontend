@@ -1,0 +1,4 @@
+/* Development tools are outside the product's visual baseline. */
+nextjs-portal {
+  visibility: hidden !important;
+}

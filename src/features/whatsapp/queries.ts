@@ -3,6 +3,13 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import * as api from "./api";
 import { whatsappKeys } from "./keys";
 
+export const whatsAppOverviewQueryOptions = () =>
+  queryOptions({
+    queryKey: whatsappKeys.overview(),
+    queryFn: ({ signal }) => api.getWhatsAppOverview(signal),
+    refetchInterval: 30_000,
+  });
+
 /** Handles WhatsApp account query options. */
 export const whatsAppAccountQueryOptions = () =>
   queryOptions({

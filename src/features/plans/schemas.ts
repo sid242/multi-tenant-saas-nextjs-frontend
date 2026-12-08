@@ -162,6 +162,7 @@ export const tenantSubscriptionUsageSchema = z.object({
 });
 
 export const tenantSubscriptionSchema = z.object({
+  auditExportAllowed: z.boolean().optional(),
   id: z.string().uuid().nullable().optional(),
   tenantId: z.string().uuid(),
   status: z.string(),
@@ -187,6 +188,7 @@ export type TenantSubscription = z.infer<typeof tenantSubscriptionSchema>;
 
 export const tenantBillingOverviewSchema = z
   .object({
+    entitlements: z.record(z.string(), z.object({ value: z.unknown() }).passthrough()).optional(),
     subscription: tenantSubscriptionSchema
       .omit({ usage: true, plan: true })
       .extend({
@@ -197,12 +199,13 @@ export const tenantBillingOverviewSchema = z
     usage: tenantSubscriptionUsageSchema.partial().extend({ members: z.number().int() }),
     limits: z.object({ maxMembers: z.number().int().nullable() }).optional(),
   })
-  .transform(({ subscription, usage, limits }): TenantSubscription | null => {
+  .transform(({ subscription, usage, limits, entitlements }): TenantSubscription | null => {
     if (!subscription) return null;
     const { billingInterval, plan, ...details } = subscription;
     const maxMembers = usage.maxMembers ?? limits?.maxMembers ?? null;
     return {
       ...details,
+      auditExportAllowed: entitlements?.["audit.export"]?.value === true,
       plan:
         plan &&
         catalogPlanSchema.parse({

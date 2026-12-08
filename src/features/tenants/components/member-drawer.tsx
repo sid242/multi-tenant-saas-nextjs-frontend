@@ -1,19 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Briefcase, Calendar, Clock, Mail, MapPin, Shield, UserMinus } from "lucide-react";
+import { useMemo } from "react";
+import { Briefcase, Calendar, Mail, MapPin, Shield, UserMinus } from "lucide-react";
 
+import { TemporalGrantBadge } from "@/components/molecules/temporal-grant-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -31,6 +24,7 @@ import { resolveStorageUrl } from "@/lib/storage";
 import { MEMBER_ROLE_OPTIONS } from "../constants";
 import { useActiveTenant } from "../queries";
 import type { TenantMember } from "../schemas";
+import { MemberRoleForm } from "./member-role-form";
 
 interface MemberDrawerProps {
   open: boolean;
@@ -41,7 +35,7 @@ interface MemberDrawerProps {
     memberId: string,
     newRole: string,
     options?: { validFrom?: string | null; validTo?: string | null },
-  ) => void;
+  ) => void | Promise<void>;
   onOffboardMember?: (member: TenantMember) => void;
   onManageAddresses?: (memberId: string, memberName: string) => void;
   canManageRoles?: boolean;
@@ -64,12 +58,6 @@ export function MemberDrawer({
 }: MemberDrawerProps) {
   const { activeTenantId } = useActiveTenant();
   const effectiveTenantId = tenantId ?? member?.tenantId ?? activeTenantId ?? "";
-  const [roleDraft, setRoleDraft] = useState<{
-    memberId: string;
-    role: string;
-    validTo: string;
-  } | null>(null);
-
   const availableRoleOptions = useMemo(() => {
     if (roles && roles.length > 0) {
       return roles.map((r) => {
@@ -89,14 +77,6 @@ export function MemberDrawer({
 
   const currentRole = member.role ?? "MEMBER";
   const existingValidTo = member.roles?.find((r) => Boolean(r?.validTo))?.validTo ?? null;
-  const activeDraftRole = roleDraft?.memberId === member.id ? roleDraft.role : currentRole;
-  const activeDraftValidTo =
-    roleDraft?.memberId === member.id
-      ? roleDraft.validTo
-      : existingValidTo
-        ? existingValidTo.slice(0, 16)
-        : "";
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
@@ -116,7 +96,7 @@ export function MemberDrawer({
                   {member.name}
                 </SheetTitle>
                 {member.memberCode && (
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="font-mono text-xs">
                     {member.memberCode}
                   </Badge>
                 )}
@@ -136,20 +116,20 @@ export function MemberDrawer({
                     ? "secondary"
                     : "destructive"
               }
-              className="text-[10px] font-semibold tracking-wider uppercase"
+              className="text-xs font-semibold tracking-wider uppercase"
             >
               {member.status}
             </Badge>
-            <Badge variant="secondary" className="text-[10px] font-medium">
+            <Badge variant="secondary" className="text-xs font-medium">
               Role: {member.role}
             </Badge>
             {member.employmentType && (
-              <Badge variant="outline" className="text-[10px] capitalize">
+              <Badge variant="outline" className="text-xs capitalize">
                 {member.employmentType.toLowerCase().replace(/_/g, " ")}
               </Badge>
             )}
             {member.offboardedAt && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-xs">
                 Offboarded
               </Badge>
             )}
@@ -159,15 +139,18 @@ export function MemberDrawer({
         <Separator className="my-3" />
 
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="grid h-auto min-h-9 w-full grid-cols-3">
+          <TabsList className="grid h-auto min-h-9 w-full grid-cols-4">
             <TabsTrigger value="profile" className="px-2 text-xs">
               Profile
             </TabsTrigger>
             <TabsTrigger value="roles" className="px-2 text-xs">
-              Role & Access
+              Roles & expiry
             </TabsTrigger>
             <TabsTrigger value="actions" className="px-2 text-xs">
-              Actions
+              Security & addresses
+            </TabsTrigger>
+            <TabsTrigger value="scopes" className="px-2 text-xs">
+              Data scopes
             </TabsTrigger>
           </TabsList>
 
@@ -179,15 +162,15 @@ export function MemberDrawer({
               </h4>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Job Title</span>
+                  <span className="text-muted-foreground block text-xs">Job Title</span>
                   <span className="font-medium">{member.jobTitle || "Not specified"}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Department</span>
+                  <span className="text-muted-foreground block text-xs">Department</span>
                   <span className="font-medium">{member.department || "Not specified"}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Employment Type</span>
+                  <span className="text-muted-foreground block text-xs">Employment Type</span>
                   <span className="font-medium capitalize">
                     {member.employmentType
                       ? member.employmentType.toLowerCase().replace(/_/g, " ")
@@ -195,7 +178,7 @@ export function MemberDrawer({
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Work Location</span>
+                  <span className="text-muted-foreground block text-xs">Work Location</span>
                   <span className="font-medium">{member.location || "Remote / Default"}</span>
                 </div>
               </div>
@@ -260,102 +243,40 @@ export function MemberDrawer({
 
           {/* Tab 2: Role & Access */}
           <TabsContent value="roles" className="space-y-4 pt-3">
+            <div className="flex flex-wrap gap-2">
+              {member.roles?.map((role) => (
+                <div
+                  key={role.id}
+                  className="flex items-center gap-2 rounded-xl border p-2 text-sm"
+                >
+                  <span>{role.name}</span>
+                  <TemporalGrantBadge validFrom={role.validFrom} validTo={role.validTo} />
+                </div>
+              ))}
+            </div>
             <div className="border-border/70 bg-accent/10 space-y-3 rounded-xl border p-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
                     <Shield className="text-primary size-3.5" /> Assigned Workspace Role
                   </h4>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     Determines feature access and tenant management permissions.
                   </p>
                 </div>
               </div>
 
-              {canManageRoles && onRoleChange && member.role !== "OWNER" ? (
-                <div className="space-y-2.5 pt-1">
-                  <div className="space-y-1">
-                    <label className="text-muted-foreground text-[11px] font-medium">
-                      Change Member Role
-                    </label>
-                    <Select
-                      value={activeDraftRole}
-                      onValueChange={(val) =>
-                        setRoleDraft({
-                          memberId: member.id,
-                          role: val,
-                          validTo: activeDraftValidTo,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="h-9 text-xs">
-                        <SelectValue placeholder="Select role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableRoleOptions.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                            {opt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-muted-foreground flex items-center gap-1 text-[11px] font-medium">
-                      <Clock className="size-3" /> Temporary Expiration (Optional)
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="datetime-local"
-                        value={activeDraftValidTo}
-                        onChange={(e) =>
-                          setRoleDraft({
-                            memberId: member.id,
-                            role: activeDraftRole,
-                            validTo: e.target.value,
-                          })
-                        }
-                        className="h-8 text-xs"
-                      />
-                      {activeDraftValidTo && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 px-2 text-[11px]"
-                          onClick={() =>
-                            setRoleDraft({
-                              memberId: member.id,
-                              role: activeDraftRole,
-                              validTo: "",
-                            })
-                          }
-                        >
-                          Clear
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 w-full text-xs"
-                    disabled={
-                      activeDraftRole === currentRole &&
-                      activeDraftValidTo === (existingValidTo ? existingValidTo.slice(0, 16) : "")
-                    }
-                    onClick={() => {
-                      const validToIso = activeDraftValidTo
-                        ? new Date(activeDraftValidTo).toISOString()
-                        : null;
-                      onRoleChange(member.id, activeDraftRole, { validTo: validToIso });
-                    }}
-                  >
-                    Save Role Assignment
-                  </Button>
-                </div>
+              {canManageRoles &&
+              member.canAssignRole === true &&
+              onRoleChange &&
+              member.role !== "OWNER" ? (
+                <MemberRoleForm
+                  key={member.id}
+                  role={currentRole}
+                  validTo={existingValidTo}
+                  options={[...availableRoleOptions]}
+                  onSave={(role, validTo) => onRoleChange(member.id, role, { validTo })}
+                />
               ) : (
                 <div className="space-y-1.5 pt-1">
                   <div className="flex items-center gap-2">
@@ -363,13 +284,13 @@ export function MemberDrawer({
                       {member.role}
                     </Badge>
                     {existingValidTo && (
-                      <Badge variant="secondary" className="px-2 py-0.5 text-[10px]">
+                      <Badge variant="secondary" className="px-2 py-0.5 text-xs">
                         Expires {formatDate(existingValidTo)}
                       </Badge>
                     )}
                   </div>
                   {member.role === "OWNER" && (
-                    <p className="text-muted-foreground mt-1 text-[11px]">
+                    <p className="text-muted-foreground mt-1 text-xs">
                       Primary owner of this organization. Ownership must be transferred before role
                       changes.
                     </p>
@@ -377,12 +298,27 @@ export function MemberDrawer({
                 </div>
               )}
             </div>
+          </TabsContent>
 
+          <TabsContent value="scopes" className="space-y-4 pt-3">
+            <dl className="grid gap-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Primary department</dt>
+                <dd>{member.primaryDepartmentId ?? "Unassigned"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Shift</dt>
+                <dd>{member.shiftId ?? "Unassigned"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Reporting manager</dt>
+                <dd>{member.managerMemberId ?? "Unassigned"}</dd>
+              </div>
+            </dl>{" "}
             {effectiveTenantId && member.id && (
               <MemberAccessExplainer tenantId={effectiveTenantId} memberId={member.id} />
             )}
           </TabsContent>
-
           {/* Tab 3: Actions */}
           <TabsContent value="actions" className="space-y-3 pt-3">
             {onManageAddresses && (
@@ -407,7 +343,7 @@ export function MemberDrawer({
                   <h5 className="text-destructive flex items-center gap-1.5 text-xs font-semibold">
                     <UserMinus className="size-3.5" /> Offboarding Lifecycle
                   </h5>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     Safely revoke sessions, suspend access, and reassign owned resources to a
                     teammate.
                   </p>

@@ -38,11 +38,11 @@ export function WhatsAppIntegrationCard() {
   return (
     <div className="space-y-6">
       {/* Workspace Hub Callout */}
-      <Alert className="border-indigo-500/20 bg-indigo-500/5">
-        <MessageSquareIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+      <Alert className="border-primary/20 bg-primary/5">
+        <MessageSquareIcon className="text-primary dark:text-primary h-5 w-5" />
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <AlertTitle className="font-semibold text-indigo-950 dark:text-indigo-200">
+            <AlertTitle className="text-primary dark:text-primary font-semibold">
               WhatsApp Business Workspace
             </AlertTitle>
             <AlertDescription className="text-muted-foreground text-xs">
@@ -55,7 +55,7 @@ export function WhatsAppIntegrationCard() {
             asChild
             size="sm"
             variant="outline"
-            className="shrink-0 gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400"
+            className="border-primary/30 text-primary dark:text-primary shrink-0 gap-1.5"
           >
             <Link href={workspaceHref}>
               <span>Open Workspace Hub</span>

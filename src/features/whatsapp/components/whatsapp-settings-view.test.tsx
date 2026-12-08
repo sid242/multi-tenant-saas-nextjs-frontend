@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -41,7 +42,11 @@ function renderSettings(permissions: string[]) {
   vi.mocked(useTenantContext).mockReturnValue({
     data: { permissions },
   } as ReturnType<typeof useTenantContext>);
-  return renderToStaticMarkup(<WhatsAppSettingsView />);
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <WhatsAppSettingsView />
+    </QueryClientProvider>,
+  );
 }
 
 it("opens the first allowed tab for a campaign reader who cannot read the business account", () => {

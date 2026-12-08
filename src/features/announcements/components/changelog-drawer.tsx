@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BookOpenIcon, HistoryIcon, SparklesIcon, TagIcon } from "lucide-react";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,15 +14,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/format";
 
 import { useChangelog } from "../queries";
 import type { ChangelogEntry } from "../types";
 
 /** Renders the changelog drawer component. */
-export function ChangelogDrawer({ trigger }: { trigger?: React.ReactNode }) {
+export function ChangelogDrawer({ trigger }: { trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { data, isLoading } = useChangelog(1, 20);
+  const { data, isLoading, isError, refetch } = useChangelog(1, 20);
 
   const entries = data?.items ?? [];
 
@@ -48,9 +50,12 @@ export function ChangelogDrawer({ trigger }: { trigger?: React.ReactNode }) {
 
         <div className="mt-6 space-y-6">
           {isLoading ? (
-            <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
-              Loading changelog...
+            <div className="space-y-4" aria-label="Loading changelog">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
             </div>
+          ) : isError ? (
+            <ErrorState message="Changelog unavailable" onRetry={() => void refetch()} />
           ) : entries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <BookOpenIcon className="text-muted-foreground/50 size-8" />
@@ -65,9 +70,9 @@ export function ChangelogDrawer({ trigger }: { trigger?: React.ReactNode }) {
                   <Badge variant="outline" className="font-mono text-xs">
                     {entry.version}
                   </Badge>
-                  <span className="text-muted-foreground text-[11px]">
+                  <time dateTime={entry.publishedAt} className="text-muted-foreground text-xs">
                     {formatDate(entry.publishedAt)}
-                  </span>
+                  </time>
                 </div>
 
                 <h4 className="text-sm font-semibold">{entry.title}</h4>
@@ -81,7 +86,7 @@ export function ChangelogDrawer({ trigger }: { trigger?: React.ReactNode }) {
                       <Badge
                         key={tag}
                         variant="secondary"
-                        className="gap-1 px-1.5 py-0 text-[10px] font-normal"
+                        className="gap-1 px-1.5 py-0 text-xs font-normal"
                       >
                         <TagIcon className="size-2.5" />
                         {tag}

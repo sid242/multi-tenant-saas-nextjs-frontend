@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,14 +25,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 
 import type { ImportMemberRow, ValidateImportResult } from "../import-export.types";
@@ -209,6 +202,24 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
           </DialogDescription>
         </DialogHeader>
 
+        <ol aria-label="Import progress" className="grid grid-cols-3 gap-2 border-b pb-4 text-xs">
+          {["Upload CSV", "Preview & validate", "Import progress"].map((label, index) => {
+            const current = jobId ? 2 : validationResult ? 1 : 0;
+            return (
+              <li
+                key={label}
+                aria-current={current === index ? "step" : undefined}
+                className={
+                  current === index ? "text-primary font-semibold" : "text-muted-foreground"
+                }
+              >
+                <span className="mr-1 font-mono">{index + 1}.</span>
+                {label}
+              </li>
+            );
+          })}
+        </ol>
+
         <div className="flex-1 space-y-4 overflow-y-auto py-2 pr-1">
           {jobId && (
             <div
@@ -253,7 +264,7 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
                 htmlFor="csv-file-input"
                 className="hover:bg-muted/50 inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium shadow-2xs transition-colors"
               >
-                <FileSpreadsheet className="size-3.5 text-emerald-500" />
+                <FileSpreadsheet className="text-success size-3.5" />
                 Select CSV File
               </label>
               <input
@@ -314,7 +325,7 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
               <div className="flex items-center gap-2 text-xs">
                 <Badge
                   variant={validationResult.exceedsQuota ? "destructive" : "secondary"}
-                  className="font-mono text-[11px]"
+                  className="font-mono text-xs"
                 >
                   Seats Available: {validationResult.quotaAvailable}
                 </Badge>
@@ -327,49 +338,76 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
 
           {validationResult && (
             <div className="border-border/60 overflow-hidden rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="w-12 text-xs">#</TableHead>
-                    <TableHead className="text-xs">Email</TableHead>
-                    <TableHead className="text-xs">Role</TableHead>
-                    <TableHead className="text-xs">Department</TableHead>
-                    <TableHead className="text-right text-xs">Validation</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {validationResult.rows.map((row) => (
-                    <TableRow key={row.row}>
-                      <TableCell className="text-muted-foreground font-mono text-[11px]">
-                        {row.row}
-                      </TableCell>
-                      <TableCell className="text-xs font-medium">{row.email}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="font-mono text-[10px] uppercase">
-                          {row.role}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {row.department || "—"}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {row.status === "VALID" ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-400"
-                          >
-                            <CheckCircle2 className="mr-1 size-3" /> Valid
+              <DataTable
+                label="bulk import members dialog"
+                rows={validationResult.rows ?? []}
+                getRowId={(row) => String(row.row)}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>#</>,
+                    className: "text-muted-foreground font-mono text-xs",
+                    cell: (row) => {
+                      return <>{row.row}</>;
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Email</>,
+                    className: "text-xs font-medium",
+                    cell: (row) => {
+                      return <>{row.email}</>;
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Role</>,
+                    className: "text-xs",
+                    cell: (row) => {
+                      return (
+                        <>
+                          <Badge variant="outline" className="font-mono text-xs uppercase">
+                            {row.role}
                           </Badge>
-                        ) : (
-                          <Badge variant="destructive" className="text-[10px]">
-                            <AlertCircle className="mr-1 size-3" /> {row.error || "Duplicate"}
-                          </Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Department</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (row) => {
+                      return <>{row.department || "—"}</>;
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Validation</>,
+                    className: "text-right",
+                    cell: (row) => {
+                      return (
+                        <>
+                          {row.status === "VALID" ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-success/10 text-success dark:text-success text-xs"
+                            >
+                              <CheckCircle2 className="mr-1 size-3" /> Valid
+                            </Badge>
+                          ) : (
+                            <Badge variant="destructive" className="text-xs">
+                              <AlertCircle className="mr-1 size-3" /> {row.error || "Duplicate"}
+                            </Badge>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </div>

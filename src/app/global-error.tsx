@@ -24,7 +24,7 @@ export default function GlobalError({
       >
         <div style={{ textAlign: "center" }}>
           <h1 style={{ fontSize: 24, marginBottom: 8 }}>Something went wrong</h1>
-          <p style={{ color: "#666", marginBottom: 16 }}>
+          <p style={{ color: "GrayText", marginBottom: 16 }}>
             The application hit an unexpected error.
           </p>
           <button

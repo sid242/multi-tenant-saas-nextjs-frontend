@@ -56,8 +56,13 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu">
-          <Avatar className="size-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full"
+          aria-label={`Account menu ${initials(displayName)}`}
+        >
+          <Avatar aria-hidden="true" className="size-8">
             {user?.avatarUrl ? (
               <AvatarImage src={resolveStorageUrl(user.avatarUrl)} alt={displayName} />
             ) : null}
@@ -88,7 +93,7 @@ export function UserMenu({
           variant="destructive"
           disabled={signOut.isPending}
           onSelect={() => signOut.mutate()}
-          className="flex items-center gap-2 text-rose-500 focus:text-rose-600"
+          className="text-destructive focus:text-destructive flex items-center gap-2"
         >
           <LogOutIcon className="size-4" /> Log out
         </DropdownMenuItem>

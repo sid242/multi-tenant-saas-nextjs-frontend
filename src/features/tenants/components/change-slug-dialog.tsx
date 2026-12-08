@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Globe, Loader2, Sparkles } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,11 +19,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ROUTES } from "@/config/routes";
 import { useDebouncedValue } from "@/lib/hooks";
 
 import { useChangeTenantSlug, useCheckTenantSlug } from "../queries";
+
+const changeSlugSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/,
+      "Must be 3-63 characters, lowercase letters, numbers, and hyphens (cannot start or end with hyphen).",
+    ),
+});
+
+type ChangeSlugValues = z.infer<typeof changeSlugSchema>;
 
 interface ChangeSlugDialogProps {
   open: boolean;
@@ -36,17 +52,21 @@ export function ChangeSlugDialog({
   currentSlug,
 }: ChangeSlugDialogProps) {
   const router = useRouter();
-  const [newSlug, setNewSlug] = useState("");
-  const debouncedSlug = useDebouncedValue(newSlug.trim().toLowerCase(), 300);
+  const methods = useForm<ChangeSlugValues>({
+    resolver: zodResolver(changeSlugSchema),
+    defaultValues: { slug: "" },
+  });
+  const watchedSlug = useWatch({ control: methods.control, name: "slug" }) ?? "";
+  const debouncedSlug = useDebouncedValue(watchedSlug.trim().toLowerCase(), 300);
 
   const changeSlugMutation = useChangeTenantSlug(tenantId);
   const { data: availability, isLoading: isChecking } = useCheckTenantSlug(
-    debouncedSlug !== currentSlug ? debouncedSlug : undefined,
+    debouncedSlug !== currentSlug.toLowerCase() ? debouncedSlug : undefined,
   );
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
-      setNewSlug("");
+      methods.reset();
     }
     onOpenChange(nextOpen);
   };
@@ -56,8 +76,7 @@ export function ChangeSlugDialog({
   const isAvailable = availability?.available ?? false;
   const canSubmit = isDnsValid && !isSameAsCurrent && isAvailable && !changeSlugMutation.isPending;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (!canSubmit) return;
 
     try {
@@ -65,9 +84,9 @@ export function ChangeSlugDialog({
       toast.success(`Workspace slug changed to "${debouncedSlug}"`, {
         description: "Old links will automatically redirect for 90 days.",
       });
-      setNewSlug("");
+      methods.reset();
       onOpenChange(false);
-      router.push(`/w/${debouncedSlug}/settings/general`);
+      router.push(ROUTES.tenant(debouncedSlug).SETTINGS.WORKSPACE);
     } catch {
       toast.error("Failed to update workspace slug.");
     }
@@ -84,7 +103,7 @@ export function ChangeSlugDialog({
           <DialogDescription>Update the URL identifier for this organization.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <FormWrapper methods={methods} onSubmit={handleSubmit} className="space-y-4 py-2">
           <Alert className="border-border/80 bg-accent/30 text-xs">
             <Sparkles className="text-primary size-4" />
             <AlertTitle className="text-xs font-semibold">Automatic 90-Day Redirection</AlertTitle>
@@ -97,37 +116,34 @@ export function ChangeSlugDialog({
           </Alert>
 
           <div className="space-y-1.5">
-            <Label htmlFor="new-slug-input" className="text-xs font-medium">
-              New Workspace Slug
-            </Label>
-            <div className="relative">
-              <Input
-                id="new-slug-input"
-                value={newSlug}
-                onChange={(e) =>
-                  setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))
-                }
-                placeholder="e.g. acme-corp"
-                className="pr-8 font-mono text-xs"
-                maxLength={63}
-                disabled={changeSlugMutation.isPending}
-                autoFocus
-              />
-              <div className="absolute top-1/2 right-2.5 -translate-y-1/2">
-                {isChecking ? (
+            <ControlledInput
+              id="new-slug-input"
+              name="slug"
+              label="New Workspace Slug"
+              placeholder="e.g. acme-corp"
+              className="pr-8 font-mono text-xs"
+              maxLength={63}
+              disabled={changeSlugMutation.isPending}
+              autoFocus
+              handleChange={(e) => {
+                const sanitized = (e?.target?.value ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+                methods.setValue("slug", sanitized, { shouldDirty: true, shouldValidate: false });
+              }}
+              suffix={
+                isChecking ? (
                   <Loader2 className="text-muted-foreground size-4 animate-spin" />
                 ) : debouncedSlug && !isSameAsCurrent && isDnsValid ? (
                   isAvailable ? (
-                    <CheckCircle2 className="size-4 text-emerald-500" />
+                    <CheckCircle2 className="text-success size-4" />
                   ) : (
                     <AlertCircle className="text-destructive size-4" />
                   )
-                ) : null}
-              </div>
-            </div>
+                ) : undefined
+              }
+            />
 
             {debouncedSlug && !isSameAsCurrent && (
-              <p className="text-[11px]">
+              <p className="text-xs">
                 {!isDnsValid ? (
                   <span className="text-destructive">
                     Must be 3-63 characters, lowercase letters, numbers, and hyphens (cannot start
@@ -136,7 +152,7 @@ export function ChangeSlugDialog({
                 ) : isChecking ? (
                   <span className="text-muted-foreground">Checking availability…</span>
                 ) : isAvailable ? (
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="text-success dark:text-success font-medium">
                     ✓ &quot;{debouncedSlug}&quot; is available!
                   </span>
                 ) : (
@@ -158,17 +174,16 @@ export function ChangeSlugDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={!canSubmit} className="gap-2">
-              {changeSlugMutation.isPending ? (
-                <>
-                  <Loader2 className="size-3.5 animate-spin" /> Updating…
-                </>
-              ) : (
-                "Update Slug"
-              )}
-            </Button>
+            <SubmitButton
+              size="sm"
+              pending={changeSlugMutation.isPending}
+              pendingText="Updating…"
+              disabled={!canSubmit}
+            >
+              Update Slug
+            </SubmitButton>
           </DialogFooter>
-        </form>
+        </FormWrapper>
       </DialogContent>
     </Dialog>
   );

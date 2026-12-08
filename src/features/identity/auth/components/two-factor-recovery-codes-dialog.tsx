@@ -123,7 +123,7 @@ export function TwoFactorRecoveryCodesDialog({
                 className="gap-1.5 text-xs"
               >
                 {copied ? (
-                  <CheckIcon className="size-3.5 text-emerald-500" />
+                  <CheckIcon className="text-success size-3.5" />
                 ) : (
                   <CopyIcon className="size-3.5" />
                 )}
@@ -152,7 +152,7 @@ export function TwoFactorRecoveryCodesDialog({
               <div className="border-border/60 absolute inset-0 flex items-center">
                 <div className="w-full border-t" />
               </div>
-              <span className="bg-background text-muted-foreground relative px-2 text-[10px] uppercase">
+              <span className="bg-background text-muted-foreground relative px-2 text-xs uppercase">
                 Or enter authenticator code
               </span>
             </div>

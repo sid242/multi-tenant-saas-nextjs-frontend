@@ -16,11 +16,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,14 +52,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
@@ -194,7 +188,7 @@ export function StaffTable() {
         await activateStaff(member.id);
       }
     } catch (err: unknown) {
-      alert(getErrorMessage(err, "Failed to update status"));
+      toast.error(getErrorMessage(err, "Failed to update status"));
     }
   };
 
@@ -202,74 +196,74 @@ export function StaffTable() {
     switch (colId) {
       case "member":
         return (
-          <TableCell key="member">
+          <div key="member">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-indigo-500/10 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <div className="border-info/20 bg-info/10 text-info dark:text-info flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold">
                 {member.displayName?.charAt(0).toUpperCase() ?? "S"}
               </div>
               <div>
                 <div className="text-foreground font-semibold">{member.displayName}</div>
-                <div className="text-muted-foreground font-mono text-[11px]">{member.email}</div>
+                <div className="text-muted-foreground font-mono text-xs">{member.email}</div>
               </div>
             </div>
-          </TableCell>
+          </div>
         );
       case "role":
         return (
-          <TableCell key="role">
+          <div key="role">
             <Badge
               variant="outline"
-              className="border-amber-500/30 bg-amber-500/5 font-mono text-[10px] text-amber-500"
+              className="border-warning/30 bg-warning/5 text-warning font-mono text-xs"
             >
               {member.roleName ?? member.roleKey ?? "Custom Role"}
             </Badge>
-          </TableCell>
+          </div>
         );
       case "status":
         return (
-          <TableCell key="status">
+          <div key="status">
             {member.status === "ACTIVE" && (
-              <Badge variant="success" className="gap-1 font-mono text-[10px]">
+              <Badge variant="success" className="gap-1 font-mono text-xs">
                 <CheckCircle2 className="h-3 w-3" />
                 ACTIVE
               </Badge>
             )}
             {member.status === "SUSPENDED" && (
-              <Badge variant="warning" className="gap-1 font-mono text-[10px]">
+              <Badge variant="warning" className="gap-1 font-mono text-xs">
                 <Clock className="h-3 w-3" />
                 SUSPENDED
               </Badge>
             )}
             {member.status === "DEACTIVATED" && (
-              <Badge variant="destructive" className="gap-1 font-mono text-[10px]">
+              <Badge variant="destructive" className="gap-1 font-mono text-xs">
                 <XCircle className="h-3 w-3" />
                 DEACTIVATED
               </Badge>
             )}
-          </TableCell>
+          </div>
         );
       case "lastLogin":
         return (
-          <TableCell key="lastLogin" className="text-muted-foreground text-xs">
+          <div key="lastLogin" className="text-muted-foreground text-xs">
             {formatDate(member.lastLoginAt, undefined, "Never")}
-          </TableCell>
+          </div>
         );
       case "createdAt":
         return (
-          <TableCell key="createdAt" className="text-muted-foreground text-xs">
+          <div key="createdAt" className="text-muted-foreground text-xs">
             {formatDate(member.createdAt)}
-          </TableCell>
+          </div>
         );
       case "actions":
         if (!canUpdateStaff && !canSuspendStaff) {
           return (
-            <TableCell key="actions" className="text-muted-foreground text-right text-xs">
+            <div key="actions" className="text-muted-foreground text-right text-xs">
               —
-            </TableCell>
+            </div>
           );
         }
         return (
-          <TableCell key="actions" className="w-28 min-w-28 pr-4 text-right">
+          <div key="actions" className="w-28 min-w-28 pr-4 text-right">
             <div className="flex items-center justify-end">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -306,7 +300,7 @@ export function StaffTable() {
                   {canSuspendStaff ? (
                     <DropdownMenuItem
                       onClick={() => handleStatusToggle(member)}
-                      className={member.status === "ACTIVE" ? "text-amber-500" : "text-emerald-500"}
+                      className={member.status === "ACTIVE" ? "text-warning" : "text-success"}
                     >
                       {member.status === "ACTIVE" ? (
                         <>
@@ -324,7 +318,7 @@ export function StaffTable() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-          </TableCell>
+          </div>
         );
     }
   }
@@ -367,24 +361,24 @@ export function StaffTable() {
 
         <Card className="border-border/80 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-emerald-500 uppercase">
+            <CardDescription className="text-success font-mono text-xs uppercase">
               Active Operators
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold tracking-tight text-emerald-500">
+            <CardTitle className="text-success flex items-center justify-between text-2xl font-bold tracking-tight">
               {(staffData?.items ?? []).filter((s) => s?.status === "ACTIVE").length}
-              <CheckCircle2 className="size-5 text-emerald-500/60" />
+              <CheckCircle2 className="text-success/60 size-5" />
             </CardTitle>
           </CardHeader>
         </Card>
 
         <Card className="border-border/80 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-amber-500 uppercase">
+            <CardDescription className="text-warning font-mono text-xs uppercase">
               Assigned Roles
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold tracking-tight text-amber-500">
+            <CardTitle className="text-warning flex items-center justify-between text-2xl font-bold tracking-tight">
               {roles.length}
-              <Shield className="size-5 text-amber-500/60" />
+              <Shield className="text-warning/60 size-5" />
             </CardTitle>
           </CardHeader>
         </Card>
@@ -438,16 +432,17 @@ export function StaffTable() {
           ) : (
             <div>
               <div className="w-full overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="font-mono text-xs uppercase">
-                      {tableColumns.orderedVisibleColumns.map((colId) => (
-                        <TableHead
-                          key={colId}
-                          className={
-                            colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined
-                          }
-                        >
+                <DataTable<StaffMember>
+                  label="staff table"
+                  rows={paginatedStaff ?? []}
+                  getRowId={(member) => String(member.id)}
+                  loading={false}
+                  emptyState={null}
+                  columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                    return {
+                      id: colId,
+                      heading: (
+                        <>
                           {colId === "actions" ? (
                             <div className="flex items-center justify-end gap-1.5">
                               <span className="text-muted-foreground text-xs font-semibold">
@@ -464,20 +459,13 @@ export function StaffTable() {
                           ) : (
                             STAFF_COLUMN_LABELS[colId]
                           )}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedStaff.map((member) => (
-                      <TableRow key={member.id} className="text-xs">
-                        {tableColumns.orderedVisibleColumns.map((colId) =>
-                          renderCell(colId, member),
-                        )}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                        </>
+                      ),
+                      className: colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined,
+                      cell: (member) => renderCell(colId, member),
+                    };
+                  })}
+                />
               </div>
               <TablePagination
                 currentPage={safePage}
@@ -573,7 +561,7 @@ function ProvisionStaffDialog({
       <DialogContent className="border-border/80 rounded-2xl shadow-xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5 text-indigo-600 dark:text-indigo-400" />
+            <UserPlus className="text-info dark:text-info size-5" />
             Provision Platform Staff Member
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -638,7 +626,7 @@ function ProvisionStaffDialog({
               pending={isPending}
               pendingText="Provisioning..."
               size="sm"
-              className="h-10 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+              className="bg-info hover:bg-info text-primary-foreground h-10 rounded-xl"
             >
               Create Staff Account
             </SubmitButton>
@@ -693,7 +681,7 @@ function ReassignRoleDialog({
       <DialogContent className="border-border/80 rounded-2xl shadow-xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="size-5 text-amber-500" />
+            <Shield className="text-warning size-5" />
             Reassign Platform Role
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -731,7 +719,7 @@ function ReassignRoleDialog({
               pending={isPending}
               pendingText="Updating..."
               size="sm"
-              className="h-10 rounded-xl bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-warning hover:bg-warning text-primary-foreground h-10 rounded-xl"
             >
               Save Role Assignment
             </SubmitButton>

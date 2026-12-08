@@ -7,3 +7,5 @@ export * from "./radio-group";
 export * from "./switch";
 export * from "./textarea";
 export * from "./icon-picker";
+export * from "./file-input";
+export * from "./otp-input";

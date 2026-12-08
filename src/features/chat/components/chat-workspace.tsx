@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConnectionStatus } from "@/features/realtime";
 import { cn } from "@/lib/utils";
 
 import {
@@ -106,6 +107,18 @@ export function ChatWorkspace({
     () => channels.find((c) => c.id === activeChannelId),
     [channels, activeChannelId],
   );
+  const [unreadBoundary, setUnreadBoundary] = useState<{
+    channelId: string;
+    messageId: string | null;
+    hadUnread: boolean;
+  } | null>(null);
+  if (activeChannel && unreadBoundary?.channelId !== activeChannel.id) {
+    setUnreadBoundary({
+      channelId: activeChannel.id,
+      messageId: activeChannel.lastReadMessageId,
+      hadUnread: activeChannel.unreadCount > 0,
+    });
+  }
 
   const { data: channelDetails } = useChatChannelDetails(scope, scopeId, activeChannelId);
   const channelMembers = useMemo(() => channelDetails?.members ?? [], [channelDetails?.members]);
@@ -160,7 +173,10 @@ export function ChatWorkspace({
   // Smoothly scroll to bottom when new messages arrive at the end
   useEffect(() => {
     if (!messageSearch && !pinnedOnly) {
-      feedEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      feedEndRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "end",
+      });
     }
   }, [latestMessageId, activeChannelId, messageSearch, pinnedOnly]);
 
@@ -218,7 +234,7 @@ export function ChatWorkspace({
     : false;
 
   return (
-    <div className="bg-card flex h-[calc(100dvh-10.5rem)] min-h-[540px] overflow-hidden rounded-xl border shadow-xs">
+    <div className="bg-card flex h-[calc(100dvh-10.5rem)] min-h-135 overflow-hidden rounded-xl border shadow-xs">
       {/* Sidebar */}
       <div className={cn("h-full w-full md:block md:w-76", mobileShowFeed ? "hidden" : "block")}>
         <ChatSidebar
@@ -286,16 +302,17 @@ export function ChatWorkspace({
                     <h3 className="truncate text-sm font-semibold">
                       {activeChannel.name || "Conversation"}
                     </h3>
+                    <ConnectionStatus />
                     {activeChannel.type === "DIRECT" && (
                       <Badge
                         variant={peerOnline ? "success" : "secondary"}
-                        className="px-1.5 py-0 text-[10px]"
+                        className="px-1.5 py-0 text-xs"
                       >
                         {peerOnline ? "Online" : "Offline"}
                       </Badge>
                     )}
                     {activeChannel.isArchived && (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         Archived
                       </Badge>
                     )}
@@ -462,20 +479,36 @@ export function ChatWorkspace({
                 <div className="space-y-0.5">
                   {messages.map((msg, idx) => {
                     const prev = idx > 0 ? messages[idx - 1] : undefined;
+                    const showUnread =
+                      unreadBoundary?.channelId === activeChannel.id &&
+                      unreadBoundary.hadUnread &&
+                      (unreadBoundary.messageId
+                        ? prev?.id === unreadBoundary.messageId
+                        : idx === 0);
                     const showDateDivider =
                       !prev || !dayjs(prev.createdAt).isSame(dayjs(msg.createdAt), "day");
                     const isGrouped =
                       Boolean(prev) &&
                       !showDateDivider &&
-                      prev!.senderId === msg.senderId &&
-                      dayjs(msg.createdAt).diff(dayjs(prev!.createdAt), "minute") < 5;
+                      !showUnread &&
+                      prev?.senderId === msg.senderId &&
+                      dayjs(msg.createdAt).diff(dayjs(prev?.createdAt), "minute") < 5;
 
                     return (
                       <div key={msg.id}>
+                        {showUnread && (
+                          <div
+                            role="separator"
+                            aria-label="New messages"
+                            className="text-primary border-primary/30 my-3 border-t px-3 pt-2 text-center text-xs font-semibold"
+                          >
+                            New messages
+                          </div>
+                        )}
                         {showDateDivider && (
                           <div className="my-3 flex items-center gap-3 px-3">
                             <div className="bg-border h-px flex-1" />
-                            <span className="text-muted-foreground text-[11px] font-medium">
+                            <span className="text-muted-foreground text-xs font-medium">
                               {formatMessageDateLabel(msg.createdAt)}
                             </span>
                             <div className="bg-border h-px flex-1" />

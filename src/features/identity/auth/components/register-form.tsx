@@ -55,7 +55,7 @@ export function RegisterForm({
   if (registeredEmail) {
     return (
       <div className="grid gap-4 py-2 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+        <div className="bg-success/10 text-success mx-auto flex size-12 items-center justify-center rounded-full">
           <MailCheckIcon className="size-6" />
         </div>
         <div className="grid gap-1">

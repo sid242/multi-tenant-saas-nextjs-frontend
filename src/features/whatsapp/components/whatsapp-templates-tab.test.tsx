@@ -8,9 +8,6 @@ import { whatsappKeys } from "../keys";
 import { WhatsAppTemplatesTab } from "./whatsapp-templates-tab";
 
 vi.mock("@/lib/auth/capabilities", () => ({ useCan: vi.fn(), usePermission: vi.fn() }));
-vi.mock("./whatsapp-template-builder-dialog", () => ({
-  WhatsAppTemplateBuilderDialog: () => null,
-}));
 
 beforeEach(() => {
   vi.mocked(useCan).mockReturnValue(true);

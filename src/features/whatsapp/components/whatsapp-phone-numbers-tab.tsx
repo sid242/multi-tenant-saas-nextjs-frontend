@@ -5,18 +5,14 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, PhoneIcon, ShieldCheckIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ErrorState } from "@/components/molecules/error-state";
 import { ControlledSwitch, FormWrapper } from "@/components/molecules/forms";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -33,24 +29,32 @@ export function WhatsAppPhoneNumbersTab() {
   const writePolicy = useCan("whatsapp-accounts", "update");
   const canRead = readPermission && readPolicy;
   const canManage = writePermission && writePolicy;
-  const { data: numbers = [], isLoading } = useQuery({
+  const {
+    data: numbers = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     ...whatsAppPhoneNumbersQueryOptions(),
     enabled: canRead,
   });
 
   if (!canRead)
-    return <p role="status">Access Restricted: you cannot view WhatsApp phone numbers.</p>;
+    return <AccessRestrictedState description="You cannot view WhatsApp phone numbers." />;
 
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground p-6 text-sm">
-          Loading phone numbers...
+        <CardContent>
+          <Skeleton className="h-32 w-full" />
         </CardContent>
       </Card>
     );
   }
 
+  if (isError)
+    return <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />;
   return (
     <Card>
       <CardHeader>
@@ -65,63 +69,98 @@ export function WhatsAppPhoneNumbersTab() {
             No phone numbers connected yet. Connect your WhatsApp Business Account first.
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Phone Number</TableHead>
-                <TableHead>Verified Display Name</TableHead>
-                <TableHead>Phone Number ID</TableHead>
-                <TableHead>Quality Rating</TableHead>
-                <TableHead>Messaging Limit</TableHead>
-                <TableHead>Default</TableHead>
-                <TableHead>Enabled</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {numbers.map((phone) => (
-                <TableRow key={phone.id}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      <PhoneIcon className="text-muted-foreground h-4 w-4" />
-                      <span>{phone.displayPhoneNumber}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1.5">
-                      <span>{phone.verifiedName || "N/A"}</span>
-                      {phone.verifiedName && (
-                        <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-500" />
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-xs">
-                    {phone.phoneNumberId}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={
-                        phone.qualityRating === "GREEN"
-                          ? "border-emerald-500 text-emerald-600"
-                          : phone.qualityRating === "YELLOW"
-                            ? "border-amber-500 text-amber-600"
-                            : "border-muted text-muted-foreground"
-                      }
-                    >
-                      {phone.qualityRating || "UNKNOWN"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {phone.messagingLimit || "TIER_1K"}
-                  </TableCell>
-                  <PhoneManagementCells
-                    phone={phone}
-                    canManage={canManage && phone?.canManage === true}
-                  />
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            label="whatsapp phone numbers tab"
+            rows={numbers}
+            getRowId={(phone) => phone.id ?? ""}
+            loading={false}
+            emptyState={null}
+            columns={[
+              {
+                id: "column-0",
+                heading: <>Phone Number</>,
+                className: "font-medium",
+                cell: (phone) => {
+                  return (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <PhoneIcon className="text-muted-foreground h-4 w-4" />
+                        <span>{phone.displayPhoneNumber}</span>
+                      </div>
+                    </>
+                  );
+                },
+              },
+              {
+                id: "column-1",
+                heading: <>Verified Display Name</>,
+                cell: (phone) => {
+                  return (
+                    <>
+                      <div className="flex items-center gap-1.5">
+                        <span>{phone.verifiedName || "N/A"}</span>
+                        {phone.verifiedName && (
+                          <ShieldCheckIcon className="text-success h-3.5 w-3.5" />
+                        )}
+                      </div>
+                    </>
+                  );
+                },
+              },
+              {
+                id: "column-2",
+                heading: <>Phone Number ID</>,
+                className: "text-muted-foreground font-mono text-xs",
+                cell: (phone) => {
+                  return <>{phone.phoneNumberId}</>;
+                },
+              },
+              {
+                id: "column-3",
+                heading: <>Quality Rating</>,
+                cell: (phone) => {
+                  return (
+                    <>
+                      <Badge
+                        variant="outline"
+                        className={
+                          phone.qualityRating === "GREEN"
+                            ? "border-success text-success"
+                            : phone.qualityRating === "YELLOW"
+                              ? "border-warning text-warning"
+                              : "border-muted text-muted-foreground"
+                        }
+                      >
+                        {phone.qualityRating || "UNKNOWN"}
+                      </Badge>
+                    </>
+                  );
+                },
+              },
+              {
+                id: "column-4",
+                heading: <>Messaging Limit</>,
+                className: "text-muted-foreground text-xs",
+                cell: (phone) => {
+                  return <>{phone.messagingLimit || "TIER_1K"}</>;
+                },
+              },
+              {
+                id: "column-5",
+                heading: <>Settings</>,
+                cell: (phone) => {
+                  return (
+                    <>
+                      <PhoneManagementCells
+                        phone={phone}
+                        canManage={canManage && phone?.canManage === true}
+                      />
+                    </>
+                  );
+                },
+              },
+            ]}
+          />
         )}
       </CardContent>
     </Card>
@@ -153,7 +192,7 @@ function PhoneManagementCells({
   };
   return (
     <>
-      <TableCell>
+      <div>
         {phone?.isDefault ? (
           <Badge className="bg-primary/10 text-primary border-primary/20">
             <CheckIcon className="mr-1 h-3 w-3" />
@@ -174,8 +213,8 @@ function PhoneManagementCells({
         ) : (
           "—"
         )}
-      </TableCell>
-      <TableCell>
+      </div>
+      <div>
         {canManage ? (
           <FormWrapper id={formId} methods={methods} onSubmit={save} className="space-y-1">
             <ControlledSwitch
@@ -196,7 +235,7 @@ function PhoneManagementCells({
         ) : (
           <Badge variant="outline">{phone?.isEnabled ? "Enabled" : "Disabled"}</Badge>
         )}
-      </TableCell>
+      </div>
     </>
   );
 }

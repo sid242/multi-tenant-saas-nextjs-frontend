@@ -128,8 +128,8 @@ const accountLinks = [
   { href: PLATFORM_ROUTES.ACCOUNT + "?tab=security", label: "Change Password", icon: Lock },
   { href: PLATFORM_ROUTES.ACCOUNT + "?tab=2fa", label: "Security & 2FA", icon: KeyRound },
   {
-    href: PLATFORM_ROUTES.ACCOUNT + "?tab=notifications",
-    label: "Notifications & Push",
+    href: PLATFORM_ROUTES.NOTIFICATIONS,
+    label: "Notification inbox",
     icon: BellRing,
   },
 ];
@@ -193,7 +193,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="icon-sm" variant="ghost" aria-label="Platform staff account">
-            <Avatar className="size-7">
+            <Avatar aria-hidden="true" className="size-7">
               {staff?.avatarUrl && <AvatarImage src={resolveStorageUrl(staff.avatarUrl)} alt="" />}
               <AvatarFallback className="bg-primary text-primary-foreground">
                 {staff?.displayName?.charAt(0).toUpperCase() || (

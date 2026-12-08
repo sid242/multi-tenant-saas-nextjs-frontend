@@ -209,7 +209,7 @@ export function EditPlanDialog({ open, onOpenChange, plan }: EditPlanDialogProps
           {/* Readonly Tier Key & Status Overview */}
           <div className="bg-muted/30 border-border/60 flex items-center justify-between rounded-lg border p-3">
             <div>
-              <div className="text-muted-foreground text-[11px] font-medium uppercase">
+              <div className="text-muted-foreground text-xs font-medium uppercase">
                 System Identifier
               </div>
               <div className="font-mono text-sm font-semibold">{plan?.key}</div>
@@ -229,7 +229,7 @@ export function EditPlanDialog({ open, onOpenChange, plan }: EditPlanDialogProps
                   </>
                 ) : (
                   <>
-                    <Power className="h-3.5 w-3.5 text-emerald-500" /> Activate Tier
+                    <Power className="text-success h-3.5 w-3.5" /> Activate Tier
                   </>
                 )}
               </Button>

@@ -41,7 +41,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (success) {
     return (
       <div className="grid gap-4 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+        <div className="bg-success/10 text-success mx-auto flex size-12 items-center justify-center rounded-full">
           <CheckCircle2Icon className="size-6" />
         </div>
         <div className="grid gap-1">

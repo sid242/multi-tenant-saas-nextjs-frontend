@@ -33,6 +33,7 @@ export const PLATFORM_ROUTES = {
   RESET_PASSWORD: "/platform/reset-password",
   ENROLL_TWO_FACTOR: "/platform/enroll-2fa",
   DASHBOARD: "/platform/dashboard",
+  NOTIFICATIONS: "/platform/notifications",
   TENANTS: "/platform/tenants",
   TENANT_NEW: "/platform/tenants/new",
   TENANT_DETAIL: (id: string) => `/platform/tenants/${id}` as const,
@@ -111,6 +112,9 @@ export const TENANT_PATHS = {
   SETTINGS_WHATSAPP: "/settings/whatsapp",
   SETTINGS_INTEGRATIONS_WHATSAPP: "/settings/integrations/whatsapp",
   WHATSAPP: "/whatsapp",
+  WHATSAPP_TEMPLATE_NEW: "/whatsapp/templates/new",
+  WHATSAPP_TEMPLATE_EDIT: (id: string) =>
+    `/whatsapp/templates/${encodeURIComponent(id)}/edit` as const,
 } as const;
 
 /**

@@ -14,12 +14,15 @@ import {
   getMemberScopes,
   getOrgSummary,
   getTenantGeoAccess,
+  listDepartmentPage,
   listDepartments,
+  listShiftPage,
   listShifts,
   updateDepartment,
   updateMemberScopes,
   updateShift,
   updateTenantGeoAccess,
+  type OrgListFilters,
 } from "./api";
 import type {
   CreateDepartmentInput,
@@ -38,6 +41,23 @@ export const orgKeys = {
   memberScopes: (memberId: string) => [...orgKeys.all, "member-scopes", memberId] as const,
   geoAccess: () => [...orgKeys.all, "geo-access"] as const,
 };
+
+export function useDepartmentPage(filters: OrgListFilters) {
+  const slug = useTenantUrl()?.slug;
+  return useQuery({
+    queryKey: [...orgKeys.departments(), slug, filters],
+    queryFn: ({ signal }) => listDepartmentPage(filters, signal),
+    enabled: Boolean(slug),
+  });
+}
+export function useShiftPage(filters: OrgListFilters) {
+  const slug = useTenantUrl()?.slug;
+  return useQuery({
+    queryKey: [...orgKeys.shifts(), slug, filters],
+    queryFn: ({ signal }) => listShiftPage(filters, signal),
+    enabled: Boolean(slug),
+  });
+}
 
 export function useOrgSummary() {
   const slug = useTenantUrl()?.slug;

@@ -111,11 +111,11 @@ export function TenantPermissionGate({
   // If the visitor is a Platform Staff operator viewing a customer workspace without active support delegation:
   if (hasPlatformSession && staff?.id) {
     return (
-      <div className="bg-card/60 flex min-h-105 flex-col items-center justify-center rounded-2xl border border-indigo-500/30 p-8 text-center shadow-xs">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-500 shadow-xs dark:text-indigo-400">
+      <div className="bg-card/60 border-primary/30 flex min-h-105 flex-col items-center justify-center rounded-2xl border p-8 text-center shadow-xs">
+        <div className="border-primary/30 bg-primary/15 text-primary dark:text-primary mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border shadow-xs">
           <ShieldAlert className="h-7 w-7" />
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+        <div className="border-primary/30 bg-primary/10 text-primary dark:text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold">
           Platform Staff Operator &bull; Zero-Standing Customer Privileges
         </div>
         <h2 className="mt-3 text-xl font-bold tracking-tight">Support Delegation Required</h2>
@@ -125,7 +125,7 @@ export function TenantPermissionGate({
           support delegation session.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild className="gap-2 bg-indigo-600 text-white hover:bg-indigo-700">
+          <Button asChild className="bg-primary text-primary-foreground hover:bg-primary gap-2">
             <Link
               href={
                 targetSlug

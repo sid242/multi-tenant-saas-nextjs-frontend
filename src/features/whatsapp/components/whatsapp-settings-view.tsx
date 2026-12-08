@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3Icon,
   InboxIcon,
@@ -23,6 +24,7 @@ import { useCan } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 
+import { whatsAppOverviewQueryOptions } from "../queries";
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
 import { WhatsAppCampaignsTab } from "./whatsapp-campaigns-tab";
 import { WhatsAppContactsTab } from "./whatsapp-contacts-tab";
@@ -102,6 +104,10 @@ function WhatsAppSettingsTabs() {
   const canAccess = (tab: WhatsAppTab) =>
     hasTenantPermission(context?.permissions, WHATSAPP_TAB_PERMISSIONS[tab]) && policyAllows(tab);
   const visibleTabs = tabs.filter((tab) => canAccess(tab?.id));
+  const { data: inbox } = useQuery({
+    ...whatsAppOverviewQueryOptions(),
+    enabled: canAccess("conversations"),
+  });
   const allowedTabIds = visibleTabs.map((t) => t.id);
 
   const [activeTab, setActiveTab] = usePersistedTab<WhatsAppTab>({
@@ -166,6 +172,14 @@ function WhatsAppSettingsTabs() {
                   >
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
                     <span>{t(label)}</span>
+                    {id === "conversations" && (inbox?.unreadCount ?? 0) > 0 && (
+                      <span
+                        className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 text-xs tabular-nums"
+                        aria-label={`${inbox?.unreadCount} unread messages`}
+                      >
+                        {inbox?.unreadCount}
+                      </span>
+                    )}
                   </TabsTrigger>
                 ))}
               </div>

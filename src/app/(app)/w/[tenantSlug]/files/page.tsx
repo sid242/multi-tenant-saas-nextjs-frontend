@@ -218,7 +218,7 @@ function WorkspaceFiles() {
                 {isLast ? (
                   <div className="bg-background text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold shadow-xs">
                     <FolderOpen className="text-primary size-3.5 shrink-0" />
-                    <span className="max-w-[200px] truncate">{folder.name}</span>
+                    <span className="max-w-50 truncate">{folder.name}</span>
                   </div>
                 ) : (
                   <button
@@ -226,7 +226,7 @@ function WorkspaceFiles() {
                     className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors"
                   >
                     <Folder className="size-3.5 shrink-0" />
-                    <span className="max-w-[150px] truncate">{folder.name}</span>
+                    <span className="max-w-37.5 truncate">{folder.name}</span>
                   </button>
                 )}
               </div>

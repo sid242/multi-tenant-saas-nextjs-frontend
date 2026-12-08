@@ -9,6 +9,8 @@ import { Input, type InputProps } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
+import { passwordGuidanceScore } from "./input.utils";
+
 export interface FormInputProps extends Omit<InputProps, "prefix"> {
   label?: ReactNode;
   error?: string;
@@ -58,15 +60,28 @@ export function FormInput({
 }: FormInputProps) {
   const autoId = useId();
   const fieldId = id ?? name ?? autoId;
-  const [showPassword, setShowPassword] = useState(false);
+  const [{ revealed: showPassword, capsLock }, setPasswordUi] = useState({
+    revealed: false,
+    capsLock: false,
+  });
 
   const isPassword = type === "password";
+  const password = typeof value === "string" ? value : "";
+  const showStrength = isPassword && props.autoComplete === "new-password";
+  const strength = passwordGuidanceScore(password);
   const resolvedType = isPassword && showPassword ? "text" : type;
 
   const resolvedHint = hint ?? description ?? helperText;
   const errorId = `${fieldId}-error`;
   const hintId = `${fieldId}-hint`;
-  const describedBy = error ? errorId : resolvedHint ? hintId : undefined;
+  const describedBy =
+    [
+      error ? errorId : resolvedHint ? hintId : undefined,
+      isPassword && capsLock ? `${fieldId}-caps` : undefined,
+      showStrength ? `${fieldId}-strength` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   // Derive character count without triggering cascading render effects
   const [uncontrolledLength, setUncontrolledLength] = useState(
@@ -91,7 +106,7 @@ export function FormInput({
             </Label>
           ) : null}
           {badge ? (
-            <Badge variant="secondary" className={cn("px-1.5 py-0 text-[10px]", badgeClassName)}>
+            <Badge variant="secondary" className={cn("px-1.5 py-0 text-xs", badgeClassName)}>
               {badge}
             </Badge>
           ) : null}
@@ -119,6 +134,26 @@ export function FormInput({
           onChange={handleInputChange}
           className={cn(prefix && "pl-9", (suffix || isPassword) && "pr-10", className)}
           {...props}
+          onKeyDown={(event) => {
+            if (isPassword)
+              setPasswordUi((previous) => ({
+                ...previous,
+                capsLock: event.getModifierState("CapsLock"),
+              }));
+            props.onKeyDown?.(event);
+          }}
+          onKeyUp={(event) => {
+            if (isPassword)
+              setPasswordUi((previous) => ({
+                ...previous,
+                capsLock: event.getModifierState("CapsLock"),
+              }));
+            props.onKeyUp?.(event);
+          }}
+          onBlur={(event) => {
+            setPasswordUi((previous) => ({ ...previous, capsLock: false }));
+            props.onBlur?.(event);
+          }}
         />
 
         {isPassword && !hidePasswordToggle ? (
@@ -127,7 +162,9 @@ export function FormInput({
             variant="ghost"
             size="icon"
             disabled={props.disabled}
-            onClick={() => setShowPassword((prev) => !prev)}
+            onClick={() =>
+              setPasswordUi((previous) => ({ ...previous, revealed: !previous.revealed }))
+            }
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="text-muted-foreground hover:text-foreground absolute right-1 size-7"
           >
@@ -141,6 +178,42 @@ export function FormInput({
 
         {customElement}
       </div>
+      {isPassword && capsLock && (
+        <p id={`${fieldId}-caps`} role="status" className="text-warning text-xs">
+          Caps Lock is on.
+        </p>
+      )}
+      {showStrength && (
+        <div id={`${fieldId}-strength`} className="space-y-1">
+          <div
+            role="meter"
+            aria-label="Password strength guidance"
+            aria-valuemin={0}
+            aria-valuemax={4}
+            aria-valuenow={strength}
+            aria-valuetext={["Empty", "Weak", "Fair", "Good", "Strong"][strength]}
+            className="grid grid-cols-4 gap-1"
+          >
+            {Array.from({ length: 4 }, (_, index) => (
+              <span
+                key={index}
+                className={cn("h-1 rounded-full", index < strength ? "bg-primary" : "bg-muted")}
+              />
+            ))}
+          </div>
+          <p className="text-muted-foreground text-xs">
+            {
+              [
+                "Use a unique password or passphrase.",
+                "Weak — use more characters.",
+                "Fair — a longer, unique passphrase is safer.",
+                "Good — avoid reused passwords.",
+                "Strong — keep it unique to this account.",
+              ][strength]
+            }
+          </p>
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-2">
         {error ? (
@@ -161,7 +234,7 @@ export function FormInput({
 
         {showCharacterLength ? (
           <span
-            className={cn("text-[11px] tabular-nums transition-colors", {
+            className={cn("text-xs tabular-nums transition-colors", {
               "text-muted-foreground": maxLength === undefined || charCount < maxLength,
               "text-destructive font-semibold": maxLength !== undefined && charCount >= maxLength,
             })}

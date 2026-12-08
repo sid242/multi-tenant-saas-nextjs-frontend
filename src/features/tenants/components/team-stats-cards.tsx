@@ -29,7 +29,7 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
       <Card className="border-border/60 shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardDescription className="text-xs font-medium">Active Status</CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+          <div className="bg-success/10 text-success flex size-8 items-center justify-center rounded-lg">
             <UserCheckIcon className="size-4" />
           </div>
         </CardHeader>
@@ -44,7 +44,7 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
       <Card className="border-border/60 shadow-xs sm:col-span-2 lg:col-span-1">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardDescription className="text-xs font-medium">RBAC Security</CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
+          <div className="bg-info/10 text-info flex size-8 items-center justify-center rounded-lg">
             <ShieldIcon className="size-4" />
           </div>
         </CardHeader>

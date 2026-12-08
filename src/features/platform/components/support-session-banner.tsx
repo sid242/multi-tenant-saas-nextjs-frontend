@@ -67,39 +67,39 @@ export function SupportSessionBanner({
   return (
     <aside
       aria-label="Platform support session banner"
-      className="border-b border-emerald-500/40 bg-gradient-to-r from-emerald-950/80 via-emerald-900/60 to-teal-950/80 px-4 py-2 text-emerald-100 shadow-sm backdrop-blur"
+      className="border-success/40 from-success/80 via-success/60 to-info/80 text-success border-b bg-gradient-to-r px-4 py-2 shadow-sm backdrop-blur"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-          <div className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+          <div className="bg-success/20 text-success flex size-6 shrink-0 items-center justify-center rounded-lg">
             <ShieldAlert className="size-3.5" />
           </div>
           <span>
-            <strong className="font-semibold text-white">Audited Support Delegation Active</strong>
+            <strong className="text-primary-foreground font-semibold">
+              Audited Support Delegation Active
+            </strong>
             {staffName ? (
               <>
                 {" "}
-                &bull; Operator: <span className="font-semibold text-emerald-200">{staffName}</span>
+                &bull; Operator: <span className="text-success font-semibold">{staffName}</span>
               </>
             ) : null}
             {tenantSlug ? (
               <>
                 {" "}
-                &bull; Workspace: <span className="font-mono text-emerald-300">{tenantSlug}</span>
+                &bull; Workspace: <span className="text-success font-mono">{tenantSlug}</span>
               </>
             ) : null}
             {sessionId ? (
               <>
                 {" "}
                 &bull; Session:{" "}
-                <span className="font-mono text-[11px] text-emerald-400">
-                  {sessionId.slice(0, 8)}...
-                </span>
+                <span className="text-success font-mono text-xs">{sessionId.slice(0, 8)}...</span>
               </>
             ) : null}
           </span>
           {scope && (
-            <span className="rounded-md border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+            <span className="border-warning/40 bg-warning/20 text-warning rounded-md border px-1.5 py-0.5 text-xs font-bold">
               {isReadOnly ? "READ-ONLY MODE" : scope.replaceAll("_", " ")}
             </span>
           )}
@@ -119,7 +119,7 @@ export function SupportSessionBanner({
           variant="outline"
           onClick={handleEndSession}
           disabled={isPending}
-          className="h-7 shrink-0 gap-1.5 border-emerald-500/40 bg-emerald-950/40 text-xs font-semibold text-emerald-100 hover:bg-emerald-800/40 hover:text-white"
+          className="border-success/40 bg-success/40 text-success hover:bg-success/40 hover:text-primary-foreground h-7 shrink-0 gap-1.5 text-xs font-semibold"
         >
           <LogOut className="size-3" />
           {isPending ? "Concluding..." : "Exit Support Session"}

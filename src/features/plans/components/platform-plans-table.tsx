@@ -16,6 +16,7 @@ import {
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,14 +29,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
@@ -131,37 +124,35 @@ export function PlatformPlansTable() {
     switch (colId) {
       case "tier":
         return (
-          <TableCell key="tier" className="py-3.5">
+          <div key="tier" className="py-3.5">
             <div className="flex items-center gap-3">
               <div className="bg-primary/10 text-primary border-primary/20 flex size-8 shrink-0 items-center justify-center rounded-lg border">
                 <Layers className="size-4" />
               </div>
               <div className="min-w-0">
                 <div className="text-foreground truncate text-xs font-semibold">{plan?.name}</div>
-                <div className="text-muted-foreground truncate font-mono text-[11px]">
-                  {plan?.key}
-                </div>
+                <div className="text-muted-foreground truncate font-mono text-xs">{plan?.key}</div>
               </div>
             </div>
-          </TableCell>
+          </div>
         );
       case "pricing": {
         const currency = (plan?.currency || "USD").toUpperCase();
         const formattedPrice = formatMinorCurrency(plan?.priceCents ?? 0, currency);
         return (
-          <TableCell key="pricing" className="py-3.5">
+          <div key="pricing" className="py-3.5">
             <div className="flex items-baseline gap-1">
               <span className="text-foreground font-mono text-xs font-bold">{formattedPrice}</span>
-              <span className="text-muted-foreground text-[10px]">
+              <span className="text-muted-foreground text-xs">
                 {currency} / {plan?.billingInterval?.toLowerCase()}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       }
       case "capacity":
         return (
-          <TableCell key="capacity" className="py-3.5">
+          <div key="capacity" className="py-3.5">
             <div className="text-foreground flex items-center gap-1.5 text-xs font-medium">
               <Users className="text-muted-foreground size-3.5" />
               <span>
@@ -170,7 +161,7 @@ export function PlatformPlansTable() {
                   : `${plan?.entitlements?.maxMembers ?? 5} team seats`}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       case "quota": {
         const isUnlimitedStorage = plan?.limits?.maxStorageBytes === null;
@@ -181,22 +172,22 @@ export function PlatformPlansTable() {
             ? `${(storageMb / 1024).toFixed(0)} GB`
             : `${storageMb} MB`;
         return (
-          <TableCell key="quota" className="py-3.5">
+          <div key="quota" className="py-3.5">
             <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-xs">
               <HardDrive className="size-3.5" />
               <span>{storageLabel}</span>
             </div>
-          </TableCell>
+          </div>
         );
       }
       case "features":
         return (
-          <TableCell key="features" className="py-3.5">
+          <div key="features" className="py-3.5">
             <div className="flex flex-wrap items-center gap-1">
               {plan?.entitlements?.hasCustomRoles ? (
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 font-mono text-[9px] text-emerald-600 dark:text-emerald-400"
+                  className="border-success/30 bg-success/10 text-success dark:text-success px-1.5 py-0 font-mono text-xs"
                 >
                   Custom RBAC
                 </Badge>
@@ -204,7 +195,7 @@ export function PlatformPlansTable() {
               {plan?.entitlements?.hasAdvancedAnalytics ? (
                 <Badge
                   variant="outline"
-                  className="border-blue-500/30 bg-blue-500/10 px-1.5 py-0 font-mono text-[9px] text-blue-600 dark:text-blue-400"
+                  className="border-info/30 bg-info/10 text-info dark:text-info px-1.5 py-0 font-mono text-xs"
                 >
                   Analytics
                 </Badge>
@@ -212,7 +203,7 @@ export function PlatformPlansTable() {
               {plan?.entitlements?.hasPrioritySupport ? (
                 <Badge
                   variant="outline"
-                  className="border-amber-500/30 bg-amber-500/10 px-1.5 py-0 font-mono text-[9px] text-amber-600 dark:text-amber-400"
+                  className="border-warning/30 bg-warning/10 text-warning dark:text-warning px-1.5 py-0 font-mono text-xs"
                 >
                   Priority SLA
                 </Badge>
@@ -220,49 +211,46 @@ export function PlatformPlansTable() {
               {!plan?.entitlements?.hasCustomRoles &&
               !plan?.entitlements?.hasAdvancedAnalytics &&
               !plan?.entitlements?.hasPrioritySupport ? (
-                <span className="text-muted-foreground font-mono text-[10px]">Standard Core</span>
+                <span className="text-muted-foreground font-mono text-xs">Standard Core</span>
               ) : null}
             </div>
-          </TableCell>
+          </div>
         );
       case "status":
         return (
-          <TableCell key="status" className="py-3.5 text-right">
+          <div key="status" className="py-3.5 text-right">
             <div className="flex items-center justify-end gap-1.5">
               {plan?.isActive ? (
                 <Badge
                   variant="outline"
-                  className="gap-1 border-emerald-500/30 bg-emerald-500/10 font-mono text-[10px] text-emerald-600 dark:text-emerald-400"
+                  className="border-success/30 bg-success/10 text-success dark:text-success gap-1 font-mono text-xs"
                 >
-                  <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  <span className="bg-success size-1.5 animate-pulse rounded-full" />
                   ACTIVE
                 </Badge>
               ) : (
                 <Badge
                   variant="outline"
-                  className="border-muted text-muted-foreground font-mono text-[10px]"
+                  className="border-muted text-muted-foreground font-mono text-xs"
                 >
                   INACTIVE
                 </Badge>
               )}
               {plan?.isPublic ? (
-                <Badge variant="secondary" className="px-1 font-mono text-[9px]">
+                <Badge variant="secondary" className="px-1 font-mono text-xs">
                   PUBLIC
                 </Badge>
               ) : (
-                <Badge
-                  variant="outline"
-                  className="text-muted-foreground px-1 font-mono text-[9px]"
-                >
+                <Badge variant="outline" className="text-muted-foreground px-1 font-mono text-xs">
                   PRIVATE
                 </Badge>
               )}
             </div>
-          </TableCell>
+          </div>
         );
       case "actions":
         return (
-          <TableCell key="actions" className="py-3.5 text-right">
+          <div key="actions" className="py-3.5 text-right">
             <PlatformPermissionGate
               permission={PLATFORM_PERMISSION_KEYS.BILLING_MANAGE}
               hideInsteadOfBanner
@@ -274,7 +262,7 @@ export function PlatformPlansTable() {
                 </Link>
               </Button>
             </PlatformPermissionGate>
-          </TableCell>
+          </div>
         );
     }
   }
@@ -297,10 +285,10 @@ export function PlatformPlansTable() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-emerald-600 uppercase dark:text-emerald-400">
+            <CardDescription className="text-success dark:text-success font-mono text-xs uppercase">
               Active Commercial Tiers
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <CardTitle className="text-success dark:text-success flex items-center justify-between text-2xl font-bold">
               {(plans ?? []).filter((p) => p?.isActive)?.length ?? 0}
               <CreditCard className="size-5 opacity-70" />
             </CardTitle>
@@ -309,10 +297,10 @@ export function PlatformPlansTable() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-blue-600 uppercase dark:text-blue-400">
+            <CardDescription className="text-info dark:text-info font-mono text-xs uppercase">
               Public Self-Serve Plans
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <CardTitle className="text-info dark:text-info flex items-center justify-between text-2xl font-bold">
               {(plans ?? []).filter((p) => p?.isActive && p?.isPublic)?.length ?? 0}
               <Globe className="size-5 opacity-70" />
             </CardTitle>
@@ -321,10 +309,10 @@ export function PlatformPlansTable() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-amber-600 uppercase dark:text-amber-400">
+            <CardDescription className="text-warning dark:text-warning font-mono text-xs uppercase">
               Peak Seat Offering
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <CardTitle className="text-warning dark:text-warning flex items-center justify-between text-2xl font-bold">
               {maxSeatOffering} Seats
               <Users className="size-5 opacity-70" />
             </CardTitle>
@@ -437,27 +425,21 @@ export function PlatformPlansTable() {
           ) : (
             <div>
               <div className="w-full overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="font-mono text-xs uppercase">
-                      {tableColumns.orderedVisibleColumns.map((colId) => (
-                        <TableHead
-                          key={colId}
-                          className={colId === "status" ? "text-right" : undefined}
-                        >
-                          {PLAN_COLUMN_LABELS[colId]}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedPlans.map((plan: Plan) => (
-                      <TableRow key={plan?.id} className="text-xs">
-                        {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, plan))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <DataTable
+                  label="platform plans table"
+                  rows={paginatedPlans ?? []}
+                  getRowId={(plan: Plan) => String(plan?.id)}
+                  loading={false}
+                  emptyState={null}
+                  columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                    return {
+                      id: colId,
+                      heading: <>{PLAN_COLUMN_LABELS[colId]}</>,
+                      className: colId === "status" ? "text-right" : undefined,
+                      cell: (plan: Plan) => renderCell(colId, plan),
+                    };
+                  })}
+                />
               </div>
               <TablePagination
                 currentPage={safePage}

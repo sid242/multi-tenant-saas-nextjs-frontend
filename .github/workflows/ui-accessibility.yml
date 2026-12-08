@@ -1,0 +1,105 @@
+name: UI accessibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  paired-accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-password
+          POSTGRES_DB: foundation_e2e_core
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://app_ui_fixture:fixture-password@localhost:5432/foundation_e2e_core
+      DATABASE_MIGRATION_URL: postgresql://postgres:fixture-password@localhost:5432/foundation_e2e_core
+      DB_PROVISIONER_URL: postgresql://postgres:fixture-password@localhost:5432/foundation_e2e_core
+      REDIS_URL: redis://localhost:6379/14
+      JWT_ACCESS_SECRET: ui_fixture_access_secret_at_least_32_chars
+      JWT_REFRESH_SECRET: ui_fixture_refresh_secret_at_least_32_chars
+      JWT_PLATFORM_SECRET: ui_fixture_platform_secret_at_least_32_chars
+      JWT_SUPPORT_SECRET: ui_fixture_support_secret_at_least_32_chars
+      ENCRYPTION_KEY: ui_fixture_encryption_key_at_least_32_chars
+      BFF_SHARED_SECRET: ui_fixture_bff_shared_secret_at_least_32_chars
+      INTERNAL_API_SECRET: ui_fixture_internal_secret_at_least_32_chars
+      S3_BUCKET: ui-fixture-bucket
+      AWS_ACCESS_KEY_ID: local-fixture
+      AWS_SECRET_ACCESS_KEY: local-fixture-placeholder
+      AWS_EC2_METADATA_DISABLED: "true"
+      API_URL: http://localhost:3009/api/v1
+      SOCKET_URL: http://localhost:3009
+      NEXT_PUBLIC_APP_BASE_DOMAIN: localhost:3001
+      NEXT_PUBLIC_APP_PROTOCOL: http
+      PLATFORM_HOST: localhost:3001
+      FOUNDATION_WEB_URL: http://localhost:3001
+      FOUNDATION_OWNER_EMAIL: owner@acme.com
+      FOUNDATION_OWNER_SLUG: acme-realty
+      FOUNDATION_STAFF_EMAIL: sid.superadmin@yopmail.com
+      FOUNDATION_FIXTURE_PASSWORD: Password@123456
+      FOUNDATION_STAFF_TOTP_SECRET: JBSWY3DPEHPK3PXP
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: sid242/nodejs-backend
+          ref: jigar_dev
+          path: paired-backend
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm ci --prefix paired-backend
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare isolated fixture role
+        run: |
+          psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE tenant_app_role NOLOGIN NOSUPERUSER NOBYPASSRLS;
+          CREATE ROLE app_platform_role NOLOGIN NOSUPERUSER NOBYPASSRLS;
+          CREATE ROLE app_ui_fixture LOGIN PASSWORD 'fixture-password' INHERIT NOSUPERUSER NOBYPASSRLS;
+          GRANT app_platform_role TO app_ui_fixture;
+          GRANT tenant_app_role TO app_ui_fixture WITH INHERIT FALSE, SET TRUE;
+          GRANT CONNECT ON DATABASE foundation_e2e_core TO app_ui_fixture;
+          GRANT USAGE, CREATE ON SCHEMA public TO app_ui_fixture;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO app_ui_fixture;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO app_ui_fixture;
+          SQL
+      - name: Seed guarded browser fixtures
+        working-directory: paired-backend
+        run: node --import tsx src/scripts/foundation-e2e-fixtures.ts
+        env: { NODE_ENV: test }
+      - name: Start paired applications
+        run: |
+          (cd paired-backend && NODE_ENV=test node --import tsx src/server.ts > ../backend-ui.log 2>&1) &
+          npm run dev > frontend-ui.log 2>&1 &
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3009/health/ready
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3001/api/ready
+      - name: Gate desktop/mobile light/dark accessibility
+        run: npm run test:e2e -- e2e/visual-baseline.e2e.ts
+      - name: Retain screenshots, axe reports and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-ui-accessibility
+          path: |
+            test-results
+            !test-results/redesign-auth/**
+            frontend-ui.log
+            backend-ui.log

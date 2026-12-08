@@ -218,13 +218,17 @@ export function useSendTestWebhook(tenantId?: string) {
 /**
  * React hook for webhook deliveries.
  */
-export function useWebhookDeliveries(tenantId?: string, endpointId?: string) {
+export function useWebhookDeliveries(
+  tenantId?: string,
+  endpointId?: string,
+  filters: api.WebhookDeliveryFilter = {},
+) {
   return useQuery({
-    queryKey: developerKeys.deliveries(tenantId, endpointId),
-    queryFn: () =>
+    queryKey: [...developerKeys.deliveries(tenantId, endpointId), filters],
+    queryFn: ({ signal }) =>
       tenantId && endpointId
-        ? api.listWebhookDeliveries(tenantId, endpointId)
-        : Promise.resolve({ items: [], total: 0 }),
+        ? api.listWebhookDeliveries(tenantId, endpointId, filters, signal)
+        : Promise.reject(new Error("Tenant and endpoint are required")),
     enabled: Boolean(tenantId && endpointId),
     refetchInterval: 5000,
   });
@@ -238,8 +242,8 @@ export function useRedeliverWebhook(tenantId?: string, endpointId?: string) {
 
   return useMutation({
     mutationFn: (deliveryId: string) => {
-      if (!tenantId) throw new Error("Tenant ID required");
-      return api.redeliverWebhook(tenantId, deliveryId);
+      if (!tenantId || !endpointId) throw new Error("Tenant and endpoint are required");
+      return api.redeliverWebhook(tenantId, endpointId, deliveryId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: developerKeys.deliveries(tenantId, endpointId) });

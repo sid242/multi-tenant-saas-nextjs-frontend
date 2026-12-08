@@ -124,10 +124,7 @@ export function OnboardingChecklistCard() {
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                 {isComplete ? "Workspace Setup Complete!" : "Getting Started Checklist"}
-                <Badge
-                  variant={isComplete ? "default" : "secondary"}
-                  className="font-mono text-[10px]"
-                >
+                <Badge variant={isComplete ? "default" : "secondary"} className="font-mono text-xs">
                   {completedCount} / {totalCount} Done
                 </Badge>
               </CardTitle>
@@ -194,7 +191,7 @@ export function OnboardingChecklistCard() {
                 >
                   <div className="flex items-start gap-2.5">
                     {isDone ? (
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="text-success mt-0.5 size-4 shrink-0" />
                     ) : isSkipped ? (
                       <Ban className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                     ) : (
@@ -206,12 +203,10 @@ export function OnboardingChecklistCard() {
                           {step.title}
                         </span>
                         {step.autoDetected && (
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
-                            (Auto)
-                          </span>
+                          <span className="text-success dark:text-success text-xs">(Auto)</span>
                         )}
                       </div>
-                      <p className="text-muted-foreground line-clamp-1 text-[11px]">
+                      <p className="text-muted-foreground line-clamp-1 text-xs">
                         {step.description}
                       </p>
                       {!isDone && !isSkipped && step.estimatedMinutes != null && (
@@ -231,7 +226,7 @@ export function OnboardingChecklistCard() {
                             size="sm"
                             disabled={skipMutation.isPending}
                             onClick={() => skipMutation.mutate(step.key)}
-                            className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[10px]"
+                            className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-xs"
                           >
                             Skip
                           </Button>
@@ -256,7 +251,7 @@ export function OnboardingChecklistCard() {
                             input: { status: "COMPLETED" },
                           })
                         }
-                        className="h-6 px-1.5 text-[10px]"
+                        className="h-6 px-1.5 text-xs"
                       >
                         Restore
                       </Button>

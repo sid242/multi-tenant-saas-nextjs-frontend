@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { EyeIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 
+import { EmptyState } from "@/components/molecules/empty-state";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,15 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -115,7 +108,7 @@ export function DeliveryLogsTable() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-9 w-[140px]">
+            <SelectTrigger className="h-9 w-35">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -144,71 +137,96 @@ export function DeliveryLogsTable() {
 
       {/* Table */}
       <div className="bg-card overflow-hidden rounded-xl border shadow-2xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Recipient</TableHead>
-              <TableHead>Subject</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Provider</TableHead>
-              <TableHead>Attempts</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead className="text-right">Details</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center">
-                  <Spinner className="text-muted-foreground mx-auto size-6" />
-                </TableCell>
-              </TableRow>
-            ) : messages.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-muted-foreground h-32 text-center">
-                  No email delivery messages found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              messages.map((msg) => {
+        <DataTable
+          label="delivery logs table"
+          rows={messages ?? []}
+          getRowId={(msg) => String(msg.id)}
+          loading={isLoading}
+          emptyState={
+            <EmptyState
+              title="No records to display"
+              description={<>No email delivery messages found.</>}
+            />
+          }
+          columns={[
+            {
+              id: "field-0",
+              heading: <>Recipient</>,
+              className: "text-sm font-medium",
+              cell: (msg) => {
+                return <>{msg.to}</>;
+              },
+            },
+            {
+              id: "field-1",
+              heading: <>Subject</>,
+              className: "line-clamp-1 max-w-65 text-sm",
+              cell: (msg) => {
+                return <>{msg.subject}</>;
+              },
+            },
+            {
+              id: "field-2",
+              heading: <>Status</>,
+              cell: (msg) => {
                 const badge = STATUS_BADGES[msg.status] || {
                   label: msg.status,
                   variant: "outline",
                 };
                 return (
-                  <TableRow key={msg.id} className="hover:bg-muted/40">
-                    <TableCell className="text-sm font-medium">{msg.to}</TableCell>
-                    <TableCell className="line-clamp-1 max-w-[260px] text-sm">
-                      {msg.subject}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={badge.variant} className="text-xs">
-                        {badge.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-xs">
-                      {msg.provider || "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">{msg.attempts}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
-                      {formatDate(msg.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => setSelectedMessage(msg)}
-                      >
-                        <EyeIcon className="size-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  <>
+                    <Badge variant={badge.variant} className="text-xs">
+                      {badge.label}
+                    </Badge>
+                  </>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              },
+            },
+            {
+              id: "field-3",
+              heading: <>Provider</>,
+              className: "text-muted-foreground font-mono text-xs",
+              cell: (msg) => {
+                return <>{msg.provider || "—"}</>;
+              },
+            },
+            {
+              id: "field-4",
+              heading: <>Attempts</>,
+              className: "text-muted-foreground text-xs",
+              cell: (msg) => {
+                return <>{msg.attempts}</>;
+              },
+            },
+            {
+              id: "field-5",
+              heading: <>Date</>,
+              className: "text-muted-foreground text-xs whitespace-nowrap",
+              cell: (msg) => {
+                return <>{formatDate(msg.createdAt)}</>;
+              },
+            },
+            {
+              id: "field-6",
+              heading: <>Details</>,
+              className: "text-right",
+              cell: (msg) => {
+                return (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      onClick={() => setSelectedMessage(msg)}
+                    >
+                      <EyeIcon className="size-4" />
+                    </Button>
+                  </>
+                );
+              },
+            },
+          ]}
+        />
 
         {/* Pagination Bar */}
         {total > limit && (

@@ -633,7 +633,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   autoFocus
                   type="url"
                   placeholder="Enter URL..."
-                  className="border-input bg-background flex-1 rounded border px-2.5 py-1.5 text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                  className="border-input bg-background focus:ring-info flex-1 rounded border px-2.5 py-1.5 text-sm outline-none focus:ring-1"
                   value={linkState.url}
                   onChange={(e) => setLinkState((prev) => ({ ...prev, url: e.target.value }))}
                   onKeyDown={(e) => {
@@ -643,7 +643,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <button
                   type="button"
                   onClick={handleLinkSubmit}
-                  className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                  className="bg-info text-primary-foreground hover:bg-info rounded px-3 py-1.5 text-sm font-medium transition-colors"
                 >
                   Save
                 </button>
@@ -653,7 +653,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs font-medium select-none">
                   <input
                     type="checkbox"
-                    className="size-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="border-border text-info focus:ring-info size-3.5 rounded"
                     checked={linkState.rel === "nofollow"}
                     onChange={(e) =>
                       setLinkState((prev) => ({
@@ -725,7 +725,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   autoFocus
                   type="url"
                   placeholder="Paste image URL..."
-                  className="border-input bg-background flex-1 rounded border px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                  className="border-input bg-background focus:ring-info flex-1 rounded border px-2 py-1.5 text-sm outline-none focus:ring-1"
                   value={imageState.url}
                   onChange={(e) => setImageState((prev) => ({ ...prev, url: e.target.value }))}
                   onKeyDown={(e) => {
@@ -735,7 +735,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <button
                   type="button"
                   onClick={handleImageSubmit}
-                  className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                  className="bg-info text-primary-foreground hover:bg-info rounded px-3 py-1.5 text-sm font-medium transition-colors"
                 >
                   Add
                 </button>

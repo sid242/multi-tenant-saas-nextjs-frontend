@@ -7,6 +7,8 @@ import {
   FileIcon,
   Folder,
   FolderInput,
+  LayoutGrid,
+  List,
   SearchIcon,
   Trash2Icon,
   XIcon,
@@ -17,6 +19,7 @@ import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropd
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,14 +39,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { hasTenantPermission, TENANT_PERMISSIONS, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import type { FileRecord } from "@/lib/api/types";
@@ -95,6 +90,7 @@ interface FilesTableProps {
 
 /** Renders the files table component. */
 export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {}) {
+  const [layout, setLayout] = useState<"list" | "grid">("list");
   const policyUpdate = useCan("files", "update");
   const policyDelete = useCan("files", "delete");
   useFileRealtime();
@@ -193,7 +189,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
     switch (colId) {
       case "name":
         return (
-          <TableCell key="name" className="max-w-64 truncate font-medium" title={file?.filename}>
+          <div key="name" className="max-w-64 truncate font-medium" title={file?.filename}>
             <div className="flex flex-col truncate">
               <button
                 type="button"
@@ -207,7 +203,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
                 <button
                   type="button"
                   onClick={() => onNavigateFolder?.(file.folderId!)}
-                  className="text-muted-foreground hover:text-primary mt-0.5 inline-flex max-w-full items-center gap-1 text-[11px] font-normal transition-colors"
+                  className="text-muted-foreground hover:text-primary mt-0.5 inline-flex max-w-full items-center gap-1 text-xs font-normal transition-colors"
                   title={`Folder: ${getFolderPath(file.folderId, folders)}`}
                 >
                   <Folder className="size-3 shrink-0" />
@@ -215,25 +211,25 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
                 </button>
               ) : null}
             </div>
-          </TableCell>
+          </div>
         );
       case "size":
-        return <TableCell key="size">{formatBytes(file?.size ?? 0)}</TableCell>;
+        return <div key="size">{formatBytes(file?.size ?? 0)}</div>;
       case "status":
         return (
-          <TableCell key="status">
+          <div key="status">
             <FileStatusBadge status={file?.status} scanStatus={file?.scanStatus} />
-          </TableCell>
+          </div>
         );
       case "added":
         return (
-          <TableCell key="added" className="text-muted-foreground font-mono text-xs">
+          <div key="added" className="text-muted-foreground font-mono text-xs">
             {formatDate(file?.createdAt)}
-          </TableCell>
+          </div>
         );
       case "actions":
         return (
-          <TableCell key="actions" className="text-right">
+          <div key="actions" className="text-right">
             <Button
               size="icon"
               variant="ghost"
@@ -299,7 +295,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
                 <Trash2Icon className="size-4" />
               </Button>
             ) : null}
-          </TableCell>
+          </div>
         );
     }
   }
@@ -344,6 +340,7 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
         <div className="relative max-w-xs flex-1">
           <SearchIcon className="text-muted-foreground absolute top-2.5 left-3 size-3.5" />
           <Input
+            aria-label="Filter files by name"
             placeholder="Filter files by name…"
             value={searchInput}
             onChange={handleSearchChange}
@@ -366,6 +363,28 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
             {filteredFiles.length} {filteredFiles.length === 1 ? "file" : "files"}
             {searchInput ? ` (filtered from ${fileList.length})` : ""}
           </p>
+          <div role="group" aria-label="File layout" className="flex gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={layout === "list" ? "secondary" : "outline"}
+              aria-label="List view"
+              aria-pressed={layout === "list"}
+              onClick={() => setLayout("list")}
+            >
+              <List aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={layout === "grid" ? "secondary" : "outline"}
+              aria-label="Grid view"
+              aria-pressed={layout === "grid"}
+              onClick={() => setLayout("grid")}
+            >
+              <LayoutGrid aria-hidden="true" />
+            </Button>
+          </div>
           <ColumnConfigDropdown tableColumns={tableColumns} />
         </div>
       </div>
@@ -388,27 +407,45 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
       ) : (
         <div className="border-border/80 overflow-hidden rounded-2xl border shadow-xs">
           <div className="w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {tableColumns.orderedVisibleColumns.map((colId) => {
-                    const header = COLUMN_CONFIG[colId];
-                    return (
-                      <TableHead key={colId} className={header?.className}>
-                        {header?.label}
-                      </TableHead>
-                    );
-                  })}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            {layout === "grid" ? (
+              <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="File grid">
                 {paginatedFiles.map((file) => (
-                  <TableRow key={file?.id}>
-                    {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, file))}
-                  </TableRow>
+                  <article
+                    key={file.id}
+                    className="bg-card border-border/80 space-y-3 rounded-2xl border p-4 shadow-xs"
+                  >
+                    <div className="bg-muted/40 flex h-24 items-center justify-center rounded-xl">
+                      <FileIcon className="text-muted-foreground size-10" aria-hidden="true" />
+                    </div>
+                    {renderCell("name", file)}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-muted-foreground tabular-nums">
+                        {formatBytes(file.size)}
+                      </span>
+                      <FileStatusBadge status={file.status} scanStatus={file.scanStatus} />
+                    </div>
+                    {renderCell("actions", file)}
+                  </article>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            ) : (
+              <DataTable<FileRecord>
+                label="files table"
+                rows={paginatedFiles ?? []}
+                getRowId={(file) => String(file?.id)}
+                loading={false}
+                emptyState={null}
+                columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                  const header = COLUMN_CONFIG[colId];
+                  return {
+                    id: colId,
+                    heading: <>{header?.label}</>,
+                    className: header?.className,
+                    cell: (file) => renderCell(colId, file),
+                  };
+                })}
+              />
+            )}
           </div>
           <TablePagination
             currentPage={safePage}

@@ -339,7 +339,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
         <Card className="border-border/80 shadow-xs">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <div className="bg-primary/10 text-primary dark:text-primary flex h-8 w-8 items-center justify-center rounded-lg">
                 <Shield className="h-4 w-4" />
               </div>
               <div>
@@ -421,7 +421,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="bg-success/10 text-success dark:text-success flex h-8 w-8 items-center justify-center rounded-lg">
                   <Code2 className="h-4 w-4" />
                 </div>
                 <div>
@@ -463,7 +463,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
             {availableAttributes.length > 0 && (
               <div className="border-border/60 bg-muted/20 space-y-1.5 rounded-xl border p-3">
                 <div className="text-foreground flex items-center gap-1.5 text-xs font-medium">
-                  <Sparkles className="h-3 w-3 text-indigo-500" />
+                  <Sparkles className="text-primary h-3 w-3" />
                   Available Schema Attributes for {selectedResource}:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -471,7 +471,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                     <Badge
                       key={attr.path}
                       variant="outline"
-                      className="hover:bg-muted/80 cursor-pointer font-mono text-[11px] transition-colors"
+                      className="hover:bg-muted/80 cursor-pointer font-mono text-xs transition-colors"
                       title={`${attr.name} (${attr.type}) - ${attr.description}`}
                       onClick={() => {
                         const snippet = `"${attr.path}"`;
@@ -517,7 +517,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <div className="bg-info/10 text-info dark:text-info flex h-8 w-8 items-center justify-center rounded-lg">
                   <Play className="h-4 w-4" />
                 </div>
                 <div>
@@ -536,7 +536,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                 onClick={handleTestPolicy}
                 disabled={dryRunMutation.isPending}
               >
-                <Play className="h-3.5 w-3.5 text-blue-500" />
+                <Play className="text-info h-3.5 w-3.5" />
                 {dryRunMutation.isPending ? "Evaluating..." : "Run Test"}
               </Button>
             </div>
@@ -553,32 +553,32 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
               <div
                 className={`space-y-2 rounded-xl border p-3.5 ${
                   dryRunResult.allowed
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300"
+                    ? "border-success/40 bg-success/10 text-success dark:text-success"
+                    : "border-destructive/40 bg-destructive/10 text-destructive dark:text-destructive"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-semibold">
                     {dryRunResult.allowed ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      <CheckCircle2 className="text-success h-4 w-4" />
                     ) : (
-                      <ShieldAlert className="h-4 w-4 text-red-600" />
+                      <ShieldAlert className="text-destructive h-4 w-4" />
                     )}
                     Evaluation Decision:{" "}
                     <Badge
                       variant={dryRunResult.allowed ? "default" : "destructive"}
-                      className="font-mono text-[10px] uppercase"
+                      className="font-mono text-xs uppercase"
                     >
                       {dryRunResult.allowed ? "ALLOWED" : "DENIED"}
                     </Badge>
                   </div>
-                  <span className="font-mono text-[11px] opacity-80">
+                  <span className="font-mono text-xs opacity-80">
                     Effect: {dryRunResult.effect}
                   </span>
                 </div>
 
                 {dryRunResult.traces && dryRunResult.traces.length > 0 && (
-                  <div className="border-border/30 space-y-1 border-t pt-1 font-mono text-[11px]">
+                  <div className="border-border/30 space-y-1 border-t pt-1 font-mono text-xs">
                     {dryRunResult.traces.map((trace, i) => (
                       <div key={i} className="flex justify-between">
                         <span>{trace.policyName}</span>

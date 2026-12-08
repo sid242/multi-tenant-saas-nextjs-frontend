@@ -5,6 +5,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import {
   attachPolicyToRole,
   createPolicy,
+  createPolicyTemplate,
   deletePolicy,
   detachPolicyFromRole,
   evaluateDryRun,
@@ -20,6 +21,16 @@ import type {
   ListPoliciesFilter,
   UpdatePolicyInput,
 } from "./types";
+
+export function useCreatePolicyTemplate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createPolicyTemplate,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: policiesKeys.all });
+    },
+  });
+}
 
 export const policiesKeys = {
   all: ["policies"] as const,

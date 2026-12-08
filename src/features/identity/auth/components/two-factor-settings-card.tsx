@@ -43,7 +43,7 @@ export function TwoFactorSettingsCard() {
             ) : isEnabled ? (
               <Badge
                 variant="outline"
-                className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400"
+                className="border-success/30 bg-success/10 text-success dark:text-success gap-1 text-xs"
               >
                 <ShieldCheckIcon className="size-3" />
                 Enabled
@@ -99,7 +99,7 @@ export function TwoFactorSettingsCard() {
                   <KeyRoundIcon className="text-muted-foreground size-4" />
                   <p className="text-sm font-medium">Recovery Codes</p>
                   {status?.recoveryCodesRemaining !== undefined && (
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       {status.recoveryCodesRemaining} remaining
                     </Badge>
                   )}

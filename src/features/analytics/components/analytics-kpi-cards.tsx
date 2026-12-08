@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { ChartCard } from "@/components/organisms/chart-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -123,7 +124,7 @@ export function AnalyticsKpiCards() {
               <CardDescription className="text-xs font-medium tracking-wider uppercase">
                 Storage Used
               </CardDescription>
-              <HardDrive className="h-4 w-4 text-blue-500" />
+              <HardDrive className="text-info h-4 w-4" />
             </div>
             <CardTitle className="flex items-baseline gap-2 text-2xl font-bold">
               <span>{formatBytes(storage?.totalBytes ?? 0)}</span>
@@ -136,7 +137,7 @@ export function AnalyticsKpiCards() {
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Top Format:</span>
-              <span className="max-w-[120px] truncate font-mono text-[11px]">
+              <span className="max-w-30 truncate font-mono text-xs">
                 {storage?.topFileTypes?.[0]?.contentType ?? "None"}
               </span>
             </div>
@@ -151,9 +152,9 @@ export function AnalyticsKpiCards() {
                 Security Posture
               </CardDescription>
               {securityPosture?.mfaAdoptionPercent >= 70 ? (
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                <ShieldCheck className="text-success h-4 w-4" />
               ) : (
-                <ShieldAlert className="h-4 w-4 text-amber-500" />
+                <ShieldAlert className="text-warning h-4 w-4" />
               )}
             </div>
             <CardTitle className="flex items-baseline gap-2 text-2xl font-bold">
@@ -167,7 +168,7 @@ export function AnalyticsKpiCards() {
               <span className="text-muted-foreground">SSO Configured:</span>
               <Badge
                 variant={securityPosture?.ssoEnabled ? "default" : "outline"}
-                className="h-4 py-0 text-[10px]"
+                className="h-4 py-0 text-xs"
               >
                 {securityPosture?.ssoEnabled ? "Enabled" : "Off"}
               </Badge>
@@ -182,7 +183,7 @@ export function AnalyticsKpiCards() {
               <CardDescription className="text-xs font-medium tracking-wider uppercase">
                 Invite Conversion
               </CardDescription>
-              <UserCheck className="h-4 w-4 text-purple-500" />
+              <UserCheck className="text-info h-4 w-4" />
             </div>
             <CardTitle className="flex items-baseline gap-2 text-2xl font-bold">
               <span>{inviteConversion?.acceptanceRatePercent ?? 0}%</span>
@@ -202,6 +203,47 @@ export function AnalyticsKpiCards() {
         </Card>
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Role distribution" description="Memberships assigned to each role.">
+          <ul className="space-y-3">
+            {roleDistribution?.map((role) => (
+              <li key={role.roleName} className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span>{role.roleName}</span>
+                  <span className="tabular-nums">{role.count}</span>
+                </div>
+                <Progress
+                  value={
+                    (role.count /
+                      Math.max(
+                        1,
+                        roleDistribution.reduce((sum, item) => sum + item.count, 0),
+                      )) *
+                    100
+                  }
+                  aria-label={role.roleName}
+                />
+              </li>
+            ))}
+          </ul>
+        </ChartCard>
+        <ChartCard title="Storage by file type" description="Stored bytes grouped by content type.">
+          <ul className="space-y-3">
+            {storage?.topFileTypes?.map((fileType) => (
+              <li key={fileType.contentType} className="space-y-1">
+                <div className="flex flex-wrap justify-between gap-2 text-sm">
+                  <span className="break-all">{fileType.contentType}</span>
+                  <span className="tabular-nums">{formatBytes(fileType.bytes)}</span>
+                </div>
+                <Progress
+                  value={(fileType.bytes / Math.max(1, storage.totalBytes)) * 100}
+                  aria-label={fileType.contentType}
+                />
+              </li>
+            ))}
+          </ul>
+        </ChartCard>
+      </div>
       {/* Role Breakdown & Security Details */}
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="border-border/60">
@@ -234,7 +276,7 @@ export function AnalyticsKpiCards() {
         <Card className="border-border/60">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <KeyRound className="size-4 text-emerald-500" /> Account Health & Hygiene
+              <KeyRound className="text-success size-4" /> Account Health & Hygiene
             </CardTitle>
             <CardDescription className="text-xs">
               Authentication and security risk indicators.
@@ -249,7 +291,7 @@ export function AnalyticsKpiCards() {
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Stale Accounts (&gt;90d inactive):</span>
-              <span className="font-semibold text-amber-600 dark:text-amber-400">
+              <span className="text-warning dark:text-warning font-semibold">
                 {securityPosture?.staleAccountsCount ?? 0}
               </span>
             </div>

@@ -14,6 +14,7 @@ import {
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,15 +43,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import {
@@ -174,17 +166,17 @@ export function PlatformUsersTable() {
     switch (colId) {
       case "user":
         return (
-          <TableCell key="user">
+          <div key="user">
             <div className="text-foreground font-medium">
               {[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}
             </div>
             <div className="text-muted-foreground font-mono text-xs">{user.email}</div>
-          </TableCell>
+          </div>
         );
 
       case "status":
         return (
-          <TableCell key="status">
+          <div key="status">
             <Badge
               variant={
                 user.status === "ACTIVE"
@@ -197,14 +189,14 @@ export function PlatformUsersTable() {
             >
               {user.status}
             </Badge>
-          </TableCell>
+          </div>
         );
 
       case "emailVerified":
         return (
-          <TableCell key="emailVerified">
+          <div key="emailVerified">
             {user.emailVerified ? (
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+              <span className="text-success dark:text-success inline-flex items-center gap-1 text-xs">
                 <CheckCircle2 className="size-3.5" />
                 Verified
               </span>
@@ -214,33 +206,33 @@ export function PlatformUsersTable() {
                 Unverified
               </span>
             )}
-          </TableCell>
+          </div>
         );
 
       case "lastLogin":
         return (
-          <TableCell key="lastLogin" className="text-muted-foreground text-xs">
+          <div key="lastLogin" className="text-muted-foreground text-xs">
             {user.lastLoginAt ? formatDate(user.lastLoginAt) : "Never"}
-          </TableCell>
+          </div>
         );
 
       case "createdAt":
         return (
-          <TableCell key="createdAt" className="text-muted-foreground text-xs">
+          <div key="createdAt" className="text-muted-foreground text-xs">
             {user.createdAt ? formatDate(user.createdAt) : "—"}
-          </TableCell>
+          </div>
         );
 
       case "actions":
         if (!canSuspend) {
           return (
-            <TableCell key="actions" className="text-right">
+            <div key="actions" className="text-right">
               <span className="text-muted-foreground font-mono text-xs">Read-Only</span>
-            </TableCell>
+            </div>
           );
         }
         return (
-          <TableCell key="actions" className="text-right">
+          <div key="actions" className="text-right">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -257,7 +249,7 @@ export function PlatformUsersTable() {
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem
-                  className={isSuspended ? "text-emerald-600" : "text-destructive"}
+                  className={isSuspended ? "text-success" : "text-destructive"}
                   onClick={() =>
                     setStatusModal({
                       isOpen: true,
@@ -280,7 +272,7 @@ export function PlatformUsersTable() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          </TableCell>
+          </div>
         );
     }
   }
@@ -338,14 +330,17 @@ export function PlatformUsersTable() {
 
         {/* Table */}
         <div className="border-border/60 overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader className="bg-muted/40">
-              <TableRow className="font-mono text-xs uppercase">
-                {tableColumns.orderedVisibleColumns.map((colId) => (
-                  <TableHead
-                    key={colId}
-                    className={colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined}
-                  >
+          <DataTable<PlatformUser>
+            label="users table"
+            rows={data?.items ?? []}
+            getRowId={(user) => String(user.id)}
+            loading={isLoading}
+            emptyState={null}
+            columns={tableColumns.orderedVisibleColumns.map((colId) => {
+              return {
+                id: colId,
+                heading: (
+                  <>
                     {colId === "actions" ? (
                       <div className="flex items-center justify-end gap-1.5">
                         <span className="text-muted-foreground text-xs font-semibold">Actions</span>
@@ -360,40 +355,13 @@ export function PlatformUsersTable() {
                     ) : (
                       USER_COLUMN_LABELS[colId]
                     )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {isLoading ? (
-                Array.from({ length: 5 }).map((_, idx) => (
-                  <TableRow key={idx}>
-                    {tableColumns.orderedVisibleColumns.map((colId) => (
-                      <TableCell key={colId}>
-                        <Skeleton className="h-4 w-28" />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : !data?.items?.length ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={tableColumns.orderedVisibleColumns.length}
-                    className="text-muted-foreground h-32 text-center text-sm"
-                  >
-                    No user accounts found matching criteria.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                data?.items?.map((user) => (
-                  <TableRow key={user.id} className="hover:bg-muted/30 text-xs">
-                    {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, user))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                  </>
+                ),
+                className: colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined,
+                cell: (user) => renderCell(colId, user),
+              };
+            })}
+          />
         </div>
 
         {/* Pagination */}

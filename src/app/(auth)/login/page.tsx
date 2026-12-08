@@ -58,7 +58,7 @@ export default async function LoginPage({
         </CardContent>
       </Card>
 
-      <div className="text-muted-foreground/60 flex items-center justify-center gap-2 text-center font-mono text-[11px]">
+      <div className="text-muted-foreground flex items-center justify-center gap-2 text-center font-mono text-xs">
         <Lock className="size-3" />
         <span>End-to-End Encrypted &bull; Tenant Isolation</span>
       </div>

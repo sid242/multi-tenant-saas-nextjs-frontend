@@ -322,7 +322,7 @@ function RoleFormDialog({
                 <Label className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                   Module-Wise Permissions
                 </Label>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   {selectedPermissions.length} of {allPermissions.length} permissions selected
                 </p>
               </div>
@@ -381,6 +381,7 @@ function RoleFormDialog({
                     key={mod?.id ?? mod?.key}
                     module={mod}
                     selectedPermissions={selectedPermissions}
+                    baselinePermissions={isEdit ? (role?.permissions ?? []) : undefined}
                     onTogglePermission={togglePermission}
                     onToggleModulePermissions={toggleModulePermissions}
                   />

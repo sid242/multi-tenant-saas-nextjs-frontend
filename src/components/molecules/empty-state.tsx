@@ -1,12 +1,12 @@
-import * as React from "react";
+import { type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   title: string;
-  description?: string;
-  action?: React.ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
   className?: string;
 }
 
@@ -22,7 +22,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
       {icon ? <div className="text-muted-foreground [&_svg]:size-8">{icon}</div> : null}
       <div className="grid gap-1">
         <p className="font-medium">{title}</p>
-        {description ? <p className="text-muted-foreground text-sm">{description}</p> : null}
+        {description ? <div className="text-muted-foreground text-sm">{description}</div> : null}
       </div>
       {action}
     </div>

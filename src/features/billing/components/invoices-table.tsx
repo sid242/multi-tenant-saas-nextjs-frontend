@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -155,34 +156,35 @@ export function InvoicesTable() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-border border-b hover:bg-transparent">
-                    <TableHead className="w-44 text-xs font-medium">Invoice Number</TableHead>
-                    <TableHead className="text-xs font-medium">Billing Period</TableHead>
-                    <TableHead className="text-xs font-medium">Amount</TableHead>
-                    <TableHead className="text-xs font-medium">Status</TableHead>
-                    <TableHead className="text-xs font-medium">Due / Paid Date</TableHead>
-                    <TableHead className="w-24 text-right text-xs font-medium">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((inv) => {
-                    const statusMeta = STATUS_CONFIG[inv.status] ?? STATUS_CONFIG.DRAFT;
-                    const StatusIcon = statusMeta.icon;
-
-                    return (
-                      <TableRow
-                        key={inv.id}
-                        className="border-border/50 hover:bg-muted/40 border-b"
-                      >
-                        <TableCell className="text-foreground font-mono text-xs font-semibold">
+              <DataTable
+                label="invoices table"
+                rows={items ?? []}
+                getRowId={(inv) => inv.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Invoice Number</>,
+                    className: "text-foreground font-mono text-xs font-semibold",
+                    cell: (inv) => {
+                      return (
+                        <>
                           <div className="flex items-center gap-1.5">
                             <FileText className="text-muted-foreground h-3.5 w-3.5" />
                             {inv.invoiceNumber}
                           </div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-xs">
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Billing Period</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (inv) => {
+                      return (
+                        <>
                           <div className="flex items-center gap-1">
                             <Calendar className="text-muted-foreground/70 h-3.5 w-3.5" />
                             <span>
@@ -192,22 +194,47 @@ export function InvoicesTable() {
                               {inv.billingPeriodEnd ? ` – ${formatDate(inv.billingPeriodEnd)}` : ""}
                             </span>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-foreground text-xs font-semibold">
-                          {formatCurrency(inv.totalCents, inv.currency)}
-                        </TableCell>
-                        <TableCell>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Amount</>,
+                    className: "text-foreground text-xs font-semibold",
+                    cell: (inv) => {
+                      return <>{formatCurrency(inv.totalCents, inv.currency)}</>;
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Status</>,
+                    className: "text-xs font-medium",
+                    cell: (inv) => {
+                      const statusMeta = STATUS_CONFIG[inv.status] ?? STATUS_CONFIG.DRAFT;
+                      const StatusIcon = statusMeta.icon;
+                      return (
+                        <>
                           <Badge
                             variant={statusMeta.variant}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium"
                           >
                             <StatusIcon className="h-3 w-3" />
                             {statusMeta.label}
                           </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-xs">
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Due / Paid Date</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (inv) => {
+                      return (
+                        <>
                           {inv.status === "PAID" ? (
-                            <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                            <span className="text-success dark:text-success font-medium">
                               Paid {formatDate(inv.paidAt)}
                             </span>
                           ) : inv.dueDate ? (
@@ -215,8 +242,17 @@ export function InvoicesTable() {
                           ) : (
                             formatDate(inv.createdAt)
                           )}
-                        </TableCell>
-                        <TableCell className="text-right">
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-5",
+                    heading: <>Actions</>,
+                    className: "text-right",
+                    cell: (inv) => {
+                      return (
+                        <>
                           <div className="flex items-center justify-end gap-1">
                             <Button
                               variant="ghost"
@@ -243,12 +279,12 @@ export function InvoicesTable() {
                               </Button>
                             ) : null}
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
 

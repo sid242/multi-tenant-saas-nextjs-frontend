@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDownLeftIcon, ArrowUpRightIcon, RefreshCwIcon, SendIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,14 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
@@ -151,10 +144,7 @@ export function WhatsAppMessagesTab() {
     switch (status) {
       case "READ":
         return (
-          <Badge
-            variant="outline"
-            className="border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/20"
-          >
+          <Badge variant="outline" className="border-info bg-info/10 text-info dark:bg-info/10">
             Read
           </Badge>
         );
@@ -162,7 +152,7 @@ export function WhatsAppMessagesTab() {
         return (
           <Badge
             variant="outline"
-            className="border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20"
+            className="border-success bg-success/10 text-success dark:bg-success/10"
           >
             Delivered
           </Badge>
@@ -170,10 +160,7 @@ export function WhatsAppMessagesTab() {
       case "SENT":
       case "ACCEPTED":
         return (
-          <Badge
-            variant="outline"
-            className="border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/20"
-          >
+          <Badge variant="outline" className="border-info bg-info/10 text-info dark:bg-info/10">
             {status === "SENT" ? "Sent" : "Accepted"}
           </Badge>
         );
@@ -181,7 +168,7 @@ export function WhatsAppMessagesTab() {
         return (
           <Badge
             variant="outline"
-            className="border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/20"
+            className="border-warning bg-warning/10 text-warning dark:bg-warning/10"
           >
             Queued
           </Badge>
@@ -190,7 +177,7 @@ export function WhatsAppMessagesTab() {
         return (
           <Badge
             variant="outline"
-            className="border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/20"
+            className="border-destructive bg-destructive/10 text-destructive dark:bg-destructive/10"
           >
             Failed
           </Badge>
@@ -241,65 +228,107 @@ export function WhatsAppMessagesTab() {
               No WhatsApp messages logged yet. Use the composer above to send your first message.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Direction</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Recipient / Sender</TableHead>
-                  <TableHead>Content / Template</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Provider Msg ID</TableHead>
-                  <TableHead>Timestamp</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {messages.map((msg) => (
-                  <TableRow key={msg.id}>
-                    <TableCell>
-                      {msg.direction === "OUTBOUND" ? (
-                        <div className="flex items-center gap-1 text-xs font-medium text-blue-600">
-                          <ArrowUpRightIcon className="h-3.5 w-3.5" />
-                          <span>Outbound</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1 text-xs font-medium text-emerald-600">
-                          <ArrowDownLeftIcon className="h-3.5 w-3.5" />
-                          <span>Inbound</span>
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="font-mono text-xs">
-                        {msg.messageType}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{msg.contactId}</TableCell>
-                    <TableCell className="max-w-[280px] truncate text-sm">
-                      {(() => {
-                        const rendered = resolveTemplateMessageDisplay(msg, templates);
-                        if (rendered?.body) return rendered.body;
-                        return msg.body || (msg.templateId ? `Template: ${msg.templateId}` : "—");
-                      })()}
-                    </TableCell>
-                    <TableCell>{getStatusBadge(msg.internalStatus)}</TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-xs">
-                      {msg.providerMessageId ? `${msg.providerMessageId.slice(0, 14)}...` : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {new Date(msg.createdAt).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              label="whatsapp messages tab"
+              rows={messages ?? []}
+              getRowId={(msg) => msg.id}
+              loading={false}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Direction</>,
+                  cell: (msg) => {
+                    return (
+                      <>
+                        {msg.direction === "OUTBOUND" ? (
+                          <div className="text-info flex items-center gap-1 text-xs font-medium">
+                            <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                            <span>Outbound</span>
+                          </div>
+                        ) : (
+                          <div className="text-success flex items-center gap-1 text-xs font-medium">
+                            <ArrowDownLeftIcon className="h-3.5 w-3.5" />
+                            <span>Inbound</span>
+                          </div>
+                        )}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Type</>,
+                  cell: (msg) => {
+                    return (
+                      <>
+                        <Badge variant="secondary" className="font-mono text-xs">
+                          {msg.messageType}
+                        </Badge>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Recipient / Sender</>,
+                  className: "font-mono text-xs",
+                  cell: (msg) => {
+                    return <>{msg.contactId}</>;
+                  },
+                },
+                {
+                  id: "column-3",
+                  heading: <>Content / Template</>,
+                  className: "max-w-70 truncate text-sm",
+                  cell: (msg) => {
+                    return (
+                      <>
+                        {(() => {
+                          const rendered = resolveTemplateMessageDisplay(msg, templates);
+                          if (rendered?.body) return rendered.body;
+                          return msg.body || (msg.templateId ? `Template: ${msg.templateId}` : "—");
+                        })()}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-4",
+                  heading: <>Status</>,
+                  cell: (msg) => {
+                    return <>{getStatusBadge(msg.internalStatus)}</>;
+                  },
+                },
+                {
+                  id: "column-5",
+                  heading: <>Provider Msg ID</>,
+                  className: "text-muted-foreground font-mono text-xs",
+                  cell: (msg) => {
+                    return (
+                      <>
+                        {msg.providerMessageId ? `${msg.providerMessageId.slice(0, 14)}...` : "—"}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-6",
+                  heading: <>Timestamp</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (msg) => {
+                    return <>{new Date(msg.createdAt).toLocaleString()}</>;
+                  },
+                },
+              ]}
+            />
           )}
         </CardContent>
       </Card>
 
       {/* Composer Dialog */}
       <Dialog open={composerOpen && canSend} onOpenChange={setComposerOpen}>
-        <DialogContent className="sm:max-w-[560px]">
+        <DialogContent className="sm:max-w-140">
           <DialogHeader>
             <DialogTitle>Send WhatsApp Message</DialogTitle>
             <DialogDescription>
@@ -402,7 +431,7 @@ export function WhatsAppMessagesTab() {
                     onChange={(e) => setTextContent(e.target.value)}
                   />
                 </div>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   * Note: Direct text messages can only be sent if the customer initiated contact
                   within 24 hours. Meta will reject outbound session messages outside this window.
                 </p>
@@ -411,7 +440,7 @@ export function WhatsAppMessagesTab() {
           </div>
 
           {sendError && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+            <div className="border-destructive bg-destructive/10 text-destructive dark:border-destructive/50 dark:bg-destructive/10 dark:text-destructive rounded-md border px-3 py-2 text-xs">
               {sendError}
             </div>
           )}

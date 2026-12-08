@@ -14,12 +14,23 @@ export const phoneNumberSettingsSchema = z.object({
 });
 export type PhoneNumberSettingsValues = z.infer<typeof phoneNumberSettingsSchema>;
 
-export const templateButtonSchema = z.object({
-  id: z.string().optional(),
-  type: z.enum(["QUICK_REPLY", "URL", "PHONE_NUMBER"]),
-  text: z.string().min(1, "Button text is required").max(25),
-  value: z.string().optional(),
-});
+export const templateButtonSchema = z
+  .object({
+    id: z.string().optional(),
+    type: z.enum(["QUICK_REPLY", "URL", "PHONE_NUMBER"]),
+    text: z.string().min(1, "Button text is required").max(25),
+    value: z.string().optional(),
+  })
+  .superRefine((button, context) => {
+    if (button.type === "URL" && !z.url().safeParse(button.value).success)
+      context.addIssue({ code: "custom", path: ["value"], message: "Enter a valid website URL" });
+    if (button.type === "PHONE_NUMBER" && !/^\+[1-9]\d{6,14}$/.test(button.value ?? ""))
+      context.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: "Enter an international phone number",
+      });
+  });
 
 export type TemplateButtonFormValues = z.infer<typeof templateButtonSchema>;
 
@@ -35,7 +46,7 @@ export const createTemplateSchema = z.object({
   headerText: z.string().optional(),
   bodyText: z.string().min(1, "Body text is required"),
   footerText: z.string().optional(),
-  buttons: z.array(templateButtonSchema).optional(),
+  buttons: z.array(templateButtonSchema).max(10).optional(),
 });
 
 export type CreateTemplateFormValues = z.infer<typeof createTemplateSchema>;

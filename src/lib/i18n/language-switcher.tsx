@@ -68,7 +68,7 @@ export function LanguageSwitcher({ className, variant = "icon" }: LanguageSwitch
               <div className="flex items-center gap-2">
                 <span className="font-medium">{loc.nativeName}</span>
                 {loc.name !== loc.nativeName && (
-                  <span className="text-muted-foreground text-[10px]">({loc.name})</span>
+                  <span className="text-muted-foreground text-xs">({loc.name})</span>
                 )}
               </div>
               {isSelected && <Check className="text-primary size-3.5" />}

@@ -68,14 +68,17 @@ export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps
         "bg-sidebar-accent/40 hover:bg-sidebar-accent border-sidebar-border text-sidebar-foreground hover:text-sidebar-foreground flex h-12 w-full items-center gap-2.5 rounded-lg border p-2 text-left transition-all",
         collapsed && "h-10 w-10 justify-center p-0",
       )}
-      aria-label="Switch organization"
+      aria-label={collapsed ? "Switch organization" : undefined}
       disabled={!hydrated || isLoading || Boolean(switchingId)}
     >
-      <TenantLogo variant="icon" tenant={activeTenant} showName={false} className="shrink-0" />
+      <span aria-hidden="true">
+        <TenantLogo variant="icon" tenant={activeTenant} showName={false} className="shrink-0" />
+      </span>
 
       {!collapsed && (
         <>
           <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
+            <span className="sr-only">Switch organization</span>
             <span className="text-sidebar-foreground truncate text-sm font-semibold tracking-tight">
               {activeTenant?.name ?? "Select Organization"}
             </span>

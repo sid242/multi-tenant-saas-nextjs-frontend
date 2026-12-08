@@ -11,17 +11,10 @@ import {
   UsersIcon,
 } from "lucide-react";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import { useEffectiveAccess } from "../queries";
 
@@ -87,17 +80,17 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
             {data.isEffectiveActive ? (
               <Badge
                 variant="outline"
-                className="w-fit border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                className="border-success/40 bg-success/10 text-success dark:bg-success/10 dark:text-success w-fit"
               >
-                <CheckCircle2Icon className="mr-1 h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2Icon className="text-success mr-1 h-3.5 w-3.5" />
                 Active Access
               </Badge>
             ) : (
               <Badge
                 variant="outline"
-                className="w-fit border-amber-500/40 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                className="border-warning/40 bg-warning/10 text-warning dark:bg-warning/10 dark:text-warning w-fit"
               >
-                <AlertTriangleIcon className="mr-1 h-3.5 w-3.5 text-amber-600" />
+                <AlertTriangleIcon className="text-warning mr-1 h-3.5 w-3.5" />
                 Access Suspended
               </Badge>
             )}
@@ -106,7 +99,7 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
 
         <CardContent className="space-y-4">
           {data.overallDenialReason && (
-            <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+            <div className="border-warning/30 bg-warning/10 text-warning dark:text-warning flex items-center gap-2 rounded-md border p-3 text-xs">
               <AlertTriangleIcon className="h-4 w-4 shrink-0" />
               <span>{data.overallDenialReason}</span>
             </div>
@@ -137,7 +130,7 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
             {/* User Groups */}
             <div className="bg-muted/20 space-y-2 rounded-lg border p-3">
               <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-                <UsersIcon className="h-4 w-4 text-sky-600" />
+                <UsersIcon className="text-info h-4 w-4" />
                 User Groups ({data.groups?.length ?? 0})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -148,7 +141,7 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
                     <Badge
                       key={g.id}
                       variant="outline"
-                      className="border-sky-500/30 text-sky-700 dark:text-sky-300"
+                      className="border-info/30 text-info dark:text-info"
                     >
                       {g.name} ({g.roles?.length ?? 0} roles)
                     </Badge>
@@ -187,42 +180,43 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
 
         <CardContent>
           <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Permission</TableHead>
-                  <TableHead>Module / Scope</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Source & Provenance</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPermissions.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="text-muted-foreground h-20 text-center text-xs"
-                    >
-                      No permissions match your search filter.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredPermissions.map((perm) => (
-                    <TableRow key={perm.key}>
-                      <TableCell>
+            <DataTable
+              label="effective access view"
+              rows={filteredPermissions}
+              getRowId={(perm) => perm.key}
+              loading={false}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Permission</>,
+                  cell: (perm) => {
+                    return (
+                      <>
                         <div className="text-xs font-semibold">{perm.name}</div>
                         <div className="text-muted-foreground font-mono text-xs">{perm.key}</div>
-                      </TableCell>
-
-                      <TableCell className="text-muted-foreground text-xs">
-                        {perm.moduleName || perm.moduleKey || "Core"}
-                      </TableCell>
-
-                      <TableCell>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Module / Scope</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (perm) => {
+                    return <>{perm.moduleName || perm.moduleKey || "Core"}</>;
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Status</>,
+                  cell: (perm) => {
+                    return (
+                      <>
                         {perm.isAllowed ? (
                           <Badge
                             variant="outline"
-                            className="border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
+                            className="border-success/30 bg-success/10 text-success dark:bg-success/10 dark:text-success"
                           >
                             <ShieldCheckIcon className="mr-1 h-3 w-3" />
                             Allowed
@@ -230,15 +224,22 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
                         ) : (
                           <Badge
                             variant="outline"
-                            className="border-rose-500/30 bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300"
+                            className="border-destructive/30 bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive"
                           >
                             <ShieldXIcon className="mr-1 h-3 w-3" />
                             Denied
                           </Badge>
                         )}
-                      </TableCell>
-
-                      <TableCell>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-3",
+                  heading: <>Source & Provenance</>,
+                  cell: (perm) => {
+                    return (
+                      <>
                         <div className="flex flex-wrap gap-1">
                           {perm.sources?.map((s, idx) => (
                             <Badge
@@ -246,8 +247,8 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
                               variant={s.source === "DIRECT" ? "secondary" : "outline"}
                               className={
                                 s.source === "GROUP"
-                                  ? "border-sky-500/40 text-[11px] text-sky-700 dark:text-sky-300"
-                                  : "text-[11px]"
+                                  ? "border-info/40 text-info dark:text-info text-xs"
+                                  : "text-xs"
                               }
                             >
                               {s.source === "GROUP"
@@ -257,16 +258,16 @@ export function EffectiveAccessView({ tenantId, userId }: EffectiveAccessViewPro
                           ))}
                         </div>
                         {perm.denialReason && (
-                          <div className="mt-1 text-[11px] text-amber-600 italic">
+                          <div className="text-warning mt-1 text-xs italic">
                             Reason: {perm.denialReason}
                           </div>
                         )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                      </>
+                    );
+                  },
+                },
+              ]}
+            />
           </div>
         </CardContent>
       </Card>

@@ -37,10 +37,10 @@ export function RoleStatsCards({
 
       <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardDescription className="font-mono text-xs text-amber-600 uppercase dark:text-amber-400">
+          <CardDescription className="text-warning dark:text-warning font-mono text-xs uppercase">
             Available Scopes
           </CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="bg-warning/10 text-warning dark:text-warning flex size-8 items-center justify-center rounded-lg">
             <KeyRoundIcon className="size-4" />
           </div>
         </CardHeader>
@@ -54,10 +54,10 @@ export function RoleStatsCards({
 
       <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs sm:col-span-2 lg:col-span-1">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardDescription className="font-mono text-xs text-emerald-600 uppercase dark:text-emerald-400">
+          <CardDescription className="text-success dark:text-success font-mono text-xs uppercase">
             RBAC Security
           </CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="bg-success/10 text-success dark:text-success flex size-8 items-center justify-center rounded-lg">
             <LockIcon className="size-4" />
           </div>
         </CardHeader>

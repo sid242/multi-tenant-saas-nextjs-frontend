@@ -446,7 +446,7 @@ export function VirtualizedSelect<T extends string | number = string>({
         }}
         className={cn(
           "border-input placeholder:text-muted-foreground flex min-h-10 w-full max-w-full min-w-0 cursor-pointer items-center justify-between overflow-hidden rounded-xl border bg-transparent px-2.5 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none",
-          "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
+          "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3",
           disabled && "cursor-not-allowed opacity-50",
           error && "border-destructive focus-within:ring-destructive/20",
           className,

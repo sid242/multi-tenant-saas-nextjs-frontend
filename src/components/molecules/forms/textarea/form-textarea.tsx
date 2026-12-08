@@ -76,7 +76,7 @@ export function FormTextarea({
             </Label>
           ) : null}
           {badge ? (
-            <Badge variant="secondary" className={cn("px-1.5 py-0 text-[10px]", badgeClassName)}>
+            <Badge variant="secondary" className={cn("px-1.5 py-0 text-xs", badgeClassName)}>
               {badge}
             </Badge>
           ) : null}
@@ -116,7 +116,7 @@ export function FormTextarea({
 
         {showCharacterLength ? (
           <span
-            className={cn("text-[11px] tabular-nums transition-colors", {
+            className={cn("text-xs tabular-nums transition-colors", {
               "text-muted-foreground": maxLength === undefined || charCount < maxLength,
               "text-destructive font-semibold": maxLength !== undefined && charCount >= maxLength,
             })}

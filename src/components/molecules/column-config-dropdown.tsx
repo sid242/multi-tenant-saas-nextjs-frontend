@@ -145,7 +145,7 @@ export function ColumnConfigDropdown<TId extends string = string>({
       >
         <DropdownMenuLabel className="px-1 py-1">
           <p className="text-xs font-semibold">Customize Columns</p>
-          <p className="text-muted-foreground text-[11px] font-normal">
+          <p className="text-muted-foreground text-xs font-normal">
             Drag to reorder or toggle visibility
           </p>
         </DropdownMenuLabel>
@@ -202,7 +202,7 @@ export function ColumnConfigDropdown<TId extends string = string>({
                   />
                   <span className="truncate font-medium">{item?.label}</span>
                   {!canHide ? (
-                    <span className="bg-muted text-muted-foreground ml-auto rounded px-1 py-0.5 text-[10px] font-medium tracking-tight">
+                    <span className="bg-muted text-muted-foreground ml-auto rounded px-1 py-0.5 text-xs font-medium tracking-tight">
                       Required
                     </span>
                   ) : null}

@@ -4,11 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import { ControlledCheckbox, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TemporalGrantBadge } from "@/components/molecules/temporal-grant-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, usePlatformMe, useStartSupportSession } from "@/features/platform";
 import { useTenantContext } from "@/features/tenants";
@@ -107,11 +109,9 @@ function ApprovalsPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {query.isPending ? <p role="status">Loading approval requests…</p> : null}
+        {query.isPending ? <Skeleton className="h-32 w-full" /> : null}
         {query.error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{getErrorMessage(query.error)}</AlertDescription>
-          </Alert>
+          <ErrorState message={getErrorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : null}
         {query.data?.length === 0 ? (
           <p className="text-muted-foreground text-sm">No pending access requests.</p>
@@ -128,6 +128,33 @@ function ApprovalsPanel({
               </Badge>
             </div>
             <p className="font-medium">{approval.reason}</p>
+            <ol
+              aria-label="Support access timeline"
+              className="border-border space-y-2 border-l-2 pl-4 text-sm"
+            >
+              <li>Access requested</li>
+              <li>
+                {approval.approvedAt ? (
+                  <time dateTime={approval.approvedAt}>
+                    Approved {formatDate(approval.approvedAt)}
+                  </time>
+                ) : (
+                  "Awaiting verified approval"
+                )}
+              </li>
+              <li>
+                {approval.consumedAt ? (
+                  <time dateTime={approval.consumedAt}>
+                    Session started {formatDate(approval.consumedAt)}
+                  </time>
+                ) : (
+                  "Session not started"
+                )}
+              </li>
+              <li>
+                <TemporalGrantBadge validTo={approval.expiresAt} />
+              </li>
+            </ol>
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-muted-foreground">Workspace</dt>

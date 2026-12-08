@@ -21,34 +21,34 @@ function PermissionActionChip({ action }: { action: string }) {
   const act = action.toUpperCase();
   if (act.includes("READ") || act.includes("VIEW") || act.includes("LIST")) {
     return (
-      <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+      <span className="border-success/20 bg-success/10 text-success dark:text-success rounded border px-1.5 py-0.5 font-mono text-xs font-bold tracking-wider uppercase">
         {action}
       </span>
     );
   }
   if (act.includes("CREATE") || act.includes("WRITE") || act.includes("PROVISION")) {
     return (
-      <span className="rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-blue-600 uppercase dark:text-blue-400">
+      <span className="border-info/20 bg-info/10 text-info dark:text-info rounded border px-1.5 py-0.5 font-mono text-xs font-bold tracking-wider uppercase">
         {action}
       </span>
     );
   }
   if (act.includes("UPDATE") || act.includes("EDIT") || act.includes("STATUS")) {
     return (
-      <span className="rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400">
+      <span className="border-warning/20 bg-warning/10 text-warning dark:text-warning rounded border px-1.5 py-0.5 font-mono text-xs font-bold tracking-wider uppercase">
         {action}
       </span>
     );
   }
   if (act.includes("DELETE") || act.includes("REVOKE") || act.includes("PURGE")) {
     return (
-      <span className="rounded border border-rose-500/20 bg-rose-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-rose-600 uppercase dark:text-rose-400">
+      <span className="border-destructive/20 bg-destructive/10 text-destructive dark:text-destructive rounded border px-1.5 py-0.5 font-mono text-xs font-bold tracking-wider uppercase">
         {action}
       </span>
     );
   }
   return (
-    <span className="rounded border border-purple-500/20 bg-purple-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-purple-600 uppercase dark:text-purple-400">
+    <span className="border-primary/20 bg-primary/10 text-primary dark:text-primary rounded border px-1.5 py-0.5 font-mono text-xs font-bold tracking-wider uppercase">
       {action}
     </span>
   );
@@ -176,10 +176,10 @@ export function RolesMatrix() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-blue-600 uppercase dark:text-blue-400">
+            <CardDescription className="text-info dark:text-info font-mono text-xs uppercase">
               System Immutable
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <CardTitle className="text-info dark:text-info flex items-center justify-between text-2xl font-bold">
               {roles.filter((r) => r.isSystem).length}
               <Lock className="size-5 opacity-70" />
             </CardTitle>
@@ -188,10 +188,10 @@ export function RolesMatrix() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-emerald-600 uppercase dark:text-emerald-400">
+            <CardDescription className="text-success dark:text-success font-mono text-xs uppercase">
               Custom Operational
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <CardTitle className="text-success dark:text-success flex items-center justify-between text-2xl font-bold">
               {roles.filter((r) => !r.isSystem).length}
               <Sparkles className="size-5 opacity-70" />
             </CardTitle>
@@ -200,10 +200,10 @@ export function RolesMatrix() {
 
         <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="font-mono text-xs text-purple-600 uppercase dark:text-purple-400">
+            <CardDescription className="text-primary dark:text-primary font-mono text-xs uppercase">
               Canonical Scopes
             </CardDescription>
-            <CardTitle className="flex items-center justify-between text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <CardTitle className="text-primary dark:text-primary flex items-center justify-between text-2xl font-bold">
               {totalPermsCount} Actions
               <ShieldCheck className="size-5 opacity-70" />
             </CardTitle>
@@ -213,8 +213,8 @@ export function RolesMatrix() {
 
       {rolesLoading || permsLoading ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <Skeleton className="h-[600px] rounded-2xl lg:col-span-4" />
-          <Skeleton className="h-[600px] rounded-2xl lg:col-span-8" />
+          <Skeleton className="h-150 rounded-2xl lg:col-span-4" />
+          <Skeleton className="h-150 rounded-2xl lg:col-span-8" />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -232,7 +232,7 @@ export function RolesMatrix() {
                     type="button"
                     onClick={() => setRoleTypeFilter(t)}
                     className={cn(
-                      "rounded px-1.5 py-0.5 font-mono text-[9px] transition-all",
+                      "rounded px-1.5 py-0.5 font-mono text-xs transition-all",
                       roleTypeFilter === t
                         ? "bg-foreground text-background font-bold"
                         : "text-muted-foreground hover:text-foreground",
@@ -309,7 +309,7 @@ export function RolesMatrix() {
                           <span className="text-foreground block truncate text-xs font-semibold tracking-tight">
                             {role.name}
                           </span>
-                          <span className="text-muted-foreground block truncate font-mono text-[10px]">
+                          <span className="text-muted-foreground block truncate font-mono text-xs">
                             {role.key}
                           </span>
                         </div>
@@ -318,27 +318,27 @@ export function RolesMatrix() {
                       {role.isSystem ? (
                         <Badge
                           variant="outline"
-                          className="border-muted shrink-0 px-1.5 py-0 font-mono text-[9px]"
+                          className="border-muted shrink-0 px-1.5 py-0 font-mono text-xs"
                         >
                           SYSTEM
                         </Badge>
                       ) : (
                         <Badge
                           variant="secondary"
-                          className="shrink-0 px-1.5 py-0 font-mono text-[9px]"
+                          className="shrink-0 px-1.5 py-0 font-mono text-xs"
                         >
                           CUSTOM
                         </Badge>
                       )}
                     </div>
 
-                    <p className="text-muted-foreground mt-2 line-clamp-1 text-[11px]">
+                    <p className="text-muted-foreground mt-2 line-clamp-1 text-xs">
                       {role.description ?? "Operational staff role"}
                     </p>
 
                     {/* Permission Cap Bar */}
                     <div className="border-border/40 mt-2.5 flex items-center justify-between gap-2 border-t pt-2">
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-muted-foreground font-mono text-xs">
                         <span>{rolePermCount} scopes</span>
                         <span className="mx-1">&bull;</span>
                         <span>{percent}% access</span>
@@ -348,10 +348,10 @@ export function RolesMatrix() {
                           className={cn(
                             "h-full rounded-full transition-all",
                             percent === 100
-                              ? "bg-purple-500"
+                              ? "bg-primary"
                               : percent > 50
                                 ? "bg-primary"
-                                : "bg-emerald-500",
+                                : "bg-success",
                           )}
                           style={{ width: `${Math.min(100, Math.max(8, percent))}%` }}
                         />
@@ -388,11 +388,11 @@ export function RolesMatrix() {
                           {activeRole.key}
                         </Badge>
                         {activeRole.isSystem ? (
-                          <Badge variant="outline" className="gap-1 font-mono text-[10px]">
+                          <Badge variant="outline" className="gap-1 font-mono text-xs">
                             <Lock className="size-2.5" /> System Immutable
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="font-mono text-[10px]">
+                          <Badge variant="secondary" className="font-mono text-xs">
                             Editable Role
                           </Badge>
                         )}
@@ -436,7 +436,7 @@ export function RolesMatrix() {
 
                       {/* Status Filter Chips */}
                       <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground mr-1 text-[11px]">Show:</span>
+                        <span className="text-muted-foreground mr-1 text-xs">Show:</span>
                         {(
                           [
                             { key: "ALL", label: "All Scopes" },
@@ -449,7 +449,7 @@ export function RolesMatrix() {
                             type="button"
                             onClick={() => setPermStatusFilter(tab.key)}
                             className={cn(
-                              "rounded-md px-2 py-0.5 text-[11px] transition-colors",
+                              "rounded-md px-2 py-0.5 text-xs transition-colors",
                               permStatusFilter === tab.key
                                 ? "bg-muted text-foreground font-semibold"
                                 : "text-muted-foreground hover:text-foreground",
@@ -506,11 +506,11 @@ export function RolesMatrix() {
                               <span className="text-foreground font-mono text-xs font-bold tracking-wider uppercase">
                                 {resource.replace(/_/g, " ")}
                               </span>
-                              <Badge variant="outline" className="font-mono text-[10px]">
+                              <Badge variant="outline" className="font-mono text-xs">
                                 {categoryGrantedCount} / {perms.length} Active
                               </Badge>
                             </div>
-                            <span className="text-muted-foreground font-mono text-[10px]">
+                            <span className="text-muted-foreground font-mono text-xs">
                               {resource.toLowerCase()}:*
                             </span>
                           </div>
@@ -525,15 +525,15 @@ export function RolesMatrix() {
                                   className={cn(
                                     "flex items-start gap-2.5 rounded-lg border p-2.5 text-xs transition-colors",
                                     isGranted
-                                      ? "text-foreground border-emerald-500/30 bg-emerald-500/5 shadow-2xs"
+                                      ? "text-foreground border-success/30 bg-success/5 shadow-2xs"
                                       : "border-border/50 bg-background/50 text-muted-foreground opacity-40",
                                   )}
                                 >
                                   <div
                                     className={cn(
-                                      "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[10px]",
+                                      "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-xs",
                                       isGranted
-                                        ? "bg-emerald-500 text-white"
+                                        ? "bg-success text-primary-foreground"
                                         : "bg-muted text-muted-foreground",
                                     )}
                                   >
@@ -551,11 +551,11 @@ export function RolesMatrix() {
                                       </span>
                                       <PermissionActionChip action={perm.action} />
                                     </div>
-                                    <code className="text-muted-foreground mt-0.5 block truncate font-mono text-[10px]">
+                                    <code className="text-muted-foreground mt-0.5 block truncate font-mono text-xs">
                                       {perm.key}
                                     </code>
                                     {perm.description && (
-                                      <p className="text-muted-foreground mt-1 line-clamp-2 text-[10px]">
+                                      <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
                                         {perm.description}
                                       </p>
                                     )}

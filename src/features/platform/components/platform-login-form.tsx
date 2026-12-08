@@ -14,7 +14,7 @@ import {
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { ControlledInput, FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -126,14 +126,14 @@ export function PlatformLoginForm({ next }: { next?: string }) {
       <div className="mx-auto w-full max-w-md space-y-6">
         {/* Brand Header */}
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+          <div className="from-primary via-primary to-primary text-primary-foreground shadow-primary/25 mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div className="flex items-center justify-center gap-1.5 pt-1">
             <h1 className="text-xl font-bold tracking-tight">Two-Factor Authentication</h1>
             <Badge
               variant="outline"
-              className="border-indigo-500/30 bg-indigo-500/10 font-mono text-[10px] text-indigo-600 dark:text-indigo-400"
+              className="border-primary/30 bg-primary/10 text-primary dark:text-primary font-mono text-xs"
             >
               REQUIRED
             </Badge>
@@ -148,7 +148,7 @@ export function PlatformLoginForm({ next }: { next?: string }) {
         <Card className="border-border/80 bg-card/60 shadow-xl backdrop-blur">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <KeyRound className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <KeyRound className="text-primary dark:text-primary h-4 w-4" />
               {useRecoveryCode ? "Recovery Code Verification" : "Authenticator Verification"}
             </CardTitle>
             <CardDescription className="text-xs">
@@ -167,17 +167,27 @@ export function PlatformLoginForm({ next }: { next?: string }) {
                   <AlertDescription>{errorMsg}</AlertDescription>
                 </Alert>
               ) : null}
-              <ControlledInput
-                control={challengeMethods.control}
-                name="code"
-                label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
-                autoComplete="one-time-code"
-                inputMode={useRecoveryCode ? "text" : "numeric"}
-                maxLength={useRecoveryCode ? undefined : 6}
-                className="font-mono tracking-widest"
-                disabled={isVerifying}
-                required
-              />
+              {useRecoveryCode ? (
+                <ControlledInput
+                  control={challengeMethods.control}
+                  name="code"
+                  label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
+                  autoComplete="one-time-code"
+                  inputMode={useRecoveryCode ? "text" : "numeric"}
+                  maxLength={useRecoveryCode ? undefined : 6}
+                  className="font-mono tracking-widest"
+                  disabled={isVerifying}
+                  required
+                />
+              ) : (
+                <FormOtpInput
+                  name="code"
+                  label="6-Digit Authenticator Code"
+                  control={challengeMethods.control}
+                  disabled={isVerifying}
+                  autoFocus
+                />
+              )}
               <SubmitButton pending={isVerifying} pendingText="Verifying…" className="w-full">
                 Verify and Access Console
               </SubmitButton>
@@ -223,14 +233,14 @@ export function PlatformLoginForm({ next }: { next?: string }) {
     <div className="mx-auto w-full max-w-md space-y-6">
       {/* Brand Header */}
       <div className="space-y-2 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+        <div className="from-primary via-primary to-primary text-primary-foreground shadow-primary/25 mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg">
           <ShieldAlert className="h-6 w-6" />
         </div>
         <div className="flex items-center justify-center gap-1.5 pt-1">
           <h1 className="text-xl font-bold tracking-tight">SaaS Platform Console</h1>
           <Badge
             variant="outline"
-            className="border-indigo-500/30 bg-indigo-500/10 font-mono text-[10px] text-indigo-600 dark:text-indigo-400"
+            className="border-primary/30 bg-primary/10 text-primary dark:text-primary font-mono text-xs"
           >
             SECURE
           </Badge>
@@ -243,7 +253,7 @@ export function PlatformLoginForm({ next }: { next?: string }) {
       <Card className="border-border/80 bg-card/60 shadow-xl backdrop-blur">
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-            <Lock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <Lock className="text-primary dark:text-primary h-4 w-4" />
             Operator Authentication
           </CardTitle>
           <CardDescription className="text-xs">
@@ -287,7 +297,7 @@ export function PlatformLoginForm({ next }: { next?: string }) {
               pending={isLoggingIn}
               pendingText="Verifying Credentials..."
               disabled={!hydrated}
-              className="h-9 w-full gap-2 bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 text-xs text-white shadow-md shadow-indigo-600/20 hover:from-indigo-700 hover:to-violet-700"
+              className="from-primary via-primary to-primary text-primary-foreground shadow-primary/20 hover:from-primary hover:to-primary h-9 w-full gap-2 bg-gradient-to-r text-xs shadow-md"
             >
               Authenticate Platform Session
               <ArrowRight className="h-4 w-4" />

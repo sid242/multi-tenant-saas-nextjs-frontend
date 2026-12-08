@@ -99,7 +99,7 @@ export function UserProfileFooter({
           <span className="text-sidebar-foreground truncate text-xs font-semibold">
             {displayName}
           </span>
-          <span className="text-sidebar-foreground/60 truncate text-[11px]">{user?.email}</span>
+          <span className="text-sidebar-foreground/60 truncate text-xs">{user?.email}</span>
         </div>
       </Link>
 

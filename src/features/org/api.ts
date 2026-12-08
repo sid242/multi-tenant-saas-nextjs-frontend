@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { api } from "@/lib/api/http";
+import { api, http } from "@/lib/api/http";
 
 import type {
   CreateDepartmentInput,
@@ -12,6 +12,49 @@ import type {
   UpdateShiftInput,
 } from "./schemas";
 import type { Department, GeoScopeItem, MemberScopes, Shift } from "./types";
+
+export interface OrgListFilters {
+  search?: string;
+  page: number;
+  limit: number;
+}
+const orgPageMeta = z.object({
+  page: z.number().int().positive(),
+  limit: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+});
+const departmentRecord = z.object({
+  id: z.string(),
+  tenantId: z.string(),
+  parentId: z.string().nullable(),
+  name: z.string(),
+  code: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().nullable(),
+});
+const shiftRecord = z.object({
+  id: z.string(),
+  tenantId: z.string(),
+  name: z.string(),
+  startTime: z.string(),
+  endTime: z.string(),
+  timezone: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export async function listDepartmentPage(filters: OrgListFilters, signal?: AbortSignal) {
+  const response = await http.get<unknown>("/org/departments", { params: filters, signal });
+  const envelope = z
+    .object({ data: z.array(departmentRecord), meta: orgPageMeta })
+    .parse(response.data);
+  return { items: envelope.data, ...envelope.meta };
+}
+export async function listShiftPage(filters: OrgListFilters, signal?: AbortSignal) {
+  const response = await http.get<unknown>("/org/shifts", { params: filters, signal });
+  const envelope = z.object({ data: z.array(shiftRecord), meta: orgPageMeta }).parse(response.data);
+  return { items: envelope.data, ...envelope.meta };
+}
 
 const orgCount = z.number().int().nonnegative().nullable();
 const orgSummarySchema = z.object({

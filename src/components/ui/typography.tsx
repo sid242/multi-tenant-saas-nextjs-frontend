@@ -13,7 +13,7 @@ export const typographyVariants = cva("whitespace-pre-line transition-colors", {
       h1: "scroll-m-20 text-2xl font-semibold leading-9 tracking-[-0.5%] lg:text-[28px]",
       h2: "scroll-m-20 text-xl font-semibold leading-8 tracking-[-0.5%] lg:text-2xl",
       h3: "scroll-m-20 text-lg font-medium leading-7 tracking-[-0.5%] lg:text-xl",
-      h4: "scroll-m-20 text-base font-medium leading-[26px] tracking-[-0.5%] lg:text-lg",
+      h4: "scroll-m-20 text-base font-medium leading-6.5 tracking-[-0.5%] lg:text-lg",
       h5: "text-sm font-medium leading-6 tracking-[-0.5%] lg:text-base",
       h6: "text-xs font-medium leading-5 tracking-[-0.5%] lg:text-sm",
       p: "leading-7",
@@ -37,7 +37,7 @@ export const typographyVariants = cva("whitespace-pre-line transition-colors", {
       muted: "text-muted-foreground",
       primary: "text-primary",
       destructive: "text-destructive",
-      white: "text-white",
+      white: "text-primary-foreground",
     },
   },
   defaultVariants: {

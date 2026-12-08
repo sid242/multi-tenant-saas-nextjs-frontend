@@ -16,6 +16,8 @@ export type PushScope = "tenant" | "platform";
 
 const pushBase = (scope: PushScope) =>
   scope === "platform" ? "/platform/notifications/push" : "/notifications/push";
+const inboxBase = (scope: PushScope) =>
+  scope === "platform" ? "/platform/notifications" : "/notifications";
 
 interface BackendNotificationRecord {
   id: string;
@@ -78,10 +80,12 @@ export async function getNotificationPage(
   status: "all" | "unread" | "archived",
   cursor: string | undefined,
   signal?: AbortSignal,
+  scope: PushScope = "tenant",
+  type?: string,
 ) {
-  const res = await api.get<BackendNotificationsResponse>("/notifications", {
+  const res = await api.get<BackendNotificationsResponse>(inboxBase(scope), {
     signal,
-    params: { limit: 50, status, cursor },
+    params: { limit: 50, status, cursor, type: type || undefined },
   });
   return res;
 }
@@ -97,22 +101,25 @@ export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
 /**
  * Handles mark notification read.
  */
-export async function markNotificationRead(id: string): Promise<void> {
-  await api.post(`/notifications/${id}/read`);
+export async function markNotificationRead(id: string, scope: PushScope = "tenant"): Promise<void> {
+  await api.post(`${inboxBase(scope)}/${id}/read`);
 }
 
 /**
  * Handles mark all notifications read.
  */
-export async function markAllNotificationsRead(category?: string): Promise<void> {
-  await api.post("/notifications/read-all", { category });
+export async function markAllNotificationsRead(
+  category?: string,
+  scope: PushScope = "tenant",
+): Promise<void> {
+  await api.post(`${inboxBase(scope)}/read-all`, { category });
 }
 
 /**
  * Handles archive notification.
  */
-export async function archiveNotification(id: string): Promise<void> {
-  await api.post(`/notifications/${id}/archive`);
+export async function archiveNotification(id: string, scope: PushScope = "tenant"): Promise<void> {
+  await api.post(`${inboxBase(scope)}/${id}/archive`);
 }
 
 /**

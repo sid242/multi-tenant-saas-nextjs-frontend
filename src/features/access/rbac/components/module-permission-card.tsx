@@ -25,15 +25,15 @@ import { ActionBadge } from "./role-card";
 export function getModuleIcon(key: string) {
   switch (key?.toLowerCase()) {
     case "files":
-      return <FolderIcon className="size-4 text-sky-500" />;
+      return <FolderIcon className="text-info size-4" />;
     case "tenants":
-      return <Building2Icon className="size-4 text-indigo-500" />;
+      return <Building2Icon className="text-primary size-4" />;
     case "members":
-      return <UsersIcon className="size-4 text-emerald-500" />;
+      return <UsersIcon className="text-success size-4" />;
     case "rbac":
-      return <ShieldIcon className="size-4 text-amber-500" />;
+      return <ShieldIcon className="text-warning size-4" />;
     case "audit":
-      return <FileTextIcon className="size-4 text-purple-500" />;
+      return <FileTextIcon className="text-primary size-4" />;
     default:
       return <LayersIcon className="text-primary size-4" />;
   }
@@ -42,6 +42,7 @@ export function getModuleIcon(key: string) {
 interface ModulePermissionCardProps {
   module: AppModule;
   selectedPermissions: string[];
+  baselinePermissions?: string[];
   onTogglePermission: (permissionKey: string) => void;
   onToggleModulePermissions: (moduleKeys: string[]) => void;
 }
@@ -50,6 +51,7 @@ interface ModulePermissionCardProps {
 export function ModulePermissionCard({
   module,
   selectedPermissions,
+  baselinePermissions,
   onTogglePermission,
   onToggleModulePermissions,
 }: ModulePermissionCardProps) {
@@ -78,15 +80,13 @@ export function ModulePermissionCard({
               <span className="text-foreground text-xs font-bold">{module?.name}</span>
               <Badge
                 variant={selectedInModCount > 0 ? "default" : "outline"}
-                className="h-4 px-1.5 text-[9px] font-semibold"
+                className="h-4 px-1.5 text-xs font-semibold"
               >
                 {selectedInModCount}/{modKeys.length}
               </Badge>
             </div>
             {module?.description && (
-              <p className="text-muted-foreground line-clamp-1 text-[10px]">
-                {module?.description}
-              </p>
+              <p className="text-muted-foreground line-clamp-1 text-xs">{module?.description}</p>
             )}
           </div>
         </div>
@@ -95,7 +95,7 @@ export function ModulePermissionCard({
           type="button"
           variant="ghost"
           size="sm"
-          className="text-muted-foreground hover:text-foreground h-6 px-2 text-[11px] font-medium"
+          className="text-muted-foreground hover:text-foreground h-6 px-2 text-xs font-medium"
           onClick={() => onToggleModulePermissions(modKeys)}
         >
           {isAllModSelected ? "Deselect Module" : "Select All in Module"}
@@ -136,6 +136,11 @@ export function ModulePermissionCard({
               <span className="grid flex-1 gap-1 leading-tight">
                 <span className="flex items-center justify-between gap-1">
                   <span className="text-foreground text-xs font-medium">{p?.name}</span>
+                  {baselinePermissions && baselinePermissions.includes(p.key) !== isChecked && (
+                    <Badge variant={isChecked ? "success" : "warning"}>
+                      {isChecked ? "Added" : "Removed"}
+                    </Badge>
+                  )}
                   <ActionBadge action={p?.action} permKey={p?.key} />
                 </span>
 
@@ -145,7 +150,7 @@ export function ModulePermissionCard({
                   </span>
                 )}
 
-                <span className="text-muted-foreground/70 font-mono text-[9px]">{p?.key}</span>
+                <span className="text-muted-foreground/70 font-mono text-xs">{p?.key}</span>
               </span>
 
               {/* Tactile Checkbox element inspired by UIverse */}

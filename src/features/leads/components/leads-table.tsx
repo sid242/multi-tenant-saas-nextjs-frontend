@@ -16,6 +16,7 @@ import { AccessRestrictedState } from "@/components/molecules/access-restricted-
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
@@ -123,6 +124,7 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     {
       id: "contact",
       heading: "Contact / Company",
+      sortable: true,
       cell: (lead) => (
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -227,7 +229,7 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <FilterBar label="Search CRM leads" actions={createButton}>
         <div className="relative w-full max-w-sm">
           <SearchIcon
             aria-hidden="true"
@@ -245,8 +247,7 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
             className="pl-9"
           />
         </div>
-        {createButton}
-      </div>
+      </FilterBar>
       <div role="group" aria-label="Lead stages" className="flex flex-wrap gap-1.5">
         {stageOptions.map(({ value, label }) => (
           <Button
@@ -315,6 +316,16 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
           rows={leads}
           getRowId={(lead) => lead.id}
           loading={loading}
+          sorting={{
+            columnId: view.sorting.sortBy === "name" ? "contact" : "createdAt",
+            direction: view.sorting.sortOrder ?? "desc",
+            onChange: (_id, direction) =>
+              setView((previous) => ({
+                ...previous,
+                sorting: { sortBy: "name", sortOrder: direction },
+                page: 1,
+              })),
+          }}
           emptyState={
             <EmptyState
               title={filtered ? "No matching leads" : "No leads to display"}

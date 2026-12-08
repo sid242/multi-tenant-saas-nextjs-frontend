@@ -96,7 +96,7 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
         <h4 className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
           <HelpCircle className="text-primary size-3.5" /> Permission Access Explainer
         </h4>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Inspect RBAC grants and policy decisions. Record checks load attributes from the workspace
           database; other business guards still apply.
         </p>
@@ -156,22 +156,22 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
           <div className="border-border/60 bg-background/80 flex items-center justify-between rounded-lg border px-2.5 py-1.5">
             <span className="text-muted-foreground text-xs font-medium">Effective Decision:</span>
             {explanation.requiresRecord || explanation.requiresOperation ? (
-              <Badge variant="outline" className="gap-1 text-[10px]">
+              <Badge variant="outline" className="gap-1 text-xs">
                 NEEDS TARGET OR OPERATION
               </Badge>
             ) : explanation.allowed ? (
-              <Badge className="gap-1 bg-emerald-600 text-[10px] text-white hover:bg-emerald-700">
+              <Badge className="bg-success text-primary-foreground hover:bg-success gap-1 text-xs">
                 <CheckCircle2 className="size-3" /> ALLOWED
               </Badge>
             ) : (
-              <Badge variant="destructive" className="gap-1 text-[10px]">
+              <Badge variant="destructive" className="gap-1 text-xs">
                 <XCircle className="size-3" /> DENIED
               </Badge>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+            <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
               Provenance & Reasoning Trail
             </span>
             <div className="space-y-1.5">
@@ -181,35 +181,33 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
                   className="border-border/50 bg-background/60 space-y-1 rounded-lg border p-2 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-foreground flex items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
                       {reason.source === "OWNER" && (
-                        <Shield className="size-3 text-purple-600 dark:text-purple-400" />
+                        <Shield className="text-primary dark:text-primary size-3" />
                       )}
                       {reason.source === "DIRECT_ROLE" && (
-                        <ShieldCheck className="size-3 text-blue-600 dark:text-blue-400" />
+                        <ShieldCheck className="text-info dark:text-info size-3" />
                       )}
                       {reason.source === "GROUP_ROLE" && (
-                        <Users className="size-3 text-cyan-600 dark:text-cyan-400" />
+                        <Users className="text-info dark:text-info size-3" />
                       )}
                       {reason.source === "MODULE_DISABLED" && (
-                        <Lock className="size-3 text-amber-600 dark:text-amber-400" />
+                        <Lock className="text-warning dark:text-warning size-3" />
                       )}
                       {reason.name}
                     </span>
                     <Badge
                       variant="outline"
-                      className={`h-4 px-1 py-0 font-mono text-[9px] ${
+                      className={`h-4 px-1 py-0 font-mono text-xs ${
                         reason.granted
-                          ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                          ? "border-success/30 text-success dark:text-success"
                           : "border-muted text-muted-foreground"
                       }`}
                     >
                       {reason.source}
                     </Badge>
                   </div>
-                  <p className="text-muted-foreground text-[11px] leading-relaxed">
-                    {reason.detail}
-                  </p>
+                  <p className="text-muted-foreground text-xs leading-relaxed">{reason.detail}</p>
                 </div>
               ))}
             </div>

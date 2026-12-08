@@ -24,6 +24,23 @@
 
 **Phase 7 frontend progress**: Blog management now offers list/grid layouts, editorial status badges, loading skeletons, retry and empty states. Public articles have a reading-time pill, responsive cover, sticky section navigation, reading progress and copy-link feedback. The unified platform shell was delivered earlier; dashboard aggregation, platform table migrations, inspector tabs and marketing/pricing refinements remain open. No new backend contracts are assumed by this increment. Browser and paired accessibility verification remain outstanding.
 
+### Current branch implementation update (2026-12-08)
+
+Both `nextjs-frontend` (`jigar_dev`, PR #40) and `nodejs-backend` (`jigar_dev`, PR #49) now include the remaining Phase 0–7 deliverables:
+
+- **Backend (`nodejs-backend`)**:
+  - Policy-scoped aggregated platform operations summary (`GET /api/v1/platform/metrics/summary` via `platform-summary.service.ts` / `platform-summary.repository.ts` / `platform-read-scope.ts`) returning workspace status counts, staff/plan/support-session totals, recent audit events, and database operations scoped to the caller's role & PBAC policies.
+  - Platform staff notifications database schema & migration (`drizzle/0112_naive_lorna_dane.sql`, `StaffNotification`), API endpoints (`GET/POST /api/v1/platform/notifications*`), and live Socket.IO delivery (`emitToStaff`) on support-access approval.
+  - Policy-scoped WhatsApp inbox unread counter (`GET /api/v1/whatsapp/overview`), webhook delivery retry/filtering improvements, OpenAPI docs (`src/docs/routes/*.docs.ts`) + updated `openapi.json`, and integration tests (`test/integration/redesign-platform.integration.test.ts`).
+- **Frontend (`nextjs-frontend`)**:
+  - **Phase 0**: Desktop (`1440×900`) & mobile (`390×844`) Light/Dark Playwright visual baselines (`e2e/visual-baseline.e2e.ts`, 32 snapshots in `e2e/visual-baseline.e2e.ts-snapshots/`), `@axe-core/playwright` WCAG 2.1 AA gate, and CI workflow (`.github/workflows/ui-accessibility.yml`).
+  - **Phase 1–2**: Completed `DataTable` sorting, bulk-selection bar, and mobile card layout (`data-table.tsx`, `data-table.test.tsx`); migrated remaining custom tables including SCIM bearer tokens (`tenant-sso-card.tsx`); added unsaved-changes guard and sticky footer to `ResourceFormLayout`; zero design-token regressions (`scripts/check-design-tokens.mjs`).
+  - **Phase 3**: Segmented 6-slot OTP input (`otp-input/`), password strength guidance meter & caps-lock warning (`form-input.tsx`), decomposed white-label Branding Studio (`tenants/components/branding/` + `ResourceFormLayout` + `FormWrapper`), and `FormWrapper` conversion for `ChangeSlugDialog` and `OffboardMemberDialog`.
+  - **Phase 4–5**: Organization paginated search & KPIs (`org-management-view.tsx`, `org-record-form.tsx`), RBAC module permission search & baseline diff (`module-permission-card.tsx`), PBAC policy template quick-starts (`policy-template-cards.tsx`), `MemberRoleForm` & `TemporalGrantBadge`, files grid/list layout, analytics daily timeseries chart (`analytics-activity-chart.tsx`), audit filter bar, `JsonDiffInspector`, `AuditRetentionCard` `FormWrapper` conversion, Razorpay checkout feedback (`change-plan-dialog.tsx`), and DSAR export/cooling-period UX.
+  - **Phase 6–7**: Platform notification inbox (`/platform/notifications`, `NotificationInbox` with `scope="platform"`), WhatsApp template form page (`/whatsapp/templates/*`), support approval timeline, `PlatformDashboard` wired to `GET /api/v1/platform/metrics/summary`, tabbed `TenantInspector`, and responsive `/pricing` feature matrix.
+
+**Note on verification**: Automated backend (`typecheck`, `lint`, `db:check`, `build`, `NODE_ENV=test npm test`) and frontend (`typecheck`, `lint`, `lint:design-tokens`, `lint:hrefs`, `test`, `build`) suites are run locally; the live paired Playwright + axe browser suite (`e2e/visual-baseline.e2e.ts`) runs in `.github/workflows/ui-accessibility.yml` when paired Postgres/Redis/API/Web servers are started together.
+
 ## 1. Executive Summary & Current Stage Assessment
 
 Both repositories have completed deep functional, security, and architectural foundations (Waves 1–7 in `docs/plans/implementation-progress.md`), including:

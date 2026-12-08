@@ -260,7 +260,7 @@ function ProfileSection() {
         {/* Identity Badge Header & Interactive Photo Uploader */}
         <div className="bg-muted/40 mb-6 flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center">
           <div className="relative">
-            <Avatar className="h-16 w-16 border-2 border-indigo-500/30 shadow-xs">
+            <Avatar className="border-primary/30 h-16 w-16 border-2 shadow-xs">
               {avatarUrl ? (
                 <AvatarImage
                   src={resolveStorageUrl(avatarUrl)}
@@ -268,13 +268,13 @@ function ProfileSection() {
                   className="object-cover"
                 />
               ) : null}
-              <AvatarFallback className="bg-indigo-600/10 text-lg font-bold text-indigo-600 dark:text-indigo-400">
+              <AvatarFallback className="bg-primary/10 text-primary dark:text-primary text-lg font-bold">
                 {initials}
               </AvatarFallback>
             </Avatar>
             {isUploadingAvatar && (
               <div className="bg-background/70 absolute inset-0 flex items-center justify-center rounded-full backdrop-blur-xs">
-                <Loader2 className="h-5 w-5 animate-spin text-indigo-600 dark:text-indigo-400" />
+                <Loader2 className="text-primary dark:text-primary h-5 w-5 animate-spin" />
               </div>
             )}
           </div>
@@ -282,10 +282,7 @@ function ProfileSection() {
           <div className="flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold">{staff?.displayName || "Operator"}</h3>
-              <Badge
-                variant="outline"
-                className="border-indigo-500/30 bg-indigo-500/10 text-indigo-600"
-              >
+              <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
                 {staff?.roleName || staff?.roleKey || "Platform Staff"}
               </Badge>
             </div>
@@ -345,7 +342,7 @@ function ProfileSection() {
                 disabled
                 className="bg-muted/50 cursor-not-allowed font-mono text-xs"
               />
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 Email is managed centrally by root administrators.
               </p>
             </div>
@@ -542,12 +539,12 @@ function TwoFactorSection() {
           </div>
           <div>
             {isEnabled ? (
-              <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
+              <Badge className="border-success/30 bg-success/10 text-success">
                 <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
                 2FA Enabled
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-amber-500/30 text-amber-600">
+              <Badge variant="outline" className="border-warning/30 text-warning">
                 <ShieldAlert className="mr-1.5 h-3.5 w-3.5" />
                 Not Configured
               </Badge>
@@ -578,7 +575,7 @@ function TwoFactorSection() {
                   below.
                 </p>
                 {qrCodeUrl && (
-                  <div className="inline-block rounded-xl border bg-white p-3">
+                  <div className="bg-background inline-block rounded-xl border p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={qrCodeUrl} alt="2FA QR Code" className="h-44 w-44" />
                   </div>
@@ -633,9 +630,9 @@ function TwoFactorSection() {
 
           {!isEnabled && setupStep === "recovery" && (
             <div className="max-w-xl space-y-4">
-              <Alert className="border-emerald-500/20 bg-emerald-500/5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <AlertDescription className="text-emerald-700 dark:text-emerald-400">
+              <Alert className="border-success/20 bg-success/5">
+                <CheckCircle2 className="text-success h-4 w-4" />
+                <AlertDescription className="text-success dark:text-success">
                   Two-factor authentication is now active! Please download or safely store these
                   one-time recovery codes.
                 </AlertDescription>

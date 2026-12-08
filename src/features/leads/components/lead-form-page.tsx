@@ -219,6 +219,19 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
       {/* FormWrapper with Controlled Components */}
       <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-6">
         <ResourceFormLayout
+          footer={
+            <>
+              <Button variant="outline" asChild disabled={isPending}>
+                <Link href={tenantHref(TENANT_PATHS.LEADS)}>Cancel</Link>
+              </Button>
+              <SubmitButton
+                pending={isPending}
+                pendingText={isEditing ? "Updating Lead..." : "Creating Lead..."}
+              >
+                {isEditing ? "Update CRM Lead" : "Create CRM Lead"}
+              </SubmitButton>
+            </>
+          }
           aside={
             <Card className="border-border/80 shadow-xs">
               <CardHeader className="pb-4">
@@ -325,7 +338,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
           <Card className="border-border/80 shadow-xs">
             <CardHeader className="pb-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="bg-success/10 text-success dark:text-success flex h-8 w-8 items-center justify-center rounded-lg">
                   <DollarSign className="h-4 w-4" />
                 </div>
                 <div>
@@ -369,18 +382,6 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             </CardContent>
           </Card>
         </ResourceFormLayout>
-        {/* Form Actions Footer */}
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <Button variant="outline" asChild disabled={isPending}>
-            <Link href={tenantHref(TENANT_PATHS.LEADS)}>Cancel</Link>
-          </Button>
-          <SubmitButton
-            pending={isPending}
-            pendingText={isEditing ? "Updating Lead..." : "Creating Lead..."}
-          >
-            {isEditing ? "Update CRM Lead" : "Create CRM Lead"}
-          </SubmitButton>
-        </div>
       </FormWrapper>
       {isEditing && leadId && (
         <LeadAssignmentsPanel leadId={leadId} canManage={lead?.canReassign === true} />

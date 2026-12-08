@@ -20,6 +20,7 @@ import {
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,14 +53,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
@@ -274,7 +267,7 @@ export function DatabaseOperationsTable() {
       return (
         <Badge
           variant="outline"
-          className="gap-1 border-emerald-500/30 bg-emerald-500/10 font-mono text-xs text-emerald-600"
+          className="border-success/30 bg-success/10 text-success gap-1 font-mono text-xs"
         >
           <CheckCircle2 className="h-3 w-3" />
           HEALTHY{" "}
@@ -303,17 +296,14 @@ export function DatabaseOperationsTable() {
     switch (status) {
       case "ACTIVE":
         return (
-          <Badge
-            variant="outline"
-            className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600"
-          >
+          <Badge variant="outline" className="border-success/30 bg-success/10 text-success">
             ACTIVE
           </Badge>
         );
       case "PROVISIONING":
       case "PENDING":
         return (
-          <Badge variant="secondary" className="border-amber-500/30 bg-amber-500/10 text-amber-600">
+          <Badge variant="secondary" className="border-warning/30 bg-warning/10 text-warning">
             {status}
           </Badge>
         );
@@ -321,7 +311,7 @@ export function DatabaseOperationsTable() {
         return <Badge variant="destructive">FAILED</Badge>;
       case "SUSPENDED":
         return (
-          <Badge variant="outline" className="border-red-500/30 text-red-600">
+          <Badge variant="outline" className="border-destructive/30 text-destructive">
             SUSPENDED
           </Badge>
         );
@@ -334,20 +324,20 @@ export function DatabaseOperationsTable() {
     switch (colId) {
       case "workspace":
         return (
-          <TableCell key="workspace">
+          <div key="workspace">
             <div className="text-foreground font-semibold">{item.name}</div>
             <div className="text-muted-foreground font-mono text-xs">
               {item.slug} {item.tenantCode ? `• [${item.tenantCode}]` : ""}
             </div>
-          </TableCell>
+          </div>
         );
       case "strategy":
         return (
-          <TableCell key="strategy">
+          <div key="strategy">
             {item.strategy === "dedicated" ? (
               <Badge
                 variant="outline"
-                className="border-indigo-500/30 bg-indigo-500/10 font-mono text-indigo-600"
+                className="border-primary/30 bg-primary/10 text-primary font-mono"
               >
                 DEDICATED
               </Badge>
@@ -356,59 +346,59 @@ export function DatabaseOperationsTable() {
                 SHARED
               </Badge>
             )}
-            <div className="text-muted-foreground mt-0.5 font-mono text-[11px]">
+            <div className="text-muted-foreground mt-0.5 font-mono text-xs">
               {item.databaseName}
             </div>
-          </TableCell>
+          </div>
         );
       case "provisioning":
         return (
-          <TableCell key="provisioning">
+          <div key="provisioning">
             {renderProvisioningBadge(item.provisioningStatus)}
             {item.provisioningError && (
-              <div className="text-destructive mt-0.5 max-w-45 truncate text-[11px]">
+              <div className="text-destructive mt-0.5 max-w-45 truncate text-xs">
                 {item.provisioningError}
               </div>
             )}
-          </TableCell>
+          </div>
         );
       case "region":
         return (
-          <TableCell key="region" className="font-mono text-xs">
+          <div key="region" className="font-mono text-xs">
             {item.region}
-          </TableCell>
+          </div>
         );
       case "schemaVersion":
         return (
-          <TableCell key="schemaVersion">
+          <div key="schemaVersion">
             <div className="flex flex-col items-start gap-1">
               <Badge variant="outline" className="font-mono text-xs">
                 v{item.schemaVersion}
               </Badge>
               {item.strategy === "dedicated" &&
                 (item.isOutdated || item.migrationStatus !== "UP_TO_DATE") && (
-                  <Badge variant="destructive" className="gap-1 px-1.5 py-0 font-mono text-[10px]">
+                  <Badge variant="destructive" className="gap-1 px-1.5 py-0 font-mono text-xs">
                     <AlertTriangle className="h-2.5 w-2.5" />
                     OUTDATED (503)
                   </Badge>
                 )}
             </div>
-          </TableCell>
+          </div>
         );
       case "health":
         return (
-          <TableCell key="health">
+          <div key="health">
             {renderHealthBadge(item.health)}
             {item.health?.lastCheckedAt && (
-              <div className="text-muted-foreground mt-0.5 text-[11px]">
+              <div className="text-muted-foreground mt-0.5 text-xs">
                 {formatDate(item.health.lastCheckedAt)}
               </div>
             )}
-          </TableCell>
+          </div>
         );
       case "migration":
         return (
-          <TableCell key="migration">
+          <div key="migration">
             <Badge
               variant={
                 item.migrationStatus === "UP_TO_DATE"
@@ -422,23 +412,23 @@ export function DatabaseOperationsTable() {
               {item.migrationStatus}
             </Badge>
             {item.lastMigrationAt && (
-              <div className="text-muted-foreground mt-0.5 text-[11px]">
+              <div className="text-muted-foreground mt-0.5 text-xs">
                 {formatDate(item.lastMigrationAt)}
               </div>
             )}
             {item.lastBackupAt && (
-              <div className="text-muted-foreground mt-1 flex items-center gap-1 font-mono text-[11px]">
-                <Archive className="h-3 w-3 text-sky-500" />
+              <div className="text-muted-foreground mt-1 flex items-center gap-1 font-mono text-xs">
+                <Archive className="text-info h-3 w-3" />
                 Snapshot: {formatDate(item.lastBackupAt)}
                 {item.lastBackupSize ? ` (${Math.round(item.lastBackupSize / 1024)} KB)` : ""}
               </div>
             )}
-          </TableCell>
+          </div>
         );
       case "actions":
         if (!canOperateDb) {
           return (
-            <TableCell key="actions" className="text-right">
+            <div key="actions" className="text-right">
               <Button
                 variant="outline"
                 size="sm"
@@ -448,14 +438,14 @@ export function DatabaseOperationsTable() {
                   setHistoryModalOpen(true);
                 }}
               >
-                <Clock className="h-3.5 w-3.5 text-purple-500" />
+                <Clock className="text-primary h-3.5 w-3.5" />
                 Timeline
               </Button>
-            </TableCell>
+            </div>
           );
         }
         return (
-          <TableCell key="actions" className="text-right">
+          <div key="actions" className="text-right">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1">
@@ -470,21 +460,21 @@ export function DatabaseOperationsTable() {
                   onClick={() => openOperationModal(item, "HEALTH_CHECK")}
                   className="cursor-pointer gap-2"
                 >
-                  <Activity className="h-4 w-4 text-emerald-500" />
+                  <Activity className="text-success h-4 w-4" />
                   Run Health Check
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => openOperationModal(item, "BACKUP")}
                   className="cursor-pointer gap-2"
                 >
-                  <Archive className="h-4 w-4 text-sky-500" />
+                  <Archive className="text-info h-4 w-4" />
                   Create Backup Snapshot
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => openOperationModal(item, "VERIFY")}
                   className="cursor-pointer gap-2"
                 >
-                  <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                  <CheckCircle2 className="text-info h-4 w-4" />
                   Verify Table Counts & IDs
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -492,9 +482,9 @@ export function DatabaseOperationsTable() {
                     setHistoryTenant(item);
                     setHistoryModalOpen(true);
                   }}
-                  className="cursor-pointer gap-2 text-purple-600"
+                  className="text-primary cursor-pointer gap-2"
                 >
-                  <Clock className="h-4 w-4 text-purple-500" />
+                  <Clock className="text-primary h-4 w-4" />
                   Operations Timeline
                 </DropdownMenuItem>
 
@@ -504,7 +494,7 @@ export function DatabaseOperationsTable() {
                     {item.strategy === "shared" ? (
                       <DropdownMenuItem
                         onClick={() => openOperationModal(item, "MIGRATE")}
-                        className="cursor-pointer gap-2 font-medium text-indigo-600"
+                        className="text-primary cursor-pointer gap-2 font-medium"
                       >
                         <ArrowRightLeft className="h-4 w-4" />
                         Migrate to Dedicated
@@ -531,7 +521,7 @@ export function DatabaseOperationsTable() {
                     {item.provisioningStatus === "FAILED" && (
                       <DropdownMenuItem
                         onClick={() => openOperationModal(item, "RETRY_PROVISIONING")}
-                        className="cursor-pointer gap-2 text-amber-600"
+                        className="text-warning cursor-pointer gap-2"
                       >
                         <RefreshCw className="h-4 w-4" />
                         Retry Provisioning
@@ -541,7 +531,7 @@ export function DatabaseOperationsTable() {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-          </TableCell>
+          </div>
         );
     }
   };
@@ -682,43 +672,21 @@ export function DatabaseOperationsTable() {
         )}
 
         <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {tableColumns.orderedVisibleColumns.map((colId) => (
-                  <TableHead key={colId} className={colId === "actions" ? "text-right" : undefined}>
-                    {DATABASE_COLUMNS.find((c) => c.id === colId)?.label ?? colId}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                Array.from({ length: 5 }).map((_, idx) => (
-                  <TableRow key={idx}>
-                    <TableCell colSpan={tableColumns.orderedVisibleColumns.length}>
-                      <Skeleton className="h-8 w-full" />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (data?.items?.length ?? 0) === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={tableColumns.orderedVisibleColumns.length}
-                    className="text-muted-foreground py-8 text-center"
-                  >
-                    No tenant databases found matching current filters.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                data?.items?.map((item) => (
-                  <TableRow key={item.id}>
-                    {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, item))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+          <DataTable<TenantDatabaseItem>
+            label="database operations table"
+            rows={data?.items ?? []}
+            getRowId={(item) => String(item.id)}
+            loading={false}
+            emptyState={null}
+            columns={tableColumns.orderedVisibleColumns.map((colId) => {
+              return {
+                id: colId,
+                heading: <>{DATABASE_COLUMNS.find((c) => c.id === colId)?.label ?? colId}</>,
+                className: colId === "actions" ? "text-right" : undefined,
+                cell: (item) => renderCell(colId, item),
+              };
+            })}
+          />
         </div>
 
         <div className="mt-4">
@@ -768,7 +736,7 @@ export function DatabaseOperationsTable() {
               )}
 
               {opSuccessMessage && (
-                <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
+                <Alert className="border-success/30 bg-success/10 text-success">
                   <CheckCircle2 className="h-4 w-4" />
                   <AlertDescription>{opSuccessMessage}</AlertDescription>
                 </Alert>
@@ -861,11 +829,11 @@ export function DatabaseOperationsTable() {
               </div>
 
               {(opAction === "ROLLBACK" || opAction === "RESTORE") && (
-                <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
+                <div className="border-warning/30 bg-warning/10 rounded-md border p-3">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-600" />
+                    <AlertTriangle className="text-warning mt-0.5 h-5 w-5" />
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                      <p className="text-warning dark:text-warning text-sm font-semibold">
                         Destructive / High-Impact Operation Guard
                       </p>
                       <p className="text-muted-foreground text-xs">
@@ -890,9 +858,9 @@ export function DatabaseOperationsTable() {
                 </div>
               )}
               {activeOp && (
-                <div className="space-y-3 rounded-md border border-indigo-500/30 bg-indigo-500/5 p-4">
+                <div className="border-primary/30 bg-primary/5 space-y-3 rounded-md border p-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                    <span className="text-primary dark:text-primary font-semibold">
                       Live Job: {activeOp.kind}
                     </span>
                     <Badge
@@ -913,7 +881,7 @@ export function DatabaseOperationsTable() {
                       activeOp.progress?.percent ?? (activeOp.status === "SUCCEEDED" ? 100 : 25)
                     }
                   />
-                  <div className="text-muted-foreground flex justify-between font-mono text-[11px]">
+                  <div className="text-muted-foreground flex justify-between font-mono text-xs">
                     <span>Step: {activeOp.progress?.currentStep ?? activeOp.status}</span>
                     <span>{activeOp.progress?.percent ?? 0}%</span>
                   </div>
@@ -994,7 +962,7 @@ export function DatabaseOperationsTable() {
                                 ? "destructive"
                                 : "secondary"
                           }
-                          className="font-mono text-[11px]"
+                          className="font-mono text-xs"
                         >
                           {op.status}
                         </Badge>
@@ -1009,7 +977,7 @@ export function DatabaseOperationsTable() {
                     {op.status === "RUNNING" && (
                       <div className="space-y-1 pt-1">
                         <Progress value={op.progress?.percent ?? 50} />
-                        <div className="text-muted-foreground flex justify-between font-mono text-[11px]">
+                        <div className="text-muted-foreground flex justify-between font-mono text-xs">
                           <span>{op.progress?.currentStep ?? "In Progress"}</span>
                           <span>{op.progress?.percent ?? 0}%</span>
                         </div>
@@ -1022,7 +990,7 @@ export function DatabaseOperationsTable() {
                       </div>
                     )}
 
-                    <div className="text-muted-foreground flex items-center justify-between border-t pt-1 text-[11px]">
+                    <div className="text-muted-foreground flex items-center justify-between border-t pt-1 text-xs">
                       <span>ID: {op.id.slice(0, 8)}...</span>
                       {canOperateDb && op.status === "QUEUED" && (
                         <div className="flex gap-2">

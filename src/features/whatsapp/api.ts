@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { api } from "@/lib/api/http";
 
 import type {
@@ -13,6 +15,12 @@ import type {
   WhatsAppUsageRecord,
   WhatsAppUsageSummary,
 } from "./types";
+
+export async function getWhatsAppOverview(signal?: AbortSignal) {
+  return z
+    .object({ unreadCount: z.number().int().nonnegative() })
+    .parse(await api.get<unknown>("/tenant/whatsapp/overview", { signal }));
+}
 
 /**
  * Retrieves WhatsApp account.

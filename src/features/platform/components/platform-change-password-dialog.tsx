@@ -62,7 +62,7 @@ function PlatformChangePasswordFormInner({ onClose }: { onClose: () => void }) {
   if (success) {
     return (
       <div className="flex flex-col items-center justify-center space-y-3 py-8 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+        <div className="bg-success/15 text-success dark:text-success flex h-12 w-12 items-center justify-center rounded-full">
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <p className="text-sm font-semibold">Password Changed Successfully</p>
@@ -139,7 +139,7 @@ export function PlatformChangePasswordDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-indigo-500" />
+            <Lock className="text-primary h-5 w-5" />
             <span>Change Operator Password</span>
           </DialogTitle>
           <DialogDescription>

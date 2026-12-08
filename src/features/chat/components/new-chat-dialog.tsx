@@ -164,7 +164,7 @@ export function NewChatDialog({
                           <span
                             className={cn(
                               "border-background absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2",
-                              isOnline ? "bg-emerald-500" : "bg-muted-foreground/40",
+                              isOnline ? "bg-success" : "bg-muted-foreground/40",
                             )}
                           />
                         </div>
@@ -174,7 +174,7 @@ export function NewChatDialog({
                               {person.displayName}
                             </span>
                             {person.id === currentActorId && (
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-xs">
                                 You
                               </Badge>
                             )}
@@ -183,7 +183,7 @@ export function NewChatDialog({
                         </div>
                       </div>
                       {person.roleLabel && (
-                        <Badge variant="secondary" className="shrink-0 text-[10px]">
+                        <Badge variant="secondary" className="shrink-0 text-xs">
                           {person.roleLabel}
                         </Badge>
                       )}

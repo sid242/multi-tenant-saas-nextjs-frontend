@@ -164,8 +164,8 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
 
         {provisionResult ? (
           <div className="space-y-4 py-2">
-            <Alert className="border-emerald-500/20 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100">
-              <Sparkles className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <Alert className="border-success/20 bg-success/10 text-success dark:text-success">
+              <Sparkles className="text-success dark:text-success size-4" />
               <AlertTitle className="font-semibold">Workspace Provisioned Successfully</AlertTitle>
               <AlertDescription className="text-xs">
                 Organization <strong>{provisionResult.tenantName}</strong> has been configured with
@@ -191,7 +191,7 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
                 <div className="flex shrink-0 items-center gap-1.5">
                   <Button size="sm" variant="outline" onClick={copyToClipboard} className="gap-1.5">
                     {copied ? (
-                      <Check className="size-3.5 text-emerald-600" />
+                      <Check className="text-success size-3.5" />
                     ) : (
                       <Copy className="size-3.5" />
                     )}
@@ -234,7 +234,7 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
                   placeholder="e.g. acme-corp"
                   required
                 />
-                <div className="min-h-4 text-[11px]">
+                <div className="min-h-4 text-xs">
                   {isCheckingSlug ? (
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -242,7 +242,7 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
                     </span>
                   ) : slugCheck && debouncedSlug ? (
                     slugCheck.available ? (
-                      <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="text-success dark:text-success flex items-center gap-1 font-medium">
                         <CheckCircle2 className="h-3 w-3" />
                         Available
                       </span>
@@ -299,17 +299,17 @@ export function ProvisionTenantDialog({ open, onOpenChange }: ProvisionTenantDia
             </div>
 
             {dbModeValue === "dedicated" && (
-              <div className="space-y-3 rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3">
+              <div className="border-primary/30 bg-primary/5 space-y-3 rounded-lg border p-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Database className="size-3.5 text-indigo-500" />
-                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                    <Database className="text-primary size-3.5" />
+                    <span className="text-primary dark:text-primary text-xs font-semibold">
                       Dedicated Database Configuration
                     </span>
                   </div>
                   <Badge
                     variant="outline"
-                    className="border-indigo-500/30 font-mono text-[10px] text-indigo-600 dark:text-indigo-400"
+                    className="border-primary/30 text-primary dark:text-primary font-mono text-xs"
                   >
                     Isolated Pool
                   </Badge>

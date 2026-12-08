@@ -77,12 +77,12 @@ export function VariableHelper({ onInsert, className = "" }: VariableHelperProps
               title={`Sample: ${v.sample}`}
             >
               {isCopied ? (
-                <CheckIcon className="size-3 text-emerald-500" />
+                <CheckIcon className="text-success size-3" />
               ) : (
                 <CopyIcon className="text-muted-foreground size-3" />
               )}
               <span>{`{{${v.key}}}`}</span>
-              <span className="text-muted-foreground font-sans text-[10px] font-normal opacity-70">
+              <span className="text-muted-foreground font-sans text-xs font-normal opacity-70">
                 ({v.label})
               </span>
             </Button>

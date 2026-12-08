@@ -205,7 +205,7 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label={label}
+          aria-label={`${label} ⌘K`}
           aria-keyshortcuts="Control+K Meta+K"
           className="bg-muted/50 text-muted-foreground gap-2 lg:w-48 lg:justify-start lg:px-3"
         >

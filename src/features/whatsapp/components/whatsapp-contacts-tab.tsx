@@ -4,18 +4,11 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SearchIcon, ShieldCheckIcon } from "lucide-react";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import { useUpdateConsentMutation, whatsAppContactsQueryOptions } from "../queries";
 
@@ -64,54 +57,83 @@ export function WhatsAppContactsTab() {
             messages or sending campaigns.
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Phone Number (E.164)</TableHead>
-                <TableHead>Display Name</TableHead>
-                <TableHead>WhatsApp ID (waId)</TableHead>
-                <TableHead>Marketing Consent</TableHead>
-                <TableHead>First Registered</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {contacts.map((contact) => (
-                <TableRow key={contact.id}>
-                  <TableCell className="font-mono text-sm font-medium">
-                    {contact.phoneNumber}
-                  </TableCell>
-                  <TableCell>{contact.displayName || "—"}</TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-xs">
-                    {contact.waId || "—"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20"
-                    >
-                      <ShieldCheckIcon className="mr-1 h-3.5 w-3.5 text-emerald-500" />
-                      Opted In
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {new Date(contact.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleToggleConsent(contact.id, "OPTED_IN")}
-                      disabled={consentMutation.isPending}
-                      className="h-8 text-xs"
-                    >
-                      Toggle Opt-out
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            label="whatsapp contacts tab"
+            rows={contacts ?? []}
+            getRowId={(contact) => contact.id}
+            loading={false}
+            emptyState={null}
+            columns={[
+              {
+                id: "column-0",
+                heading: <>Phone Number (E.164)</>,
+                className: "font-mono text-sm font-medium",
+                cell: (contact) => {
+                  return <>{contact.phoneNumber}</>;
+                },
+              },
+              {
+                id: "column-1",
+                heading: <>Display Name</>,
+                cell: (contact) => {
+                  return <>{contact.displayName || "—"}</>;
+                },
+              },
+              {
+                id: "column-2",
+                heading: <>WhatsApp ID (waId)</>,
+                className: "text-muted-foreground font-mono text-xs",
+                cell: (contact) => {
+                  return <>{contact.waId || "—"}</>;
+                },
+              },
+              {
+                id: "column-3",
+                heading: <>Marketing Consent</>,
+                cell: () => {
+                  return (
+                    <>
+                      <Badge
+                        variant="outline"
+                        className="border-success/20 bg-success/10 text-success"
+                      >
+                        <ShieldCheckIcon className="text-success mr-1 h-3.5 w-3.5" />
+                        Opted In
+                      </Badge>
+                    </>
+                  );
+                },
+              },
+              {
+                id: "column-4",
+                heading: <>First Registered</>,
+                className: "text-muted-foreground text-xs",
+                cell: (contact) => {
+                  return <>{new Date(contact.createdAt).toLocaleDateString()}</>;
+                },
+              },
+              {
+                id: "column-5",
+                heading: <>Action</>,
+                className: "text-right",
+                cell: (contact) => {
+                  return (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleToggleConsent(contact.id, "OPTED_IN")}
+                        disabled={consentMutation.isPending}
+                        className="h-8 text-xs"
+                      >
+                        Toggle Opt-out
+                      </Button>
+                    </>
+                  );
+                },
+              },
+            ]}
+          />
         )}
       </CardContent>
     </Card>

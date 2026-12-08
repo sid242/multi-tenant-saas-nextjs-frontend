@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2Icon, ShieldAlertIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { ControlledInput, FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { useDisableTwoFactor } from "../queries";
@@ -26,11 +27,10 @@ interface TwoFactorDisableDialogProps {
   onSuccess: () => void;
 }
 
-interface DisableFormState {
-  password: string;
-  code: string;
-  errorMsg: string | null;
-}
+const schema = z.object({
+  password: z.string().min(1, "Password is required"),
+  code: z.string().regex(/^\d{6}$/, "Enter six digits"),
+});
 
 /** Renders the two factor disable dialog component. */
 export function TwoFactorDisableDialog({
@@ -38,31 +38,24 @@ export function TwoFactorDisableDialog({
   onOpenChange,
   onSuccess,
 }: TwoFactorDisableDialogProps) {
-  const [formState, setFormState] = useState<DisableFormState>({
-    password: "",
-    code: "",
-    errorMsg: null,
+  const methods = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { password: "", code: "" },
   });
 
   const disableMutation = useDisableTwoFactor();
 
-  const handleDisable = async (e: FormEvent) => {
-    e.preventDefault();
-    setFormState((prev) => ({ ...prev, errorMsg: null }));
-
+  const handleDisable = async (values: z.infer<typeof schema>) => {
     try {
-      await disableMutation.mutateAsync({
-        password: formState.password,
-        code: formState.code,
-      });
+      await disableMutation.mutateAsync(values);
 
       toast.success("Two-factor authentication disabled successfully");
-      setFormState({ password: "", code: "", errorMsg: null });
+      methods.reset();
       onSuccess();
       onOpenChange(false);
     } catch (err) {
       const message = getErrorMessage(err);
-      setFormState((prev) => ({ ...prev, errorMsg: message }));
+      methods.setError("root", { message });
       toast.error(message);
     }
   };
@@ -72,7 +65,7 @@ export function TwoFactorDisableDialog({
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
-          setFormState({ password: "", code: "", errorMsg: null });
+          methods.reset();
         }
         onOpenChange(nextOpen);
       }}
@@ -89,55 +82,28 @@ export function TwoFactorDisableDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {formState.errorMsg ? (
+        {methods.formState.errors.root?.message ? (
           <Alert variant="destructive" className="rounded-xl">
-            <AlertDescription className="text-xs">{formState.errorMsg}</AlertDescription>
+            <AlertDescription className="text-xs">
+              {methods.formState.errors.root?.message}
+            </AlertDescription>
           </Alert>
         ) : null}
 
-        <form onSubmit={handleDisable} className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="disable-password" className="text-muted-foreground text-xs font-medium">
-              Current Account Password
-            </Label>
-            <Input
-              id="disable-password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••••••"
-              value={formState.password}
-              onChange={(e) =>
-                setFormState((prev) => ({ ...prev, password: e?.target?.value ?? "" }))
-              }
-              className="border-border/80 h-10 rounded-xl text-xs"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="disable-code" className="text-muted-foreground text-xs font-medium">
-              6-Digit Authenticator Code
-            </Label>
-            <Input
-              id="disable-code"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={6}
-              autoComplete="one-time-code"
-              placeholder="123456"
-              value={formState.code}
-              onChange={(e) =>
-                setFormState((prev) => ({
-                  ...prev,
-                  code: e?.target?.value?.replace(/\D/g, "") ?? "",
-                }))
-              }
-              className="border-border/80 h-10 rounded-xl text-center font-mono text-base tracking-widest"
-              required
-            />
-          </div>
-
+        <FormWrapper methods={methods} onSubmit={handleDisable} className="space-y-4 py-2">
+          <ControlledInput
+            name="password"
+            label="Current Account Password"
+            type="password"
+            autoComplete="current-password"
+            disabled={disableMutation.isPending}
+            required
+          />
+          <FormOtpInput
+            name="code"
+            label="6-Digit Authenticator Code"
+            disabled={disableMutation.isPending}
+          />
           <DialogFooter className="pt-2">
             <Button
               type="button"
@@ -151,9 +117,7 @@ export function TwoFactorDisableDialog({
             <Button
               type="submit"
               variant="destructive"
-              disabled={
-                disableMutation.isPending || !formState.password || formState.code.length !== 6
-              }
+              disabled={disableMutation.isPending}
               className="h-10 rounded-xl text-xs"
             >
               {disableMutation.isPending ? (
@@ -166,7 +130,7 @@ export function TwoFactorDisableDialog({
               )}
             </Button>
           </DialogFooter>
-        </form>
+        </FormWrapper>
       </DialogContent>
     </Dialog>
   );
