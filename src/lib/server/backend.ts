@@ -7,6 +7,7 @@ export interface BackendInit extends Omit<RequestInit, "headers"> {
   json?: unknown;
   headers?: Record<string, string | undefined>;
   search?: string;
+  next?: NextFetchRequestConfig;
 }
 
 /**
@@ -19,7 +20,7 @@ export function backendUrl(path: string, search = ""): string {
 
 /** Server-to-server call to the backend API. */
 export async function backendFetch(path: string, init: BackendInit = {}): Promise<Response> {
-  const { token, json, headers = {}, search, ...rest } = init;
+  const { token, json, headers = {}, search, next, cache, ...rest } = init;
   const requestHeaders = new Headers();
   requestHeaders.set("accept", "application/json");
   if (json !== undefined) requestHeaders.set("content-type", "application/json");
@@ -30,11 +31,14 @@ export async function backendFetch(path: string, init: BackendInit = {}): Promis
   }
   if (token) requestHeaders.set("authorization", `Bearer ${token}`);
 
+  const useNextCache = next?.revalidate !== undefined || Boolean(next?.tags?.length);
+
   return fetch(backendUrl(path, search), {
     ...rest,
     headers: requestHeaders,
     body: json !== undefined ? JSON.stringify(json) : rest.body,
-    cache: "no-store",
+    ...(next ? { next } : {}),
+    ...(cache !== undefined ? { cache } : useNextCache ? {} : { cache: "no-store" }),
     signal: rest.signal ?? AbortSignal.timeout(15_000),
   });
 }

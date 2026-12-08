@@ -11,6 +11,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
+import { getPublicFaqs, type FaqLocale, type FaqSurface } from "../faq.server";
 
 const modules = [
   {
@@ -248,7 +249,7 @@ export function FeatureShowcase() {
     </section>
   );
 }
-const faq = [
+const fallbackFaq = [
   {
     q: "What does the platform do?",
     a: "It provides tools to manage workspaces, members, access and enabled operational modules.",
@@ -274,16 +275,31 @@ const faq = [
     a: "Account registration and workspace provisioning are separate. Platform operators manage workspace setup.",
   },
 ];
-export function FaqSection() {
+export async function FaqSection({
+  surface = "home",
+  locale = "en",
+}: {
+  surface?: FaqSurface;
+  locale?: FaqLocale;
+} = {}) {
+  const dynamicFaqs = await getPublicFaqs(surface, locale);
+  const items =
+    dynamicFaqs.length > 0
+      ? dynamicFaqs.map((item) => ({ key: item.id, q: item.question, a: item.answer }))
+      : fallbackFaq.map((item) => ({ key: item.q, q: item.q, a: item.a }));
+
   return (
     <section id="faq" className="border-border/80 bg-muted/40 scroll-mt-20 border-y">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <h2 className="text-3xl font-bold text-balance">Common questions</h2>
         <div>
-          {faq.map((item) => (
-            <details key={item.q} className="border-border/80 border-b py-5">
+          {items.map((item) => (
+            <details key={item.key} className="border-border/80 border-b py-5">
               <summary className="cursor-pointer font-semibold">{item.q}</summary>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{item.a}</p>
+              <div
+                className="text-muted-foreground prose prose-sm dark:prose-invert mt-3 max-w-none leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: item.a }}
+              />
             </details>
           ))}
         </div>

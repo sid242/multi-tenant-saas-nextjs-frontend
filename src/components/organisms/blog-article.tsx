@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ListOrderedIcon } from "lucide-react";
 
 import { RichTextPreview } from "@/components/molecules/forms/rich-text-editor";
+import { ROUTES } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
 import { BlogReadingTools } from "./blog-reading-tools";
@@ -14,6 +16,7 @@ export function BlogArticle({
   paragraphs,
   html,
   author,
+  authorSlug,
   date,
   coverUrl,
   coverAlt,
@@ -25,6 +28,7 @@ export function BlogArticle({
   paragraphs: string[];
   html?: string;
   author?: string;
+  authorSlug?: string;
   date?: string | null;
   coverUrl?: string | null;
   coverAlt?: string | null;
@@ -48,7 +52,16 @@ export function BlogArticle({
             <p className="text-muted-foreground mt-5 text-lg leading-relaxed">{excerpt}</p>
           )}
           <p className="text-muted-foreground my-5 text-sm">
-            {author}
+            {author && authorSlug && !preview ? (
+              <Link
+                href={ROUTES.MARKETING.BLOG_AUTHOR(authorSlug)}
+                className="text-foreground font-medium underline-offset-4 hover:underline"
+              >
+                {author}
+              </Link>
+            ) : (
+              author
+            )}
             {date && (
               <>
                 {author ? " · " : ""}

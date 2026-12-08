@@ -122,10 +122,8 @@ function Editor({ postId }: { postId?: string }) {
       router.replace(ROUTES.PLATFORM.BLOG);
     },
   });
-  if (postId && query.isPending) return <p role="status">Loading draft…</p>;
+  if (postId && query.isPending) return <p role="status">Loading post…</p>;
   if (postId && query.isError) return <p role="alert">{getErrorMessage(query.error)}</p>;
-  if (query.data?.status === "published" || query.data?.status === "scheduled")
-    return <p>Unpublish this post before editing.</p>;
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Button asChild variant="ghost">
@@ -248,7 +246,11 @@ function Editor({ postId }: { postId?: string }) {
         )}
         <div className="flex gap-3">
           <Button type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? "Saving…" : "Save draft"}
+            {mutation.isPending
+              ? "Saving…"
+              : query.data?.status === "published" || query.data?.status === "scheduled"
+                ? "Save changes"
+                : "Save draft"}
           </Button>
           <Button asChild variant="outline">
             <Link href={ROUTES.PLATFORM.BLOG}>Cancel</Link>

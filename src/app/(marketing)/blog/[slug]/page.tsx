@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -41,11 +42,25 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const env = getEnv();
   const origin = `${env.NEXT_PUBLIC_APP_PROTOCOL}://${env.PLATFORM_HOST}`;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const authorSameAs = post.author?.links
+    ? Object.values(post.author.links).filter((v): v is string => Boolean(v))
+    : [];
   const structured = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    author: post.author ? { "@type": "Person", name: post.author.displayName } : undefined,
+    author: post.author
+      ? {
+          "@type": "Person",
+          name: post.author.displayName,
+          url: new URL(ROUTES.MARKETING.BLOG_AUTHOR(post.author.slug), origin).href,
+          ...(post.author.avatarUrl
+            ? { image: new URL(post.author.avatarUrl, origin).href }
+            : {}),
+          ...(post.author.jobTitle ? { jobTitle: post.author.jobTitle } : {}),
+          ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {}),
+        }
+      : undefined,
     dateModified: post.updatedAt,
     image: post.coverUrl ? new URL(post.coverUrl, origin).href : undefined,
     description: post.excerpt ?? undefined,
@@ -71,6 +86,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         paragraphs={post.body.paragraphs}
         html={post.body.html}
         author={post.author?.displayName}
+        authorSlug={post.author?.slug}
         date={post.publishedAt}
         coverUrl={post.coverUrl}
         coverAlt={post.coverAlt}
@@ -90,10 +106,35 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </Link>
           ))}
         </nav>
-        {post.author?.bio && (
-          <p className="my-6 text-sm">
-            About {post.author.displayName}: {post.author.bio}
-          </p>
+        {post.author && (
+          <div className="bg-muted/30 my-8 flex items-start gap-4 rounded-2xl border p-5">
+            {post.author.avatarUrl && (
+              <Image
+                src={post.author.avatarUrl}
+                alt={post.author.displayName}
+                width={56}
+                height={56}
+                unoptimized
+                className="size-14 shrink-0 rounded-full object-cover"
+              />
+            )}
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={ROUTES.MARKETING.BLOG_AUTHOR(post.author.slug)}
+                  className="text-foreground font-semibold underline-offset-4 hover:underline"
+                >
+                  {post.author.displayName}
+                </Link>
+                {post.author.jobTitle && (
+                  <span className="text-muted-foreground text-xs">{post.author.jobTitle}</span>
+                )}
+              </div>
+              {post.author.bio && (
+                <p className="text-muted-foreground text-sm">{post.author.bio}</p>
+              )}
+            </div>
+          </div>
         )}
         {post.related.length > 0 && (
           <section className="my-12">

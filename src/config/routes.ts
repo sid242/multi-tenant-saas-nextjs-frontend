@@ -26,6 +26,7 @@ export const PLATFORM_ROUTES = {
   BLOG_CATEGORY_EDIT: (id: string) =>
     `/platform/blog/taxonomy/categories/${encodeURIComponent(id)}/edit`,
   BLOG_TAXONOMY: "/platform/blog/taxonomy",
+  FAQS: "/platform/faqs",
   BLOG_PREVIEW: (id: string) => `/platform/blog/${encodeURIComponent(id)}/preview`,
   BLOG_EDIT: (id: string) => `/platform/blog/${encodeURIComponent(id)}/edit`,
   ROOT: "/platform",
@@ -124,6 +125,7 @@ export const ROUTES = {
   MARKETING: {
     BLOG_CATEGORY: (slug: string) => `/blog/category/${encodeURIComponent(slug)}`,
     BLOG_TAG: (slug: string) => `/blog/tag/${encodeURIComponent(slug)}`,
+    BLOG_AUTHOR: (slug: string) => `/blog/author/${encodeURIComponent(slug)}`,
     HOME: "/",
     SITEMAP: "/sitemap.xml",
     BLOG: "/blog",

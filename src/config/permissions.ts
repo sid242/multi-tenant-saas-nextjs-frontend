@@ -167,6 +167,11 @@ export const PLATFORM_PERMISSION_KEYS = {
   BLOG_AUTHORS: "blog:manage_authors",
   BLOG_MEDIA: "blog:manage_media",
 
+  FAQ_READ: "faq:read",
+  FAQ_CREATE: "faq:create",
+  FAQ_UPDATE: "faq:update",
+  FAQ_PUBLISH: "faq:publish",
+
   STAFF_READ: "platform_staff:read",
   STAFF_CREATE: "platform_staff:create",
   STAFF_UPDATE: "platform_staff:update",

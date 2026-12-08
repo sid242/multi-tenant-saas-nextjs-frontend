@@ -1,0 +1,432 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
+import { StatusBadge } from "@/components/molecules/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
+import { getErrorMessage } from "@/lib/api/errors";
+import { api } from "@/lib/api/http";
+
+const SURFACES = ["home", "pricing", "signup", "help"] as const;
+type FaqSurface = (typeof SURFACES)[number];
+
+interface AdminFaq {
+  id: string;
+  groupId: string | null;
+  status: "draft" | "published" | "archived";
+  displayOrder: number;
+  version: number;
+  surfaces: FaqSurface[];
+  translations: {
+    en?: { question: string; answer: string };
+    hi?: { question: string; answer: string };
+  };
+}
+
+interface FaqGroup {
+  id: string;
+  key: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+const faqFormSchema = z.object({
+  groupId: z.string().nullable().optional(),
+  surfaces: z.array(z.enum(SURFACES)).min(1, "Select at least one page surface"),
+  enQuestion: z.string().trim().min(1, "English question is required").max(300),
+  enAnswer: z.string().trim().min(1, "English answer is required").max(5000),
+  hiQuestion: z.string().trim().max(300).optional(),
+  hiAnswer: z.string().trim().max(5000).optional(),
+});
+
+type FaqFormValues = z.infer<typeof faqFormSchema>;
+
+export function FaqManager() {
+  const client = useQueryClient();
+  const { data: staff } = usePlatformMe();
+  const canCreate = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_CREATE);
+  const canUpdate = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_UPDATE);
+  const canPublish = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_PUBLISH);
+
+  const [surfaceFilter, setSurfaceFilter] = useState<FaqSurface | "all">("all");
+  const [editing, setEditing] = useState<AdminFaq | null>(null);
+  const [localeTab, setLocaleTab] = useState<"en" | "hi">("en");
+
+  const faqsQuery = useQuery({
+    queryKey: ["faqs-admin", surfaceFilter],
+    queryFn: ({ signal }) =>
+      api.get<AdminFaq[]>(
+        surfaceFilter === "all" ? "/platform/faqs" : `/platform/faqs?surface=${surfaceFilter}`,
+        { signal },
+      ),
+  });
+
+  const groupsQuery = useQuery({
+    queryKey: ["faqs-admin", "groups"],
+    queryFn: ({ signal }) => api.get<FaqGroup[]>("/platform/faqs/groups", { signal }),
+  });
+
+  const methods = useForm<FaqFormValues>({
+    resolver: zodResolver(faqFormSchema),
+    defaultValues: {
+      groupId: null,
+      surfaces: ["home"],
+      enQuestion: "",
+      enAnswer: "",
+      hiQuestion: "",
+      hiAnswer: "",
+    },
+  });
+
+  const selectedSurfaces = methods.watch("surfaces");
+
+  const resetForm = () => {
+    setEditing(null);
+    setLocaleTab("en");
+    methods.reset({
+      groupId: groupsQuery.data?.[0]?.id ?? null,
+      surfaces: ["home"],
+      enQuestion: "",
+      enAnswer: "",
+      hiQuestion: "",
+      hiAnswer: "",
+    });
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: (values: FaqFormValues) => {
+      const payload = {
+        groupId: values.groupId || null,
+        surfaces: values.surfaces,
+        translations: {
+          en: { question: values.enQuestion, answer: values.enAnswer },
+          ...(values.hiQuestion?.trim() && values.hiAnswer?.trim()
+            ? { hi: { question: values.hiQuestion.trim(), answer: values.hiAnswer.trim() } }
+            : {}),
+        },
+      };
+      return editing
+        ? api.patch(`/platform/faqs/${editing.id}`, { ...payload, version: editing.version })
+        : api.post("/platform/faqs", payload);
+    },
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      toast.success(editing ? "FAQ updated." : "FAQ draft created.");
+      resetForm();
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      id,
+      version,
+      action,
+    }: {
+      id: string;
+      version: number;
+      action: "publish" | "unpublish" | "archive";
+    }) => api.post(`/platform/faqs/${id}/${action}`, { version }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      toast.success("FAQ status updated.");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+
+  const reorderMutation = useMutation({
+    mutationFn: (orderedIds: string[]) => api.patch("/platform/faqs/reorder", { orderedIds }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      toast.success("FAQ order updated.");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+
+  const moveFaq = (index: number, delta: -1 | 1) => {
+    const items = faqsQuery.data ?? [];
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    if (!moved) return;
+    next.splice(target, 0, moved);
+    reorderMutation.mutate(next.map((item) => item.id));
+  };
+
+  const toggleSurface = (surface: FaqSurface) => {
+    const current = methods.getValues("surfaces");
+    const next = current.includes(surface)
+      ? current.filter((s) => s !== surface)
+      : [...current, surface];
+    methods.setValue("surfaces", next, { shouldValidate: true });
+  };
+
+  return (
+    <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.FAQ_READ}>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Dynamic FAQs</h1>
+            <p className="text-muted-foreground text-sm">
+              Manage English and Hindi FAQs across marketing and help pages.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(["all", ...SURFACES] as const).map((surface) => (
+              <Button
+                key={surface}
+                type="button"
+                size="sm"
+                variant={surfaceFilter === surface ? "default" : "outline"}
+                onClick={() => setSurfaceFilter(surface)}
+                className="capitalize"
+              >
+                {surface}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-7">
+            {faqsQuery.isPending ? (
+              <p role="status" className="text-muted-foreground text-sm">
+                Loading FAQs…
+              </p>
+            ) : faqsQuery.isError ? (
+              <p role="alert" className="text-destructive text-sm">
+                {getErrorMessage(faqsQuery.error)}
+              </p>
+            ) : (faqsQuery.data ?? []).length === 0 ? (
+              <Card>
+                <CardContent className="text-muted-foreground py-8 text-center text-sm">
+                  No FAQs found for this filter.
+                </CardContent>
+              </Card>
+            ) : (
+              (faqsQuery.data ?? []).map((item, index, list) => (
+                <Card key={item.id}>
+                  <CardContent className="space-y-3 pt-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge
+                            tone={
+                              item.status === "published"
+                                ? "success"
+                                : item.status === "archived"
+                                  ? "neutral"
+                                  : "warning"
+                            }
+                            label={item.status}
+                          />
+                          {item.surfaces.map((s) => (
+                            <span
+                              key={s}
+                              className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                          {item.translations.hi?.question && (
+                            <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
+                              HI
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-semibold">{item.translations.en?.question}</p>
+                        <p className="text-muted-foreground line-clamp-2 text-xs">
+                          {item.translations.en?.answer}
+                        </p>
+                      </div>
+
+                      {canUpdate && surfaceFilter === "all" && (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Move up"
+                            disabled={index === 0 || reorderMutation.isPending}
+                            onClick={() => moveFaq(index, -1)}
+                          >
+                            <ArrowUpIcon className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Move down"
+                            disabled={index === list.length - 1 || reorderMutation.isPending}
+                            onClick={() => moveFaq(index, 1)}
+                          >
+                            <ArrowDownIcon className="size-4" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {canUpdate && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditing(item);
+                            setLocaleTab("en");
+                            methods.reset({
+                              groupId: item.groupId,
+                              surfaces: item.surfaces.length ? item.surfaces : ["home"],
+                              enQuestion: item.translations.en?.question ?? "",
+                              enAnswer: item.translations.en?.answer ?? "",
+                              hiQuestion: item.translations.hi?.question ?? "",
+                              hiAnswer: item.translations.hi?.answer ?? "",
+                            });
+                          }}
+                        >
+                          Edit
+                        </Button>
+                      )}
+                      {canPublish && item.status !== "published" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={statusMutation.isPending}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: item.id,
+                              version: item.version,
+                              action: "publish",
+                            })
+                          }
+                        >
+                          Publish
+                        </Button>
+                      )}
+                      {canPublish && item.status === "published" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={statusMutation.isPending}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: item.id,
+                              version: item.version,
+                              action: "unpublish",
+                            })
+                          }
+                        >
+                          Unpublish
+                        </Button>
+                      )}
+                      {canPublish && item.status !== "archived" && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={statusMutation.isPending}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: item.id,
+                              version: item.version,
+                              action: "archive",
+                            })
+                          }
+                        >
+                          Archive
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+
+          {(canCreate || (editing && canUpdate)) && (
+            <Card className="lg:col-span-5">
+              <CardHeader>
+                <CardTitle>{editing ? "Edit FAQ" : "Add FAQ"}</CardTitle>
+                <CardDescription>
+                  English is required. Hindi falls back to English when left blank.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <FormWrapper
+                  methods={methods}
+                  onSubmit={(values) => saveMutation.mutate(values)}
+                  className="space-y-4"
+                >
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium">Show on pages</p>
+                    <div className="flex flex-wrap gap-2">
+                      {SURFACES.map((surface) => (
+                        <Button
+                          key={surface}
+                          type="button"
+                          size="sm"
+                          variant={selectedSurfaces.includes(surface) ? "default" : "outline"}
+                          onClick={() => toggleSurface(surface)}
+                          className="capitalize"
+                        >
+                          {surface}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Tabs
+                    value={localeTab}
+                    onValueChange={(value) => setLocaleTab(value as "en" | "hi")}
+                  >
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="en">English (Required)</TabsTrigger>
+                      <TabsTrigger value="hi">Hindi (Optional)</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="en" className="space-y-3 pt-3">
+                      <ControlledInput name="enQuestion" label="Question (EN)" required />
+                      <ControlledTextarea name="enAnswer" label="Answer (EN)" required />
+                    </TabsContent>
+                    <TabsContent value="hi" className="space-y-3 pt-3">
+                      <ControlledInput name="hiQuestion" label="Question (HI)" />
+                      <ControlledTextarea name="hiAnswer" label="Answer (HI)" />
+                    </TabsContent>
+                  </Tabs>
+
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={saveMutation.isPending}>
+                      {saveMutation.isPending
+                        ? "Saving…"
+                        : editing
+                          ? "Save changes"
+                          : "Create draft"}
+                    </Button>
+                    {editing && (
+                      <Button type="button" variant="outline" onClick={resetForm}>
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
+                </FormWrapper>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </PlatformPermissionGate>
+  );
+}

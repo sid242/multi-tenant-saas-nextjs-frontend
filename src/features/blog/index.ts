@@ -1,4 +1,4 @@
-export { getArchive, getCategories, getPublicPost, getPublicPosts } from "./server";
+export { getArchive, getAuthorArchive, getCategories, getPublicPost, getPublicPosts } from "./server";
 export type { PublicPostSummary } from "./schemas";
 export { BlogSearch } from "./components/blog-search";
 

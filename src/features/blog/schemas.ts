@@ -2,6 +2,24 @@ import { z } from "zod";
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const term = z.object({ name: z.string(), slug });
+const authorLinksSchema = z
+  .object({
+    website: z.string().optional(),
+    linkedin: z.string().optional(),
+    x: z.string().optional(),
+  })
+  .nullable()
+  .optional();
+
+export const publicAuthorSchema = z.object({
+  displayName: z.string(),
+  bio: z.string().nullable(),
+  slug: z.string(),
+  jobTitle: z.string().nullable().optional(),
+  links: authorLinksSchema,
+  avatarUrl: z.string().nullable().optional(),
+});
+
 export const publicPostSummarySchema = z.object({
   slug,
   title: z.string(),
@@ -10,10 +28,7 @@ export const publicPostSummarySchema = z.object({
   coverUrl: z.string().nullable().optional(),
   coverAlt: z.string().nullable().optional(),
   featured: z.boolean().optional(),
-  author: z
-    .object({ displayName: z.string(), bio: z.string().nullable(), slug: z.string() })
-    .nullable()
-    .optional(),
+  author: publicAuthorSchema.nullable().optional(),
   categories: z.array(term).default([]),
   tags: z.array(term).default([]),
   readingMinutes: z.number().optional(),
@@ -38,6 +53,11 @@ export const archiveSchema = z.object({
   description: z.string().nullable(),
   seoTitle: z.string().nullable().optional(),
   metaDescription: z.string().nullable().optional(),
+  slug,
+  redirect: z.boolean(),
+  posts: z.array(publicPostSummarySchema),
+});
+export const authorArchiveSchema = publicAuthorSchema.extend({
   slug,
   redirect: z.boolean(),
   posts: z.array(publicPostSummarySchema),
