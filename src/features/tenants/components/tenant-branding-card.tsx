@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ImageIcon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -10,9 +12,11 @@ import { FormWrapper } from "@/components/molecules/forms";
 import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { cn } from "@/lib/utils";
 
 import { useActiveTenant, useTenantBranding, useUpdateTenantBranding } from "../queries";
 import type { TenantBranding } from "../schemas";
@@ -36,11 +40,31 @@ function BrandingStudio({
     resolver: zodResolver(brandingFormSchema),
     defaultValues: brandingFormDefaults(branding, name),
   });
+  const [section, setSection] = useState<"theme" | "identity" | "assets">("theme");
   const mutation = useUpdateTenantBranding(tenantId);
   const policy = useCan("tenants", "update", tenantId);
   const permission = usePermission(TENANT_PERMISSIONS.TENANTS_UPDATE, tenantId);
   const canSave = policy && permission;
   const disabled = !canSave || mutation.isPending;
+  const errors = form.formState.errors;
+  const hasThemeErrors = Boolean(
+    errors.primaryColor ||
+      errors.accentColor ||
+      errors.secondaryColor ||
+      errors.primaryDarkColor ||
+      errors.accentDarkColor ||
+      errors.secondaryDarkColor,
+  );
+  const hasIdentityErrors = Boolean(
+    errors.companyName ||
+      errors.supportEmail ||
+      errors.fontFamily ||
+      errors.sidebarTheme ||
+      errors.borderRadius ||
+      errors.authLayout ||
+      errors.authHeadline ||
+      errors.authSubtitle,
+  );
   async function save(values: BrandingFormValues) {
     if (!canSave || mutation.isPending) return;
     try {
@@ -62,26 +86,64 @@ function BrandingStudio({
       <ResourceFormLayout
         aside={<BrandingPreview />}
         footer={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={mutation.isPending}
-              onClick={() => form.reset()}
-            >
-              Reset changes
-            </Button>
-            {canSave && (
-              <Button type="submit" disabled={disabled || !form.formState.isDirty}>
-                {mutation.isPending ? "Saving…" : "Save branding"}
+          <div className="flex w-full flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-muted-foreground text-xs">
+              {mutation.isPending
+                ? "Saving branding…"
+                : form.formState.isDirty
+                  ? "You have unsaved branding changes."
+                  : "All branding changes saved."}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending || !form.formState.isDirty}
+                onClick={() => form.reset()}
+              >
+                Reset changes
               </Button>
-            )}
-          </>
+              {canSave && (
+                <Button type="submit" disabled={disabled || !form.formState.isDirty}>
+                  {mutation.isPending ? "Saving…" : "Save branding"}
+                </Button>
+              )}
+            </div>
+          </div>
         }
       >
-        <BrandingPalettePanel disabled={disabled} />
-        <BrandingIdentityPanel disabled={disabled} />
-        <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
+        <Tabs
+          value={section}
+          onValueChange={(value) => setSection(value as "theme" | "identity" | "assets")}
+          className="space-y-4"
+        >
+          <TabsList className="grid w-full grid-cols-3 rounded-xl">
+            <TabsTrigger value="theme" className="gap-1.5 rounded-lg text-xs sm:text-sm">
+              <PaletteIcon className="size-3.5 shrink-0" />
+              <span>Colors &amp; Theme</span>
+              {hasThemeErrors && <span className="bg-destructive size-1.5 rounded-full" />}
+            </TabsTrigger>
+            <TabsTrigger value="identity" className="gap-1.5 rounded-lg text-xs sm:text-sm">
+              <SparklesIcon className="size-3.5 shrink-0" />
+              <span>Identity &amp; Sign-in</span>
+              {hasIdentityErrors && <span className="bg-destructive size-1.5 rounded-full" />}
+            </TabsTrigger>
+            <TabsTrigger value="assets" className="gap-1.5 rounded-lg text-xs sm:text-sm">
+              <ImageIcon className="size-3.5 shrink-0" />
+              <span>Brand Assets</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className={cn(section !== "theme" && "hidden")}>
+          <BrandingPalettePanel disabled={disabled} />
+        </div>
+        <div className={cn("space-y-6", section !== "identity" && "hidden")}>
+          <BrandingIdentityPanel disabled={disabled} />
+        </div>
+        <div className={cn(section !== "assets" && "hidden")}>
+          <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
+        </div>
       </ResourceFormLayout>
     </FormWrapper>
   );
