@@ -20,10 +20,10 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { useConfirmation } from "@/components/molecules/confirmation";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +55,7 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
@@ -67,33 +67,14 @@ import {
 } from "../constants";
 import { useDeleteEmailTemplate, useEmailTemplates } from "../queries";
 import type { EmailTemplate, EmailTemplateCategory, EmailTemplateStatus } from "../types";
+import {
+  TEMPLATE_COLUMN_LABELS,
+  TEMPLATE_COLUMNS,
+  type TemplateColumnId,
+} from "./templates-table.columns";
 import { TestSendDialog } from "./test-send-dialog";
 import { VersionHistoryDrawer } from "./version-history-drawer";
 
-type TemplateColumnId =
-  "name" | "subject" | "category" | "status" | "variables" | "updatedAt" | "actions";
-
-const TEMPLATE_COLUMNS: TableColumnDef<TemplateColumnId>[] = [
-  { id: "name", label: "Template & Slug", canHide: false, defaultVisible: true },
-  { id: "subject", label: "Subject Line", canHide: true, defaultVisible: true },
-  { id: "category", label: "Category", canHide: true, defaultVisible: true },
-  { id: "status", label: "Status", canHide: true, defaultVisible: true },
-  { id: "variables", label: "Variables", canHide: true, defaultVisible: true },
-  { id: "updatedAt", label: "Updated", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const TEMPLATE_COLUMN_LABELS: Record<TemplateColumnId, string> = {
-  name: "Template & Slug",
-  subject: "Subject Line",
-  category: "Category",
-  status: "Status",
-  variables: "Variables",
-  updatedAt: "Updated",
-  actions: "Actions",
-};
-
-/** Renders the templates table component. */
 export function TemplatesTable() {
   const { confirm, confirmationDialog } = useConfirmation();
 
@@ -392,73 +373,97 @@ export function TemplatesTable() {
       <div className="space-y-5">
         {/* Filter and Search Bar: BrixUI Elevated Card */}
         <div className="border-border/80 bg-card flex flex-col gap-3 rounded-2xl border p-3.5 shadow-xs sm:p-4">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="relative min-w-50 flex-1">
-              <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-              <Input
-                value={searchInput}
-                onChange={handleSearchChange}
-                placeholder="Search templates by name, slug or subject..."
-                className="h-10 rounded-xl pr-8 pl-9 text-xs sm:text-sm"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    syncSearchParam.run("");
-                  }}
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 p-1"
-                  title="Clear search"
-                >
-                  <XIcon className="size-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={categoryFilter} onValueChange={handleCategoryChange}>
-                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-37.5">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORY_FILTER_OPTIONS?.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={statusFilter} onValueChange={handleStatusChange}>
-                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-32.5">
-                  <SelectValue placeholder="All Statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_FILTER_OPTIONS?.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <ColumnConfigDropdown tableColumns={tableColumns} />
-
-              {hasActiveFilters && (
+          <FilterBar
+            label="Filter email templates"
+            className="border-0 bg-transparent p-0 shadow-none"
+            onResetFilters={clearFilters}
+            filters={[
+              {
+                id: "search",
+                label: "Search",
+                priority: "always",
+                active: Boolean(searchInput),
+                render: (
+                  <div className="relative">
+                    <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                    <Input
+                      value={searchInput}
+                      onChange={handleSearchChange}
+                      placeholder="Search templates by name, slug or subject..."
+                      className="h-9 rounded-xl pr-8 pl-9 text-xs sm:text-sm"
+                    />
+                    {searchInput && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchInput("");
+                          syncSearchParam.run("");
+                        }}
+                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 p-1"
+                        title="Clear search"
+                      >
+                        <XIcon className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                id: "category",
+                label: "Category",
+                priority: "primary",
+                active: categoryFilter !== "ALL",
+                render: (
+                  <Select value={categoryFilter} onValueChange={handleCategoryChange}>
+                    <SelectTrigger className="h-9 w-full rounded-xl text-xs md:w-37.5">
+                      <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORY_FILTER_OPTIONS?.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ),
+              },
+              {
+                id: "status",
+                label: "Status",
+                priority: "primary",
+                active: statusFilter !== "ALL",
+                render: (
+                  <Select value={statusFilter} onValueChange={handleStatusChange}>
+                    <SelectTrigger className="h-9 w-full rounded-xl text-xs md:w-32.5">
+                      <SelectValue placeholder="All Statuses" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUS_FILTER_OPTIONS?.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ),
+              },
+            ]}
+            actions={
+              hasActiveFilters ? (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={clearFilters}
-                  className="text-muted-foreground hover:text-foreground h-10 gap-1.5 rounded-xl text-xs"
+                  className="text-muted-foreground hover:text-foreground hidden h-9 gap-1.5 rounded-xl text-xs md:inline-flex"
                 >
                   <RotateCcwIcon className="size-3.5" />
                   <span>Reset</span>
                 </Button>
-              )}
-            </div>
-          </div>
+              ) : undefined
+            }
+          />
 
           {/* Active Filters Summary Chips */}
           {hasActiveFilters && (
@@ -544,6 +549,7 @@ export function TemplatesTable() {
               <div className="w-full overflow-x-auto">
                 <DataTable<EmailTemplate>
                   label="templates table"
+                  tableColumns={tableColumns as UseTableColumnsReturn<string>}
                   rows={paginatedTemplates ?? []}
                   getRowId={(tpl) => String(tpl?.id)}
                   loading={false}

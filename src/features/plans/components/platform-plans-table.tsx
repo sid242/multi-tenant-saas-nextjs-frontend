@@ -14,7 +14,6 @@ import {
   Users,
 } from "lucide-react";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -34,35 +33,17 @@ import { PLATFORM_ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatMinorCurrency } from "@/lib/format";
-import { useSearchQueryParams, useTableColumns, type TableColumnDef } from "@/lib/hooks";
+import { useSearchQueryParams, useTableColumns, type UseTableColumnsReturn } from "@/lib/hooks";
 
 import { usePlatformPlans } from "../queries";
 import type { Plan } from "../schemas";
 import { AssignSubscriptionDialog } from "./assign-subscription-dialog";
+import {
+  PLAN_COLUMN_LABELS,
+  PLAN_COLUMNS,
+  type PlanColumnId,
+} from "./platform-plans-table.columns";
 
-type PlanColumnId = "tier" | "pricing" | "capacity" | "quota" | "features" | "status" | "actions";
-
-const PLAN_COLUMNS: TableColumnDef<PlanColumnId>[] = [
-  { id: "tier", label: "Tier Key & Name", canHide: false, defaultVisible: true },
-  { id: "pricing", label: "Retail Pricing", canHide: true, defaultVisible: true },
-  { id: "capacity", label: "Seat Capacity", canHide: true, defaultVisible: true },
-  { id: "quota", label: "Cloud Storage Quota", canHide: true, defaultVisible: true },
-  { id: "features", label: "Included Features", canHide: true, defaultVisible: true },
-  { id: "status", label: "Status & Catalog", canHide: false, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const PLAN_COLUMN_LABELS: Record<PlanColumnId, string> = {
-  tier: "Tier Key & Name",
-  pricing: "Retail Pricing",
-  capacity: "Seat Capacity",
-  quota: "Cloud Storage Quota",
-  features: "Included Features",
-  status: "Status & Catalog",
-  actions: "Actions",
-};
-
-/** Renders the platform plans table component. */
 export function PlatformPlansTable() {
   const { getNumber, setParam, setParams } = useSearchQueryParams();
   const rawPage = getNumber("page", 1) ?? 1;
@@ -334,7 +315,6 @@ export function PlatformPlansTable() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              <ColumnConfigDropdown tableColumns={tableColumns} />
               <PlatformPermissionGate
                 permission={PLATFORM_PERMISSION_KEYS.BILLING_MANAGE}
                 hideInsteadOfBanner
@@ -427,6 +407,7 @@ export function PlatformPlansTable() {
               <div className="w-full overflow-x-auto">
                 <DataTable
                   label="platform plans table"
+                  tableColumns={tableColumns as UseTableColumnsReturn<string>}
                   rows={paginatedPlans ?? []}
                   getRowId={(plan: Plan) => String(plan?.id)}
                   loading={false}

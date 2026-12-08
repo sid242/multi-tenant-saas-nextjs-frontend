@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { TablePagination } from "@/components/molecules/table-pagination";
@@ -48,7 +47,7 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { getDownloadUrl } from "../api";
@@ -59,24 +58,11 @@ import { useDeleteFile, useFiles, useFolders, useRetryFileScan, useUpdateFile } 
 import { useFileRealtime } from "../use-file-realtime";
 import { FilePreviewDialog } from "./file-preview-dialog";
 import { FileStatusBadge } from "./file-status-badge";
-
-type FileColumnId = "name" | "size" | "status" | "added" | "actions";
-
-const FILE_COLUMNS: TableColumnDef<FileColumnId>[] = [
-  { id: "name", label: "Name", canHide: false, defaultVisible: true },
-  { id: "size", label: "Size", canHide: true, defaultVisible: true },
-  { id: "status", label: "Status", canHide: true, defaultVisible: true },
-  { id: "added", label: "Date Added", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const COLUMN_CONFIG: Record<FileColumnId, { label: string; className?: string }> = {
-  name: { label: "Name" },
-  size: { label: "Size" },
-  status: { label: "Status" },
-  added: { label: "Added" },
-  actions: { label: "Actions", className: "text-right" },
-};
+import {
+  FILE_COLUMN_CONFIG,
+  FILE_COLUMNS,
+  type FileColumnId,
+} from "./files-table.columns";
 
 interface FileModalState {
   type: "preview" | "delete" | "move" | null;
@@ -385,7 +371,6 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
               <LayoutGrid aria-hidden="true" />
             </Button>
           </div>
-          <ColumnConfigDropdown tableColumns={tableColumns} />
         </div>
       </div>
 
@@ -431,12 +416,13 @@ export function FilesTable({ folderId, onNavigateFolder }: FilesTableProps = {})
             ) : (
               <DataTable<FileRecord>
                 label="files table"
+                tableColumns={tableColumns as UseTableColumnsReturn<string>}
                 rows={paginatedFiles ?? []}
                 getRowId={(file) => String(file?.id)}
                 loading={false}
                 emptyState={null}
                 columns={tableColumns.orderedVisibleColumns.map((colId) => {
-                  const header = COLUMN_CONFIG[colId];
+                  const header = FILE_COLUMN_CONFIG[colId];
                   return {
                     id: colId,
                     heading: <>{header?.label}</>,

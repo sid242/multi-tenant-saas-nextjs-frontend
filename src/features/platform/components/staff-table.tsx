@@ -18,7 +18,6 @@ import {
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
@@ -59,7 +58,7 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
@@ -75,26 +74,11 @@ import {
 import { createStaffSchema, type CreateStaffInput, type StaffMember } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 import { ResetPasswordDialog } from "./reset-staff-password-dialog";
-
-type StaffColumnId = "member" | "role" | "status" | "lastLogin" | "createdAt" | "actions";
-
-const STAFF_COLUMNS: TableColumnDef<StaffColumnId>[] = [
-  { id: "member", label: "Staff Member", canHide: false, defaultVisible: true },
-  { id: "role", label: "Platform Role", canHide: true, defaultVisible: true },
-  { id: "status", label: "Status", canHide: true, defaultVisible: true },
-  { id: "lastLogin", label: "Last Login", canHide: true, defaultVisible: true },
-  { id: "createdAt", label: "Created", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const STAFF_COLUMN_LABELS: Record<StaffColumnId, string> = {
-  member: "Staff Member",
-  role: "Platform Role",
-  status: "Status",
-  lastLogin: "Last Login",
-  createdAt: "Created",
-  actions: "Actions",
-};
+import {
+  STAFF_COLUMN_LABELS,
+  STAFF_COLUMNS,
+  type StaffColumnId,
+} from "./staff-table.columns";
 
 const STAFF_STATUS_OPTIONS = [
   { label: "All Statuses", value: "ALL" },
@@ -434,6 +418,7 @@ export function StaffTable() {
               <div className="w-full overflow-x-auto">
                 <DataTable<StaffMember>
                   label="staff table"
+                  tableColumns={tableColumns as UseTableColumnsReturn<string>}
                   rows={paginatedStaff ?? []}
                   getRowId={(member) => String(member.id)}
                   loading={false}
@@ -441,26 +426,7 @@ export function StaffTable() {
                   columns={tableColumns.orderedVisibleColumns.map((colId) => {
                     return {
                       id: colId,
-                      heading: (
-                        <>
-                          {colId === "actions" ? (
-                            <div className="flex items-center justify-end gap-1.5">
-                              <span className="text-muted-foreground text-xs font-semibold">
-                                Actions
-                              </span>
-                              <ColumnConfigDropdown
-                                tableColumns={tableColumns}
-                                variant="ghost"
-                                size="icon"
-                                className="text-muted-foreground hover:text-foreground hover:bg-muted size-8 cursor-pointer"
-                                align="end"
-                              />
-                            </div>
-                          ) : (
-                            STAFF_COLUMN_LABELS[colId]
-                          )}
-                        </>
-                      ),
+                      heading: STAFF_COLUMN_LABELS[colId],
                       className: colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined,
                       cell: (member) => renderCell(colId, member),
                     };

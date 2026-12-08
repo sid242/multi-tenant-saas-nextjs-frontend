@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +56,7 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { enterSupportWorkspace } from "../api";
@@ -73,29 +73,11 @@ import {
 import type { PlatformTenant } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 import { ProvisionTenantDialog } from "./provision-tenant-dialog";
-
-type TenantColumnId =
-  "workspace" | "status" | "tier" | "owner" | "dbPool" | "createdAt" | "actions";
-
-const TENANT_COLUMNS: TableColumnDef<TenantColumnId>[] = [
-  { id: "workspace", label: "Workspace", canHide: false, defaultVisible: true },
-  { id: "status", label: "Status", canHide: true, defaultVisible: true },
-  { id: "tier", label: "Tier & Capacity", canHide: true, defaultVisible: true },
-  { id: "owner", label: "Primary Owner", canHide: true, defaultVisible: true },
-  { id: "dbPool", label: "Database Pool", canHide: true, defaultVisible: true },
-  { id: "createdAt", label: "Created", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const TENANT_COLUMN_LABELS: Record<TenantColumnId, string> = {
-  workspace: "Workspace",
-  status: "Status",
-  tier: "Tier & Capacity",
-  owner: "Primary Owner",
-  dbPool: "Database Pool",
-  createdAt: "Created",
-  actions: "Actions",
-};
+import {
+  TENANT_COLUMN_LABELS,
+  TENANT_COLUMNS,
+  type TenantColumnId,
+} from "./tenants-table.columns";
 
 const TENANT_STATUS_OPTIONS: Array<{ label: string; value: string }> = [
   { label: "All Statuses", value: "ALL" },
@@ -539,61 +521,90 @@ export function TenantsTable() {
             </PlatformPermissionGate>
           </div>
 
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-              <Input
-                placeholder="Search organizations by name, slug, or owner email…"
-                value={searchInput}
-                onChange={handleSearchChange}
-                className="h-10 rounded-xl pl-9"
-              />
-            </div>
-
-            <Select value={statusFilter} onValueChange={handleStatusChange}>
-              <SelectTrigger className="h-10 w-full rounded-xl sm:w-37.5">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                {TENANT_STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="rounded-lg">
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={planFilter} onValueChange={handlePlanChange}>
-              <SelectTrigger className="h-10 w-full rounded-xl sm:w-35">
-                <SelectValue placeholder="Plan" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                {TENANT_PLAN_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="rounded-lg">
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                className="h-10 gap-1.5 rounded-xl px-3 text-xs"
-              >
-                <RotateCcw className="size-3.5" />
-                Reset
-              </Button>
-            )}
-          </div>
+          <FilterBar
+            label="Filter tenant organizations"
+            className="mt-4 border-0 bg-transparent p-0 shadow-none"
+            onResetFilters={clearFilters}
+            filters={[
+              {
+                id: "search",
+                label: "Search",
+                priority: "always",
+                active: Boolean(searchInput.trim()),
+                render: (
+                  <div className="relative">
+                    <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                    <Input
+                      placeholder="Search organizations by name, slug, or owner email…"
+                      value={searchInput}
+                      onChange={handleSearchChange}
+                      className="h-9 rounded-xl pl-9"
+                    />
+                  </div>
+                ),
+              },
+              {
+                id: "status",
+                label: "Status",
+                priority: "primary",
+                active: statusFilter !== "ALL",
+                render: (
+                  <Select value={statusFilter} onValueChange={handleStatusChange}>
+                    <SelectTrigger className="h-9 w-full rounded-xl md:w-37.5">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      {TENANT_STATUS_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value} className="rounded-lg">
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ),
+              },
+              {
+                id: "plan",
+                label: "Plan",
+                priority: "primary",
+                active: planFilter !== "ALL",
+                render: (
+                  <Select value={planFilter} onValueChange={handlePlanChange}>
+                    <SelectTrigger className="h-9 w-full rounded-xl md:w-35">
+                      <SelectValue placeholder="Plan" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      {TENANT_PLAN_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value} className="rounded-lg">
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ),
+              },
+            ]}
+            actions={
+              hasActiveFilters ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="hidden h-9 gap-1.5 rounded-xl px-3 text-xs md:inline-flex"
+                >
+                  <RotateCcw className="size-3.5" />
+                  Reset
+                </Button>
+              ) : undefined
+            }
+          />
         </CardHeader>
 
         <CardContent className="p-0">
           <div className="w-full overflow-x-auto">
             <DataTable<PlatformTenant>
               label="tenants table"
+              tableColumns={tableColumns as UseTableColumnsReturn<string>}
               rows={paginatedTenants ?? []}
               getRowId={(t) => String(t.id)}
               loading={isLoading}
@@ -601,26 +612,7 @@ export function TenantsTable() {
               columns={tableColumns.orderedVisibleColumns.map((colId) => {
                 return {
                   id: colId,
-                  heading: (
-                    <>
-                      {colId === "actions" ? (
-                        <div className="flex items-center justify-end gap-1.5">
-                          <span className="text-muted-foreground text-xs font-semibold">
-                            Actions
-                          </span>
-                          <ColumnConfigDropdown
-                            tableColumns={tableColumns}
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:text-foreground hover:bg-muted size-8 cursor-pointer"
-                            align="end"
-                          />
-                        </div>
-                      ) : (
-                        TENANT_COLUMN_LABELS[colId]
-                      )}
-                    </>
-                  ),
+                  heading: TENANT_COLUMN_LABELS[colId],
                   className:
                     colId === "workspace"
                       ? "pl-6"

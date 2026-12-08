@@ -12,7 +12,6 @@ import {
   UserX,
 } from "lucide-react";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -49,32 +48,17 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
 import { usePlatformMe, usePlatformUsers, useUpdatePlatformUserStatus } from "../queries";
 import type { PlatformUser } from "../schemas";
-
-type UserColumnId = "user" | "status" | "emailVerified" | "lastLogin" | "createdAt" | "actions";
-
-const USER_COLUMNS: TableColumnDef<UserColumnId>[] = [
-  { id: "user", label: "User Account", canHide: false, defaultVisible: true },
-  { id: "status", label: "Account Status", canHide: true, defaultVisible: true },
-  { id: "emailVerified", label: "Email Verified", canHide: true, defaultVisible: true },
-  { id: "lastLogin", label: "Last Login", canHide: true, defaultVisible: true },
-  { id: "createdAt", label: "Registered", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-const USER_COLUMN_LABELS: Record<UserColumnId, string> = {
-  user: "User Account",
-  status: "Account Status",
-  emailVerified: "Email Verified",
-  lastLogin: "Last Login",
-  createdAt: "Registered",
-  actions: "Actions",
-};
+import {
+  USER_COLUMN_LABELS,
+  USER_COLUMNS,
+  type UserColumnId,
+} from "./users-table.columns";
 
 interface StatusModalState {
   isOpen: boolean;
@@ -332,6 +316,7 @@ export function PlatformUsersTable() {
         <div className="border-border/60 overflow-hidden rounded-xl border">
           <DataTable<PlatformUser>
             label="users table"
+            tableColumns={tableColumns as UseTableColumnsReturn<string>}
             rows={data?.items ?? []}
             getRowId={(user) => String(user.id)}
             loading={isLoading}
@@ -339,24 +324,7 @@ export function PlatformUsersTable() {
             columns={tableColumns.orderedVisibleColumns.map((colId) => {
               return {
                 id: colId,
-                heading: (
-                  <>
-                    {colId === "actions" ? (
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span className="text-muted-foreground text-xs font-semibold">Actions</span>
-                        <ColumnConfigDropdown
-                          tableColumns={tableColumns}
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground hover:text-foreground hover:bg-muted size-8 cursor-pointer"
-                          align="end"
-                        />
-                      </div>
-                    ) : (
-                      USER_COLUMN_LABELS[colId]
-                    )}
-                  </>
-                ),
+                heading: USER_COLUMN_LABELS[colId],
                 className: colId === "actions" ? "w-28 min-w-28 pr-4 text-right" : undefined,
                 cell: (user) => renderCell(colId, user),
               };

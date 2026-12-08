@@ -6,7 +6,6 @@ import { Clock, ExternalLink, LifeBuoy, Radio, ShieldCheck, StopCircle, Timer } 
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
@@ -27,13 +26,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
-import { useSearchQueryParams, useTableColumns, type TableColumnDef } from "@/lib/hooks";
+import { useSearchQueryParams, useTableColumns, type UseTableColumnsReturn } from "@/lib/hooks";
 
 import { enterSupportWorkspace } from "../api";
 import { PLATFORM_PERMISSION_KEYS } from "../permissions";
 import { useEndSupportSession, useSupportSessions } from "../queries";
 import { type PlatformSupportSession } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
+import {
+  SUPPORT_SESSION_COLUMN_LABELS,
+  SUPPORT_SESSION_COLUMNS,
+  type SupportSessionColumnId,
+} from "./support-sessions-table.columns";
 
 function SessionCountdown({ expiresAt }: { expiresAt: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -69,30 +73,6 @@ function SessionCountdown({ expiresAt }: { expiresAt: string }) {
   );
 }
 
-type SupportSessionColumnId =
-  "session" | "tenant" | "impersonated" | "reason" | "status" | "started" | "actions";
-
-const SUPPORT_SESSION_COLUMNS: TableColumnDef<SupportSessionColumnId>[] = [
-  { id: "session", label: "Session ID / Operator", canHide: false, defaultVisible: true },
-  { id: "tenant", label: "Customer Tenant", canHide: true, defaultVisible: true },
-  { id: "impersonated", label: "Impersonated Member", canHide: true, defaultVisible: true },
-  { id: "reason", label: "Stated Justification", canHide: true, defaultVisible: true },
-  { id: "status", label: "Status & Window", canHide: true, defaultVisible: true },
-  { id: "started", label: "Started", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Action", canHide: false, defaultVisible: true },
-];
-
-const SUPPORT_SESSION_COLUMN_LABELS: Record<SupportSessionColumnId, string> = {
-  session: "Session ID / Operator",
-  tenant: "Customer Tenant",
-  impersonated: "Impersonated Member",
-  reason: "Stated Justification",
-  status: "Status & Window",
-  started: "Started",
-  actions: "Action",
-};
-
-/** Renders the support sessions table component. */
 export function SupportSessionsTable() {
   const [modalState, setModalState] = useState<{
     type: "terminate" | null;
@@ -397,6 +377,7 @@ export function SupportSessionsTable() {
               <div className="w-full overflow-x-auto">
                 <DataTable<PlatformSupportSession>
                   label="support sessions table"
+                  tableColumns={tableColumns as UseTableColumnsReturn<string>}
                   rows={paginatedSessions ?? []}
                   getRowId={(session) => String(session.id)}
                   loading={false}
@@ -404,26 +385,7 @@ export function SupportSessionsTable() {
                   columns={tableColumns.orderedVisibleColumns.map((colId) => {
                     return {
                       id: colId,
-                      heading: (
-                        <>
-                          {colId === "actions" ? (
-                            <div className="flex items-center justify-end gap-1">
-                              <span className="text-muted-foreground text-xs font-semibold">
-                                Actions
-                              </span>
-                              <ColumnConfigDropdown
-                                tableColumns={tableColumns}
-                                variant="ghost"
-                                size="icon"
-                                className="text-muted-foreground hover:text-foreground hover:bg-muted size-8 cursor-pointer"
-                                align="end"
-                              />
-                            </div>
-                          ) : (
-                            SUPPORT_SESSION_COLUMN_LABELS[colId]
-                          )}
-                        </>
-                      ),
+                      heading: SUPPORT_SESSION_COLUMN_LABELS[colId],
                       className: colId === "actions" ? "w-65 min-w-65 pr-4 text-right" : undefined,
                       cell: (session) => renderCell(colId, session),
                     };

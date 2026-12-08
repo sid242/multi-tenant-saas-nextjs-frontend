@@ -1,8 +1,9 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
 import {
@@ -20,6 +21,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  useTableColumns,
+  type TableColumnDef,
+  type UseTableColumnsReturn,
+} from "@/lib/hooks";
 
 const mobileQuery = "(max-width: 767px)";
 const subscribeToViewport = (notify: () => void) => {
@@ -33,9 +39,13 @@ const serverViewport = () => false;
 export interface DataTableColumn<Row> {
   id: string;
   heading: ReactNode;
+  /** Optional plain-text label used in the column customizer and mobile card labels. */
+  label?: string;
   cell: (row: Row) => ReactNode;
   className?: string;
   sortable?: boolean;
+  canHide?: boolean;
+  defaultVisible?: boolean;
 }
 
 export interface DataTableSelection<Row> {
@@ -59,6 +69,9 @@ export function DataTable<Row>({
   error,
   onRetry,
   restricted = false,
+  tableId,
+  tableColumns: externalTableColumns,
+  enableColumnConfig,
 }: {
   label: string;
   columns: DataTableColumn<Row>[];
@@ -77,7 +90,47 @@ export function DataTable<Row>({
   error?: string;
   onRetry?: () => void;
   restricted?: boolean;
+  /** Optional persistence key for column order & visibility. */
+  tableId?: string;
+  /** Optional external useTableColumns instance. */
+  tableColumns?: UseTableColumnsReturn<string>;
+  /** Set false to disable the column organizer trigger. Defaults to true when columns.length > 1. */
+  enableColumnConfig?: boolean;
 }) {
+  const columnDefs = useMemo<TableColumnDef<string>[]>(
+    () =>
+      columns.map((col) => {
+        const isAction = col.id === "actions" || col.id === "action";
+        return {
+          id: col.id,
+          label: col.label ?? (typeof col.heading === "string" ? col.heading : col.id),
+          canHide: col.canHide ?? !isAction,
+          defaultVisible: col.defaultVisible ?? true,
+        };
+      }),
+    [columns],
+  );
+  const internalTableColumns = useTableColumns<string>({
+    columns: columnDefs,
+    tableId,
+  });
+  const activeTableColumns = externalTableColumns ?? internalTableColumns;
+  const showColumnConfig =
+    (enableColumnConfig ?? true) && (columns.length > 1 || Boolean(externalTableColumns));
+
+  const visibleColumns = useMemo(() => {
+    if (externalTableColumns) return columns;
+    const byId = new Map(columns.map((col) => [col.id, col]));
+    return activeTableColumns.orderedVisibleColumns
+      .map((id) => byId.get(id))
+      .filter((col): col is DataTableColumn<Row> => Boolean(col));
+  }, [columns, externalTableColumns, activeTableColumns.orderedVisibleColumns]);
+
+  const actionColumnId = useMemo(() => {
+    const explicit = visibleColumns.find((col) => col.id === "actions" || col.id === "action");
+    return explicit?.id ?? visibleColumns[visibleColumns.length - 1]?.id;
+  }, [visibleColumns]);
+
   const narrow = useSyncExternalStore(subscribeToViewport, isMobileViewport, serverViewport);
   const showCards = mobileCards && narrow;
   if (restricted)
@@ -130,32 +183,49 @@ export function DataTable<Row>({
           </div>
         </div>
       )}
-      {showCards && sorting && (
+      {showCards && (sorting || showColumnConfig) && (
         <div
           role="group"
-          aria-label={`Sort ${label}`}
-          className="flex flex-wrap gap-2 border-b p-3 md:hidden"
+          aria-label={`Sort and customize ${label}`}
+          className="flex flex-wrap items-center justify-between gap-2 border-b p-3 md:hidden"
         >
-          {columns
-            .filter((column) => column.sortable)
-            .map((column) => (
-              <Button
-                key={column.id}
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-pressed={sorting.columnId === column.id}
-                onClick={() =>
-                  sorting.onChange(
-                    column.id,
-                    sorting.columnId === column.id && sorting.direction === "asc" ? "desc" : "asc",
-                  )
-                }
-              >
-                {column.heading}{" "}
-                {sorting.columnId === column.id ? (sorting.direction === "asc" ? "↑" : "↓") : "↕"}
-              </Button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            {sorting &&
+              visibleColumns
+                .filter((column) => column.sortable)
+                .map((column) => (
+                  <Button
+                    key={column.id}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={sorting.columnId === column.id}
+                    onClick={() =>
+                      sorting.onChange(
+                        column.id,
+                        sorting.columnId === column.id && sorting.direction === "asc"
+                          ? "desc"
+                          : "asc",
+                      )
+                    }
+                  >
+                    {column.heading}{" "}
+                    {sorting.columnId === column.id
+                      ? sorting.direction === "asc"
+                        ? "↑"
+                        : "↓"
+                      : "↕"}
+                  </Button>
+                ))}
+          </div>
+          {showColumnConfig && (
+            <ColumnConfigDropdown
+              tableColumns={activeTableColumns}
+              variant="outline"
+              size="sm"
+              align="end"
+            />
+          )}
         </div>
       )}
       {!showCards && (
@@ -173,20 +243,11 @@ export function DataTable<Row>({
                     />
                   </TableHead>
                 )}
-                {columns.map((column) => (
-                  <TableHead
-                    key={column.id}
-                    scope="col"
-                    className={column.className}
-                    aria-sort={
-                      column.sortable && sorting?.columnId === column.id
-                        ? sorting.direction === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : undefined
-                    }
-                  >
-                    {column.sortable && sorting ? (
+                {visibleColumns.map((column) => {
+                  const isActionTarget = showColumnConfig && column.id === actionColumnId;
+                  const isDedicatedAction = column.id === "actions" || column.id === "action";
+                  const headingContent =
+                    column.sortable && sorting ? (
                       <Button
                         type="button"
                         variant="ghost"
@@ -212,9 +273,44 @@ export function DataTable<Row>({
                       </Button>
                     ) : (
                       column.heading
-                    )}
-                  </TableHead>
-                ))}
+                    );
+
+                  return (
+                    <TableHead
+                      key={column.id}
+                      scope="col"
+                      className={column.className}
+                      aria-sort={
+                        column.sortable && sorting?.columnId === column.id
+                          ? sorting.direction === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                    >
+                      {isActionTarget ? (
+                        <div
+                          className={
+                            isDedicatedAction
+                              ? "flex items-center justify-end gap-1.5"
+                              : "flex items-center justify-between gap-1.5"
+                          }
+                        >
+                          {headingContent}
+                          <ColumnConfigDropdown
+                            tableColumns={activeTableColumns}
+                            variant="ghost"
+                            size="icon"
+                            className="text-muted-foreground hover:text-foreground hover:bg-muted size-7 shrink-0 cursor-pointer"
+                            align="end"
+                          />
+                        </div>
+                      ) : (
+                        headingContent
+                      )}
+                    </TableHead>
+                  );
+                })}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -226,7 +322,7 @@ export function DataTable<Row>({
                           <Skeleton className="size-4" />
                         </TableCell>
                       )}
-                      {columns.map((column) => (
+                      {visibleColumns.map((column) => (
                         <TableCell key={column.id}>
                           <Skeleton className="h-4 w-20" />
                         </TableCell>
@@ -247,7 +343,7 @@ export function DataTable<Row>({
                           />
                         </TableCell>
                       )}
-                      {columns.map((column) => (
+                      {visibleColumns.map((column) => (
                         <TableCell key={column.id} className={column.className}>
                           {column.cell(row)}
                         </TableCell>
@@ -283,10 +379,10 @@ export function DataTable<Row>({
                     />
                   )}
                   <dl className="space-y-3">
-                    {columns.map((column) => (
+                    {visibleColumns.map((column) => (
                       <div key={column.id} className="space-y-1">
                         <dt className="text-muted-foreground text-xs font-medium">
-                          {column.heading}
+                          {column.label ?? column.heading}
                         </dt>
                         <dd className="text-sm break-words">{column.cell(row)}</dd>
                       </div>

@@ -18,9 +18,9 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
@@ -77,29 +77,11 @@ import type {
   ListTenantDatabasesQuery,
   TenantDatabaseItem,
 } from "../schemas";
+import {
+  DATABASE_COLUMNS,
+  type DatabaseColumnId,
+} from "./database-operations-table.columns";
 
-type DatabaseColumnId =
-  | "workspace"
-  | "strategy"
-  | "provisioning"
-  | "region"
-  | "schemaVersion"
-  | "health"
-  | "migration"
-  | "actions";
-
-const DATABASE_COLUMNS: TableColumnDef<DatabaseColumnId>[] = [
-  { id: "workspace", label: "Tenant Workspace", canHide: false, defaultVisible: true },
-  { id: "strategy", label: "Strategy", canHide: true, defaultVisible: true },
-  { id: "provisioning", label: "Provisioning Status", canHide: true, defaultVisible: true },
-  { id: "region", label: "Region", canHide: true, defaultVisible: true },
-  { id: "schemaVersion", label: "Schema Version", canHide: true, defaultVisible: true },
-  { id: "health", label: "Health & Ping", canHide: true, defaultVisible: true },
-  { id: "migration", label: "Last Migration", canHide: true, defaultVisible: true },
-  { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
-];
-
-/** Renders the database operations table component. */
 export function DatabaseOperationsTable() {
   const { data: me } = usePlatformMe();
   const canManageTenants = hasPlatformPermission(me, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE);
@@ -561,103 +543,156 @@ export function DatabaseOperationsTable() {
               <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <ColumnConfigDropdown tableColumns={tableColumns} />
           </div>
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5">
-          <div className="relative">
-            <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
-            <Input
-              placeholder="Filter by name or slug..."
-              value={searchInput}
-              onChange={handleSearchChange}
-              className="pl-8"
-            />
-          </div>
-
-          <Select
-            value={strategyFilter}
-            onValueChange={(val) =>
-              setParams(
-                { strategy: val === "ALL" ? null : val, page: null },
-                { mode: "replace", scroll: false },
-              )
-            }
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Strategy" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All Strategies</SelectItem>
-              <SelectItem value="shared">Shared Pool</SelectItem>
-              <SelectItem value="dedicated">Dedicated Database</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={provisioningStatusFilter}
-            onValueChange={(val) =>
-              setParams(
-                { provisioningStatus: val === "ALL" ? null : val, page: null },
-                { mode: "replace", scroll: false },
-              )
-            }
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Provisioning" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All Statuses</SelectItem>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="PROVISIONING">Provisioning</SelectItem>
-              <SelectItem value="FAILED">Failed</SelectItem>
-              <SelectItem value="SUSPENDED">Suspended</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={migrationStatusFilter}
-            onValueChange={(val) =>
-              setParams(
-                { migrationStatus: val === "ALL" ? null : val, page: null },
-                { mode: "replace", scroll: false },
-              )
-            }
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Migration" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All Migrations</SelectItem>
-              <SelectItem value="UP_TO_DATE">Up to Date</SelectItem>
-              <SelectItem value="PENDING">Pending</SelectItem>
-              <SelectItem value="MIGRATING">Migrating</SelectItem>
-              <SelectItem value="FAILED">Failed</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={healthStatusFilter}
-            onValueChange={(val) =>
-              setParams(
-                { healthStatus: val === "ALL" ? null : val, page: null },
-                { mode: "replace", scroll: false },
-              )
-            }
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Health" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All Health States</SelectItem>
-              <SelectItem value="HEALTHY">Healthy</SelectItem>
-              <SelectItem value="UNHEALTHY">Unhealthy</SelectItem>
-              <SelectItem value="UNKNOWN">Unknown</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterBar
+          label="Database operations filters"
+          className="mt-4 border-0 bg-transparent p-0 shadow-none"
+          onResetFilters={() => {
+            setSearchInput("");
+            setParams(
+              {
+                q: null,
+                strategy: null,
+                provisioningStatus: null,
+                migrationStatus: null,
+                healthStatus: null,
+                page: null,
+              },
+              { mode: "replace", scroll: false },
+            );
+          }}
+          filters={[
+            {
+              id: "search",
+              label: "Search",
+              priority: "always",
+              active: Boolean(searchInput.trim()),
+              render: (
+                <div className="relative">
+                  <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
+                  <Input
+                    placeholder="Filter by name or slug..."
+                    value={searchInput}
+                    onChange={handleSearchChange}
+                    className="h-9 rounded-xl pl-8"
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "strategy",
+              label: "Strategy",
+              priority: "primary",
+              active: strategyFilter !== "ALL",
+              render: (
+                <Select
+                  value={strategyFilter}
+                  onValueChange={(val) =>
+                    setParams(
+                      { strategy: val === "ALL" ? null : val, page: null },
+                      { mode: "replace", scroll: false },
+                    )
+                  }
+                >
+                  <SelectTrigger className="h-9 w-full rounded-xl md:w-36">
+                    <SelectValue placeholder="Strategy" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Strategies</SelectItem>
+                    <SelectItem value="shared">Shared Pool</SelectItem>
+                    <SelectItem value="dedicated">Dedicated Database</SelectItem>
+                  </SelectContent>
+                </Select>
+              ),
+            },
+            {
+              id: "provisioning",
+              label: "Provisioning",
+              priority: "secondary",
+              active: provisioningStatusFilter !== "ALL",
+              render: (
+                <Select
+                  value={provisioningStatusFilter}
+                  onValueChange={(val) =>
+                    setParams(
+                      { provisioningStatus: val === "ALL" ? null : val, page: null },
+                      { mode: "replace", scroll: false },
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Provisioning" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Statuses</SelectItem>
+                    <SelectItem value="ACTIVE">Active</SelectItem>
+                    <SelectItem value="PROVISIONING">Provisioning</SelectItem>
+                    <SelectItem value="FAILED">Failed</SelectItem>
+                    <SelectItem value="SUSPENDED">Suspended</SelectItem>
+                  </SelectContent>
+                </Select>
+              ),
+            },
+            {
+              id: "migration",
+              label: "Migration",
+              priority: "secondary",
+              active: migrationStatusFilter !== "ALL",
+              render: (
+                <Select
+                  value={migrationStatusFilter}
+                  onValueChange={(val) =>
+                    setParams(
+                      { migrationStatus: val === "ALL" ? null : val, page: null },
+                      { mode: "replace", scroll: false },
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Migration" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Migrations</SelectItem>
+                    <SelectItem value="UP_TO_DATE">Up to Date</SelectItem>
+                    <SelectItem value="PENDING">Pending</SelectItem>
+                    <SelectItem value="MIGRATING">Migrating</SelectItem>
+                    <SelectItem value="FAILED">Failed</SelectItem>
+                  </SelectContent>
+                </Select>
+              ),
+            },
+            {
+              id: "health",
+              label: "Health",
+              priority: "secondary",
+              active: healthStatusFilter !== "ALL",
+              render: (
+                <Select
+                  value={healthStatusFilter}
+                  onValueChange={(val) =>
+                    setParams(
+                      { healthStatus: val === "ALL" ? null : val, page: null },
+                      { mode: "replace", scroll: false },
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Health" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Health States</SelectItem>
+                    <SelectItem value="HEALTHY">Healthy</SelectItem>
+                    <SelectItem value="UNHEALTHY">Unhealthy</SelectItem>
+                    <SelectItem value="UNKNOWN">Unknown</SelectItem>
+                  </SelectContent>
+                </Select>
+              ),
+            },
+          ]}
+        />
       </CardHeader>
 
       <CardContent>
@@ -674,6 +709,7 @@ export function DatabaseOperationsTable() {
         <div className="rounded-md border">
           <DataTable<TenantDatabaseItem>
             label="database operations table"
+            tableColumns={tableColumns as UseTableColumnsReturn<string>}
             rows={data?.items ?? []}
             getRowId={(item) => String(item.id)}
             loading={false}

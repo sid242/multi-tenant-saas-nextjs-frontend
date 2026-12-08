@@ -71,4 +71,20 @@ describe("DataTable rendering and access", () => {
     expect(html).toContain("Access Restricted");
     expect(html).not.toContain("field-one");
   });
+  it("renders the column organizer in the actions column for multi-column tables", () => {
+    const html = renderToStaticMarkup(
+      <DataTable
+        label="Multi"
+        columns={[
+          { id: "name", heading: "Name", cell: (row) => row.id },
+          { id: "actions", heading: "Actions", cell: () => <button>Edit</button> },
+        ]}
+        rows={rows}
+        getRowId={(row) => row.id}
+        loading={false}
+        emptyState={null}
+      />,
+    );
+    expect(html).toContain('aria-label="Columns"');
+  });
 });

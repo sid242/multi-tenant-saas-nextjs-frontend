@@ -3,7 +3,6 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { Code2, Search } from "lucide-react";
 
-import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -31,33 +30,17 @@ import {
   useDebouncedCallback,
   useSearchQueryParams,
   useTableColumns,
-  type TableColumnDef,
+  type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
 import { usePlatformAuditLogs } from "../queries";
 import type { PlatformAuditLog } from "../schemas";
+import {
+  AUDIT_LOG_COLUMN_LABELS,
+  AUDIT_LOG_COLUMNS,
+  type AuditLogColumnId,
+} from "./audit-logs-table.columns";
 
-type AuditLogColumnId = "timestamp" | "actor" | "action" | "target" | "origin" | "payload";
-
-const AUDIT_LOG_COLUMNS: TableColumnDef<AuditLogColumnId>[] = [
-  { id: "timestamp", label: "Timestamp", canHide: false, defaultVisible: true },
-  { id: "actor", label: "Staff Actor", canHide: true, defaultVisible: true },
-  { id: "action", label: "Action", canHide: false, defaultVisible: true },
-  { id: "target", label: "Target Scope", canHide: true, defaultVisible: true },
-  { id: "origin", label: "Client Origin", canHide: true, defaultVisible: true },
-  { id: "payload", label: "Payload", canHide: false, defaultVisible: true },
-];
-
-const AUDIT_LOG_COLUMN_LABELS: Record<AuditLogColumnId, string> = {
-  timestamp: "Timestamp",
-  actor: "Staff Actor",
-  action: "Action",
-  target: "Target Scope",
-  origin: "Client Origin",
-  payload: "Payload",
-};
-
-/** Renders the audit logs table component. */
 export function AuditLogsTable() {
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
   const [searchInput, setSearchInput] = useState<string>(() => get("q") ?? "");
@@ -277,8 +260,6 @@ export function AuditLogsTable() {
                   ))}
                 </SelectContent>
               </Select>
-
-              <ColumnConfigDropdown tableColumns={tableColumns} />
             </div>
           </div>
         </CardHeader>
@@ -303,6 +284,7 @@ export function AuditLogsTable() {
               <div className="w-full overflow-x-auto">
                 <DataTable<PlatformAuditLog>
                   label="audit logs table"
+                  tableColumns={tableColumns as UseTableColumnsReturn<string>}
                   rows={paginatedLogs ?? []}
                   getRowId={(log) => String(log.id)}
                   loading={false}

@@ -334,27 +334,103 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
                 : "Review the verification result before relying on this audit chain."}
           </AlertDescription>
         </Alert>
-        <FilterBar label="Audit filters">
-          {(
-            [
-              ["startDate", "From"],
-              ["endDate", "To"],
-              ["actorUserId", "Actor user ID"],
-              ["action", "Action"],
-            ] as const
-          ).map(([field, label]) => (
-            <label key={field} className="space-y-1 text-xs font-medium">
-              {label}
-              <Input
-                type={field.endsWith("Date") ? "datetime-local" : "text"}
-                value={filters[field]}
-                onChange={(event) =>
-                  setFilters((previous) => ({ ...previous, [field]: event.target.value, page: 1 }))
-                }
-              />
-            </label>
-          ))}
-        </FilterBar>
+        <FilterBar
+          label="Audit filters"
+          onResetFilters={() =>
+            setFilters((previous) => ({
+              ...previous,
+              startDate: "",
+              endDate: "",
+              actorUserId: "",
+              action: "",
+              page: 1,
+            }))
+          }
+          filters={[
+            {
+              id: "action",
+              label: "Action",
+              priority: "always",
+              active: Boolean(filters.action),
+              render: (
+                <Input
+                  aria-label="Action"
+                  placeholder="Filter by action…"
+                  value={filters.action}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      action: event.target.value,
+                      page: 1,
+                    }))
+                  }
+                  className="h-9 rounded-xl"
+                />
+              ),
+            },
+            {
+              id: "actorUserId",
+              label: "Actor user ID",
+              priority: "primary",
+              active: Boolean(filters.actorUserId),
+              render: (
+                <Input
+                  aria-label="Actor user ID"
+                  placeholder="Actor user ID…"
+                  value={filters.actorUserId}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      actorUserId: event.target.value,
+                      page: 1,
+                    }))
+                  }
+                  className="h-9 rounded-xl md:w-48"
+                />
+              ),
+            },
+            {
+              id: "startDate",
+              label: "From",
+              priority: "secondary",
+              active: Boolean(filters.startDate),
+              render: (
+                <Input
+                  type="datetime-local"
+                  aria-label="From"
+                  value={filters.startDate}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      startDate: event.target.value,
+                      page: 1,
+                    }))
+                  }
+                />
+              ),
+            },
+            {
+              id: "endDate",
+              label: "To",
+              priority: "secondary",
+              active: Boolean(filters.endDate),
+              render: (
+                <Input
+                  type="datetime-local"
+                  aria-label="To"
+                  value={filters.endDate}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      endDate: event.target.value,
+                      page: 1,
+                    }))
+                  }
+                />
+              ),
+            },
+          ]}
+        />
         {/* Data Table */}
         <div className="border-border rounded-md border">
           <DataTable
