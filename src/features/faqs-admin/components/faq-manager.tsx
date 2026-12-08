@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { GripVerticalIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -17,6 +17,7 @@ import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
+import { cn } from "@/lib/utils";
 
 const SURFACES = ["home", "pricing", "signup", "help"] as const;
 type FaqSurface = (typeof SURFACES)[number];
@@ -62,6 +63,10 @@ export function FaqManager() {
   const [surfaceFilter, setSurfaceFilter] = useState<FaqSurface | "all">("all");
   const [editing, setEditing] = useState<AdminFaq | null>(null);
   const [localeTab, setLocaleTab] = useState<"en" | "hi">("en");
+  const [dragState, setDragState] = useState<{
+    draggedId: string | null;
+    overId: string | null;
+  }>({ draggedId: null, overId: null });
 
   const faqsQuery = useQuery({
     queryKey: ["faqs-admin", surfaceFilter],
@@ -154,14 +159,24 @@ export function FaqManager() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const moveFaq = (index: number, delta: -1 | 1) => {
+  const canDragReorder = canUpdate && surfaceFilter === "all" && !reorderMutation.isPending;
+
+  const handleDropReorder = (targetId: string) => {
+    const sourceId = dragState.draggedId;
+    setDragState({ draggedId: null, overId: null });
+    if (!sourceId || sourceId === targetId || !canDragReorder) return;
+
     const items = faqsQuery.data ?? [];
-    const target = index + delta;
-    if (target < 0 || target >= items.length) return;
+    const fromIndex = items.findIndex((item) => item.id === sourceId);
+    const toIndex = items.findIndex((item) => item.id === targetId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
     const next = [...items];
-    const [moved] = next.splice(index, 1);
+    const [moved] = next.splice(fromIndex, 1);
     if (!moved) return;
-    next.splice(target, 0, moved);
+    next.splice(toIndex, 0, moved);
+
+    client.setQueryData(["faqs-admin", surfaceFilter], next);
     reorderMutation.mutate(next.map((item) => item.id));
   };
 
@@ -216,67 +231,81 @@ export function FaqManager() {
                 </CardContent>
               </Card>
             ) : (
-              (faqsQuery.data ?? []).map((item, index, list) => (
-                <Card key={item.id}>
-                  <CardContent className="space-y-3 pt-5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusBadge
-                            tone={
-                              item.status === "published"
-                                ? "success"
-                                : item.status === "archived"
-                                  ? "neutral"
-                                  : "warning"
-                            }
-                            label={item.status}
-                          />
-                          {item.surfaces.map((s) => (
-                            <span
-                              key={s}
-                              className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                          {item.translations.hi?.question && (
-                            <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
-                              HI
-                            </span>
-                          )}
+              (faqsQuery.data ?? []).map((item) => {
+                const isDragging = dragState.draggedId === item.id;
+                const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
+                return (
+                  <Card
+                    key={item.id}
+                    draggable={canDragReorder}
+                    onDragStart={(event) => {
+                      if (!canDragReorder) return;
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", item.id);
+                      setDragState({ draggedId: item.id, overId: null });
+                    }}
+                    onDragOver={(event) => {
+                      if (!canDragReorder || !dragState.draggedId) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      if (dragState.overId !== item.id) {
+                        setDragState((prev) => ({ ...prev, overId: item.id }));
+                      }
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      handleDropReorder(item.id);
+                    }}
+                    onDragEnd={() => setDragState({ draggedId: null, overId: null })}
+                    className={cn(
+                      "transition-all",
+                      isDragging && "opacity-50",
+                      isDragOver && "border-primary ring-primary/40 ring-2",
+                    )}
+                  >
+                    <CardContent className="space-y-3 pt-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        {canUpdate && surfaceFilter === "all" && (
+                          <span
+                            title="Drag to reorder"
+                            aria-label="Drag to reorder"
+                            className="text-muted-foreground hover:text-foreground mt-0.5 cursor-grab active:cursor-grabbing"
+                          >
+                            <GripVerticalIcon className="size-4" />
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge
+                              tone={
+                                item.status === "published"
+                                  ? "success"
+                                  : item.status === "archived"
+                                    ? "neutral"
+                                    : "warning"
+                              }
+                              label={item.status}
+                            />
+                            {item.surfaces.map((s) => (
+                              <span
+                                key={s}
+                                className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                            {item.translations.hi?.question && (
+                              <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
+                                HI
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-semibold">{item.translations.en?.question}</p>
+                          <p className="text-muted-foreground line-clamp-2 text-xs">
+                            {item.translations.en?.answer}
+                          </p>
                         </div>
-                        <p className="font-semibold">{item.translations.en?.question}</p>
-                        <p className="text-muted-foreground line-clamp-2 text-xs">
-                          {item.translations.en?.answer}
-                        </p>
                       </div>
-
-                      {canUpdate && surfaceFilter === "all" && (
-                        <div className="flex items-center gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Move up"
-                            disabled={index === 0 || reorderMutation.isPending}
-                            onClick={() => moveFaq(index, -1)}
-                          >
-                            <ArrowUpIcon className="size-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Move down"
-                            disabled={index === list.length - 1 || reorderMutation.isPending}
-                            onClick={() => moveFaq(index, 1)}
-                          >
-                            <ArrowDownIcon className="size-4" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
 
                     <div className="flex flex-wrap gap-2">
                       {canUpdate && (
@@ -353,7 +382,8 @@ export function FaqManager() {
                     </div>
                   </CardContent>
                 </Card>
-              ))
+                );
+              })
             )}
           </div>
 
