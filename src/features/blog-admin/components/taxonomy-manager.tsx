@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/molecules/empty-state";
 
 import {
   ControlledInput,
+  ControlledSelect,
   ControlledSwitch,
   ControlledTextarea,
   FormWrapper,
@@ -23,6 +24,7 @@ import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
 
+import { getMedia } from "../media";
 import { getTerms, termFormSchema, type Term, type TermKind } from "../taxonomy";
 
 export function TaxonomyManager() {
@@ -83,24 +85,66 @@ export function TaxonomyManager() {
 function Terms({ kind }: { kind: TermKind }) {
   const [pagination, setPagination] = useState({ page: 1 });
   const client = useQueryClient();
+  const { data: staff } = usePlatformMe();
   const [editing, setEditing] = useState<Term | null>(null);
   const query = useQuery({
     queryKey: ["blog-admin", kind, pagination.page],
     queryFn: ({ signal }) => getTerms(kind, signal, pagination.page),
   });
+  const mediaQuery = useQuery({
+    queryKey: ["blog-admin", "media"],
+    queryFn: ({ signal }) => getMedia(signal),
+    enabled: kind === "authors",
+  });
+  const emptyDefaults: z.infer<typeof termFormSchema> = {
+    name: "",
+    slug: "",
+    description: "",
+    isActive: true,
+    staffId: null,
+    avatarMediaId: "none",
+    jobTitle: "",
+    website: "",
+    linkedin: "",
+    x: "",
+  };
   const methods = useForm<z.infer<typeof termFormSchema>>({
     resolver: zodResolver(termFormSchema),
-    defaultValues: { name: "", slug: "", description: "", isActive: true },
+    defaultValues: emptyDefaults,
   });
   const mutation = useMutation({
-    mutationFn: (input: z.infer<typeof termFormSchema>) =>
-      editing
-        ? api.patch(`/platform/blog/${kind}/${editing.id}`, input)
-        : api.post(`/platform/blog/${kind}`, input),
+    mutationFn: (input: z.infer<typeof termFormSchema>) => {
+      const payload =
+        kind === "authors"
+          ? {
+              name: input.name,
+              slug: input.slug,
+              description: input.description,
+              isActive: input.isActive,
+              staffId: input.staffId ?? null,
+              avatarMediaId:
+                input.avatarMediaId && input.avatarMediaId !== "none" ? input.avatarMediaId : null,
+              jobTitle: input.jobTitle?.trim() ?? "",
+              links: {
+                website: input.website?.trim() ?? "",
+                linkedin: input.linkedin?.trim() ?? "",
+                x: input.x?.trim() ?? "",
+              },
+            }
+          : {
+              name: input.name,
+              slug: input.slug,
+              description: input.description,
+              isActive: input.isActive,
+            };
+      return editing
+        ? api.patch(`/platform/blog/${kind}/${editing.id}`, payload)
+        : api.post(`/platform/blog/${kind}`, payload);
+    },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["blog-admin", kind] });
       setEditing(null);
-      methods.reset({ name: "", slug: "", description: "", isActive: true });
+      methods.reset(emptyDefaults);
     },
   });
   return (
@@ -158,7 +202,18 @@ function Terms({ kind }: { kind: TermKind }) {
                   variant="outline"
                   onClick={() => {
                     setEditing(term);
-                    methods.reset({ ...term, description: term.description ?? "" });
+                    methods.reset({
+                      name: term.name,
+                      slug: term.slug,
+                      description: term.description ?? "",
+                      isActive: term.isActive,
+                      staffId: term.staffId ?? null,
+                      avatarMediaId: term.avatarMediaId ?? "none",
+                      jobTitle: term.jobTitle ?? "",
+                      website: term.links?.website ?? "",
+                      linkedin: term.links?.linkedin ?? "",
+                      x: term.links?.x ?? "",
+                    });
                   }}
                 >
                   Edit
@@ -206,6 +261,48 @@ function Terms({ kind }: { kind: TermKind }) {
             name="description"
             label={kind === "authors" ? "Public biography" : "Description"}
           />
+          {kind === "authors" && (
+            <>
+              <ControlledInput name="jobTitle" label="Job title (optional)" />
+              <ControlledSelect
+                name="avatarMediaId"
+                label="Avatar image (from Media Library)"
+                returnPrimitiveValue
+                options={[
+                  { value: "none", label: "No avatar" },
+                  ...(mediaQuery.data ?? []).map((item) => ({
+                    value: item.id,
+                    label: item.filename,
+                  })),
+                ]}
+              />
+              <ControlledInput name="website" label="Website URL (optional)" />
+              <ControlledInput name="linkedin" label="LinkedIn URL (optional)" />
+              <ControlledInput name="x" label="X / Twitter URL (optional)" />
+              {staff?.id && (
+                <div className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+                  <span>
+                    {methods.watch("staffId") === staff.id
+                      ? "Linked to your staff account"
+                      : "Link this author to your staff account"}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      methods.setValue(
+                        "staffId",
+                        methods.watch("staffId") === staff.id ? null : staff.id,
+                      )
+                    }
+                  >
+                    {methods.watch("staffId") === staff.id ? "Unlink" : "Link me"}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
           <ControlledSwitch name="isActive" label="Active" />
           {mutation.isError && <p role="alert">{getErrorMessage(mutation.error)}</p>}
           <Button disabled={mutation.isPending} type="submit">

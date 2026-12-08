@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
-import { PlatformPermissionGate } from "@/features/platform";
+import { PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { savePost } from "../api";
@@ -43,6 +43,7 @@ export function BlogFormPage({ postId }: { postId?: string }) {
   );
 }
 function Editor({ postId }: { postId?: string }) {
+  const { data: staff } = usePlatformMe();
   const categories = useQuery({
     queryKey: ["blog-admin", "categories"],
     queryFn: ({ signal }) => getTerms("categories", signal),
@@ -83,6 +84,12 @@ function Editor({ postId }: { postId?: string }) {
       metaDescription: "",
     },
   });
+  useEffect(() => {
+    if (!postId && staff?.id && authors.data?.length && methods.getValues("authorId") === "none") {
+      const linked = authors.data.find((a) => a.isActive && a.staffId === staff.id);
+      if (linked) methods.setValue("authorId", linked.id);
+    }
+  }, [postId, staff?.id, authors.data, methods]);
   useEffect(() => {
     if (query.data) {
       const p = query.data;

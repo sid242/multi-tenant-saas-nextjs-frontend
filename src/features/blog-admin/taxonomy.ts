@@ -11,12 +11,30 @@ export const termSchema = z.object({
   seoTitle: z.string().nullable().optional(),
   metaDescription: z.string().nullable().optional(),
   displayOrder: z.number().optional(),
+  staffId: z.string().nullable().optional(),
+  avatarMediaId: z.string().nullable().optional(),
+  avatarUrl: z.string().nullable().optional(),
+  jobTitle: z.string().nullable().optional(),
+  links: z
+    .object({
+      website: z.string().optional(),
+      linkedin: z.string().optional(),
+      x: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 export const termFormSchema = z.object({
-  name: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(120),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().max(1000),
   isActive: z.boolean(),
+  staffId: z.string().nullable().optional(),
+  avatarMediaId: z.string().nullable().optional(),
+  jobTitle: z.string().max(120).nullable().optional(),
+  website: z.string().max(300).optional(),
+  linkedin: z.string().max(300).optional(),
+  x: z.string().max(300).optional(),
 });
 export type Term = z.infer<typeof termSchema>;
 export type TermKind = "categories" | "tags" | "authors";
