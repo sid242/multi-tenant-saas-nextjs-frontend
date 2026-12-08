@@ -47,6 +47,17 @@ function PlatformNavigation({
   const pathname = usePathname();
   const { collapsed, isMobile, toggle } = useSidebar();
 
+  const allHrefs = groups.flatMap((group) => group.items.map((item) => item.href));
+  const bestMatchHref = allHrefs
+    .filter(
+      (href) =>
+        pathname === href ||
+        (href === PLATFORM_ROUTES.DASHBOARD
+          ? pathname === PLATFORM_ROUTES.ROOT
+          : pathname?.startsWith(href + "/")),
+    )
+    .sort((a, b) => b.length - a.length)[0];
+
   return (
     <nav aria-label="Platform navigation" className="space-y-4">
       {groups.map((group) => (
@@ -55,11 +66,7 @@ function PlatformNavigation({
             <p className="text-sidebar-muted px-2 text-xs font-semibold">{group.title}</p>
           )}
           {group.items.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href === PLATFORM_ROUTES.DASHBOARD
-                ? pathname === PLATFORM_ROUTES.ROOT
-                : pathname?.startsWith(item.href + "/"));
+            const active = item.href === bestMatchHref;
             const live = item.href === PLATFORM_ROUTES.SUPPORT_SESSIONS && activeSupportCount > 0;
             const Icon = item.icon;
             const link = (
