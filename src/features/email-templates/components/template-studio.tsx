@@ -37,7 +37,9 @@ import { TestSendDialog } from "./test-send-dialog";
 import { VariableHelper } from "./variable-helper";
 
 // Dynamically import Monaco Editor without SSR
-const MonacoEditor = dynamic(() => import("@monaco-editor/react").then((mod) => mod.default), {
+const MonacoEditor = dynamic(
+  () => import("./monaco-code-editor").then((mod) => mod.MonacoCodeEditor),
+  {
   ssr: false,
   loading: () => (
     <div className="bg-muted/20 flex h-120 w-full items-center justify-center">

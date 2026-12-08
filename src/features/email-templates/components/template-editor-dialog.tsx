@@ -39,7 +39,9 @@ import { DevicePreview } from "./device-preview";
 import { VariableHelper } from "./variable-helper";
 
 // Dynamic import of Monaco Editor with SSR disabled
-const MonacoEditor = dynamic(() => import("@monaco-editor/react").then((mod) => mod.default), {
+const MonacoEditor = dynamic(
+  () => import("./monaco-code-editor").then((mod) => mod.MonacoCodeEditor),
+  {
   ssr: false,
   loading: () => (
     <div className="bg-muted/20 flex h-100 w-full items-center justify-center">

@@ -23,7 +23,6 @@ import {
 import { hasTenantPermission, TenantPermissionGate, useTenantContext } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
 import { useTranslation } from "@/lib/i18n";
-import { clientStorage } from "@/lib/storage";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { whatsAppOverviewQueryOptions } from "../queries";
@@ -118,8 +117,6 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
     if (typeof window !== "undefined") {
       const fromQuery = new URLSearchParams(window.location.search).get("tab");
       if (fromQuery) return fromQuery as WhatsAppTab;
-      const stored = clientStorage.getItem("whatsapp_active_tab");
-      if (stored) return stored as WhatsAppTab;
     }
     return "overview";
   });
@@ -131,7 +128,6 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
     const nextTab = value as WhatsAppTab;
     setSelectedTab(nextTab);
     if (typeof window !== "undefined") {
-      clientStorage.setItem("whatsapp_active_tab", nextTab);
       window.history.replaceState(null, "", tenantHref(`/whatsapp/${nextTab}`));
     }
   };
