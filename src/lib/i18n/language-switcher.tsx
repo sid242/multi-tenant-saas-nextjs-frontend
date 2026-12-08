@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Check, Globe } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ interface LanguageSwitcherProps {
 /** Renders the language switcher component. */
 export function LanguageSwitcher({ className, variant = "icon" }: LanguageSwitcherProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { locale, setLocale, locales, currentLocaleInfo } = useTranslation();
 
   return (
@@ -60,7 +61,7 @@ export function LanguageSwitcher({ className, variant = "icon" }: LanguageSwitch
             <DropdownMenuItem
               key={loc.code}
               onSelect={() => {
-                setLocale(loc.code as SupportedLocale, true);
+                setLocale(loc.code as SupportedLocale, !pathname?.startsWith("/platform"));
                 router.refresh();
               }}
               className="flex cursor-pointer items-center justify-between py-1.5 text-xs"

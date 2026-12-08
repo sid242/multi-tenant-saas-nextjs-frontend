@@ -126,7 +126,9 @@ export function I18nProvider({
         // ignore
       }
     }
-    if (syncWithProfile && typeof window !== "undefined") {
+    const isPlatformRoute =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/platform");
+    if (syncWithProfile && !isPlatformRoute && typeof window !== "undefined") {
       try {
         void api.patch("/users/me", { locale: newLocale }).catch(() => {
           // best-effort sync

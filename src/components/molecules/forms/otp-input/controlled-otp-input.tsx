@@ -69,7 +69,7 @@ export function ControlledOtpInput({
           required
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="absolute inset-0 h-full w-full cursor-text opacity-0"
+          className="absolute inset-0 h-full w-full cursor-text text-transparent caret-transparent opacity-0 select-none disabled:cursor-not-allowed disabled:opacity-0"
         />
       </div>
       {error && (
