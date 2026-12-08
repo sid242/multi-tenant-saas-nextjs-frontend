@@ -67,8 +67,8 @@ export default async function TenantLoginPage({
             <ArrowLeft className="size-3.5" />
             All Workspaces
           </Link>
-          <span className="text-muted-foreground/70 inline-flex items-center gap-1 font-mono text-[11px]">
-            <ShieldCheck className="size-3 text-emerald-500" />
+          <span className="text-muted-foreground/70 inline-flex items-center gap-1 font-mono text-xs">
+            <ShieldCheck className="text-success size-3" />
             Verified Workspace
           </span>
         </div>
@@ -86,17 +86,17 @@ export default async function TenantLoginPage({
                   branding={resolved.branding}
                   tenant={resolved.tenant}
                   showName={false}
-                  className="h-11 w-auto max-w-[180px] object-contain"
+                  className="h-11 w-auto max-w-45 object-contain"
                 />
               ) : (
                 <div
-                  className="shadow-primary/20 flex size-12 items-center justify-center text-white shadow-md"
+                  className="shadow-primary/20 text-primary-foreground flex size-12 items-center justify-center shadow-md"
                   style={{
                     backgroundColor: primaryColor || "var(--primary, #09090b)",
                     borderRadius: "var(--radius)",
                   }}
                 >
-                  <Building2 className="size-6 text-white" />
+                  <Building2 className="text-primary-foreground size-6" />
                 </div>
               )}
             </div>
@@ -110,8 +110,8 @@ export default async function TenantLoginPage({
 
             {/* Tenant Badge */}
             <div className="flex justify-center">
-              <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 font-mono text-[11px]">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
+              <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 font-mono text-xs">
+                <span className="bg-success size-1.5 rounded-full" />
                 {resolved.tenant?.slug}
               </Badge>
             </div>
@@ -126,7 +126,7 @@ export default async function TenantLoginPage({
         </Card>
 
         {/* Security / Trust Footer */}
-        <div className="text-muted-foreground/60 flex items-center justify-center gap-2 text-center font-mono text-[11px]">
+        <div className="text-muted-foreground flex items-center justify-center gap-2 text-center font-mono text-xs">
           <Lock className="size-3" />
           <span>Row-Level Isolated &bull; TLS 1.3 Encrypted Session</span>
         </div>

@@ -122,14 +122,14 @@ export function WhatsAppAccountTab() {
             {isConnected ? (
               <Badge
                 variant="outline"
-                className="border-emerald-500 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20"
+                className="border-success bg-success/10 text-success dark:bg-success/10"
               >
-                <CheckCircle2Icon className="mr-1 h-3.5 w-3.5 text-emerald-500" />
+                <CheckCircle2Icon className="text-success mr-1 h-3.5 w-3.5" />
                 Connected
               </Badge>
             ) : (
               <Badge variant="outline" className="text-muted-foreground">
-                <AlertCircleIcon className="mr-1 h-3.5 w-3.5 text-amber-500" />
+                <AlertCircleIcon className="text-warning mr-1 h-3.5 w-3.5" />
                 Not Connected
               </Badge>
             )}
@@ -137,10 +137,10 @@ export function WhatsAppAccountTab() {
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           {account && (account.connectionStatus === "RESTRICTED" || account.tokenExpiringSoon) && (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
+            <div className="border-warning/40 bg-warning/10 text-warning dark:text-warning rounded-lg border p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-start gap-2">
-                  <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <AlertCircleIcon className="text-warning dark:text-warning mt-0.5 h-4 w-4 shrink-0" />
                   <div>
                     <p className="font-medium">
                       {account.connectionStatus === "RESTRICTED"

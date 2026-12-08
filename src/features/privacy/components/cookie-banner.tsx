@@ -44,7 +44,11 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="border-border/80 bg-background/95 fixed right-4 bottom-4 z-50 max-w-sm rounded-lg border p-4 shadow-lg backdrop-blur-xs">
+    <div
+      role="region"
+      aria-label="Cookie preferences"
+      className="border-border/80 bg-popover text-popover-foreground fixed inset-x-3 bottom-20 z-40 max-h-[50dvh] overflow-y-auto rounded-2xl border p-4 shadow-md sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm"
+    >
       <div className="flex items-start gap-3">
         <Cookie className="text-primary mt-0.5 h-5 w-5 shrink-0" />
         <div className="space-y-2 text-xs">
@@ -68,7 +72,7 @@ export function CookieBanner() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 flex-1 text-xs"
+              className="h-10 flex-1 text-xs"
               onClick={() => handleConsent("essential")}
             >
               Essential Only

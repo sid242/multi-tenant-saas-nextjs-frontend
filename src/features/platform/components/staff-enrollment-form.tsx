@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -95,13 +95,12 @@ export function StaffEnrollmentForm() {
               Setup key: <code className="break-all select-all">{state.secret}</code>
             </p>
             <FormWrapper methods={methods} onSubmit={submit} className="space-y-4">
-              <ControlledInput
-                control={methods.control}
+              <FormOtpInput
                 name="code"
                 label="Authenticator code"
-                autoComplete="one-time-code"
+                control={methods.control}
                 disabled={pending}
-                required
+                autoFocus
               />
               <SubmitButton pending={pending}>Enable two-factor authentication</SubmitButton>
             </FormWrapper>

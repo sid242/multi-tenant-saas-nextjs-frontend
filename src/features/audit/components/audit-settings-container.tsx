@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { useTenantSubscription } from "@/features/plans";
 import { useActiveTenant } from "@/features/tenants";
 
@@ -22,9 +20,7 @@ export function AuditSettingsContainer() {
   }
 
   // Check whether export is permitted on this subscription
-  const planName =
-    subscription?.plan?.name?.toUpperCase?.() ?? activeTenant.plan?.toUpperCase?.() ?? "FREE";
-  const isExportAllowed = planName !== "FREE";
+  const isExportAllowed = subscription?.auditExportAllowed === true;
 
   return (
     <div className="space-y-6">

@@ -263,7 +263,7 @@ export function IconPicker({
           </div>
 
           {/* Footer Status */}
-          <div className="text-muted-foreground mt-2 flex items-center justify-between text-[11px]">
+          <div className="text-muted-foreground mt-2 flex items-center justify-between text-xs">
             <span>
               {filteredIconNames?.length?.toLocaleString() ?? 0} icon
               {filteredIconNames?.length === 1 ? "" : "s"}

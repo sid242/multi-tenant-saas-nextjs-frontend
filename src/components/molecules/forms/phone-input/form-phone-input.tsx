@@ -112,7 +112,7 @@ export function FormPhoneInput({
             </Label>
           ) : null}
           {badge ? (
-            <Badge variant="secondary" className={cn("px-1.5 py-0 text-[10px]", badgeClassName)}>
+            <Badge variant="secondary" className={cn("px-1.5 py-0 text-xs", badgeClassName)}>
               {badge}
             </Badge>
           ) : null}
@@ -121,7 +121,7 @@ export function FormPhoneInput({
 
       <div className="flex items-center gap-2">
         <Select value={activeCountry.code} onValueChange={handleCountryChange} disabled={disabled}>
-          <SelectTrigger className="w-[110px] shrink-0 font-medium">
+          <SelectTrigger className="w-27.5 shrink-0 font-medium">
             <SelectValue placeholder="Code">
               <span className="flex items-center gap-1.5">
                 <span>{activeCountry.flag}</span>

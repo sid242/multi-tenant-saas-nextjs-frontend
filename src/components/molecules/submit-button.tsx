@@ -1,9 +1,11 @@
-import * as React from "react";
+import { type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 
-interface SubmitButtonProps extends Omit<React.ComponentProps<typeof Button>, "type"> {
+interface SubmitButtonProps extends Omit<
+  Extract<ComponentProps<typeof Button>, { asChild?: false }>,
+  "type" | "asChild" | "loading"
+> {
   pending?: boolean;
   pendingText?: string;
 }
@@ -17,8 +19,7 @@ export function SubmitButton({
   ...props
 }: SubmitButtonProps) {
   return (
-    <Button type="submit" disabled={disabled || pending} {...props}>
-      {pending ? <Spinner /> : null}
+    <Button type="submit" disabled={disabled} loading={pending} {...props}>
       {pending && pendingText ? pendingText : children}
     </Button>
   );

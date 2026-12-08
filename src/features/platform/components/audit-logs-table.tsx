@@ -5,6 +5,7 @@ import { Code2, Search } from "lucide-react";
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,14 +25,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import {
@@ -141,7 +134,7 @@ export function AuditLogsTable() {
       return (
         <Badge
           variant="outline"
-          className="border-emerald-500/40 bg-emerald-500/5 font-mono text-[10px] text-emerald-500"
+          className="border-success/40 bg-success/5 text-success font-mono text-xs"
         >
           {action}
         </Badge>
@@ -151,7 +144,7 @@ export function AuditLogsTable() {
       return (
         <Badge
           variant="outline"
-          className="border-amber-500/40 bg-amber-500/5 font-mono text-[10px] text-amber-500"
+          className="border-warning/40 bg-warning/5 text-warning font-mono text-xs"
         >
           {action}
         </Badge>
@@ -161,14 +154,14 @@ export function AuditLogsTable() {
       return (
         <Badge
           variant="outline"
-          className="border-indigo-500/40 bg-indigo-500/5 font-mono text-[10px] text-indigo-600 dark:text-indigo-400"
+          className="border-primary/40 bg-primary/5 text-primary dark:text-primary font-mono text-xs"
         >
           {action}
         </Badge>
       );
     }
     return (
-      <Badge variant="secondary" className="font-mono text-[10px]">
+      <Badge variant="secondary" className="font-mono text-xs">
         {action}
       </Badge>
     );
@@ -178,51 +171,51 @@ export function AuditLogsTable() {
     switch (colId) {
       case "timestamp":
         return (
-          <TableCell key="timestamp" className="text-muted-foreground text-xs whitespace-nowrap">
+          <div key="timestamp" className="text-muted-foreground text-xs whitespace-nowrap">
             {formatDate(log.createdAt)}
-          </TableCell>
+          </div>
         );
       case "actor":
         return (
-          <TableCell key="actor">
+          <div key="actor">
             <div className="flex flex-col">
               <span className="text-foreground font-semibold">
                 {log.staffDisplayName ?? "System"}
               </span>
-              <span className="text-muted-foreground font-mono text-[10px]">
+              <span className="text-muted-foreground font-mono text-xs">
                 {log.staffEmail ?? (log.actorStaffId ? log.actorStaffId.slice(0, 8) : "daemon")}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       case "action":
-        return <TableCell key="action">{getActionBadge(log.action)}</TableCell>;
+        return <div key="action">{getActionBadge(log.action)}</div>;
       case "target":
         return (
-          <TableCell key="target">
+          <div key="target">
             <div className="flex flex-col gap-0.5">
               {log.tenantId && (
-                <div className="font-mono text-[10px] text-emerald-500">
+                <div className="text-success font-mono text-xs">
                   tenant: {log.tenantId.slice(0, 8)}...
                 </div>
               )}
               {log.targetType && (
-                <div className="text-muted-foreground font-mono text-[10px]">
+                <div className="text-muted-foreground font-mono text-xs">
                   {log.targetType}:{log.targetId ? log.targetId.slice(0, 8) : ""}
                 </div>
               )}
             </div>
-          </TableCell>
+          </div>
         );
       case "origin":
         return (
-          <TableCell key="origin" className="text-muted-foreground font-mono text-[10px]">
+          <div key="origin" className="text-muted-foreground font-mono text-xs">
             {log.ipAddress ?? "—"}
-          </TableCell>
+          </div>
         );
       case "payload":
         return (
-          <TableCell key="payload" className="text-right">
+          <div key="payload" className="text-right">
             {log.metadata ? (
               <Button
                 variant="ghost"
@@ -234,9 +227,9 @@ export function AuditLogsTable() {
                 Inspect
               </Button>
             ) : (
-              <span className="text-muted-foreground text-[11px]">—</span>
+              <span className="text-muted-foreground text-xs">—</span>
             )}
-          </TableCell>
+          </div>
         );
     }
   }
@@ -308,27 +301,21 @@ export function AuditLogsTable() {
           ) : (
             <div>
               <div className="w-full overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="font-mono text-xs uppercase">
-                      {tableColumns.orderedVisibleColumns.map((colId) => (
-                        <TableHead
-                          key={colId}
-                          className={colId === "payload" ? "text-right" : undefined}
-                        >
-                          {AUDIT_LOG_COLUMN_LABELS[colId]}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedLogs.map((log) => (
-                      <TableRow key={log.id} className="text-xs">
-                        {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, log))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <DataTable<PlatformAuditLog>
+                  label="audit logs table"
+                  rows={paginatedLogs ?? []}
+                  getRowId={(log) => String(log.id)}
+                  loading={false}
+                  emptyState={null}
+                  columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                    return {
+                      id: colId,
+                      heading: <>{AUDIT_LOG_COLUMN_LABELS[colId]}</>,
+                      className: colId === "payload" ? "text-right" : undefined,
+                      cell: (log) => renderCell(colId, log),
+                    };
+                  })}
+                />
               </div>
               <TablePagination
                 currentPage={safePage}
@@ -352,7 +339,7 @@ export function AuditLogsTable() {
         <DialogContent className="border-border/80 rounded-2xl shadow-xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 font-mono text-sm">
-              <Code2 className="size-4 text-indigo-600 dark:text-indigo-400" />
+              <Code2 className="text-primary dark:text-primary size-4" />
               Audit Payload &bull; {inspectLog?.action}
             </DialogTitle>
             <DialogDescription className="font-mono text-xs">
@@ -362,7 +349,7 @@ export function AuditLogsTable() {
 
           <div className="space-y-3 py-2">
             <div className="bg-muted/40 max-h-80 overflow-x-auto rounded-xl border p-3 font-mono text-xs">
-              <pre className="text-foreground text-[11px] leading-relaxed">
+              <pre className="text-foreground text-xs leading-relaxed">
                 {JSON.stringify(inspectLog?.metadata ?? {}, null, 2)}
               </pre>
             </div>

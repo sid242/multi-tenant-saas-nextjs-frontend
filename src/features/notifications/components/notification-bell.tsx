@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ROUTES } from "@/config/routes";
 import { useSocketEvent } from "@/features/realtime";
 import { formatDate } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
@@ -36,6 +37,7 @@ import {
   useMarkNotificationRead,
   useNotifications,
   usePushPublicKey,
+  useUnreadCount,
 } from "../queries";
 import type { NotificationType } from "../schemas";
 
@@ -47,10 +49,10 @@ const TYPE_ICONS: Record<NotificationType, typeof InfoIcon> = {
 };
 
 const TYPE_COLORS: Record<NotificationType, string> = {
-  info: "text-blue-500 bg-blue-500/10",
-  success: "text-emerald-500 bg-emerald-500/10",
-  warning: "text-amber-500 bg-amber-500/10",
-  error: "text-rose-500 bg-rose-500/10",
+  info: "text-info bg-info/10",
+  success: "text-success bg-success/10",
+  warning: "text-warning bg-warning/10",
+  error: "text-destructive bg-destructive/10",
 };
 
 /** Renders the notification bell component. */
@@ -60,6 +62,7 @@ export function NotificationBell() {
   const [canQuickEnablePush, setCanQuickEnablePush] = useState(false);
 
   const { data: notifications = [] } = useNotifications();
+  const { data: unreadCount = 0 } = useUnreadCount();
   const { data: pushKey } = usePushPublicKey("tenant");
   const enablePush = useEnableBrowserPush("tenant");
   const markRead = useMarkNotificationRead();
@@ -94,8 +97,6 @@ export function NotificationBell() {
     void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
   });
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -103,13 +104,17 @@ export function NotificationBell() {
           variant="ghost"
           size="icon"
           className="relative rounded-full"
-          aria-label="View notifications"
+          aria-label={
+            unreadCount > 0 ? `View notifications, ${unreadCount} unread` : "View notifications"
+          }
         >
           <BellIcon className="size-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-xs">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-rose-400 opacity-60" />
-              <span className="relative">{unreadCount > 9 ? "9+" : unreadCount}</span>
+            <span
+              aria-hidden="true"
+              className="bg-destructive text-destructive-foreground absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold shadow-xs"
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </Button>
@@ -120,7 +125,7 @@ export function NotificationBell() {
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold">Notifications</span>
             {unreadCount > 0 && (
-              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] font-semibold">
+              <Badge variant="secondary" className="h-5 px-1.5 text-xs font-semibold">
                 {unreadCount} new
               </Badge>
             )}
@@ -178,13 +183,13 @@ export function NotificationBell() {
                         {notification.title}
                       </span>
                       {!notification.read && (
-                        <span className="size-2 shrink-0 rounded-full bg-blue-500" />
+                        <span className="bg-info size-2 shrink-0 rounded-full" />
                       )}
                     </div>
                     <p className="text-muted-foreground line-clamp-2 text-xs leading-relaxed">
                       {notification.message}
                     </p>
-                    <span className="text-muted-foreground/60 text-[10px]">
+                    <span className="text-muted-foreground text-xs">
                       {formatDate(notification.createdAt)}
                     </span>
                   </div>
@@ -221,12 +226,18 @@ export function NotificationBell() {
               <BellRingIcon className="h-3.5 w-3.5" />
               {enablePush.isPending ? "Enabling..." : "Enable Push"}
             </Button>
-          ) : (
-            <span />
-          )}
+          ) : null}
           <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
             <Link
-              href={tenantHref("/settings/notifications")}
+              href={tenantHref(ROUTES.TENANT_PATHS.NOTIFICATIONS)}
+              className="px-2 py-1 text-xs font-medium"
+            >
+              View all
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
+            <Link
+              href={tenantHref(ROUTES.TENANT_PATHS.SETTINGS_NOTIFICATIONS)}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium"
             >
               <SettingsIcon className="h-3.5 w-3.5" />

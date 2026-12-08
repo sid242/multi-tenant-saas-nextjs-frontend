@@ -1,281 +1,323 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import {
-  FileTextIcon,
-  FolderIcon,
-  LayoutDashboardIcon,
-  Loader2Icon,
-  MailIcon,
-  PaletteIcon,
-  ScrollTextIcon,
-  SearchIcon,
-  SettingsIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-  ZapIcon,
-} from "lucide-react";
+import { ClockIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
+import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { api } from "@/lib/api/http";
 import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 import { cn } from "@/lib/utils";
 
-export type SearchCategory =
-  "Pages" | "Actions" | "Members" | "Files" | "Roles" | "Groups" | "Templates";
+const searchItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  subtitle: z.string().nullish(),
+  category: z.enum([
+    "Pages",
+    "Actions",
+    "Members",
+    "Files",
+    "Roles",
+    "Groups",
+    "Templates",
+    "Leads",
+    "Invoices",
+    "Organization",
+    "Support",
+    "WhatsApp",
+    "Workspaces",
+    "Staff",
+    "Users",
+    "Plans",
+    "Posts",
+  ]),
+  href: z.string().regex(/^\/(?!\/)[^\\\s]*$/),
+  icon: z.string().optional(),
+  badge: z.string().optional(),
+});
 
-export interface SearchItem {
-  id: string;
-  title: string;
-  subtitle?: string | null;
-  category: SearchCategory;
-  href: string;
-  icon?: string;
+const searchResultSchema = z.object({ results: z.array(searchItemSchema) });
+const recentSchema = z.array(z.string().min(1).max(100)).max(5);
+const tenantStartPage: SearchItem = {
+  id: "tenant-dashboard",
+  title: "Dashboard",
+  category: "Pages",
+  href: TENANT_PATHS.DASHBOARD,
+};
+
+export type SearchItem = z.infer<typeof searchItemSchema>;
+
+type SearchOption = { id: string; title: string; category: "Recent searches" } | SearchItem;
+
+interface GlobalSearchProps {
+  surface: "tenant" | "platform";
+  scope?: string;
+  platformItems?: readonly SearchItem[];
 }
 
-export interface SearchResult {
-  query: string;
-  total: number;
-  results: SearchItem[];
+function readRecentQueries(key: string | undefined): string[] {
+  if (!key) return [];
+  try {
+    const parsed = recentSchema.safeParse(JSON.parse(sessionStorage.getItem(key) ?? "[]"));
+    return parsed.data ?? [];
+  } catch {
+    return [];
+  }
 }
 
-const DEFAULT_ITEMS: SearchItem[] = [
-  {
-    id: "default-dashboard",
-    title: "Dashboard",
-    subtitle: "Overview metrics, summary, and recent activity",
-    category: "Pages",
-    href: "/dashboard",
-  },
-  {
-    id: "default-team",
-    title: "Team Members",
-    subtitle: "Manage team users, invitations, and access",
-    category: "Pages",
-    href: "/team",
-  },
-  {
-    id: "default-roles",
-    title: "Roles & Permissions",
-    subtitle: "Configure dynamic RBAC roles and permissions",
-    category: "Pages",
-    href: "/roles",
-  },
-  {
-    id: "default-files",
-    title: "Files & Storage",
-    subtitle: "Browse uploaded documents, assets, and files",
-    category: "Pages",
-    href: "/files",
-  },
-  {
-    id: "default-branding",
-    title: "White-Label Branding",
-    subtitle: "Customize company logo, theme colors, and domain",
-    category: "Pages",
-    href: "/settings/branding",
-  },
-  {
-    id: "default-invite",
-    title: "Invite Member",
-    subtitle: "Quick action: send workspace invitation",
-    category: "Actions",
-    href: "/team?action=invite",
-  },
-];
-
-function getCategoryIcon(category: SearchCategory, iconName?: string) {
-  if (category === "Actions") return ZapIcon;
-  if (category === "Members") return UsersIcon;
-  if (category === "Files") return FileTextIcon;
-  if (category === "Roles") return ShieldCheckIcon;
-  if (category === "Groups") return FolderIcon;
-  if (category === "Templates") return MailIcon;
-
-  if (iconName === "palette") return PaletteIcon;
-  if (iconName === "scroll") return ScrollTextIcon;
-  if (iconName === "settings") return SettingsIcon;
-  return LayoutDashboardIcon;
+function saveRecentQuery(key: string | undefined, query: string) {
+  if (!key || !query) return;
+  const queries = readRecentQueries(key).filter(
+    (value) => value.toLowerCase() !== query.toLowerCase(),
+  );
+  try {
+    sessionStorage.setItem(key, JSON.stringify([query, ...queries].slice(0, 5)));
+  } catch {
+    // Search still works when session storage is unavailable.
+  }
 }
 
-/** Renders the global search component. */
-export function GlobalSearch({ className }: { className?: string }) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const debouncedQuery = useDebouncedValue(query, 120);
-  const router = useRouter();
+export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearchProps) {
+  const [state, setState] = useState({ open: false, query: "", selectedIndex: 0 });
+  const listId = useId();
   const tenantHref = useTenantHref();
+  const router = useRouter();
+  const isTenant = surface === "tenant";
+  const label = isTenant ? "Search workspace" : "Search platform";
+  const workspacePath = isTenant ? tenantHref(TENANT_PATHS.DASHBOARD) : "";
+  const storageKey = scope
+    ? ["command-search", surface, scope, workspacePath].join(":")
+    : undefined;
+  const query = state.query.trim();
+  const normalizedQuery = query.toLowerCase();
+  const debouncedQuery = useDebouncedValue(normalizedQuery, 150);
+  const waitingForDebounce = normalizedQuery !== debouncedQuery;
 
-  const cleanQuery = debouncedQuery.trim().toLowerCase();
-
-  const { data: searchData, isLoading } = useQuery<SearchResult>({
-    queryKey: ["global-search", cleanQuery],
+  const search = useQuery({
+    queryKey: ["global-search", surface, scope, workspacePath, debouncedQuery],
     queryFn: async ({ signal }) => {
-      const encoded = encodeURIComponent(cleanQuery);
-      return api.get<SearchResult>(`/search?q=${encoded}&limit=20`, { signal });
+      const params = new URLSearchParams({ q: debouncedQuery, limit: "20" });
+      const endpoint = isTenant ? "/search" : "/platform/search";
+      const response = await api.get<unknown>(endpoint + "?" + params.toString(), { signal });
+      return searchResultSchema.parse(response);
     },
-    enabled: cleanQuery.length >= 1,
-    staleTime: 30 * 1000,
+    enabled:
+      state.open &&
+      (isTenant || Boolean(scope)) &&
+      normalizedQuery.length > 0 &&
+      !waitingForDebounce,
+    staleTime: 30_000,
   });
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((prev) => !prev);
-      }
-    };
+    function handleShortcut(event: globalThis.KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      setState((previous) => ({ open: !previous.open, query: "", selectedIndex: 0 }));
+    }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
-  const items = useMemo(() => {
-    if (cleanQuery) {
-      return searchData?.results ?? [];
+  const pending = Boolean(query) && (waitingForDebounce || search.isLoading);
+  const hasError = Boolean(query) && !waitingForDebounce && search.isError;
+  const recent: SearchOption[] =
+    state.open && !query
+      ? readRecentQueries(storageKey).map((value) => ({
+          id: "recent-" + value,
+          title: value,
+          category: "Recent searches",
+        }))
+      : [];
+  const remote = query && !pending && !hasError ? (search.data?.results ?? []) : [];
+  const results = isTenant
+    ? query
+      ? remote
+      : [tenantStartPage]
+    : [
+        ...platformItems.filter((item) =>
+          [item.title, item.subtitle].some((text) => text?.toLowerCase().includes(normalizedQuery)),
+        ),
+        ...remote.filter((item) => item.href.startsWith(PLATFORM_ROUTES.ROOT + "/")),
+      ];
+
+  const groups = new Map<string, SearchOption[]>();
+  for (const option of [...recent, ...results]) {
+    const group = groups.get(option.category) ?? [];
+    group.push(option);
+    groups.set(option.category, group);
+  }
+  const options = Array.from(groups.values()).flat();
+  const selectedIndex = Math.min(state.selectedIndex, Math.max(options.length - 1, 0));
+  const selected = options[selectedIndex];
+
+  function setQuery(value: string) {
+    setState((previous) => ({ ...previous, query: value, selectedIndex: 0 }));
+  }
+
+  function select(option: SearchOption) {
+    if (!("href" in option)) {
+      setQuery(option.title);
+      return;
     }
-    return DEFAULT_ITEMS;
-  }, [cleanQuery, searchData?.results]);
+    saveRecentQuery(storageKey, query);
+    setState({ open: false, query: "", selectedIndex: 0 });
+    router.push(isTenant ? tenantHref(option.href) : option.href);
+  }
 
-  const safeSelectedIndex = selectedIndex >= items.length ? 0 : selectedIndex;
-
-  const handleSelect = (href: string) => {
-    setOpen(false);
-    setQuery("");
-    const targetUrl = tenantHref(href);
-    router.push(targetUrl);
-  };
-
-  const handleDialogKeyDown = (e: React.KeyboardEvent) => {
-    if (items.length === 0) return;
-
-    switch (e.key) {
-      case "ArrowDown":
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % items.length);
-        break;
-      case "ArrowUp":
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
-        break;
-      case "Enter": {
-        e.preventDefault();
-        const current = items[safeSelectedIndex];
-        if (current) handleSelect(current.href);
-        break;
-      }
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!selected || event.nativeEvent.isComposing) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      select(selected);
+      return;
     }
-  };
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    const index = (selectedIndex + direction + options.length) % options.length;
+    setState((previous) => ({ ...previous, selectedIndex: index }));
+    document.getElementById(listId + "-" + index)?.scrollIntoView({ block: "nearest" });
+  }
 
   return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label="Search workspace"
-        onClick={() => setOpen(true)}
-        className={cn(
-          "bg-muted/40 hover:bg-muted/70 text-muted-foreground relative size-9 rounded-md p-0 text-xs sm:w-60 sm:justify-start sm:px-3 md:w-64",
-          className,
-        )}
-      >
-        <SearchIcon aria-hidden="true" className="size-4 shrink-0 sm:mr-2" />
-        <span className="hidden truncate sm:block">Search workspace…</span>
-        <kbd className="bg-background text-muted-foreground pointer-events-none absolute top-2 right-2 hidden h-5 items-center gap-0.5 rounded border px-1.5 font-mono text-[10px] font-medium sm:flex">
-          <span className="text-xs">⌘</span>K
-        </kbd>
-      </Button>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className="max-w-xl overflow-hidden p-0 shadow-2xl"
-          onKeyDown={handleDialogKeyDown}
+    <Dialog
+      open={state.open}
+      onOpenChange={(open) => setState({ open, query: "", selectedIndex: 0 })}
+    >
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label={`${label} ⌘K`}
+          aria-keyshortcuts="Control+K Meta+K"
+          className="bg-muted/50 text-muted-foreground gap-2 lg:w-48 lg:justify-start lg:px-3"
         >
-          <DialogHeader className="sr-only">
-            <DialogTitle>Quick Search</DialogTitle>
-          </DialogHeader>
+          <SearchIcon aria-hidden="true" />
+          <span className="hidden truncate text-xs lg:block">{label}</span>
+          <kbd className="ml-auto hidden text-xs lg:block" aria-hidden="true">
+            ⌘K
+          </kbd>
+        </Button>
+      </DialogTrigger>
 
-          <div className="flex items-center border-b px-3 py-2.5">
-            <SearchIcon className="text-muted-foreground mr-2 size-4 shrink-0" />
-            <Input
-              value={query}
-              onChange={(e) => {
-                setQuery(e?.target?.value ?? "");
-                setSelectedIndex(0);
-              }}
-              placeholder="Search members, files, roles, templates, pages..."
-              className="h-9 border-0 text-sm shadow-none focus-visible:ring-0"
-              autoFocus
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{label}</DialogTitle>
+          <DialogDescription>
+            Use the arrow keys to navigate results and Enter to open a result.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="focus-within:border-ring flex items-center gap-2 border-b py-2 pr-12 pl-3">
+          <SearchIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+          <Input
+            role="combobox"
+            aria-label={label}
+            aria-autocomplete="list"
+            aria-expanded={state.open}
+            aria-controls={listId}
+            aria-activedescendant={selected ? listId + "-" + selectedIndex : undefined}
+            value={state.query}
+            maxLength={100}
+            onChange={(event) => setQuery(event?.target?.value ?? "")}
+            onKeyDown={handleInputKeyDown}
+            placeholder={label + "…"}
+            className="border-0 shadow-none focus-visible:ring-0"
+          />
+          {pending && (
+            <LoaderCircleIcon
+              aria-hidden="true"
+              className="text-muted-foreground size-4 shrink-0 motion-safe:animate-spin"
             />
-            {isLoading && (
-              <Loader2Icon className="text-muted-foreground size-4 shrink-0 animate-spin" />
-            )}
-          </div>
+          )}
+        </div>
 
-          <div className="max-h-96 overflow-y-auto p-2">
-            {items.length === 0 ? (
-              <div className="text-muted-foreground p-6 text-center text-sm">
-                No matching results found for &ldquo;{query}&rdquo;.
-              </div>
-            ) : (
-              <div className="grid gap-1">
-                {items.map((item, idx) => {
-                  const Icon = getCategoryIcon(item.category, item.icon);
-                  const isSelected = idx === safeSelectedIndex;
-
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleSelect(item.href)}
-                      onMouseEnter={() => setSelectedIndex(idx)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
-                        isSelected
-                          ? "bg-accent text-accent-foreground"
-                          : "hover:bg-muted/50 text-foreground",
+        <div
+          id={listId}
+          role="listbox"
+          aria-label="Search results"
+          aria-busy={pending}
+          className="max-h-96 overflow-y-auto p-2"
+        >
+          {Array.from(groups, ([category, group]) => (
+            <div key={category} role="group" aria-label={category} className="mb-2 last:mb-0">
+              <p
+                aria-hidden="true"
+                className="text-muted-foreground px-3 py-1.5 text-xs font-semibold"
+              >
+                {category}
+              </p>
+              {group.map((item) => {
+                const index = options.indexOf(item);
+                return (
+                  <div
+                    id={listId + "-" + index}
+                    key={item.id}
+                    role="option"
+                    aria-selected={index === selectedIndex}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseMove={() =>
+                      setState((previous) =>
+                        previous.selectedIndex === index
+                          ? previous
+                          : { ...previous, selectedIndex: index },
+                      )
+                    }
+                    onClick={() => select(item)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm",
+                      index === selectedIndex && "bg-accent text-accent-foreground",
+                    )}
+                  >
+                    {!("href" in item) && (
+                      <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{item.title}</span>
+                      {"subtitle" in item && item.subtitle && (
+                        <span className="block truncate text-xs">{item.subtitle}</span>
                       )}
-                    >
-                      <div className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
-                        <Icon className="size-4" />
-                      </div>
-                      <div className="grid flex-1 leading-tight">
-                        <div className="flex items-center gap-2">
-                          <span className="text-foreground truncate text-sm font-semibold">
-                            {item.title}
-                          </span>
-                          <Badge
-                            variant="secondary"
-                            className="px-1.5 py-0 text-[10px] tracking-wider uppercase"
-                          >
-                            {item.category}
-                          </Badge>
-                        </div>
-                        {item.subtitle && (
-                          <span className="text-muted-foreground truncate text-xs font-normal">
-                            {item.subtitle}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                    </span>
+                    {"badge" in item && item.badge && (
+                      <Badge variant="neutral" className="ml-auto">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        {hasError ? (
+          <div role="alert" className="flex items-center justify-between gap-3 px-4 pb-4 text-sm">
+            <span>Search is temporarily unavailable.</span>
+            <Button size="sm" variant="outline" onClick={() => void search.refetch()}>
+              Retry
+            </Button>
           </div>
-
-          <div className="bg-muted/40 text-muted-foreground flex items-center justify-between border-t px-4 py-2 text-[11px]">
-            <span>Navigate with ↑↓, Enter to select</span>
-            <span>ESC to close</span>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        ) : pending || options.length === 0 ? (
+          <p role="status" className="text-muted-foreground px-4 pb-4 text-sm">
+            {pending ? "Searching…" : "No matching results."}
+          </p>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }

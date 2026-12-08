@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CreditCard, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
@@ -18,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import {
   loadRazorpayScript,
   useCreateCheckoutOrder,
@@ -30,362 +30,225 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { formatMinorCurrency } from "@/lib/format";
 
 import { tenantSubscriptionQueryOptions, useChangeSubscription, usePublicPlans } from "../queries";
-import { changeSubscriptionSchema, type ChangeSubscriptionInput, type Plan } from "../schemas";
+import { changeSubscriptionSchema } from "../schemas";
 
-interface ChangePlanDialogProps {
+const checkoutSchema = changeSubscriptionSchema.extend({
+  billingInterval: z.enum(["MONTHLY", "ANNUAL"]),
+});
+type CheckoutInput = z.infer<typeof checkoutSchema>;
+type CheckoutState = {
+  phase: "idle" | "checkout" | "verifying" | "unconfirmed" | "verified";
+  error: string | null;
+  amount?: string;
+  receipt?: RazorpayPaymentSuccessResponse;
+};
+
+export function ChangePlanDialog({
+  open,
+  onOpenChange,
+  currentPlanKey,
+}: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   currentPlanKey?: string;
-}
-
-/** Renders the change plan dialog component. */
-export function ChangePlanDialog({ open, onOpenChange, currentPlanKey }: ChangePlanDialogProps) {
-  const [formError, setFormError] = useState<string | null>(null);
-  const [billingInterval, setBillingInterval] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");
-  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
-  const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
-  const [verificationSuccess, setVerificationSuccess] = useState(false);
-  const [serverOrderInfo, setServerOrderInfo] = useState<{
-    amount: string;
-    currency: string;
-  } | null>(null);
-
+}) {
+  const [checkout, setCheckout] = useState<CheckoutState>({ phase: "idle", error: null });
   const queryClient = useQueryClient();
-  const { data: tenantContext } = useTenantContext();
-  const canManageBilling = hasTenantPermission(tenantContext?.permissions, "billing:manage");
-
-  const { data: plans = [], isLoading: isLoadingPlans } = usePublicPlans();
-  const { mutateAsync: changeSub, isPending: isChangingFree } = useChangeSubscription();
-  const { mutateAsync: createCheckoutOrder } = useCreateCheckoutOrder();
-  const { mutateAsync: verifyOrderPayment } = useVerifyOrderPayment();
-
-  const methods = useForm<ChangeSubscriptionInput>({
-    resolver: zodResolver(changeSubscriptionSchema),
-    defaultValues: {
-      planKey: currentPlanKey ?? "PRO",
-      seatCount: 1,
-    },
+  const { data: context } = useTenantContext();
+  const canManage = hasTenantPermission(context?.permissions, "billing:manage");
+  const plansQuery = usePublicPlans();
+  const changeSub = useChangeSubscription();
+  const createOrder = useCreateCheckoutOrder();
+  const verifyPayment = useVerifyOrderPayment();
+  const methods = useForm<CheckoutInput>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: { planKey: currentPlanKey ?? "PRO", seatCount: 1, billingInterval: "MONTHLY" },
   });
+  const interval = methods.watch("billingInterval");
+  const targetKey = methods.watch("planKey");
+  const busy =
+    checkout.phase === "checkout" || checkout.phase === "verifying" || changeSub.isPending;
+  const paymentReceived = checkout.phase === "unconfirmed" || checkout.phase === "verified";
 
-  const selectedPlanKey = methods.watch("planKey");
-  const selectedPlan = plans.find((p: Plan) => p?.key === selectedPlanKey);
-  const isTargetFree = selectedPlanKey === "FREE" || (selectedPlan?.priceCents ?? 0) === 0;
-
-  const planOptions = (plans ?? []).map((p: Plan) => {
-    const targetMinor =
-      billingInterval === "ANNUAL"
-        ? (p?.priceYearlyMinor ??
-          (p?.billingInterval === "ANNUAL" ? (p?.priceCents ?? 0) : (p?.priceCents ?? 0) * 10))
-        : (p?.priceMonthlyMinor ??
-          (p?.billingInterval === "ANNUAL"
-            ? Math.round((p?.priceCents ?? 0) / 10)
-            : (p?.priceCents ?? 0)));
-    const isFree = targetMinor === 0 || p?.key === "FREE";
-    const formattedPrice = formatMinorCurrency(targetMinor, p?.currency ?? "INR");
-    const priceDisplay = isFree
-      ? "Free"
-      : billingInterval === "ANNUAL"
-        ? `${formattedPrice}/yr`
-        : `${formattedPrice}/mo`;
-
-    return {
-      label: `${p?.name} — ${priceDisplay}`,
-      value: p?.key ?? "",
-    };
-  });
-
-  /**
-   * Polls subscription status when payment succeeds at gateway but verify call experiences
-   * transient network/server hiccups. Never tells the user payment failed in this case.
-   */
-  const pollSubscriptionUntilConfirmed = async (expectedPlanKey: string) => {
-    setIsConfirmingPayment(true);
-    setFormError(null);
-    let attempts = 0;
-    const maxAttempts = 6;
-    const intervalMs = 2500;
-
-    const poll = async () => {
-      attempts++;
-      try {
-        const sub = await queryClient.fetchQuery(tenantSubscriptionQueryOptions());
-        if (sub?.plan?.key === expectedPlanKey || sub?.status === "ACTIVE") {
-          setIsConfirmingPayment(false);
-          setVerificationSuccess(true);
-          setTimeout(() => {
-            setVerificationSuccess(false);
-            setIsCheckoutProcessing(false);
-            onOpenChange(false);
-          }, 1500);
-          return;
-        }
-      } catch {
-        /* continue polling */
-      }
-
-      if (attempts < maxAttempts) {
-        setTimeout(poll, intervalMs);
-      } else {
-        // Backend webhook will process in the background - show success and close
-        setIsConfirmingPayment(false);
-        setVerificationSuccess(true);
-        setTimeout(() => {
-          setVerificationSuccess(false);
-          setIsCheckoutProcessing(false);
-          onOpenChange(false);
-        }, 2000);
-      }
-    };
-
-    setTimeout(poll, intervalMs);
-  };
-
-  const onSubmit = async (values: ChangeSubscriptionInput) => {
-    if (!canManageBilling) {
-      setFormError(
-        "You do not have permission to modify billing (requires billing:manage permission).",
-      );
-      return;
-    }
-
-    setFormError(null);
-    const targetKey = values?.planKey?.trim?.()?.toUpperCase() ?? "PRO";
-
-    // 1. Free plan downgrade/switch
-    if (targetKey === "FREE") {
-      try {
-        await changeSub({
-          planKey: "FREE",
-          seatCount: 1,
-        });
-        onOpenChange(false);
-      } catch (err: unknown) {
-        setFormError(getErrorMessage(err, "Failed to switch to Free plan"));
-      }
-      return;
-    }
-
-    // 2. Paid plan checkout with Razorpay
-    setIsCheckoutProcessing(true);
+  const confirmPayment = async (receipt: RazorpayPaymentSuccessResponse) => {
+    setCheckout((state) => ({ ...state, phase: "verifying", receipt, error: null }));
     try {
-      const scriptLoaded = await loadRazorpayScript();
-      if (!scriptLoaded) {
-        throw new Error(
-          "Unable to load Razorpay checkout gateway. Please check your network connection.",
-        );
-      }
-
-      // Step A: Create order server-side
-      const checkoutData = await createCheckoutOrder({
-        planKey: targetKey,
-        billingInterval,
-      });
-
-      const formattedAmount = formatMinorCurrency(
-        checkoutData.amountMinor || 0,
-        checkoutData.currency || "INR",
-        { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-      );
-
-      setServerOrderInfo({
-        amount: formattedAmount,
-        currency: checkoutData.currency || "INR",
-      });
-
-      // Step B: Launch standard Razorpay Checkout
-      const RazorpayConstructor = window.Razorpay;
-      if (!RazorpayConstructor) {
-        throw new Error("Razorpay SDK initialization failed");
-      }
-
-      const options = {
-        key: checkoutData.keyId,
-        amount: checkoutData.amountMinor,
-        currency: checkoutData.currency || "INR",
-        name: "SaaS Platform",
-        description: `${checkoutData.planName} (${billingInterval}) Plan Purchase`,
-        order_id: checkoutData.orderId,
-        handler: async (response: RazorpayPaymentSuccessResponse) => {
-          try {
-            const orderId = response?.razorpay_order_id ?? checkoutData.orderId;
-            // Step C: Server-side signature verification & entitlement activation
-            await verifyOrderPayment({
-              razorpay_order_id: orderId,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-
-            setVerificationSuccess(true);
-            setTimeout(() => {
-              setIsCheckoutProcessing(false);
-              setVerificationSuccess(false);
-              onOpenChange(false);
-            }, 1200);
-          } catch {
-            // Gateway charge succeeded! If verify call had a network issue,
-            // never say payment failed. Webhook is source of truth.
-            await pollSubscriptionUntilConfirmed(targetKey);
-          }
-        },
-        theme: {
-          color: "#0f172a",
-        },
-        modal: {
-          ondismiss: () => {
-            setIsCheckoutProcessing(false);
-            setServerOrderInfo(null);
-          },
-        },
-      };
-
-      const rzpInstance = new RazorpayConstructor(options);
-      rzpInstance.open();
-    } catch (err: unknown) {
-      setIsCheckoutProcessing(false);
-      setFormError(getErrorMessage(err, "Failed to initialize payment checkout"));
+      if (!receipt.razorpay_order_id) throw new Error("Missing payment order reference");
+      await verifyPayment.mutateAsync({ ...receipt, razorpay_order_id: receipt.razorpay_order_id });
+      await queryClient.invalidateQueries({ queryKey: tenantSubscriptionQueryOptions().queryKey });
+      setCheckout((state) => ({ ...state, phase: "verified", receipt: undefined }));
+    } catch {
+      setCheckout((state) => ({
+        ...state,
+        phase: "unconfirmed",
+        error:
+          "The gateway accepted your payment, but subscription confirmation is still pending. Check confirmation again before starting another payment.",
+      }));
     }
   };
 
-  const isPending =
-    isChangingFree || isCheckoutProcessing || isConfirmingPayment || !canManageBilling;
+  const onSubmit = async (values: CheckoutInput) => {
+    if (!canManage || busy || paymentReceived) return;
+    setCheckout({ phase: "idle", error: null });
+    if (values.planKey === "FREE") {
+      try {
+        await changeSub.mutateAsync({ planKey: "FREE", seatCount: 1 });
+        onOpenChange(false);
+      } catch (error) {
+        setCheckout({ phase: "idle", error: getErrorMessage(error) });
+      }
+      return;
+    }
+    setCheckout({ phase: "checkout", error: null });
+    try {
+      if (!(await loadRazorpayScript()) || !window.Razorpay)
+        throw new Error("Unable to load the payment gateway. Please retry.");
+      const order = await createOrder.mutateAsync({
+        planKey: values.planKey,
+        billingInterval: values.billingInterval,
+      });
+      setCheckout({
+        phase: "checkout",
+        error: null,
+        amount: formatMinorCurrency(order.amountMinor, order.currency),
+      });
+      const gateway = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amountMinor,
+        currency: order.currency,
+        name: "Workspace",
+        description: `${order.planName} (${values.billingInterval})`,
+        order_id: order.orderId,
+        handler: (receipt) =>
+          confirmPayment({
+            ...receipt,
+            razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
+          }),
+        modal: {
+          ondismiss: () =>
+            setCheckout((state) =>
+              state.phase === "checkout" ? { phase: "idle", error: null } : state,
+            ),
+        },
+      });
+      gateway.open();
+    } catch (error) {
+      setCheckout({ phase: "idle", error: getErrorMessage(error) });
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        if (!busy) {
+          onOpenChange(value);
+          if (!value && checkout.phase === "verified") setCheckout({ phase: "idle", error: null });
+        }
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CreditCard className="text-primary h-5 w-5" />
-            Upgrade or Modify Workspace Tier
+            <CreditCard className="size-5" />
+            Change workspace plan
           </DialogTitle>
-          <DialogDescription className="text-xs">
-            Select a plan tier. Paid tiers use secure Razorpay Checkout for instant entitlement
-            activation.
+          <DialogDescription>
+            Choose a tier and billing interval. The secure checkout shows the final order amount.
           </DialogDescription>
         </DialogHeader>
-
-        <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4 py-2">
-          {!canManageBilling && (
+        <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4">
+          {!canManage && (
             <Alert variant="destructive">
-              <ShieldAlert className="h-4 w-4" />
-              <AlertDescription className="text-xs">
-                You do not have permission to modify workspace billing. Requires billing:manage.
+              <AlertDescription>Billing management permission is required.</AlertDescription>
+            </Alert>
+          )}
+          {plansQuery.isError && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                Plans could not be loaded.{" "}
+                <Button type="button" variant="link" onClick={() => void plansQuery.refetch()}>
+                  Retry
+                </Button>
               </AlertDescription>
             </Alert>
           )}
-
-          {formError ? (
-            <Alert variant="destructive">
-              <AlertDescription>{formError}</AlertDescription>
+          {checkout.error && (
+            <Alert role="alert">
+              <AlertDescription>{checkout.error}</AlertDescription>
             </Alert>
-          ) : null}
-
-          {isConfirmingPayment ? (
-            <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-600">
-              <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
-              <AlertDescription className="text-xs font-semibold">
-                Payment received at gateway! Confirming subscription entitlements...
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
-          {verificationSuccess ? (
-            <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <AlertDescription className="text-xs font-semibold">
-                Payment verified successfully! Workspace entitlements activated.
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
-          {serverOrderInfo && (
-            <div className="bg-muted/40 flex items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium">
-              <span className="text-muted-foreground">Order Total:</span>
-              <span className="font-semibold">{serverOrderInfo.amount}</span>
-            </div>
           )}
-
-          {/* Billing Interval Selector */}
-          {!isTargetFree ? (
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium">Billing Interval</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setBillingInterval("MONTHLY")}
-                  className={`rounded-xl border p-2.5 text-center text-xs transition-colors ${
-                    billingInterval === "MONTHLY"
-                      ? "border-primary bg-primary/5 text-primary font-semibold"
-                      : "border-border/60 text-muted-foreground hover:bg-muted/30"
-                  }`}
-                >
-                  Monthly Billing
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setBillingInterval("ANNUAL")}
-                  className={`relative rounded-xl border p-2.5 text-center text-xs transition-colors ${
-                    billingInterval === "ANNUAL"
-                      ? "border-primary bg-primary/5 text-primary font-semibold"
-                      : "border-border/60 text-muted-foreground hover:bg-muted/30"
-                  }`}
-                >
-                  <span className="flex items-center justify-center gap-1">
-                    Annual Billing
-                    <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600">
-                      Save 17%
-                    </span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          ) : null}
-
+          {checkout.phase === "verifying" && (
+            <p role="status" className="text-sm">
+              Confirming your payment…
+            </p>
+          )}
+          {checkout.phase === "verified" && (
+            <Alert>
+              <AlertDescription role="status">
+                Payment verified. Your workspace subscription has been updated.
+              </AlertDescription>
+            </Alert>
+          )}
+          {checkout.amount && (
+            <p className="text-sm tabular-nums">Order total: {checkout.amount}</p>
+          )}
+          <ControlledSelect
+            name="billingInterval"
+            label="Billing interval"
+            options={[
+              { value: "MONTHLY", label: "Monthly" },
+              { value: "ANNUAL", label: "Annual" },
+            ]}
+            returnPrimitiveValue
+            disabled={busy || paymentReceived || !canManage}
+          />
           <ControlledSelect
             name="planKey"
-            label="Target Plan"
-            placeholder={isLoadingPlans ? "Loading plans..." : "Select plan tier"}
-            options={planOptions}
+            label="Target plan"
+            options={
+              plansQuery.data?.map((plan) => ({
+                value: plan.key,
+                label: `${plan.name}${plan.key === currentPlanKey ? " (Current plan)" : ""} — ${formatMinorCurrency(interval === "ANNUAL" ? (plan.priceYearlyMinor ?? plan.priceCents * 12) : (plan.priceMonthlyMinor ?? plan.priceCents), plan.currency)}/${interval === "ANNUAL" ? "year" : "month"}`,
+              })) ?? []
+            }
             returnPrimitiveValue
-            disabled={isLoadingPlans || isPending || !canManageBilling}
+            disabled={plansQuery.isLoading || busy || paymentReceived || !canManage}
             required
           />
-
-          <div className="border-border/60 bg-muted/30 text-muted-foreground space-y-1 rounded-xl border p-3 text-xs">
-            <div className="text-foreground flex items-center gap-1.5 font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-              Secure Checkout & Immediate Activation
-            </div>
-            <p className="text-[11px] leading-relaxed">
-              Payments are processed via Razorpay. Entitlements update immediately upon backend
-              cryptographic signature verification.
-            </p>
-          </div>
-
-          <DialogFooter className="gap-2 pt-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              disabled={isCheckoutProcessing || isConfirmingPayment}
+              disabled={busy}
+              onClick={() => {
+                onOpenChange(false);
+                if (checkout.phase === "verified") setCheckout({ phase: "idle", error: null });
+              }}
             >
-              Cancel
+              {checkout.phase === "verified" ? "Done" : "Close"}
             </Button>
-            <SubmitButton
-              size="sm"
-              pending={isPending}
-              pendingText={
-                isConfirmingPayment
-                  ? "Confirming..."
-                  : verificationSuccess
-                    ? "Activating..."
-                    : "Processing..."
-              }
-              disabled={!canManageBilling || isCheckoutProcessing || isConfirmingPayment}
-            >
-              {isTargetFree ? "Switch to Free" : "Proceed to Checkout"}
-            </SubmitButton>
+            {checkout.phase === "unconfirmed" && checkout.receipt ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  if (checkout.receipt) void confirmPayment(checkout.receipt);
+                }}
+              >
+                Check confirmation
+              </Button>
+            ) : (
+              checkout.phase !== "verified" && (
+                <SubmitButton
+                  pending={busy}
+                  disabled={
+                    !canManage || plansQuery.isLoading || plansQuery.isError || paymentReceived
+                  }
+                >
+                  {targetKey === "FREE" ? "Switch to Free" : "Proceed to checkout"}
+                </SubmitButton>
+              )
+            )}
           </DialogFooter>
         </FormWrapper>
       </DialogContent>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckIcon,
   CopyIcon,
@@ -14,8 +15,11 @@ import {
   Trash2,
 } from "lucide-react";
 import QRCode from "qrcode";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { ControlledInput, FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,8 +31,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 
@@ -46,12 +48,22 @@ interface PlatformTwoFactorDialogProps {
 
 /** Renders the platform two factor dialog component. */
 export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFactorDialogProps) {
+  const setupForm = useForm<{ code: string }>({
+    resolver: zodResolver(z.object({ code: z.string().regex(/^\d{6}$/, "Enter six digits") })),
+    defaultValues: { code: "" },
+  });
+  const disableForm = useForm<{ password: string; code: string }>({
+    resolver: zodResolver(
+      z.object({
+        password: z.string().min(1, "Password is required"),
+        code: z.string().regex(/^\d{6}$/, "Enter six digits"),
+      }),
+    ),
+    defaultValues: { password: "", code: "" },
+  });
   const [view, setView] = useState<"status" | "setup" | "recovery" | "disable">("status");
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [secret, setSecret] = useState<string>("");
-  const [setupCode, setSetupCode] = useState<string>("");
-  const [disablePassword, setDisablePassword] = useState<string>("");
-  const [disableCode, setDisableCode] = useState<string>("");
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedRecovery, setCopiedRecovery] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
@@ -67,9 +79,9 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
   const resetState = () => {
     setView("status");
     setErrorMsg(null);
-    setSetupCode("");
-    setDisablePassword("");
-    setDisableCode("");
+    setupForm.reset();
+    disableForm.reset();
+
     setRecoveryCodes([]);
     setQrDataUrl(null);
     setSecret("");
@@ -146,16 +158,10 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
     toast.success("Recovery codes downloaded");
   };
 
-  const handleConfirmSetup = async (e: FormEvent) => {
-    e?.preventDefault?.();
-    if (!setupCode || setupCode.trim().length !== 6) {
-      setErrorMsg("Please enter a valid 6-digit TOTP verification code.");
-      return;
-    }
-
+  const handleConfirmSetup = async (values: { code: string }) => {
     setErrorMsg(null);
     try {
-      const res = await enableMutation.mutateAsync({ code: setupCode.trim() });
+      const res = await enableMutation.mutateAsync(values);
       const codes = res?.recoveryCodes ?? [];
       setRecoveryCodes(codes);
       setView("recovery");
@@ -168,23 +174,10 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
     }
   };
 
-  const handleConfirmDisable = async (e: FormEvent) => {
-    e?.preventDefault?.();
-    if (!disablePassword) {
-      setErrorMsg("Please enter your platform password to verify identity.");
-      return;
-    }
-    if (!disableCode || disableCode.trim().length === 0) {
-      setErrorMsg("Please enter your current 6-digit authenticator code.");
-      return;
-    }
-
+  const handleConfirmDisable = async (values: { password: string; code: string }) => {
     setErrorMsg(null);
     try {
-      await disableMutation.mutateAsync({
-        password: disablePassword,
-        code: disableCode.trim(),
-      });
+      await disableMutation.mutateAsync(values);
       toast.success("Platform Two-Factor Authentication disabled.");
       refetch();
       setView("status");
@@ -200,7 +193,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <ShieldCheck className="text-primary h-5 w-5" />
             Platform Operator Security & 2FA
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -220,7 +213,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
           <div className="space-y-4 py-2">
             <div className="border-border/60 bg-muted/20 flex items-center justify-between rounded-lg border p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <div className="border-primary/20 bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-lg border">
                   <Smartphone className="h-5 w-5" />
                 </div>
                 <div>
@@ -241,7 +234,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 ) : isEnabled ? (
                   <Badge
                     variant="outline"
-                    className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400"
+                    className="border-success/30 bg-success/10 text-success dark:text-success gap-1 text-xs"
                   >
                     <ShieldCheck className="h-3 w-3" />
                     Enforced
@@ -249,7 +242,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 ) : (
                   <Badge
                     variant="outline"
-                    className="gap-1 border-amber-500/30 bg-amber-500/10 text-xs text-amber-600 dark:text-amber-400"
+                    className="border-warning/30 bg-warning/10 text-warning dark:text-warning gap-1 text-xs"
                   >
                     <ShieldAlert className="h-3 w-3" />
                     Not Set
@@ -276,8 +269,8 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                   className="border-destructive/30 text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     setErrorMsg(null);
-                    setDisablePassword("");
-                    setDisableCode("");
+                    disableForm.reset();
+
                     setView("disable");
                   }}
                 >
@@ -288,7 +281,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 <Button
                   type="button"
                   size="sm"
-                  className="bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                   onClick={startSetup}
                   disabled={setupMutation.isPending}
                 >
@@ -320,7 +313,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                     <img
                       src={qrDataUrl}
                       alt="Operator TOTP QR Code"
-                      className="h-44 w-44 rounded-md bg-white p-2 shadow-xs"
+                      className="bg-background h-44 w-44 rounded-md p-2 shadow-xs"
                     />
                   ) : (
                     <div className="bg-muted text-muted-foreground flex h-44 w-44 items-center justify-center rounded-md">
@@ -328,7 +321,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                     </div>
                   )}
 
-                  <p className="text-muted-foreground max-w-xs text-center text-[11px]">
+                  <p className="text-muted-foreground max-w-xs text-center text-xs">
                     Scan this QR code with 1Password, Google Authenticator, or Microsoft
                     Authenticator:
                   </p>
@@ -347,7 +340,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                       className="h-8 w-8 shrink-0"
                     >
                       {copiedSecret ? (
-                        <CheckIcon className="h-3.5 w-3.5 text-emerald-500" />
+                        <CheckIcon className="text-success h-3.5 w-3.5" />
                       ) : (
                         <CopyIcon className="h-3.5 w-3.5" />
                       )}
@@ -355,26 +348,16 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                   </div>
                 </div>
 
-                <form onSubmit={handleConfirmSetup} className="space-y-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="platformSetupCode" className="text-xs font-medium">
-                      Enter 6-Digit Code from Authenticator
-                    </Label>
-                    <Input
-                      id="platformSetupCode"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      autoFocus
-                      placeholder="000000"
-                      value={setupCode}
-                      onChange={(e) => setSetupCode(e?.target?.value ?? "")}
-                      className="text-center font-mono tracking-widest"
-                      required
-                    />
-                  </div>
-
+                <FormWrapper
+                  methods={setupForm}
+                  onSubmit={handleConfirmSetup}
+                  className="space-y-3"
+                >
+                  <FormOtpInput
+                    name="code"
+                    label="Enter 6-Digit Code from Authenticator"
+                    disabled={enableMutation.isPending}
+                  />
                   <DialogFooter className="gap-2">
                     <Button
                       type="button"
@@ -388,8 +371,8 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                     <Button
                       type="submit"
                       size="sm"
-                      className="bg-indigo-600 text-white hover:bg-indigo-700"
-                      disabled={enableMutation.isPending || setupCode.length !== 6}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                      disabled={enableMutation.isPending}
                     >
                       {enableMutation.isPending && (
                         <Loader2Icon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -397,7 +380,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                       Verify & Enable
                     </Button>
                   </DialogFooter>
-                </form>
+                </FormWrapper>
               </>
             )}
           </div>
@@ -406,8 +389,8 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
         {/* View 3: Recovery Codes */}
         {view === "recovery" && (
           <div className="space-y-4 py-2">
-            <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200">
-              <KeyRound className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <Alert className="border-warning/30 bg-warning/10 text-warning dark:text-warning">
+              <KeyRound className="text-warning dark:text-warning h-4 w-4" />
               <AlertDescription className="text-xs">
                 Save these recovery codes now. They will <strong>not</strong> be shown again. Each
                 code can be used once if you lose access to your TOTP device.
@@ -434,7 +417,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 onClick={handleCopyRecoveryCodes}
               >
                 {copiedRecovery ? (
-                  <CheckIcon className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+                  <CheckIcon className="text-success mr-1.5 h-3.5 w-3.5" />
                 ) : (
                   <CopyIcon className="mr-1.5 h-3.5 w-3.5" />
                 )}
@@ -456,7 +439,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
               <Button
                 type="button"
                 size="sm"
-                className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-success text-primary-foreground hover:bg-success w-full"
                 onClick={() => {
                   setView("status");
                   onOpenChange(false);
@@ -470,7 +453,11 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
 
         {/* View 4: Disable Confirmation */}
         {view === "disable" && (
-          <form onSubmit={handleConfirmDisable} className="space-y-4 py-2">
+          <FormWrapper
+            methods={disableForm}
+            onSubmit={handleConfirmDisable}
+            className="space-y-4 py-2"
+          >
             <Alert variant="destructive">
               <ShieldAlert className="h-4 w-4" />
               <AlertDescription className="text-xs">
@@ -479,42 +466,19 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
               </AlertDescription>
             </Alert>
 
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label htmlFor="platformDisablePassword" className="text-xs font-medium">
-                  Confirm Master Password
-                </Label>
-                <Input
-                  id="platformDisablePassword"
-                  type="password"
-                  placeholder="••••••••••••"
-                  value={disablePassword}
-                  onChange={(e) => setDisablePassword(e?.target?.value ?? "")}
-                  autoComplete="current-password"
-                  autoFocus
-                  className="text-xs"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label htmlFor="platformDisableCode" className="text-xs font-medium">
-                  Enter Current Authenticator Code
-                </Label>
-                <Input
-                  id="platformDisableCode"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={disableCode}
-                  onChange={(e) => setDisableCode(e?.target?.value ?? "")}
-                  className="text-center font-mono tracking-widest"
-                  required
-                />
-              </div>
-            </div>
+            <ControlledInput
+              name="password"
+              label="Confirm Master Password"
+              type="password"
+              autoComplete="current-password"
+              disabled={disableMutation.isPending}
+              required
+            />
+            <FormOtpInput
+              name="code"
+              label="Enter Current Authenticator Code"
+              disabled={disableMutation.isPending}
+            />
 
             <DialogFooter className="gap-2">
               <Button
@@ -530,7 +494,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 type="submit"
                 variant="destructive"
                 size="sm"
-                disabled={disableMutation.isPending || !disablePassword || !disableCode}
+                disabled={disableMutation.isPending}
               >
                 {disableMutation.isPending && (
                   <Loader2Icon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -538,7 +502,7 @@ export function PlatformTwoFactorDialog({ open, onOpenChange }: PlatformTwoFacto
                 Confirm & Disable
               </Button>
             </DialogFooter>
-          </form>
+          </FormWrapper>
         )}
       </DialogContent>
     </Dialog>

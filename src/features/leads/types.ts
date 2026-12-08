@@ -78,6 +78,8 @@ export interface UpdateLeadInput {
 }
 
 export interface ListLeadsFilter {
+  sortBy?: "createdAt" | "updatedAt" | "name" | "value";
+  sortOrder?: "asc" | "desc";
   status?: LeadStatus;
   departmentId?: string;
   regionId?: string;

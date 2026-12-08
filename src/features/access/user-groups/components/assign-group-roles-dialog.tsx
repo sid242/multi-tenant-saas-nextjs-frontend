@@ -224,7 +224,7 @@ function AssignGroupRolesContent({
         </div>
 
         {/* Roles list */}
-        <div className="divide-border max-h-[340px] divide-y overflow-y-auto rounded-xl border">
+        <div className="divide-border max-h-85 divide-y overflow-y-auto rounded-xl border">
           {loadingRoles ? (
             <div className="flex h-40 items-center justify-center">
               <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
@@ -260,12 +260,12 @@ function AssignGroupRolesContent({
                     <div className="flex items-center gap-2">
                       <span className="text-foreground text-sm font-semibold">{role.name}</span>
                       {codeOrKey && (
-                        <Badge variant="outline" className="font-mono text-[10px]">
+                        <Badge variant="outline" className="font-mono text-xs">
                           {codeOrKey}
                         </Badge>
                       )}
                       {role.isSystem && (
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-xs">
                           System
                         </Badge>
                       )}

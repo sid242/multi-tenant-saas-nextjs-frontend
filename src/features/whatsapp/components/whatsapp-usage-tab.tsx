@@ -3,16 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { BanknoteIcon, BarChart3Icon, GlobeIcon, MessageSquareIcon } from "lucide-react";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
@@ -51,7 +44,7 @@ export function WhatsAppUsageTab() {
             <CardTitle className="text-muted-foreground text-sm font-medium">
               Estimated Cost by Currency
             </CardTitle>
-            <BanknoteIcon className="h-4 w-4 text-emerald-500" />
+            <BanknoteIcon className="text-success h-4 w-4" />
           </CardHeader>
           <CardContent>
             {isLoadingSummary ? (
@@ -118,53 +111,95 @@ export function WhatsAppUsageTab() {
               appear here.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Recipient Country</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Delivery Status</TableHead>
-                  <TableHead>Estimated Cost</TableHead>
-                  <TableHead>Rate Card</TableHead>
-                  <TableHead>Provider Msg ID</TableHead>
-                  <TableHead>Timestamp</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {usageRecords.map((rec) => (
-                  <TableRow key={rec.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5 font-medium">
-                        <GlobeIcon className="text-muted-foreground h-3.5 w-3.5" />
-                        <span>{rec.recipientCountry || "Global"}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="font-mono text-xs">
-                        {rec.templateCategory}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="text-xs">
-                        {rec.deliveryStatus}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-medium text-emerald-600">
-                      {rec?.currency} {rec?.estimatedCost}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-xs">
-                      {rec.pricingRateCardVersion}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-xs">
-                      {rec.providerMessageId ? `${rec.providerMessageId.slice(0, 16)}...` : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {new Date(rec.createdAt).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              label="whatsapp usage tab"
+              rows={usageRecords ?? []}
+              getRowId={(rec) => rec.id}
+              loading={false}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Recipient Country</>,
+                  cell: (rec) => {
+                    return (
+                      <>
+                        <div className="flex items-center gap-1.5 font-medium">
+                          <GlobeIcon className="text-muted-foreground h-3.5 w-3.5" />
+                          <span>{rec.recipientCountry || "Global"}</span>
+                        </div>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Category</>,
+                  cell: (rec) => {
+                    return (
+                      <>
+                        <Badge variant="outline" className="font-mono text-xs">
+                          {rec.templateCategory}
+                        </Badge>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Delivery Status</>,
+                  cell: (rec) => {
+                    return (
+                      <>
+                        <Badge variant="secondary" className="text-xs">
+                          {rec.deliveryStatus}
+                        </Badge>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-3",
+                  heading: <>Estimated Cost</>,
+                  className: "font-medium text-success",
+                  cell: (rec) => {
+                    return (
+                      <>
+                        {rec?.currency} {rec?.estimatedCost}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-4",
+                  heading: <>Rate Card</>,
+                  className: "text-muted-foreground font-mono text-xs",
+                  cell: (rec) => {
+                    return <>{rec.pricingRateCardVersion}</>;
+                  },
+                },
+                {
+                  id: "column-5",
+                  heading: <>Provider Msg ID</>,
+                  className: "text-muted-foreground font-mono text-xs",
+                  cell: (rec) => {
+                    return (
+                      <>
+                        {rec.providerMessageId ? `${rec.providerMessageId.slice(0, 16)}...` : "—"}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-6",
+                  heading: <>Timestamp</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (rec) => {
+                    return <>{new Date(rec.createdAt).toLocaleString()}</>;
+                  },
+                },
+              ]}
+            />
           )}
         </CardContent>
       </Card>

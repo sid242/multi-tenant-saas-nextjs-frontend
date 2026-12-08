@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { TENANT_PATHS } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { SidebarProvider } from "@/lib/context/sidebar-context";
 import { useUiStore } from "@/lib/stores/ui-store";
@@ -15,12 +16,18 @@ import { SidebarNav } from "./sidebar-nav";
 
 interface AppSidebarProps {
   tenantSwitcher?: ReactNode;
+  headerSlot?: ReactNode;
   userProfile?: ReactNode;
   navigationSlot?: ReactNode;
 }
 
 /** Desktop sidebar. The collapsed state is a persisted zustand preference. */
-export function AppSidebar({ tenantSwitcher, userProfile, navigationSlot }: AppSidebarProps) {
+export function AppSidebar({
+  tenantSwitcher,
+  headerSlot,
+  userProfile,
+  navigationSlot,
+}: AppSidebarProps) {
   const tenantHref = useTenantHref();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggle = useUiStore((state) => state.toggleSidebar);
@@ -29,7 +36,7 @@ export function AppSidebar({ tenantSwitcher, userProfile, navigationSlot }: AppS
     <SidebarProvider value={{ collapsed, toggle, isMobile: false }}>
       <aside
         className={cn(
-          "bg-sidebar text-sidebar-foreground border-sidebar-border sticky top-0 hidden h-dvh shrink-0 flex-col justify-between border-r p-3 transition-[width] duration-200 md:flex",
+          "bg-sidebar text-sidebar-foreground border-sidebar-border sticky top-0 hidden h-dvh shrink-0 flex-col justify-between border-r p-3 transition-[width] duration-200 motion-reduce:transition-none md:flex",
           collapsed ? "w-16" : "w-64",
         )}
       >
@@ -43,14 +50,15 @@ export function AppSidebar({ tenantSwitcher, userProfile, navigationSlot }: AppS
                   collapsed ? "justify-center" : "justify-between",
                 )}
               >
-                {!collapsed && (
-                  <Link
-                    href={tenantHref("/dashboard")}
-                    className="text-sidebar-foreground px-2 text-lg font-semibold tracking-tight"
-                  >
-                    {siteConfig.name}
-                  </Link>
-                )}
+                {!collapsed &&
+                  (headerSlot ?? (
+                    <Link
+                      href={tenantHref(TENANT_PATHS.DASHBOARD)}
+                      className="text-sidebar-foreground px-2 text-lg font-semibold tracking-tight"
+                    >
+                      {siteConfig.name}
+                    </Link>
+                  ))}
                 <Button
                   variant="ghost"
                   size="icon"

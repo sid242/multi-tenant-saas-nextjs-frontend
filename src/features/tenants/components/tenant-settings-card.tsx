@@ -180,7 +180,7 @@ export function TenantSettingsCard() {
                 variant="outline"
                 size="sm"
                 onClick={() => setChangeSlugOpen(true)}
-                className="h-6 px-2 text-[11px]"
+                className="h-6 px-2 text-xs"
               >
                 Change Slug
               </Button>
@@ -334,7 +334,7 @@ export function TenantSettingsCard() {
       <Card className="border-border/80 rounded-2xl shadow-xs">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <LayersIcon className="size-4 text-blue-500" /> Feature Entitlements & Modules
+            <LayersIcon className="text-info size-4" /> Feature Entitlements & Modules
           </CardTitle>
           <CardDescription className="text-xs">
             Enable or disable workspace features and modules for your organization.
@@ -355,12 +355,12 @@ export function TenantSettingsCard() {
                   <div className="grid gap-0.5 leading-tight">
                     <div className="flex items-center gap-2">
                       <span className="text-foreground text-xs font-semibold">{mod.name}</span>
-                      <Badge variant="outline" className="font-mono text-[10px]">
+                      <Badge variant="outline" className="font-mono text-xs">
                         {mod.key}
                       </Badge>
                     </div>
                     {mod.description && (
-                      <span className="text-muted-foreground text-[11px]">{mod.description}</span>
+                      <span className="text-muted-foreground text-xs">{mod.description}</span>
                     )}
                   </div>
 
@@ -379,7 +379,7 @@ export function TenantSettingsCard() {
       <Card className="border-border/80 rounded-2xl shadow-xs">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <ShieldCheckIcon className="size-4 text-emerald-500" /> Platform Support Delegation
+            <ShieldCheckIcon className="text-success size-4" /> Platform Support Delegation
           </CardTitle>
           <CardDescription className="text-xs">
             Authorize platform engineering and support staff to temporarily access your workspace
@@ -392,7 +392,7 @@ export function TenantSettingsCard() {
               <span className="text-foreground text-xs font-semibold">
                 Allow Support Impersonation
               </span>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 When disabled, internal SaaS support staff are strictly prohibited from entering
                 this workspace.
               </span>

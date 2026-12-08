@@ -4,8 +4,6 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertTriangleIcon,
-  CheckIcon,
-  CopyIcon,
   KeyIcon,
   MoreVerticalIcon,
   PlusIcon,
@@ -14,10 +12,11 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
+import { CopyableValue } from "@/components/molecules/copyable-value";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
+import { DataTable } from "@/components/organisms/data-table";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,14 +36,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -74,7 +65,7 @@ export function ApiKeysCard() {
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createdRawKey, setCreatedRawKey] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState(false);
+
   const [confirmRevokeKey, setConfirmRevokeKey] = useState<ApiKeyItem | null>(null);
   const [confirmRotateKey, setConfirmRotateKey] = useState<ApiKeyItem | null>(null);
 
@@ -132,17 +123,6 @@ export function ApiKeysCard() {
       setConfirmRevokeKey(null);
     } catch {
       // Handled by mutation onError toast
-    }
-  };
-
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(true);
-      toast.success("API key copied to clipboard");
-      setTimeout(() => setCopiedKey(false), 2000);
-    } catch {
-      toast.error("Failed to copy key to clipboard");
     }
   };
 
@@ -205,88 +185,129 @@ export function ApiKeysCard() {
             </div>
           ) : (
             <div className="border-border/50 overflow-x-auto rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs">Key Name</TableHead>
-                    <TableHead className="text-xs">Token Identifier</TableHead>
-                    <TableHead className="text-xs">Scopes</TableHead>
-                    <TableHead className="text-xs">Rate Limit</TableHead>
-                    <TableHead className="text-xs">Last Used</TableHead>
-                    <TableHead className="text-xs">Created</TableHead>
-                    <TableHead className="w-12 text-right text-xs">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((key) => (
-                    <TableRow key={key.id}>
-                      <TableCell className="text-xs font-medium">{key.name}</TableCell>
-                      <TableCell className="text-muted-foreground font-mono text-xs">
-                        <code>{key.prefix}••••••••</code>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {key.scopes?.map((scope) => (
-                            <Badge
-                              key={scope}
-                              variant="secondary"
-                              className="px-1.5 py-0 text-[10px] font-normal"
-                            >
-                              {scope}
-                            </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {key.rateLimitPerMin} req/min
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {key.lastUsedAt ? formatDate(key.lastUsedAt) : "Never"}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatDate(key.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {(() => {
-                          const canRotateRow = canManageRbac && (key?.canRotate ?? canRotatePolicy);
-                          const canRevokeRow = canManageRbac && (key?.canRevoke ?? canRevokePolicy);
-                          if (!canRotateRow && !canRevokeRow) return null;
-                          return (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-7">
-                                  <MoreVerticalIcon className="size-3.5" />
-                                  <span className="sr-only">Actions</span>
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-36">
-                                {canRotateRow && (
-                                  <DropdownMenuItem
-                                    onClick={() => setConfirmRotateKey(key)}
-                                    className="gap-2 text-xs"
-                                  >
-                                    <RefreshCwIcon className="size-3.5" />
-                                    Rotate Key
-                                  </DropdownMenuItem>
-                                )}
-                                {canRevokeRow && (
-                                  <DropdownMenuItem
-                                    onClick={() => setConfirmRevokeKey(key)}
-                                    className="text-destructive focus:text-destructive gap-2 text-xs"
-                                  >
-                                    <Trash2Icon className="size-3.5" />
-                                    Revoke Key
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          );
-                        })()}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                label="api keys card"
+                rows={items ?? []}
+                getRowId={(key) => key.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Key Name</>,
+                    className: "text-xs font-medium",
+                    cell: (key) => {
+                      return <>{key.name}</>;
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Token Identifier</>,
+                    className: "text-muted-foreground font-mono text-xs",
+                    cell: (key) => {
+                      return (
+                        <>
+                          <code>{key.prefix}••••••••</code>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Scopes</>,
+                    className: "text-xs",
+                    cell: (key) => {
+                      return (
+                        <>
+                          <div className="flex flex-wrap gap-1">
+                            {key.scopes?.map((scope) => (
+                              <Badge
+                                key={scope}
+                                variant="secondary"
+                                className="px-1.5 py-0 text-xs font-normal"
+                              >
+                                {scope}
+                              </Badge>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Rate Limit</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (key) => {
+                      return <>{key.rateLimitPerMin} req/min</>;
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Last Used</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (key) => {
+                      return <>{key.lastUsedAt ? formatDate(key.lastUsedAt) : "Never"}</>;
+                    },
+                  },
+                  {
+                    id: "column-5",
+                    heading: <>Created</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (key) => {
+                      return <>{formatDate(key.createdAt)}</>;
+                    },
+                  },
+                  {
+                    id: "column-6",
+                    heading: <>Actions</>,
+                    className: "text-right",
+                    cell: (key) => {
+                      return (
+                        <>
+                          {(() => {
+                            const canRotateRow =
+                              canManageRbac && (key?.canRotate ?? canRotatePolicy);
+                            const canRevokeRow =
+                              canManageRbac && (key?.canRevoke ?? canRevokePolicy);
+                            if (!canRotateRow && !canRevokeRow) return null;
+                            return (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="size-7">
+                                    <MoreVerticalIcon className="size-3.5" />
+                                    <span className="sr-only">Actions</span>
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-36">
+                                  {canRotateRow && (
+                                    <DropdownMenuItem
+                                      onClick={() => setConfirmRotateKey(key)}
+                                      className="gap-2 text-xs"
+                                    >
+                                      <RefreshCwIcon className="size-3.5" />
+                                      Rotate Key
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canRevokeRow && (
+                                    <DropdownMenuItem
+                                      onClick={() => setConfirmRevokeKey(key)}
+                                      className="text-destructive focus:text-destructive gap-2 text-xs"
+                                    >
+                                      <Trash2Icon className="size-3.5" />
+                                      Revoke Key
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            );
+                          })()}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>
@@ -330,7 +351,7 @@ export function ApiKeysCard() {
                         >
                           {scope.label}
                         </label>
-                        <p className="text-muted-foreground text-[11px]">{scope.description}</p>
+                        <p className="text-muted-foreground text-xs">{scope.description}</p>
                       </div>
                     </div>
                   );
@@ -391,7 +412,7 @@ export function ApiKeysCard() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+            <div className="bg-success/10 text-success mx-auto flex size-10 items-center justify-center rounded-full">
               <KeyIcon className="size-5" />
             </div>
             <DialogTitle className="text-center text-base">Save Your API Key</DialogTitle>
@@ -403,18 +424,18 @@ export function ApiKeysCard() {
 
           <Alert
             variant="destructive"
-            className="border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+            className="border-warning/40 bg-warning/10 text-warning dark:text-warning"
           >
-            <AlertTriangleIcon className="size-4 text-amber-600 dark:text-amber-400" />
+            <AlertTriangleIcon className="text-warning dark:text-warning size-4" />
             <AlertTitle className="text-xs font-semibold">Important Security Warning</AlertTitle>
             <AlertDescription className="text-xs">
               Never commit this token to source control or expose it in client-side code.
             </AlertDescription>
           </Alert>
 
-          <div className="border-border/60 bg-muted/50 relative rounded-lg border p-3 font-mono text-xs break-all">
-            {createdRawKey}
-          </div>
+          {createdRawKey && (
+            <CopyableValue key={createdRawKey} value={createdRawKey} label="Copy API key" />
+          )}
 
           <DialogFooter className="pt-2 sm:justify-between">
             <Button
@@ -424,15 +445,6 @@ export function ApiKeysCard() {
               onClick={() => setCreatedRawKey(null)}
             >
               I have stored it safely
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => createdRawKey && copyToClipboard(createdRawKey)}
-              className="gap-1.5"
-            >
-              {copiedKey ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-              {copiedKey ? "Copied" : "Copy API Key"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -445,7 +457,7 @@ export function ApiKeysCard() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+            <div className="bg-warning/10 text-warning mx-auto flex size-10 items-center justify-center rounded-full">
               <RefreshCwIcon className="size-5" />
             </div>
             <DialogTitle className="text-center text-base">Rotate API Key</DialogTitle>

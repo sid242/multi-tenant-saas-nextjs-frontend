@@ -32,18 +32,18 @@ import { FileStatusBadge } from "./file-status-badge";
 
 function getFileIcon(filename: string, contentType: string) {
   if (contentType?.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(filename)) {
-    return <ImageIcon className="size-4 text-indigo-500" />;
+    return <ImageIcon className="text-primary size-4" />;
   }
   if (contentType === "application/pdf" || /\.pdf$/i.test(filename)) {
-    return <FileTextIcon className="size-4 text-rose-500" />;
+    return <FileTextIcon className="text-destructive size-4" />;
   }
   if (contentType?.startsWith("text/") || /\.(txt|json|md|ts|js|sql)$/i.test(filename)) {
-    return <FileCodeIcon className="size-4 text-amber-500" />;
+    return <FileCodeIcon className="text-warning size-4" />;
   }
   if (/\.(csv|xlsx?)$/i.test(filename)) {
-    return <FileSpreadsheetIcon className="size-4 text-emerald-500" />;
+    return <FileSpreadsheetIcon className="text-success size-4" />;
   }
-  return <FileIcon className="size-4 text-blue-500" />;
+  return <FileIcon className="text-info size-4" />;
 }
 
 /** Renders the recent files card component. */
@@ -105,7 +105,7 @@ export function RecentFilesCard() {
               </div>
               <div className="grid gap-0.5">
                 <p className="text-xs font-medium">No files uploaded yet</p>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Upload your documents and images to access them anytime.
                 </p>
               </div>
@@ -137,7 +137,7 @@ export function RecentFilesCard() {
                       >
                         {file?.filename}
                       </button>
-                      <div className="text-muted-foreground flex items-center gap-2 text-[11px]">
+                      <div className="text-muted-foreground flex items-center gap-2 text-xs">
                         <span>{formatBytes(file?.size ?? 0)}</span>
                         <span>•</span>
                         <span>{file?.createdAt ? formatDate(file.createdAt) : ""}</span>

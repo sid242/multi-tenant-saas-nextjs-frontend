@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,15 +49,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { formatDate } from "@/lib/format";
@@ -298,7 +290,7 @@ export function TenantsTable() {
     switch (colId) {
       case "workspace":
         return (
-          <TableCell key="workspace" className="pl-6">
+          <div key="workspace" className="pl-6">
             <div className="flex flex-col">
               <Link
                 href={`/platform/tenants/${t.id}`}
@@ -308,15 +300,15 @@ export function TenantsTable() {
               </Link>
               <span className="text-muted-foreground font-mono text-xs">slug: {t.slug}</span>
             </div>
-          </TableCell>
+          </div>
         );
       case "status":
         return (
-          <TableCell key="status">
+          <div key="status">
             {t.status === "ACTIVE" && (
               <Badge
                 variant="outline"
-                className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                className="border-success/30 bg-success/10 text-success dark:text-success"
               >
                 Active
               </Badge>
@@ -324,7 +316,7 @@ export function TenantsTable() {
             {t.status === "SUSPENDED" && (
               <Badge
                 variant="outline"
-                className="border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
+                className="border-destructive/30 bg-destructive/10 text-destructive dark:text-destructive"
               >
                 Suspended
               </Badge>
@@ -332,7 +324,7 @@ export function TenantsTable() {
             {t.status === "TRIALING" && (
               <Badge
                 variant="outline"
-                className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                className="border-warning/30 bg-warning/10 text-warning dark:text-warning"
               >
                 Trialing
               </Badge>
@@ -342,56 +334,54 @@ export function TenantsTable() {
                 Deactivated
               </Badge>
             )}
-          </TableCell>
+          </div>
         );
       case "tier":
         return (
-          <TableCell key="tier">
+          <div key="tier">
             <div className="flex items-center gap-1.5">
-              <Badge variant="secondary" className="font-mono text-[10px]">
+              <Badge variant="secondary" className="font-mono text-xs">
                 {t.plan}
               </Badge>
               <span className="text-muted-foreground text-xs">
                 {t.memberCount} {t.memberCount === 1 ? "seat" : "seats"}
               </span>
             </div>
-          </TableCell>
+          </div>
         );
       case "owner":
         return (
-          <TableCell key="owner">
+          <div key="owner">
             <div className="flex flex-col">
               <span className="text-xs">{t.ownerEmail ?? "—"}</span>
-              {t.ownerName && (
-                <span className="text-muted-foreground text-[10px]">{t.ownerName}</span>
-              )}
+              {t.ownerName && <span className="text-muted-foreground text-xs">{t.ownerName}</span>}
             </div>
-          </TableCell>
+          </div>
         );
       case "dbPool":
         return (
-          <TableCell key="dbPool">
+          <div key="dbPool">
             <Badge
               variant="outline"
               className={
                 t.databaseMode === "dedicated"
-                  ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                  ? "border-primary/30 bg-primary/10 text-primary dark:text-primary"
                   : "border-border text-muted-foreground"
               }
             >
               {t.databaseMode === "dedicated" ? "Dedicated DB" : "Shared Pool"}
             </Badge>
-          </TableCell>
+          </div>
         );
       case "createdAt":
         return (
-          <TableCell key="createdAt" className="text-muted-foreground text-xs">
+          <div key="createdAt" className="text-muted-foreground text-xs">
             {formatDate(t.createdAt)}
-          </TableCell>
+          </div>
         );
       case "actions":
         return (
-          <TableCell key="actions" className="w-28 min-w-28 pr-4 text-right">
+          <div key="actions" className="w-28 min-w-28 pr-4 text-right">
             <div className="flex items-center justify-end">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -416,7 +406,7 @@ export function TenantsTable() {
                       onClick={() => setModalState({ type: "support", tenant: t, reason: "" })}
                       className="gap-2"
                     >
-                      <LifeBuoy className="size-3.5 text-blue-500" /> Start Support Session
+                      <LifeBuoy className="text-info size-3.5" /> Start Support Session
                     </DropdownMenuItem>
                   ) : null}
 
@@ -424,7 +414,7 @@ export function TenantsTable() {
                     <DropdownMenuItem
                       onClick={() => handleRetryProvisioning(t.id)}
                       disabled={isRetrying}
-                      className="gap-2 text-amber-600 dark:text-amber-400"
+                      className="text-warning dark:text-warning gap-2"
                     >
                       <RotateCcw className="size-3.5" /> Retry Provisioning
                     </DropdownMenuItem>
@@ -436,14 +426,14 @@ export function TenantsTable() {
                       {canSuspendTenant && t.status === "ACTIVE" ? (
                         <DropdownMenuItem
                           onClick={() => setModalState({ type: "suspend", tenant: t, reason: "" })}
-                          className="gap-2 text-red-600 dark:text-red-400"
+                          className="text-destructive dark:text-destructive gap-2"
                         >
                           <PowerOff className="size-3.5" /> Suspend Workspace
                         </DropdownMenuItem>
                       ) : canSuspendTenant && t.status === "SUSPENDED" ? (
                         <DropdownMenuItem
                           onClick={() => setModalState({ type: "activate", tenant: t, reason: "" })}
-                          className="gap-2 text-emerald-600 dark:text-emerald-400"
+                          className="text-success dark:text-success gap-2"
                         >
                           <Power className="size-3.5" /> Reactivate Workspace
                         </DropdownMenuItem>
@@ -451,7 +441,7 @@ export function TenantsTable() {
                       {canDeleteTenant && t.status !== "DEACTIVATED" ? (
                         <DropdownMenuItem
                           onClick={() => setModalState({ type: "close", tenant: t, reason: "" })}
-                          className="gap-2 text-red-700 dark:text-red-400"
+                          className="text-destructive dark:text-destructive gap-2"
                         >
                           <PowerOff className="size-3.5" /> Close Workspace
                         </DropdownMenuItem>
@@ -461,7 +451,7 @@ export function TenantsTable() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-          </TableCell>
+          </div>
         );
     }
   }
@@ -488,7 +478,7 @@ export function TenantsTable() {
             <CardTitle className="text-muted-foreground text-xs font-medium">
               Active Tenants
             </CardTitle>
-            <CheckCircle2 className="size-4 text-emerald-600" />
+            <CheckCircle2 className="text-success size-4" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight">{activeCount}</div>
@@ -501,7 +491,7 @@ export function TenantsTable() {
             <CardTitle className="text-muted-foreground text-xs font-medium">
               Suspended Organizations
             </CardTitle>
-            <ShieldAlert className="size-4 text-amber-500" />
+            <ShieldAlert className="text-warning size-4" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight">{suspendedCount}</div>
@@ -514,7 +504,7 @@ export function TenantsTable() {
             <CardTitle className="text-muted-foreground text-xs font-medium">
               Dedicated DB Tenants
             </CardTitle>
-            <Database className="size-4 text-indigo-500" />
+            <Database className="text-primary size-4" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight">{dedicatedCount}</div>
@@ -602,20 +592,17 @@ export function TenantsTable() {
 
         <CardContent className="p-0">
           <div className="w-full overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  {tableColumns.orderedVisibleColumns.map((colId) => (
-                    <TableHead
-                      key={colId}
-                      className={
-                        colId === "workspace"
-                          ? "pl-6"
-                          : colId === "actions"
-                            ? "w-28 min-w-28 pr-4 text-right"
-                            : undefined
-                      }
-                    >
+            <DataTable<PlatformTenant>
+              label="tenants table"
+              rows={paginatedTenants ?? []}
+              getRowId={(t) => String(t.id)}
+              loading={isLoading}
+              emptyState={null}
+              columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                return {
+                  id: colId,
+                  heading: (
+                    <>
                       {colId === "actions" ? (
                         <div className="flex items-center justify-end gap-1.5">
                           <span className="text-muted-foreground text-xs font-semibold">
@@ -632,50 +619,18 @@ export function TenantsTable() {
                       ) : (
                         TENANT_COLUMN_LABELS[colId]
                       )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  Array.from({ length: 4 }).map((_, i) => (
-                    <TableRow key={i}>
-                      {tableColumns.orderedVisibleColumns.map((colId) => (
-                        <TableCell
-                          key={colId}
-                          className={
-                            colId === "workspace"
-                              ? "pl-6"
-                              : colId === "actions"
-                                ? "pr-6 text-right"
-                                : undefined
-                          }
-                        >
-                          <Skeleton
-                            className={colId === "actions" ? "ml-auto size-8" : "h-4 w-24"}
-                          />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                ) : filteredTenants?.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={tableColumns.orderedVisibleColumns.length}
-                      className="text-muted-foreground py-10 text-center text-sm"
-                    >
-                      No customer organizations match your search filters.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedTenants.map((t) => (
-                    <TableRow key={t.id}>
-                      {tableColumns.orderedVisibleColumns.map((colId) => renderCell(colId, t))}
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                    </>
+                  ),
+                  className:
+                    colId === "workspace"
+                      ? "pl-6"
+                      : colId === "actions"
+                        ? "w-28 min-w-28 pr-4 text-right"
+                        : undefined,
+                  cell: (t) => renderCell(colId, t),
+                };
+              })}
+            />
           </div>
 
           <TablePagination
@@ -709,7 +664,7 @@ export function TenantsTable() {
       >
         <DialogContent className="border-border/80 rounded-2xl shadow-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-rose-600">
+            <DialogTitle className="text-destructive flex items-center gap-2">
               <ShieldAlert className="size-5" /> Suspend Tenant Organization
             </DialogTitle>
             <DialogDescription>
@@ -760,7 +715,7 @@ export function TenantsTable() {
       >
         <DialogContent className="border-border/80 rounded-2xl shadow-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-emerald-600">
+            <DialogTitle className="text-success flex items-center gap-2">
               <CheckCircle2 className="size-5" /> Reactivate Organization
             </DialogTitle>
             <DialogDescription>
@@ -779,7 +734,7 @@ export function TenantsTable() {
             <Button
               onClick={handleActivate}
               disabled={isActivating}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-success text-primary-foreground hover:bg-success"
             >
               {isActivating ? "Reactivating…" : "Confirm Reactivation"}
             </Button>
@@ -796,7 +751,7 @@ export function TenantsTable() {
       >
         <DialogContent className="border-border/80 rounded-2xl shadow-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-blue-600">
+            <DialogTitle className="text-info flex items-center gap-2">
               <LifeBuoy className="size-5" /> Start Audited Support Delegation
             </DialogTitle>
             <DialogDescription>

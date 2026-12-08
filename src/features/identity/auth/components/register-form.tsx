@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MailCheckIcon } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { AUTH_ROUTES, ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { resetAllStores } from "@/lib/stores/reset";
 
@@ -31,6 +32,7 @@ export function RegisterForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
+  const password = useWatch({ control: methods.control, name: "password" });
 
   const mutation = useMutation({
     mutationFn: register,
@@ -53,7 +55,7 @@ export function RegisterForm({
   if (registeredEmail) {
     return (
       <div className="grid gap-4 py-2 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+        <div className="bg-success/10 text-success mx-auto flex size-12 items-center justify-center rounded-full">
           <MailCheckIcon className="size-6" />
         </div>
         <div className="grid gap-1">
@@ -116,7 +118,11 @@ export function RegisterForm({
         type="password"
         autoComplete="new-password"
         placeholder="••••••••"
-        hint="At least 8 characters."
+        hint={
+          password?.length
+            ? `${password.length} characters. ${password.length < 8 ? "Use at least 8 characters." : "A longer, unique passphrase is harder to guess."}`
+            : "Use a unique password or passphrase with at least 8 characters."
+        }
         required
       />
       <SubmitButton pending={mutation?.isPending} pendingText="Creating account…">
@@ -125,7 +131,7 @@ export function RegisterForm({
       <p className="text-muted-foreground text-center text-sm">
         Already registered?{" "}
         <Link
-          href={targetTenant?.slug ? `/w/${targetTenant.slug}/login` : "/login"}
+          href={targetTenant?.slug ? ROUTES.tenant(targetTenant.slug).LOGIN : AUTH_ROUTES.LOGIN}
           className="text-foreground font-medium underline-offset-4 hover:underline"
         >
           Sign in

@@ -62,7 +62,7 @@ export function ChangePasswordCard() {
       </CardHeader>
       <CardContent>
         {success && (
-          <Alert className="mb-4 border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+          <Alert className="border-success/20 bg-success/10 text-success dark:text-success mb-4">
             <ShieldCheckIcon className="size-4" />
             <AlertDescription className="text-xs font-medium">
               Your password has been changed successfully.

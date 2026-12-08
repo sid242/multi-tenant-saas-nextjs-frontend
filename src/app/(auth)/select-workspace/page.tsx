@@ -10,16 +10,21 @@ import {
   Loader2Icon,
   PlusIcon,
   RotateCwIcon,
+  SearchIcon,
   ShieldCheckIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PLATFORM_ROUTES } from "@/config/routes";
+import { Input } from "@/components/ui/input";
+import { AUTH_ROUTES, PLATFORM_ROUTES } from "@/config/routes";
 import { logout } from "@/features/identity/auth";
 import { useTenants, type Tenant } from "@/features/tenants";
+import { resolveStorageUrl } from "@/lib/storage";
 import { resetAllStores } from "@/lib/stores/reset";
 import { switchWorkspaceOrHandoff } from "@/lib/tenancy/handoff";
 
@@ -28,7 +33,13 @@ export default function SelectWorkspacePage() {
   const { data: tenants, isLoading, isError, refetch } = useTenants();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
+  const term = search.trim().toLowerCase();
+  const matches = (tenants ?? []).filter(
+    (tenant) =>
+      tenant?.name?.toLowerCase().includes(term) || tenant?.slug?.toLowerCase().includes(term),
+  );
 
   const handleSelect = async (tenant: Tenant) => {
     if (!tenant?.id) return;
@@ -57,7 +68,7 @@ export default function SelectWorkspacePage() {
     } finally {
       queryClient.clear();
       resetAllStores();
-      window.location.assign("/login");
+      window.location.replace(AUTH_ROUTES.LOGIN);
     }
   };
 
@@ -89,37 +100,70 @@ export default function SelectWorkspacePage() {
 
     if (tenants && (tenants?.length ?? 0) > 0) {
       return (
-        <div className="space-y-2">
-          {tenants?.map?.((tenant) => {
+        <div className="space-y-3">
+          <div className="relative">
+            <SearchIcon
+              aria-hidden="true"
+              className="text-muted-foreground absolute top-3 left-3 size-4"
+            />
+            <Input
+              type="search"
+              aria-label="Search workspaces"
+              placeholder="Search by name or slug"
+              className="pl-9"
+              value={search}
+              onChange={(event) => setSearch(event?.target?.value ?? "")}
+            />
+          </div>
+          {matches.length === 0 && (
+            <EmptyState
+              title="No matching workspaces"
+              action={
+                <Button variant="outline" size="sm" onClick={() => setSearch("")}>
+                  Clear search
+                </Button>
+              }
+            />
+          )}
+          {matches.map((tenant) => {
             const isSelected = selectedId === tenant?.id;
             return (
-              <button
-                key={tenant?.id}
-                type="button"
-                disabled={Boolean(selectedId) || isSigningOut}
-                onClick={() => handleSelect(tenant)}
-                className="hover:bg-muted/60 flex w-full items-center justify-between rounded-lg border p-4 text-left transition disabled:opacity-50"
+              <div
+                key={tenant.id}
+                className="border-border/80 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3"
               >
-                <div className="flex items-center gap-3">
-                  <div className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-lg font-semibold uppercase">
-                    {tenant?.name?.slice?.(0, 2) ?? "WS"}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-foreground font-medium">{tenant?.name}</span>
-                      <Badge variant="outline" className="text-[10px] uppercase">
-                        {tenant?.plan}
-                      </Badge>
-                    </div>
-                    <p className="text-muted-foreground text-xs">/w/{tenant?.slug}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar className="size-10 rounded-lg">
+                    {tenant?.logoUrl && (
+                      <AvatarImage src={resolveStorageUrl(tenant.logoUrl)} alt="" />
+                    )}
+                    <AvatarFallback className="rounded-lg uppercase">
+                      {tenant?.name?.slice(0, 2) ?? "WS"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{tenant?.name}</p>
+                    <p className="text-muted-foreground truncate text-xs">{tenant?.slug}</p>
                   </div>
                 </div>
-                {isSelected ? (
-                  <Loader2Icon className="text-primary size-5 animate-spin" />
-                ) : (
-                  <ArrowRightIcon className="text-muted-foreground size-5" />
-                )}
-              </button>
+                <div className="ml-auto flex items-center gap-2">
+                  <Badge variant="neutral" className="uppercase">
+                    {tenant?.plan}
+                  </Badge>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={`Launch workspace ${tenant.name}`}
+                    loading={isSelected}
+                    disabled={Boolean(selectedId) || isSigningOut}
+                    onClick={() => void handleSelect(tenant)}
+                  >
+                    Launch Workspace
+                    {!isSelected && <ArrowRightIcon aria-hidden="true" />}
+                  </Button>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -152,8 +196,8 @@ export default function SelectWorkspacePage() {
   };
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center p-4">
-      <Card className="w-full max-w-lg shadow-lg">
+    <div className="flex items-center justify-center">
+      <Card className="w-full">
         <CardHeader className="text-center">
           <div className="bg-primary/10 text-primary mx-auto mb-3 flex size-12 items-center justify-center rounded-xl">
             <Building2Icon className="size-6" />

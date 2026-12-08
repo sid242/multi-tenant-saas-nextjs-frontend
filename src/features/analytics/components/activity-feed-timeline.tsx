@@ -105,7 +105,7 @@ export function ActivityFeedTimeline() {
               return (
                 <div key={item.id} className="group relative">
                   {/* Timeline dot */}
-                  <div className="bg-primary/70 ring-background absolute top-1.5 -left-[22px] size-2.5 rounded-full ring-4" />
+                  <div className="bg-primary/70 ring-background absolute top-1.5 -left-5.5 size-2.5 rounded-full ring-4" />
 
                   <div className="bg-muted/20 hover:bg-muted/40 border-border/40 flex items-start justify-between gap-3 rounded-lg border p-2.5 transition-colors">
                     <div className="flex items-start gap-2.5">
@@ -113,7 +113,7 @@ export function ActivityFeedTimeline() {
                         {item.actorAvatarUrl ? (
                           <AvatarImage src={item.actorAvatarUrl} alt={item.actorName ?? "Actor"} />
                         ) : null}
-                        <AvatarFallback className="bg-primary/10 text-primary text-[10px]">
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
                           {initials(item.actorName ?? "User")}
                         </AvatarFallback>
                       </Avatar>
@@ -124,7 +124,7 @@ export function ActivityFeedTimeline() {
                           </span>
                           <span className="text-muted-foreground">{item.summary}</span>
                         </div>
-                        <div className="text-muted-foreground flex items-center gap-2 text-[11px]">
+                        <div className="text-muted-foreground flex items-center gap-2 text-xs">
                           <span className="flex items-center gap-1">
                             <Calendar className="size-3" />
                             {formatDateTime(item.createdAt)}
@@ -134,14 +134,11 @@ export function ActivityFeedTimeline() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <Badge
-                        variant="outline"
-                        className="px-1.5 py-0 font-mono text-[10px] uppercase"
-                      >
+                      <Badge variant="outline" className="px-1.5 py-0 font-mono text-xs uppercase">
                         <Icon className="text-muted-foreground mr-1 size-2.5" />
                         {item.entityType}
                       </Badge>
-                      <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                      <Badge variant="secondary" className="px-1.5 py-0 font-mono text-xs">
                         {item.verb}
                       </Badge>
                     </div>

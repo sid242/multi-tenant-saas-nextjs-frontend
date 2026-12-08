@@ -165,7 +165,7 @@ export function ProvisionTenantPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight">Provision Workspace Organization</h1>
-              <Badge variant="secondary" className="font-mono text-[10px]">
+              <Badge variant="secondary" className="font-mono text-xs">
                 Multi-Tenant
               </Badge>
             </div>
@@ -186,8 +186,8 @@ export function ProvisionTenantPage() {
       {/* Success View */}
       {provisionResult ? (
         <div className="space-y-6">
-          <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100">
-            <Sparkles className="size-5 text-emerald-600 dark:text-emerald-400" />
+          <Alert className="border-success/30 bg-success/10 text-success dark:text-success">
+            <Sparkles className="text-success dark:text-success size-5" />
             <AlertTitle className="text-base font-bold">
               Organization Provisioned Successfully
             </AlertTitle>
@@ -199,16 +199,16 @@ export function ProvisionTenantPage() {
           </Alert>
 
           {/* Invitation URL Box */}
-          <Card className="border-emerald-500/20 shadow-xs">
+          <Card className="border-success/20 shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <Mail className="size-4 text-emerald-600 dark:text-emerald-400" /> Owner
-                  Magic-Link Onboarding URL
+                  <Mail className="text-success dark:text-success size-4" /> Owner Magic-Link
+                  Onboarding URL
                 </CardTitle>
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 font-mono text-[10px] text-emerald-600 dark:text-emerald-400"
+                  className="border-success/30 bg-success/10 text-success dark:text-success font-mono text-xs"
                 >
                   Single-Use Token
                 </Badge>
@@ -237,7 +237,7 @@ export function ProvisionTenantPage() {
                     className="gap-1.5 shadow-2xs"
                   >
                     {copied ? (
-                      <Check className="size-3.5 text-emerald-600" />
+                      <Check className="text-success size-3.5" />
                     ) : (
                       <Copy className="size-3.5" />
                     )}
@@ -254,26 +254,26 @@ export function ProvisionTenantPage() {
               {/* Organization Summary Telemetry */}
               <div className="grid gap-3 pt-2 sm:grid-cols-3">
                 <div className="bg-muted/20 rounded-lg border p-3">
-                  <span className="text-muted-foreground text-[10px] font-semibold uppercase">
+                  <span className="text-muted-foreground text-xs font-semibold uppercase">
                     Workspace ID & Slug
                   </span>
                   <div className="mt-1 font-mono text-xs font-semibold">
                     {provisionResult.tenantSlug}
                   </div>
-                  <span className="text-muted-foreground block truncate font-mono text-[10px]">
+                  <span className="text-muted-foreground block truncate font-mono text-xs">
                     {provisionResult.tenantId}
                   </span>
                 </div>
 
                 <div className="bg-muted/20 rounded-lg border p-3">
-                  <span className="text-muted-foreground text-[10px] font-semibold uppercase">
+                  <span className="text-muted-foreground text-xs font-semibold uppercase">
                     Database Pool
                   </span>
                   <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold capitalize">
-                    <Database className="size-3.5 text-indigo-500" />
+                    <Database className="text-primary size-3.5" />
                     {provisionResult.databaseMode} Pool
                   </div>
-                  <span className="text-muted-foreground text-[10px]">
+                  <span className="text-muted-foreground text-xs">
                     {provisionResult.databaseMode === "dedicated"
                       ? "Enterprise isolated schema"
                       : "Shared tenantId isolation"}
@@ -281,15 +281,13 @@ export function ProvisionTenantPage() {
                 </div>
 
                 <div className="bg-muted/20 rounded-lg border p-3">
-                  <span className="text-muted-foreground text-[10px] font-semibold uppercase">
+                  <span className="text-muted-foreground text-xs font-semibold uppercase">
                     Initial Owner
                   </span>
                   <div className="mt-1 truncate text-xs font-semibold">
                     {provisionResult.ownerEmail}
                   </div>
-                  <span className="text-muted-foreground text-[10px]">
-                    Role: Organization Owner
-                  </span>
+                  <span className="text-muted-foreground text-xs">Role: Organization Owner</span>
                 </div>
               </div>
             </CardContent>
@@ -349,7 +347,7 @@ export function ProvisionTenantPage() {
                   placeholder="e.g. acme-corp"
                   required
                 />
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <p className="text-muted-foreground font-mono">
                     Tenant URL:{" "}
                     <span className="text-foreground">
@@ -363,7 +361,7 @@ export function ProvisionTenantPage() {
                     </span>
                   ) : slugCheck && debouncedSlug ? (
                     slugCheck.available ? (
-                      <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="text-success dark:text-success flex items-center gap-1 font-medium">
                         <CheckCircle2 className="h-3 w-3" />
                         Available
                       </span>
@@ -451,7 +449,7 @@ export function ProvisionTenantPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-semibold">Dedicated Database</span>
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-xs">
                         Enterprise
                       </Badge>
                     </div>
@@ -466,17 +464,17 @@ export function ProvisionTenantPage() {
 
               {/* Dedicated Database Configuration Info */}
               {dbModeValue === "dedicated" && (
-                <div className="space-y-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4.5">
+                <div className="border-primary/30 bg-primary/5 space-y-4 rounded-xl border p-4.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Database className="size-4 text-indigo-500" />
-                      <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                      <Database className="text-primary size-4" />
+                      <span className="text-primary dark:text-primary text-xs font-semibold">
                         Enterprise Dedicated Database Configuration
                       </span>
                     </div>
                     <Badge
                       variant="outline"
-                      className="border-indigo-500/30 font-mono text-[10px] text-indigo-600 dark:text-indigo-400"
+                      className="border-primary/30 text-primary dark:text-primary font-mono text-xs"
                     >
                       Isolated Schema & Pool
                     </Badge>

@@ -23,7 +23,7 @@ function getResultBadge(result: UserLoginEvent["result"]) {
       return (
         <Badge
           variant="outline"
-          className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-400"
+          className="border-success/20 bg-success/10 text-success dark:text-success gap-1 text-xs"
         >
           <CheckCircle2Icon className="size-3" />
           Success
@@ -33,7 +33,7 @@ function getResultBadge(result: UserLoginEvent["result"]) {
       return (
         <Badge
           variant="outline"
-          className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
+          className="border-warning/20 bg-warning/10 text-warning dark:text-warning gap-1 text-xs"
         >
           <LockIcon className="size-3" />
           Locked
@@ -43,7 +43,7 @@ function getResultBadge(result: UserLoginEvent["result"]) {
       return (
         <Badge
           variant="outline"
-          className="gap-1 border-purple-500/20 bg-purple-500/10 text-[10px] text-purple-600 dark:text-purple-400"
+          className="border-primary/20 bg-primary/10 text-primary dark:text-primary gap-1 text-xs"
         >
           <ShieldAlertIcon className="size-3" />
           MFA Failed
@@ -54,7 +54,7 @@ function getResultBadge(result: UserLoginEvent["result"]) {
       return (
         <Badge
           variant="outline"
-          className="border-destructive/20 bg-destructive/10 text-destructive gap-1 text-[10px]"
+          className="border-destructive/20 bg-destructive/10 text-destructive gap-1 text-xs"
         >
           <XCircleIcon className="size-3" />
           Failed
@@ -109,19 +109,19 @@ export function LoginHistoryCard() {
                           {event.method.replace(/_/g, " ")}
                         </span>
                         {location && (
-                          <span className="text-muted-foreground text-[11px] font-normal">
+                          <span className="text-muted-foreground text-xs font-normal">
                             • {location}
                           </span>
                         )}
                       </div>
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-xs">
                         IP: <span className="font-mono">{event.ip ?? "Unknown"}</span>
                         {event.userAgent ? ` • ${event.userAgent.slice(0, 45)}…` : ""}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-muted-foreground shrink-0 text-[11px] sm:text-right">
+                  <span className="text-muted-foreground shrink-0 text-xs sm:text-right">
                     {formatDate(event.createdAt)}
                   </span>
                 </div>

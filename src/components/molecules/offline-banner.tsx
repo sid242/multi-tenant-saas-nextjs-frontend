@@ -75,17 +75,17 @@ export function OfflineBanner() {
       <div
         role="status"
         aria-live="polite"
-        className="animate-in fade-in slide-in-from-top-1 flex items-center justify-between border-b border-emerald-500/30 bg-emerald-500/15 px-4 py-2 text-xs font-medium text-emerald-950 duration-200 dark:text-emerald-200"
+        className="animate-in fade-in slide-in-from-top-1 border-success/30 bg-success/15 text-success dark:text-success flex items-center justify-between border-b px-4 py-2 text-xs font-medium duration-200"
       >
         <div className="flex items-center gap-2">
-          <CheckCircle2Icon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <CheckCircle2Icon className="text-success dark:text-success size-4 shrink-0" />
           <span>Back online — Connection to the server has been restored.</span>
         </div>
         <button
           type="button"
           onClick={dismissBackOnline}
           aria-label="Dismiss banner"
-          className="rounded p-1 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+          className="text-success hover:bg-success/20 dark:text-success rounded p-1"
         >
           <XIcon className="size-3.5" />
         </button>
@@ -99,10 +99,10 @@ export function OfflineBanner() {
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center justify-between border-b border-sky-500/30 bg-sky-500/10 px-4 py-1.5 text-xs font-medium text-sky-950 transition-all dark:text-sky-200"
+        className="border-info/30 bg-info/10 text-info dark:text-info flex items-center justify-between border-b px-4 py-1.5 text-xs font-medium transition-all"
       >
         <div className="flex items-center gap-2">
-          <GaugeIcon className="size-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+          <GaugeIcon className="text-info dark:text-info size-3.5 shrink-0" />
           <span>
             Slow connection detected ({effectiveType.toUpperCase()}) — server responses and uploads
             might take longer than usual.
@@ -112,7 +112,7 @@ export function OfflineBanner() {
           type="button"
           onClick={() => setSlowDismissed(true)}
           aria-label="Dismiss slow network warning"
-          className="rounded p-1 text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+          className="text-info hover:bg-info/20 dark:text-info rounded p-1"
         >
           <XIcon className="size-3.5" />
         </button>

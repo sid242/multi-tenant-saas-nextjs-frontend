@@ -172,12 +172,12 @@ export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialo
   };
 
   const getFileIcon = () => {
-    if (isImage) return <ImageIcon className="size-5 text-indigo-500" />;
-    if (isPdf) return <FileTextIcon className="size-5 text-rose-500" />;
-    if (isText) return <FileCodeIcon className="size-5 text-amber-500" />;
+    if (isImage) return <ImageIcon className="text-primary size-5" />;
+    if (isPdf) return <FileTextIcon className="text-destructive size-5" />;
+    if (isText) return <FileCodeIcon className="text-warning size-5" />;
     if (/\.(csv|xlsx?)$/i.test(filename))
-      return <FileSpreadsheetIcon className="size-5 text-emerald-500" />;
-    return <FileIcon className="size-5 text-blue-500" />;
+      return <FileSpreadsheetIcon className="text-success size-5" />;
+    return <FileIcon className="text-info size-5" />;
   };
 
   return (
@@ -208,7 +208,7 @@ export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialo
                     </>
                   ) : null}
                   {contentType ? (
-                    <Badge variant="outline" className="font-mono text-[10px]">
+                    <Badge variant="outline" className="font-mono text-xs">
                       {contentType}
                     </Badge>
                   ) : null}
@@ -227,7 +227,7 @@ export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialo
                     onClick={() => void handleCopyText()}
                   >
                     {copied ? (
-                      <CheckIcon className="size-3.5 text-emerald-600" />
+                      <CheckIcon className="text-success size-3.5" />
                     ) : (
                       <CopyIcon className="size-3.5" />
                     )}

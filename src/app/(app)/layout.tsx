@@ -35,6 +35,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <SocketProvider support={Boolean(user.support)}>
       <TenantThemeProvider>
         <AppShell
+          searchScope={user.support ? user.id + ":" + user.support.id : user.id}
           userMenu={<UserMenu user={user} />}
           userProfile={<UserProfileFooter user={user} />}
           tenantSwitcher={user.support ? undefined : <TenantSwitcher />}

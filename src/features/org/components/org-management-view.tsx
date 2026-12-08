@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import { Building2Icon, ClockIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 
 import { Can } from "@/components/auth/can";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
+import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,24 +19,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { RecordAssignmentsPanel } from "@/features/assignments";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import {
   useCreateDepartment,
   useCreateShift,
   useDeleteDepartment,
   useDeleteShift,
+  useDepartmentPage,
   useDepartments,
+  useOrgSummary,
+  useShiftPage,
   useShifts,
   useUpdateDepartment,
   useUpdateShift,
@@ -51,8 +52,26 @@ type RecordAction =
 
 /** Renders the org management view component. */
 export function OrgManagementView() {
-  const { data: departments = [], isLoading: deptsLoading } = useDepartments();
-  const { data: shifts = [], isLoading: shiftsLoading } = useShifts();
+  const [filters, setFilters] = useState({
+    search: "",
+    departmentPage: 1,
+    shiftPage: 1,
+    pageSize: 20,
+  });
+  const search = useDebouncedValue(filters.search, 200);
+  const departmentPage = useDepartmentPage({
+    search: search || undefined,
+    page: filters.departmentPage,
+    limit: filters.pageSize,
+  });
+  const shiftPage = useShiftPage({
+    search: search || undefined,
+    page: filters.shiftPage,
+    limit: filters.pageSize,
+  });
+  const { data: departments = [] } = useDepartments();
+  const { data: shifts = [] } = useShifts();
+  const { data: summary } = useOrgSummary();
 
   const createDept = useCreateDepartment();
   const deleteDept = useDeleteDepartment();
@@ -80,6 +99,37 @@ export function OrgManagementView() {
         </p>
       </div>
 
+      {summary && (
+        <div aria-label="Organization counts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(
+            [
+              ["Departments", summary.departmentCount],
+              ["Shifts", summary.shiftCount],
+              ["Unassigned members", summary.unassignedMembers],
+              ["Active organization policies", summary.scopedPolicies],
+            ] as const
+          ).map(([label, count]) =>
+            count === null ? null : (
+              <KpiStatCard key={label} label={label} value={count.toLocaleString()} />
+            ),
+          )}
+        </div>
+      )}
+
+      <Input
+        type="search"
+        aria-label="Search organization records"
+        placeholder="Search departments or shifts"
+        value={filters.search}
+        onChange={(event) =>
+          setFilters((previous) => ({
+            ...previous,
+            search: event.target.value,
+            departmentPage: 1,
+            shiftPage: 1,
+          }))
+        }
+      />
       <Tabs defaultValue="departments" className="space-y-4">
         <TabsList>
           <TabsTrigger value="departments" className="gap-2">
@@ -123,70 +173,102 @@ export function OrgManagementView() {
 
           <Card>
             <CardContent className="pt-6">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Parent</TableHead>
-                    <TableHead className="w-20 text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {deptsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        Loading departments...
-                      </TableCell>
-                    </TableRow>
-                  ) : departments.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        No departments configured yet.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    departments.map((dept) => (
-                      <TableRow key={dept.id}>
-                        <TableCell className="font-medium">{dept.name}</TableCell>
-                        <TableCell>
-                          {dept.code ? <Badge variant="outline">{dept.code}</Badge> : "—"}
-                        </TableCell>
-                        <TableCell>
-                          {dept.parentId ? (deptById.get(dept.parentId) ?? "—") : "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Can do={TENANT_PERMISSIONS.DEPARTMENTS_DELETE}>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() =>
-                                setAction({ kind: "deleteDepartment", department: dept })
-                              }
-                              disabled={deleteDept.isPending}
-                              aria-label={`Archive ${dept.name}`}
-                            >
-                              <Trash2Icon className="text-destructive h-4 w-4" />
-                            </Button>
-                          </Can>
-                          <Can do={TENANT_PERMISSIONS.DEPARTMENTS_UPDATE}>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() =>
-                                setAction({ kind: "editDepartment", department: dept })
-                              }
-                              aria-label={`Edit ${dept.name}`}
-                            >
-                              <PencilIcon className="size-4" />
-                            </Button>
-                          </Can>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+              {departmentPage.isError ? (
+                <ErrorState
+                  message="Could not load organization records."
+                  onRetry={() => void departmentPage.refetch()}
+                />
+              ) : (
+                <DataTable
+                  label="org management view"
+                  rows={departmentPage.data?.items ?? []}
+                  getRowId={(dept) => String(dept.id)}
+                  loading={departmentPage.isLoading}
+                  pagination={{
+                    currentPage: filters.departmentPage,
+                    totalPages: Math.ceil((departmentPage.data?.total ?? 0) / filters.pageSize),
+                    totalItems: departmentPage.data?.total ?? 0,
+                    pageSize: filters.pageSize,
+                    onPageChange: (page) =>
+                      setFilters((previous) => ({ ...previous, departmentPage: page })),
+                    onPageSizeChange: (pageSize) =>
+                      setFilters((previous) => ({
+                        ...previous,
+                        pageSize,
+                        departmentPage: 1,
+                        shiftPage: 1,
+                      })),
+                  }}
+                  emptyState={
+                    <EmptyState
+                      title="No records to display"
+                      description={<>No departments configured yet.</>}
+                    />
+                  }
+                  columns={[
+                    {
+                      id: "field-0",
+                      heading: <>Name</>,
+                      className: "font-medium",
+                      cell: (dept) => {
+                        return <>{dept.name}</>;
+                      },
+                    },
+                    {
+                      id: "field-1",
+                      heading: <>Code</>,
+                      cell: (dept) => {
+                        return (
+                          <>{dept.code ? <Badge variant="outline">{dept.code}</Badge> : "—"}</>
+                        );
+                      },
+                    },
+                    {
+                      id: "field-2",
+                      heading: <>Parent</>,
+                      cell: (dept) => {
+                        return <>{dept.parentId ? (deptById.get(dept.parentId) ?? "—") : "—"}</>;
+                      },
+                    },
+                    {
+                      id: "field-3",
+                      heading: <>Actions</>,
+                      className: "text-right",
+                      cell: (dept) => {
+                        return (
+                          <>
+                            <Can do={TENANT_PERMISSIONS.DEPARTMENTS_DELETE}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  setAction({ kind: "deleteDepartment", department: dept })
+                                }
+                                disabled={deleteDept.isPending}
+                                aria-label={`Archive ${dept.name}`}
+                              >
+                                <Trash2Icon className="text-destructive h-4 w-4" />
+                              </Button>
+                            </Can>
+                            <Can do={TENANT_PERMISSIONS.DEPARTMENTS_UPDATE}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  setAction({ kind: "editDepartment", department: dept })
+                                }
+                                aria-label={`Edit ${dept.name}`}
+                              >
+                                <PencilIcon className="size-4" />
+                              </Button>
+                            </Can>
+                          </>
+                        );
+                      },
+                    },
+                  ]}
+                />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -213,66 +295,104 @@ export function OrgManagementView() {
 
           <Card>
             <CardContent className="pt-6">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Hours</TableHead>
-                    <TableHead>Timezone</TableHead>
-                    <TableHead className="w-20 text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shiftsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        Loading shifts...
-                      </TableCell>
-                    </TableRow>
-                  ) : shifts.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        No shifts configured yet.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    shifts.map((shift) => (
-                      <TableRow key={shift.id}>
-                        <TableCell className="font-medium">{shift.name}</TableCell>
-                        <TableCell>
-                          {shift.startTime} – {shift.endTime}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{shift.timezone}</Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Can do={TENANT_PERMISSIONS.SHIFTS_DELETE}>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setAction({ kind: "deleteShift", shift })}
-                              disabled={deleteShift.isPending}
-                              aria-label={`Delete ${shift.name}`}
-                            >
-                              <Trash2Icon className="text-destructive h-4 w-4" />
-                            </Button>
-                          </Can>
-                          <Can do={TENANT_PERMISSIONS.SHIFTS_UPDATE}>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setAction({ kind: "editShift", shift })}
-                              aria-label={`Edit ${shift.name}`}
-                            >
-                              <PencilIcon className="size-4" />
-                            </Button>
-                          </Can>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+              {shiftPage.isError ? (
+                <ErrorState
+                  message="Could not load organization records."
+                  onRetry={() => void shiftPage.refetch()}
+                />
+              ) : (
+                <DataTable
+                  label="org management view"
+                  rows={shiftPage.data?.items ?? []}
+                  getRowId={(shift) => String(shift.id)}
+                  loading={shiftPage.isLoading}
+                  pagination={{
+                    currentPage: filters.shiftPage,
+                    totalPages: Math.ceil((shiftPage.data?.total ?? 0) / filters.pageSize),
+                    totalItems: shiftPage.data?.total ?? 0,
+                    pageSize: filters.pageSize,
+                    onPageChange: (page) =>
+                      setFilters((previous) => ({ ...previous, shiftPage: page })),
+                    onPageSizeChange: (pageSize) =>
+                      setFilters((previous) => ({
+                        ...previous,
+                        pageSize,
+                        departmentPage: 1,
+                        shiftPage: 1,
+                      })),
+                  }}
+                  emptyState={
+                    <EmptyState
+                      title="No records to display"
+                      description={<>No shifts configured yet.</>}
+                    />
+                  }
+                  columns={[
+                    {
+                      id: "field-0",
+                      heading: <>Name</>,
+                      className: "font-medium",
+                      cell: (shift) => {
+                        return <>{shift.name}</>;
+                      },
+                    },
+                    {
+                      id: "field-1",
+                      heading: <>Hours</>,
+                      cell: (shift) => {
+                        return (
+                          <>
+                            {shift.startTime} – {shift.endTime}
+                          </>
+                        );
+                      },
+                    },
+                    {
+                      id: "field-2",
+                      heading: <>Timezone</>,
+                      cell: (shift) => {
+                        return (
+                          <>
+                            <Badge variant="secondary">{shift.timezone}</Badge>
+                          </>
+                        );
+                      },
+                    },
+                    {
+                      id: "field-3",
+                      heading: <>Actions</>,
+                      className: "text-right",
+                      cell: (shift) => {
+                        return (
+                          <>
+                            <Can do={TENANT_PERMISSIONS.SHIFTS_DELETE}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setAction({ kind: "deleteShift", shift })}
+                                disabled={deleteShift.isPending}
+                                aria-label={`Delete ${shift.name}`}
+                              >
+                                <Trash2Icon className="text-destructive h-4 w-4" />
+                              </Button>
+                            </Can>
+                            <Can do={TENANT_PERMISSIONS.SHIFTS_UPDATE}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setAction({ kind: "editShift", shift })}
+                                aria-label={`Edit ${shift.name}`}
+                              >
+                                <PencilIcon className="size-4" />
+                              </Button>
+                            </Can>
+                          </>
+                        );
+                      },
+                    },
+                  ]}
+                />
+              )}
             </CardContent>
           </Card>
         </TabsContent>

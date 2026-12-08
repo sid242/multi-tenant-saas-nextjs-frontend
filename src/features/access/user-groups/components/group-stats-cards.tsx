@@ -36,10 +36,10 @@ export function GroupStatsCards({
 
       <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardDescription className="font-mono text-xs text-emerald-600 uppercase dark:text-emerald-400">
+          <CardDescription className="text-success dark:text-success font-mono text-xs uppercase">
             Active Groups
           </CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="bg-success/10 text-success dark:text-success flex size-8 items-center justify-center rounded-lg">
             <FolderCheck className="size-4" />
           </div>
         </CardHeader>
@@ -51,10 +51,10 @@ export function GroupStatsCards({
 
       <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardDescription className="font-mono text-xs text-blue-600 uppercase dark:text-blue-400">
+          <CardDescription className="text-info dark:text-info font-mono text-xs uppercase">
             Assigned Members
           </CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <div className="bg-info/10 text-info dark:text-info flex size-8 items-center justify-center rounded-lg">
             <Users className="size-4" />
           </div>
         </CardHeader>
@@ -66,10 +66,10 @@ export function GroupStatsCards({
 
       <Card className="border-border/80 bg-card/60 rounded-2xl shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardDescription className="font-mono text-xs text-amber-600 uppercase dark:text-amber-400">
+          <CardDescription className="text-warning dark:text-warning font-mono text-xs uppercase">
             Scope & Governance
           </CardDescription>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="bg-warning/10 text-warning dark:text-warning flex size-8 items-center justify-center rounded-lg">
             <Lock className="size-4" />
           </div>
         </CardHeader>

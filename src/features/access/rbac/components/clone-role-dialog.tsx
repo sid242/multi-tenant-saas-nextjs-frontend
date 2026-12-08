@@ -87,13 +87,10 @@ export function CloneRoleDialog({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground text-xs font-medium">Source Template:</span>
               <div className="flex items-center gap-1.5">
-                <Badge
-                  variant={role.isSystem ? "outline" : "secondary"}
-                  className="h-5 text-[10px]"
-                >
+                <Badge variant={role.isSystem ? "outline" : "secondary"} className="h-5 text-xs">
                   {role.isSystem ? "SYSTEM" : "CUSTOM"}
                 </Badge>
-                <Badge variant="outline" className="h-5 font-mono text-[10px]">
+                <Badge variant="outline" className="h-5 font-mono text-xs">
                   <Shield className="mr-1 size-2.5" />
                   {role.permissions?.length ?? 0} permissions
                 </Badge>

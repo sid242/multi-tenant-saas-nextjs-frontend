@@ -314,6 +314,13 @@ export const platformTenantSchema = z.object({
 export type PlatformTenant = z.infer<typeof platformTenantSchema>;
 
 export const platformTenantDetailSchema = platformTenantSchema.extend({
+  modules: z
+    .array(z.object({ key: z.string(), name: z.string(), isEnabled: z.boolean() }))
+    .optional(),
+  featureFlags: z
+    .array(z.object({ key: z.string(), name: z.string(), value: z.unknown() }))
+    .nullable()
+    .optional(),
   schemaVersion: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
   subscription: z

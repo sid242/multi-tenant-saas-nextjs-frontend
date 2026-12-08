@@ -26,6 +26,22 @@ const subscription = {
 };
 
 describe("tenantBillingOverviewSchema", () => {
+  it("uses the effective audit export entitlement rather than the plan's display name", () => {
+    const overview = { subscription, usage: { members: 1 } };
+    expect(tenantBillingOverviewSchema.parse(overview)?.auditExportAllowed).toBe(false);
+    expect(
+      tenantBillingOverviewSchema.parse({
+        ...overview,
+        entitlements: { "audit.export": { value: true, source: "OVERRIDE" } },
+      })?.auditExportAllowed,
+    ).toBe(true);
+    expect(
+      tenantBillingOverviewSchema.parse({
+        ...overview,
+        entitlements: { "audit.export": { value: false, source: "OVERRIDE" } },
+      })?.auditExportAllowed,
+    ).toBe(false);
+  });
   it("uses the subscription interval and counts pending invites against available seats", () => {
     const result = tenantBillingOverviewSchema.parse({
       subscription,

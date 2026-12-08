@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, HelpCircle, Shield, Sparkles, Zap } from "lucide-react";
 
+import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,13 +17,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routes";
 import { usePublicPlans } from "@/features/plans";
 import { formatMinorCurrency } from "@/lib/format";
 
 /** Renders the pricing page component. */
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
-  const { data: plans = [], isLoading } = usePublicPlans();
+  const { data: plans = [], isLoading, isError, refetch } = usePublicPlans();
 
   const filteredPlans = plans?.filter((p) => p?.isPublic !== false) ?? [];
 
@@ -42,20 +45,22 @@ export default function PricingPage() {
 
         {/* Monthly / Annual Toggle */}
         <div className="flex items-center justify-center gap-3 pt-4">
-          <span
+          <button
+            type="button"
             className={`cursor-pointer text-xs font-semibold ${
               !isAnnual ? "text-foreground" : "text-muted-foreground"
             }`}
             onClick={() => setIsAnnual(false)}
           >
             Monthly Billing
-          </span>
+          </button>
           <button
             type="button"
             role="switch"
+            aria-label="Annual billing"
             aria-checked={isAnnual}
             onClick={() => setIsAnnual(!isAnnual)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
+            className={`focus-visible:ring-ring relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:ring-2 ${
               isAnnual ? "bg-primary" : "bg-muted"
             }`}
           >
@@ -65,20 +70,30 @@ export default function PricingPage() {
               }`}
             />
           </button>
-          <span
+          <button
+            type="button"
             className={`flex cursor-pointer items-center gap-1.5 text-xs font-semibold ${
               isAnnual ? "text-foreground" : "text-muted-foreground"
             }`}
             onClick={() => setIsAnnual(true)}
           >
             Annual Billing
-            <Badge variant="default" className="bg-emerald-600 px-1.5 py-0 text-[10px]">
-              Save 20%
-            </Badge>
-          </span>
+          </button>
         </div>
       </div>
 
+      {isError && (
+        <ErrorState
+          message="Plans unavailable. Please try loading the plan catalog again."
+          onRetry={() => void refetch()}
+        />
+      )}
+      {!isLoading && !isError && filteredPlans.length === 0 && (
+        <EmptyState
+          title="No public plans"
+          description="Public plans will appear here when available."
+        />
+      )}
       {/* Pricing Cards Grid */}
       <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
@@ -135,7 +150,7 @@ export default function PricingPage() {
               >
                 {isEnterprise ? (
                   <div className="absolute -top-3 right-4">
-                    <Badge className="bg-primary text-primary-foreground text-[10px] font-semibold uppercase">
+                    <Badge className="bg-primary text-primary-foreground text-xs font-semibold uppercase">
                       <Sparkles className="mr-1 inline h-3 w-3" /> Most Popular
                     </Badge>
                   </div>
@@ -144,7 +159,7 @@ export default function PricingPage() {
                 <div>
                   <CardHeader className="pb-4">
                     <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="font-mono text-[11px] uppercase">
+                      <Badge variant="outline" className="font-mono text-xs uppercase">
                         {plan?.key}
                       </Badge>
                     </div>
@@ -174,7 +189,7 @@ export default function PricingPage() {
                     </div>
                     <ul className="space-y-2 text-xs">
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           {isUnlimitedMembers ? (
                             <strong>Unlimited</strong>
@@ -185,13 +200,13 @@ export default function PricingPage() {
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           <strong>{storageDisplay}</strong> Storage Quota
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           {plan?.entitlements?.hasCustomRoles
                             ? "Custom RBAC Roles & Permissions"
@@ -199,7 +214,7 @@ export default function PricingPage() {
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           {plan?.entitlements?.hasAdvancedAnalytics
                             ? "Advanced Telemetry & Analytics"
@@ -207,7 +222,7 @@ export default function PricingPage() {
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           {plan?.entitlements?.hasPrioritySupport
                             ? "24/7 Priority Support & SLAs"
@@ -215,7 +230,7 @@ export default function PricingPage() {
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <Check className="text-success h-4 w-4 shrink-0" />
                         <span>
                           <strong>{plan?.entitlements?.hasAuditRetentionDays ?? 30} Days</strong>{" "}
                           Audit Log Retention
@@ -231,7 +246,7 @@ export default function PricingPage() {
                     className="w-full text-xs font-medium"
                     variant={isEnterprise ? "default" : "outline"}
                   >
-                    <Link href="/register">
+                    <Link href={ROUTES.AUTH.REGISTER}>
                       {effectiveMinor === 0 ? "Start for Free" : "Get Started"}
                     </Link>
                   </Button>
@@ -251,45 +266,69 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div className="border-border bg-card/40 overflow-hidden rounded-xl border">
-          <div className="border-border bg-muted/30 grid grid-cols-4 border-b p-4 text-xs font-semibold">
-            <div>Feature</div>
-            <div className="text-center">Free</div>
-            <div className="text-center">Pro</div>
-            <div className="text-center">Enterprise</div>
-          </div>
-          <div className="divide-border divide-y text-xs">
-            <div className="grid grid-cols-4 items-center p-4">
-              <span className="text-foreground font-medium">Team Members</span>
-              <span className="text-muted-foreground text-center">Up to 3</span>
-              <span className="text-muted-foreground text-center">Up to 15</span>
-              <span className="text-primary text-center font-semibold">Unlimited</span>
-            </div>
-            <div className="grid grid-cols-4 items-center p-4">
-              <span className="text-foreground font-medium">Storage Allocation</span>
-              <span className="text-muted-foreground text-center">1 GB</span>
-              <span className="text-muted-foreground text-center">10 GB</span>
-              <span className="text-primary text-center font-semibold">100 GB</span>
-            </div>
-            <div className="grid grid-cols-4 items-center p-4">
-              <span className="text-foreground font-medium">Custom Roles & RBAC Matrix</span>
-              <span className="text-muted-foreground text-center">—</span>
-              <span className="text-muted-foreground text-center">Included</span>
-              <span className="text-primary text-center font-semibold">Included</span>
-            </div>
-            <div className="grid grid-cols-4 items-center p-4">
-              <span className="text-foreground font-medium">Audit Log Retention</span>
-              <span className="text-muted-foreground text-center">7 days</span>
-              <span className="text-muted-foreground text-center">90 days</span>
-              <span className="text-primary text-center font-semibold">365 days</span>
-            </div>
-            <div className="grid grid-cols-4 items-center p-4">
-              <span className="text-foreground font-medium">Custom Domain & White-labeling</span>
-              <span className="text-muted-foreground text-center">—</span>
-              <span className="text-muted-foreground text-center">—</span>
-              <span className="text-primary text-center font-semibold">Full Support</span>
-            </div>
-          </div>
+        <div
+          role="region"
+          aria-label="Plan feature comparison"
+          tabIndex={0}
+          className="focus-visible:ring-ring border-border/80 bg-card overflow-x-auto rounded-2xl border shadow-xs focus-visible:ring-2"
+        >
+          <table className="w-full min-w-150 text-sm">
+            <caption className="sr-only">Live plan feature comparison</caption>
+            <thead>
+              <tr className="border-b">
+                <th scope="col" className="p-4 text-left">
+                  Feature
+                </th>
+                {filteredPlans.map((plan) => (
+                  <th scope="col" key={plan.id} className="p-4 text-center">
+                    {plan.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                {
+                  label: "Team members",
+                  value: (plan: (typeof filteredPlans)[number]) =>
+                    plan.limits?.maxMembers === null
+                      ? "Unlimited"
+                      : (plan.entitlements?.maxMembers ?? plan.limits?.maxMembers ?? "—"),
+                },
+                {
+                  label: "Storage (MB)",
+                  value: (plan: (typeof filteredPlans)[number]) =>
+                    plan.entitlements?.maxStorageMb ?? "—",
+                },
+                {
+                  label: "Custom roles",
+                  value: (plan: (typeof filteredPlans)[number]) =>
+                    plan.entitlements?.hasCustomRoles ? "Included" : "—",
+                },
+                {
+                  label: "Audit retention (days)",
+                  value: (plan: (typeof filteredPlans)[number]) =>
+                    plan.entitlements?.hasAuditRetentionDays ?? "—",
+                },
+                {
+                  label: "Priority support",
+                  value: (plan: (typeof filteredPlans)[number]) =>
+                    plan.entitlements?.hasPrioritySupport ? "Included" : "—",
+                },
+              ].map((row) => (
+                <tr key={row.label} className="border-b last:border-0">
+                  <th scope="row" className="p-4 text-left font-medium">
+                    {row.label}
+                  </th>
+                  {filteredPlans.map((plan) => (
+                    <td key={plan.id} className="p-4 text-center tabular-nums">
+                      {row.value(plan)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 

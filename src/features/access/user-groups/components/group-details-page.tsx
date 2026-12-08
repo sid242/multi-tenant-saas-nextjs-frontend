@@ -26,20 +26,13 @@ import {
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import {
@@ -439,7 +432,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-lg font-bold text-indigo-600 sm:h-14 sm:w-14 sm:text-xl dark:border-indigo-800/40 dark:bg-indigo-950/40 dark:text-indigo-400">
+              <div className="border-primary bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/10 dark:text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-lg font-bold sm:h-14 sm:w-14 sm:text-xl">
                 {group.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1 space-y-1">
@@ -451,7 +444,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                     {group.slug}
                   </Badge>
                   <GroupStatusBadge status={group.status} />
-                  <Badge variant="secondary" className="gap-1 font-mono text-[10px]">
+                  <Badge variant="secondary" className="gap-1 font-mono text-xs">
                     <Lock className="h-2.5 w-2.5" />
                     {group.scope}
                   </Badge>
@@ -663,7 +656,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                             </div>
                           </div>
                           {isSelected && (
-                            <Badge variant="outline" className="text-primary text-[10px]">
+                            <Badge variant="outline" className="text-primary text-xs">
                               Selected
                             </Badge>
                           )}
@@ -725,92 +718,80 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
           </div>
 
           <div className="bg-card/40 overflow-hidden rounded-2xl border shadow-xs">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-72">Member</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead className="w-44">Date Added</TableHead>
-                  {canManageMembers && group.status === "ACTIVE" && (
-                    <TableHead className="w-20 text-right">Action</TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoadingMembers ? (
-                  <TableRow>
-                    <TableCell colSpan={4} className="h-36 text-center">
-                      <Loader2 className="text-muted-foreground mx-auto h-5 w-5 animate-spin" />
-                      <p className="text-muted-foreground mt-2 text-sm">Loading group members...</p>
-                    </TableCell>
-                  </TableRow>
-                ) : filteredMembers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={4} className="h-36 text-center">
-                      <Users className="text-muted-foreground/50 mx-auto h-8 w-8" />
-                      <h4 className="mt-2 text-sm font-semibold">No members in this group</h4>
-                      <p className="text-muted-foreground mt-1 text-xs">
-                        {memberSearch
-                          ? "No assigned members matched your search query."
-                          : "Assign workspace accounts to organize them within this group."}
-                      </p>
-                      {canManageMembers &&
-                        group.status === "ACTIVE" &&
-                        !memberSearch &&
-                        !isAssigningOpen && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setIsAssigningOpen(true)}
-                            className="mt-3 gap-1.5"
-                          >
-                            <Plus className="h-3.5 w-3.5" /> Add First Member
-                          </Button>
-                        )}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredMembers.map((m: TenantGroupMember | PlatformGroupMember) => {
-                    const memberId = "userId" in m ? (m.userId ?? m.id) : (m.staffId ?? m.id);
+            <DataTable
+              label="group details page"
+              rows={filteredMembers}
+              getRowId={(m: TenantGroupMember | PlatformGroupMember) => m.id ?? ""}
+              loading={isLoadingMembers}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Member</>,
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
                     const name = "name" in m ? m.name : m.displayName;
+
+                    return (
+                      <>
+                        <div className="flex items-center gap-3">
+                          <div className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+                            {name.slice(0, 1).toUpperCase()}
+                          </div>
+                          <div className="font-medium">{name}</div>
+                        </div>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Email</>,
+                  className: "text-muted-foreground font-mono text-xs",
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
                     const email = m.email || "—";
+                    return <>{email}</>;
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Date Added</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
                     const addedAt = m.joinedGroupAt
                       ? new Date(m.joinedGroupAt).toLocaleDateString()
                       : "—";
+                    return <>{addedAt}</>;
+                  },
+                },
+                ...(canManageMembers && group.status === "ACTIVE"
+                  ? [
+                      {
+                        id: "column-3",
+                        heading: <>Action</>,
+                        className: "text-right",
+                        cell: (m: TenantGroupMember | PlatformGroupMember) => {
+                          const memberId = "userId" in m ? (m.userId ?? m.id) : (m.staffId ?? m.id);
+                          const name = "name" in m ? m.name : m.displayName;
 
-                    return (
-                      <TableRow key={m.id} className="hover:bg-muted/30">
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <div className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                              {name.slice(0, 1).toUpperCase()}
-                            </div>
-                            <div className="font-medium">{name}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground font-mono text-xs">
-                          {email}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-xs">{addedAt}</TableCell>
-                        {canManageMembers && group.status === "ACTIVE" && (
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setMemberToRemove({ id: memberId, name })}
-                              className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
-                              title="Remove member from group"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
+                          return (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setMemberToRemove({ id: memberId, name })}
+                                className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
+                                title="Remove member from group"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         </TabsContent>
 
@@ -855,20 +836,20 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                               {role.isActive ? (
                                 <Badge
                                   variant="outline"
-                                  className="border-emerald-500/30 bg-emerald-50 text-xs text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
+                                  className="border-success/30 bg-success/10 text-success dark:bg-success/10 dark:text-success text-xs"
                                 >
                                   Active
                                 </Badge>
                               ) : (
                                 <Badge
                                   variant="outline"
-                                  className="border-amber-500/30 bg-amber-50 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                                  className="border-warning/30 bg-warning/10 text-warning dark:bg-warning/10 dark:text-warning text-xs"
                                 >
                                   Disabled
                                 </Badge>
                               )}
                               {role.isSystem && (
-                                <Badge variant="secondary" className="text-[10px]">
+                                <Badge variant="secondary" className="text-xs">
                                   System
                                 </Badge>
                               )}
@@ -940,14 +921,14 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                   </CardDescription>
                 </div>
                 <Badge variant="outline" className="gap-1.5 font-mono text-xs">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  <CheckCircle2 className="text-success h-3.5 w-3.5" />
                   {groupPermissionsData?.permissions?.length ?? 0} granted
                 </Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {group.status === "ARCHIVED" ? (
-                <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
+                <div className="border-warning bg-warning/10 text-warning dark:border-warning/40 dark:bg-warning/10 dark:text-warning flex items-center gap-3 rounded-xl border p-4">
                   <ShieldAlert className="h-5 w-5 shrink-0" />
                   <p className="text-sm">
                     This group is <strong>ARCHIVED</strong>. Inactive groups contribute 0 active
@@ -1044,16 +1025,16 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                                     variant="outline"
                                     className={
                                       isDeny
-                                        ? "border-red-500/40 bg-red-50 font-mono text-[10px] text-red-700 uppercase dark:bg-red-950/30 dark:text-red-400"
-                                        : "border-emerald-500/40 bg-emerald-50 font-mono text-[10px] text-emerald-700 uppercase dark:bg-emerald-950/30 dark:text-emerald-400"
+                                        ? "border-destructive/40 bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive font-mono text-xs uppercase"
+                                        : "border-success/40 bg-success/10 text-success dark:bg-success/10 dark:text-success font-mono text-xs uppercase"
                                     }
                                   >
                                     {policy.effect}
                                   </Badge>
-                                  <Badge variant="secondary" className="font-mono text-[10px]">
+                                  <Badge variant="secondary" className="font-mono text-xs">
                                     {policy.resource}:{policy.action}
                                   </Badge>
-                                  <Badge variant="outline" className="font-mono text-[10px]">
+                                  <Badge variant="outline" className="font-mono text-xs">
                                     Priority {policy.priority}
                                   </Badge>
                                 </div>
@@ -1108,16 +1089,16 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                                     variant="outline"
                                     className={
                                       isDeny
-                                        ? "border-red-500/40 bg-red-50 font-mono text-[10px] text-red-700 uppercase dark:bg-red-950/30 dark:text-red-400"
-                                        : "border-emerald-500/40 bg-emerald-50 font-mono text-[10px] text-emerald-700 uppercase dark:bg-emerald-950/30 dark:text-emerald-400"
+                                        ? "border-destructive/40 bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive font-mono text-xs uppercase"
+                                        : "border-success/40 bg-success/10 text-success dark:bg-success/10 dark:text-success font-mono text-xs uppercase"
                                     }
                                   >
                                     {item.policy.effect}
                                   </Badge>
-                                  <Badge variant="secondary" className="font-mono text-[10px]">
+                                  <Badge variant="secondary" className="font-mono text-xs">
                                     {item.policy.resource}:{item.policy.action}
                                   </Badge>
-                                  <Badge variant="outline" className="font-mono text-[10px]">
+                                  <Badge variant="outline" className="font-mono text-xs">
                                     Priority {item.policy.priority}
                                   </Badge>
                                 </div>
@@ -1127,7 +1108,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                                   </p>
                                 )}
                               </div>
-                              <Badge variant="outline" className="gap-1 font-mono text-[10px]">
+                              <Badge variant="outline" className="gap-1 font-mono text-xs">
                                 <Shield className="h-3 w-3" />
                                 via {item.roleName}
                               </Badge>

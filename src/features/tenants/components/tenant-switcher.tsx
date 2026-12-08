@@ -68,27 +68,28 @@ export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps
         "bg-sidebar-accent/40 hover:bg-sidebar-accent border-sidebar-border text-sidebar-foreground hover:text-sidebar-foreground flex h-12 w-full items-center gap-2.5 rounded-lg border p-2 text-left transition-all",
         collapsed && "h-10 w-10 justify-center p-0",
       )}
-      aria-label="Switch organization"
+      aria-label={collapsed ? "Switch organization" : undefined}
       disabled={!hydrated || isLoading || Boolean(switchingId)}
     >
-      <TenantLogo variant="icon" tenant={activeTenant} showName={false} className="shrink-0" />
+      <span aria-hidden="true">
+        <TenantLogo variant="icon" tenant={activeTenant} showName={false} className="shrink-0" />
+      </span>
 
       {!collapsed && (
         <>
           <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
+            <span className="sr-only">Switch organization</span>
             <span className="text-sidebar-foreground truncate text-sm font-semibold tracking-tight">
               {activeTenant?.name ?? "Select Organization"}
             </span>
             <div className="flex items-center gap-1.5 pt-0.5 text-xs">
               <Badge
                 variant={PLAN_BADGES[activeTenant?.plan ?? "PRO"]}
-                className="h-3.5 px-1 text-[9px] font-semibold tracking-wider uppercase"
+                className="px-1.5 text-xs font-semibold uppercase"
               >
                 {activeTenant?.plan ?? "PRO"}
               </Badge>
-              <span className="text-sidebar-foreground/60 truncate text-[11px]">
-                {activeTenant?.slug}
-              </span>
+              <span className="text-sidebar-muted truncate text-xs">{activeTenant?.slug}</span>
             </div>
           </div>
           <ChevronsUpDownIcon className="text-sidebar-foreground/60 ml-auto size-4 shrink-0" />
@@ -146,7 +147,7 @@ export function TenantSwitcher({ collapsed: propCollapsed }: TenantSwitcherProps
               </div>
 
               <div className="flex items-center gap-1.5">
-                <Badge variant={PLAN_BADGES[tenant.plan]} className="h-4 px-1 text-[9px]">
+                <Badge variant={PLAN_BADGES[tenant.plan]} className="px-1.5 text-xs">
                   {tenant.plan}
                 </Badge>
                 {isSwitching ? (

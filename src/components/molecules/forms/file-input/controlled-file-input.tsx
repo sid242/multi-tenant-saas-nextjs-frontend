@@ -8,6 +8,7 @@ export function ControlledFileInput({
   onChange,
   error,
   disabled,
+  accept = "image/png,image/jpeg",
 }: {
   id: string;
   label: string;
@@ -15,6 +16,7 @@ export function ControlledFileInput({
   onChange: (file: File | null) => void;
   error?: string;
   disabled?: boolean;
+  accept?: string;
 }) {
   return (
     <div className="space-y-2">
@@ -23,7 +25,7 @@ export function ControlledFileInput({
         key={value?.name ?? "empty"}
         id={id}
         type="file"
-        accept="image/png,image/jpeg"
+        accept={accept}
         disabled={disabled}
         onChange={(event) => onChange(event?.target?.files?.[0] ?? null)}
         aria-invalid={!!error}

@@ -1,6 +1,9 @@
+import { z } from "zod";
+
 import { api } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
+import { policyTemplateInputSchema } from "./schemas";
 import type {
   CreatePolicyInput,
   EvaluatePolicyInput,
@@ -10,6 +13,12 @@ import type {
   PolicyRegistry,
   UpdatePolicyInput,
 } from "./types";
+
+export async function createPolicyTemplate(
+  input: z.infer<typeof policyTemplateInputSchema>,
+): Promise<Policy> {
+  return api.post<Policy>("/policies/from-template", policyTemplateInputSchema.parse(input));
+}
 
 /**
  * Retrieves policies.

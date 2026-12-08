@@ -124,12 +124,12 @@ export function PushSettingsCard({ scope = "tenant" }: PushSettingsCardProps) {
           <div className="flex items-center gap-2">
             <CardTitle className="text-base font-semibold">Browser Push Notifications</CardTitle>
             {isSubscribedLocally ? (
-              <Badge variant="success" className="gap-1 text-[11px]">
+              <Badge variant="success" className="gap-1 text-xs">
                 <CheckCircle2Icon className="h-3 w-3" />
                 Active on this browser
               </Badge>
             ) : (
-              <Badge variant="secondary" className="text-[11px]">
+              <Badge variant="secondary" className="text-xs">
                 Inactive on this browser
               </Badge>
             )}
@@ -256,20 +256,20 @@ export function PushSettingsCard({ scope = "tenant" }: PushSettingsCardProps) {
                         <span className="truncate text-xs font-medium">
                           {summarizeUserAgent(device.userAgent)}
                         </span>
-                        <Badge variant="outline" className="px-1.5 py-0 text-[10px] uppercase">
+                        <Badge variant="outline" className="px-1.5 py-0 text-xs uppercase">
                           {device.channel}
                         </Badge>
                         {device.disabledAt ? (
-                          <Badge variant="destructive" className="px-1.5 py-0 text-[10px]">
+                          <Badge variant="destructive" className="px-1.5 py-0 text-xs">
                             Disabled ({device.failureCount} failures)
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                          <Badge variant="secondary" className="px-1.5 py-0 text-xs">
                             Active
                           </Badge>
                         )}
                       </div>
-                      <p className="text-muted-foreground text-[11px]">
+                      <p className="text-muted-foreground text-xs">
                         Last active:{" "}
                         {device.lastUsedAt
                           ? formatDate(device.lastUsedAt)

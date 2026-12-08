@@ -113,7 +113,7 @@ export function NotificationPreferencesCard() {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{meta.label}</span>
                       {isSecurity && (
-                        <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                        <Badge variant="outline" className="px-1.5 py-0 text-xs">
                           Email Required
                         </Badge>
                       )}
@@ -154,7 +154,7 @@ export function NotificationPreferencesCard() {
                     </label>
 
                     <div className="flex items-center gap-1.5">
-                      <Label className="text-muted-foreground text-[11px]">Digest</Label>
+                      <Label className="text-muted-foreground text-xs">Digest</Label>
                       <Select
                         value={pref.digest}
                         onValueChange={(value) =>
@@ -175,7 +175,7 @@ export function NotificationPreferencesCard() {
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <Label className="text-muted-foreground text-[11px]">Quiet</Label>
+                      <Label className="text-muted-foreground text-xs">Quiet</Label>
                       <Input
                         type="text"
                         placeholder="22:00"

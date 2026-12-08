@@ -166,7 +166,7 @@ function AcceptInviteInner() {
           </div>
         ) : acceptMutation.isSuccess ? (
           <div className="grid gap-4 text-center">
-            <div className="flex items-center justify-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+            <div className="text-success dark:text-success flex items-center justify-center gap-2 text-sm">
               <CheckCircle2Icon className="size-5 shrink-0" />
               <span className="font-medium">You are now a team member! Entering workspace…</span>
             </div>

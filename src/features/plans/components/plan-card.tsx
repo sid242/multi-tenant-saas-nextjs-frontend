@@ -39,13 +39,13 @@ export function PlanCard({ plan, isCurrent, actionSlot }: PlanCardProps) {
         isCurrent
           ? "border-primary/80 bg-primary/5 shadow-primary/10 ring-primary/40 shadow-xs ring-1"
           : isEnterprise
-            ? "bg-card/60 border-amber-500/40 shadow-xs"
+            ? "bg-card/60 border-warning/40 shadow-xs"
             : "border-border/80 bg-card/40 hover:border-border shadow-xs"
       }`}
     >
       {isCurrent ? (
         <div className="absolute -top-3 right-4">
-          <Badge className="bg-primary text-primary-foreground font-mono text-[10px] tracking-wide uppercase">
+          <Badge className="bg-primary text-primary-foreground font-mono text-xs tracking-wide uppercase">
             Current Active Plan
           </Badge>
         </div>
@@ -54,16 +54,16 @@ export function PlanCard({ plan, isCurrent, actionSlot }: PlanCardProps) {
       <div>
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
-            <Badge variant="outline" className="font-mono text-[11px] font-semibold uppercase">
+            <Badge variant="outline" className="font-mono text-xs font-semibold uppercase">
               {plan?.key}
             </Badge>
             {plan?.badge ? (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
+              <span className="text-warning flex items-center gap-1 text-xs font-semibold">
                 <Sparkles className="h-3 w-3" />
                 {plan.badge}
               </span>
             ) : plan?.isFeatured || isEnterprise ? (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
+              <span className="text-warning flex items-center gap-1 text-xs font-semibold">
                 <Sparkles className="h-3 w-3" />
                 Popular
               </span>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Plus, Trash2, UserCheck, Users, X } from "lucide-react";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,14 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import type { PlatformGroupMember, TenantGroupMember, UserGroup } from "../types";
 
@@ -115,7 +108,7 @@ export function GroupMembersDialog({
           <div className="flex items-center justify-between gap-4 pr-6">
             <div>
               <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-                <Users className="h-5 w-5 text-indigo-500" />
+                <Users className="text-primary h-5 w-5" />
                 {group.name}
               </DialogTitle>
               <DialogDescription className="mt-1">
@@ -196,7 +189,7 @@ export function GroupMembersDialog({
                         key={c.id}
                         onClick={() => handleToggleCandidate(c.id)}
                         className={`flex cursor-pointer items-center justify-between p-3.5 transition-colors ${
-                          isSelected ? "bg-indigo-50/50 dark:bg-indigo-950/20" : "hover:bg-muted/30"
+                          isSelected ? "bg-primary/50 dark:bg-primary/20" : "hover:bg-muted/30"
                         }`}
                       >
                         <div>
@@ -207,7 +200,7 @@ export function GroupMembersDialog({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => {}}
-                          className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          className="border-border text-primary focus:ring-primary h-4 w-4 rounded"
                         />
                       </div>
                     );
@@ -217,70 +210,77 @@ export function GroupMembersDialog({
             </div>
           ) : (
             /* Current Members Table */
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Member</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  {canManageMembers && <TableHead className="w-16 text-right">Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoadingMembers ? (
-                  <TableRow>
-                    <TableCell colSpan={canManageMembers ? 4 : 3} className="h-32 text-center">
-                      <Loader2 className="text-muted-foreground mx-auto h-6 w-6 animate-spin" />
-                    </TableCell>
-                  </TableRow>
-                ) : filteredMembers.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={canManageMembers ? 4 : 3}
-                      className="text-muted-foreground h-32 text-center text-sm"
-                    >
-                      {searchTerm ? "No matching members found" : "No members in this group yet."}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredMembers.map((m) => {
-                    const memberId = "userId" in m ? m.userId : m.staffId;
+            <DataTable
+              label="group members dialog"
+              rows={filteredMembers}
+              getRowId={(m) => m.id ?? ""}
+              loading={isLoadingMembers}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Member</>,
+                  className: "font-medium",
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
                     const displayName = ("name" in m ? m.name : m.displayName) ?? "";
-                    const isRemoving = removingId === memberId;
-
+                    return <>{displayName}</>;
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Email</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
+                    return <>{m.email}</>;
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Status</>,
+                  cell: (m: TenantGroupMember | PlatformGroupMember) => {
                     return (
-                      <TableRow key={m.id}>
-                        <TableCell className="font-medium">{displayName}</TableCell>
-                        <TableCell className="text-muted-foreground text-xs">{m.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {m.status}
-                          </Badge>
-                        </TableCell>
-                        {canManageMembers && (
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleRemove(memberId)}
-                              disabled={isRemoving}
-                              className="text-muted-foreground hover:text-destructive h-8 w-8 rounded-lg"
-                              title="Remove from group"
-                            >
-                              {isRemoving ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <Trash2 className="h-4 w-4" />
-                              )}
-                            </Button>
-                          </TableCell>
-                        )}
-                      </TableRow>
+                      <>
+                        <Badge variant="outline" className="text-xs">
+                          {m.status}
+                        </Badge>
+                      </>
                     );
-                  })
-                )}
-              </TableBody>
-            </Table>
+                  },
+                },
+                ...(canManageMembers
+                  ? [
+                      {
+                        id: "column-3",
+                        heading: <>Actions</>,
+                        className: "text-right",
+                        cell: (m: TenantGroupMember | PlatformGroupMember) => {
+                          const memberId = "userId" in m ? m.userId : m.staffId;
+
+                          const isRemoving = removingId === memberId;
+                          return (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleRemove(memberId)}
+                                disabled={isRemoving}
+                                className="text-muted-foreground hover:text-destructive h-8 w-8 rounded-lg"
+                                title="Remove from group"
+                              >
+                                {isRemoving ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Trash2 className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           )}
         </div>
       </DialogContent>

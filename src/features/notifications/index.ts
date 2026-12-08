@@ -46,5 +46,6 @@ export {
 } from "./push-client";
 
 export { NotificationBell } from "./components/notification-bell";
+export { NotificationInbox } from "./components/notification-inbox";
 export { PushSettingsCard } from "./components/push-settings-card";
 export { NotificationPreferencesCard } from "./components/notification-preferences-card";

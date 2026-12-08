@@ -239,7 +239,7 @@ export function ChatComposer({
       {/* Mention Autocomplete Popover */}
       {mentionSuggestions.length > 0 && (
         <div className="bg-popover absolute bottom-full left-3 z-20 mb-2 w-72 rounded-lg border p-1 shadow-lg">
-          <p className="text-muted-foreground px-2 py-1 text-[10px] font-semibold uppercase">
+          <p className="text-muted-foreground px-2 py-1 text-xs font-semibold uppercase">
             Mention colleague
           </p>
           {mentionSuggestions.map((person) => (
@@ -250,9 +250,7 @@ export function ChatComposer({
               className="hover:bg-muted flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs"
             >
               <span className="truncate font-medium">{person.displayName}</span>
-              <span className="text-muted-foreground ml-2 truncate text-[11px]">
-                {person.email}
-              </span>
+              <span className="text-muted-foreground ml-2 truncate text-xs">{person.email}</span>
             </button>
           ))}
         </div>
@@ -309,7 +307,7 @@ export function ChatComposer({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{u.filename}</p>
                 {u.attachment ? (
-                  <p className="text-muted-foreground text-[10px]">{formatBytes(u.sizeBytes)}</p>
+                  <p className="text-muted-foreground text-xs">{formatBytes(u.sizeBytes)}</p>
                 ) : (
                   <Progress value={u.progress} className="mt-1 h-1" />
                 )}

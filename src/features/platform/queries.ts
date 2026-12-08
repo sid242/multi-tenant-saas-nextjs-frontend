@@ -36,6 +36,7 @@ import {
   getPlatformPolicyRegistry,
   getPlatformRolePolicies,
   getPlatformRoles,
+  getPlatformSummary,
   getPlatformTenant,
   getPlatformTenants,
   getPlatformTwoFactorStatus,
@@ -91,6 +92,16 @@ import type {
   UpdatePlatformTenantSubscriptionInput,
   UpdateStaffInput,
 } from "./schemas";
+
+export function usePlatformSummary() {
+  const { data: staff } = usePlatformMe();
+  return useQuery({
+    queryKey: platformKeys.summary(staff?.id),
+    queryFn: ({ signal }) => getPlatformSummary(signal),
+    enabled: Boolean(staff),
+    refetchInterval: 60_000,
+  });
+}
 
 /** React hook for setup staff enrollment. */
 export function useSetupStaffEnrollment() {

@@ -1,8 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { LifeBuoy, Loader2, MessageSquare, Plus, RefreshCw, Send } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ErrorState } from "@/components/molecules/error-state";
+import {
+  ControlledInput,
+  ControlledSelect,
+  ControlledTextarea,
+  FormWrapper,
+} from "@/components/molecules/forms";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,15 +27,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -32,15 +35,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -52,7 +46,14 @@ import {
   useTenantTickets,
   useTicketDetails,
 } from "../queries";
-import type { TicketCategory, TicketPriority } from "../types";
+
+const ticketSchema = z.object({
+  subject: z.string().trim().min(1, "Enter a subject").max(200),
+  description: z.string().trim().min(1, "Describe the issue").max(10000),
+  category: z.enum(["GENERAL", "TECHNICAL", "BILLING", "SECURITY"]),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]),
+});
+const replySchema = z.object({ message: z.string().trim().min(1, "Enter a reply").max(10000) });
 
 /** Renders the support tickets card component. */
 export function SupportTicketsCard() {
@@ -68,18 +69,19 @@ export function SupportTicketsCard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
 
-  // Create form state
-  const [subject, setSubject] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<TicketCategory>("TECHNICAL");
-  const [priority, setPriority] = useState<TicketPriority>("MEDIUM");
-
-  // Reply message state
-  const [replyText, setReplyText] = useState("");
+  const createForm = useForm<z.infer<typeof ticketSchema>>({
+    resolver: zodResolver(ticketSchema),
+    defaultValues: { subject: "", description: "", category: "TECHNICAL", priority: "MEDIUM" },
+  });
+  const replyForm = useForm<z.infer<typeof replySchema>>({
+    resolver: zodResolver(replySchema),
+    defaultValues: { message: "" },
+  });
 
   const {
     data: tickets = [],
     isLoading,
+    error,
     refetch,
   } = useTenantTickets(activeTenantId, undefined, {
     enabled: canRead,
@@ -93,43 +95,47 @@ export function SupportTicketsCard() {
   const createMutation = useCreateTicket(activeTenantId);
   const addMessageMutation = useAddTicketMessage(activeTenantId, selectedTicketId);
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subject.trim() || !description.trim()) return;
+  const handleCreate = async (values: z.infer<typeof ticketSchema>) => {
+    if (!canCreate || createMutation.isPending) return;
 
     try {
       await createMutation.mutateAsync({
-        subject: subject.trim(),
-        description: description.trim(),
-        category,
-        priority,
+        ...values,
         metadata: {
           userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "Unknown",
           url: typeof window !== "undefined" ? window.location.href : "Unknown",
         },
       });
-      setSubject("");
-      setDescription("");
+      createForm.reset();
       setIsCreateOpen(false);
     } catch {
       // handled by react query
     }
   };
 
-  const handleSendReply = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!replyText.trim() || !selectedTicketId) return;
+  const handleSendReply = async (values: z.infer<typeof replySchema>) => {
+    if (
+      !selectedTicketId ||
+      !canReplyRbac ||
+      !(ticketDetails?.ticket?.canReply ?? canReplyPolicy) ||
+      addMessageMutation.isPending
+    )
+      return;
 
     try {
       await addMessageMutation.mutateAsync({
-        message: replyText.trim(),
+        message: values.message,
       });
-      setReplyText("");
+      replyForm.reset();
     } catch {
       // handled by react query
     }
   };
 
+  if (!canRead)
+    return (
+      <AccessRestrictedState description="Your workspace role or policy does not grant access to support tickets." />
+    );
   return (
     <div className="space-y-6">
       <Card className="border-border/60">
@@ -153,8 +159,8 @@ export function SupportTicketsCard() {
                     <Plus className="mr-1 size-3.5" /> New Ticket
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[480px]">
-                  <form onSubmit={handleCreate}>
+                <DialogContent className="sm:max-w-120">
+                  <FormWrapper methods={createForm} onSubmit={handleCreate}>
                     <DialogHeader>
                       <DialogTitle className="text-base">Submit Support Ticket</DialogTitle>
                       <DialogDescription className="text-xs">
@@ -162,93 +168,46 @@ export function SupportTicketsCard() {
                         attached.
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="grid gap-3.5 py-4">
-                      <div className="space-y-1">
-                        <Label htmlFor="subject" className="text-xs">
-                          Subject
-                        </Label>
-                        <Input
-                          id="subject"
-                          placeholder="Brief summary of the issue"
-                          value={subject}
-                          onChange={(e) => setSubject(e.target.value)}
-                          required
-                          className="h-8 text-xs"
+                    <div className="space-y-4 py-4">
+                      <ControlledInput
+                        name="subject"
+                        label="Subject"
+                        required
+                        disabled={createMutation.isPending}
+                      />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <ControlledSelect
+                          name="category"
+                          label="Category"
+                          returnPrimitiveValue
+                          options={[
+                            { value: "GENERAL", label: "General inquiry" },
+                            { value: "TECHNICAL", label: "Technical / API" },
+                            { value: "BILLING", label: "Plans & billing" },
+                            { value: "SECURITY", label: "Security & access" },
+                          ]}
+                          disabled={createMutation.isPending}
+                        />
+                        <ControlledSelect
+                          name="priority"
+                          label="Priority"
+                          returnPrimitiveValue
+                          options={[
+                            { value: "LOW", label: "Low" },
+                            { value: "MEDIUM", label: "Medium" },
+                            { value: "HIGH", label: "High" },
+                            { value: "URGENT", label: "Urgent" },
+                          ]}
+                          disabled={createMutation.isPending}
                         />
                       </div>
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <Label htmlFor="category" className="text-xs">
-                            Category
-                          </Label>
-                          <Select
-                            value={category}
-                            onValueChange={(val) => setCategory(val as TicketCategory)}
-                          >
-                            <SelectTrigger id="category" className="h-8 text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="GENERAL" className="text-xs">
-                                General Inquiry
-                              </SelectItem>
-                              <SelectItem value="TECHNICAL" className="text-xs">
-                                Technical / API
-                              </SelectItem>
-                              <SelectItem value="BILLING" className="text-xs">
-                                Plans & Billing
-                              </SelectItem>
-                              <SelectItem value="SECURITY" className="text-xs">
-                                Security & Access
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div className="space-y-1">
-                          <Label htmlFor="priority" className="text-xs">
-                            Priority
-                          </Label>
-                          <Select
-                            value={priority}
-                            onValueChange={(val) => setPriority(val as TicketPriority)}
-                          >
-                            <SelectTrigger id="priority" className="h-8 text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="LOW" className="text-xs">
-                                Low (Minor)
-                              </SelectItem>
-                              <SelectItem value="MEDIUM" className="text-xs">
-                                Medium (Standard)
-                              </SelectItem>
-                              <SelectItem value="HIGH" className="text-xs">
-                                High (Degraded)
-                              </SelectItem>
-                              <SelectItem value="URGENT" className="text-xs">
-                                Urgent (Outage)
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label htmlFor="description" className="text-xs">
-                          Details
-                        </Label>
-                        <Textarea
-                          id="description"
-                          placeholder="Please include error messages, steps to reproduce, or affected resources."
-                          rows={4}
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          required
-                          className="text-xs"
-                        />
-                      </div>
+                      <ControlledTextarea
+                        name="description"
+                        label="Details"
+                        rows={4}
+                        required
+                        disabled={createMutation.isPending}
+                      />
                     </div>
                     <DialogFooter>
                       <Button
@@ -263,9 +222,7 @@ export function SupportTicketsCard() {
                       <Button
                         type="submit"
                         size="sm"
-                        disabled={
-                          createMutation.isPending || !subject.trim() || !description.trim()
-                        }
+                        disabled={createMutation.isPending}
                         className="text-xs"
                       >
                         {createMutation.isPending && (
@@ -274,14 +231,16 @@ export function SupportTicketsCard() {
                         Submit Ticket
                       </Button>
                     </DialogFooter>
-                  </form>
+                  </FormWrapper>
                 </DialogContent>
               </Dialog>
             )}
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {error ? (
+            <ErrorState message="Could not load support tickets." onRetry={() => void refetch()} />
+          ) : isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
                 <Skeleton key={i} className="h-10 w-full" />
@@ -294,71 +253,108 @@ export function SupportTicketsCard() {
             </p>
           ) : (
             <div className="border-border/60 overflow-hidden rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs font-semibold">Reference</TableHead>
-                    <TableHead className="text-xs font-semibold">Subject</TableHead>
-                    <TableHead className="text-xs font-semibold">Category</TableHead>
-                    <TableHead className="text-xs font-semibold">Priority</TableHead>
-                    <TableHead className="text-xs font-semibold">Status</TableHead>
-                    <TableHead className="text-right text-xs font-semibold">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tickets.map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="text-foreground font-mono text-xs font-medium">
-                        {t.ticketRef}
-                      </TableCell>
-                      <TableCell className="max-w-[200px] truncate text-xs font-medium">
-                        {t.subject}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="font-mono text-[10px] uppercase">
-                          {t.category}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            t.priority === "URGENT" || t.priority === "HIGH"
-                              ? "destructive"
-                              : "secondary"
-                          }
-                          className="font-mono text-[10px]"
-                        >
-                          {t.priority}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            t.status === "OPEN"
-                              ? "default"
-                              : t.status === "RESOLVED"
-                                ? "secondary"
-                                : "outline"
-                          }
-                          className="font-mono text-[10px]"
-                        >
-                          {t.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectedTicketId(t.id)}
-                          className="h-7 px-2 text-xs"
-                        >
-                          <MessageSquare className="mr-1 size-3" /> View Thread
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                label="support tickets card"
+                rows={tickets ?? []}
+                getRowId={(t) => t.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Reference</>,
+                    className: "text-foreground font-mono text-xs font-medium",
+                    cell: (t) => {
+                      return <>{t.ticketRef}</>;
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Subject</>,
+                    className: "max-w-50 truncate text-xs font-medium",
+                    cell: (t) => {
+                      return <>{t.subject}</>;
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Category</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge variant="outline" className="font-mono text-xs uppercase">
+                            {t.category}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Priority</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge
+                            variant={
+                              t.priority === "URGENT" || t.priority === "HIGH"
+                                ? "destructive"
+                                : "secondary"
+                            }
+                            className="font-mono text-xs"
+                          >
+                            {t.priority}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Status</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge
+                            variant={
+                              t.status === "OPEN"
+                                ? "default"
+                                : t.status === "RESOLVED"
+                                  ? "secondary"
+                                  : "outline"
+                            }
+                            className="font-mono text-xs"
+                          >
+                            {t.status}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-5",
+                    heading: <>Action</>,
+                    className: "text-right",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedTicketId(t.id)}
+                            className="h-7 px-2 text-xs"
+                          >
+                            <MessageSquare className="mr-1 size-3" /> View Thread
+                          </Button>
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>
@@ -375,7 +371,7 @@ export function SupportTicketsCard() {
               <span className="text-primary font-mono text-xs font-semibold">
                 {ticketDetails?.ticket?.ticketRef}
               </span>
-              <Badge variant="outline" className="font-mono text-[10px]">
+              <Badge variant="outline" className="font-mono text-xs">
                 {ticketDetails?.ticket?.status}
               </Badge>
             </div>
@@ -407,7 +403,7 @@ export function SupportTicketsCard() {
                         : "bg-muted/40 border-border/50 ml-4 border"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="text-foreground font-semibold">
                         {isStaff ? "Support Engineer" : (msg.senderName ?? "You")}
                       </span>
@@ -423,19 +419,25 @@ export function SupportTicketsCard() {
           {ticketDetails?.ticket?.status !== "CLOSED" &&
             canReplyRbac &&
             (ticketDetails?.ticket?.canReply ?? canReplyPolicy) && (
-              <form onSubmit={handleSendReply} className="flex gap-2 border-t pt-3">
-                <Textarea
+              <FormWrapper
+                methods={replyForm}
+                onSubmit={handleSendReply}
+                className="flex gap-2 border-t pt-3"
+              >
+                <ControlledTextarea
+                  name="message"
+                  label="Reply"
                   placeholder="Type a message or response..."
                   rows={2}
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
+                  disabled={addMessageMutation.isPending}
                   className="resize-none text-xs"
                 />
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={addMessageMutation.isPending || !replyText.trim()}
-                  className="h-8 self-end text-xs"
+                  disabled={addMessageMutation.isPending}
+                  aria-label="Send reply"
+                  className="h-10 self-end text-xs"
                 >
                   {addMessageMutation.isPending ? (
                     <Loader2 className="size-3 animate-spin" />
@@ -443,7 +445,7 @@ export function SupportTicketsCard() {
                     <Send className="size-3.5" />
                   )}
                 </Button>
-              </form>
+              </FormWrapper>
             )}
         </SheetContent>
       </Sheet>

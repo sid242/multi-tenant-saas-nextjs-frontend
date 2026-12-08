@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckIcon,
   CopyIcon,
@@ -10,8 +11,11 @@ import {
   ShieldCheckIcon,
 } from "lucide-react";
 import QRCode from "qrcode";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,8 +26,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api/errors";
 
 import { useEnableTwoFactor, useSetupTwoFactor } from "../queries";
@@ -38,7 +40,6 @@ interface TwoFactorSetupState {
   step: "scan" | "recovery";
   qrDataUrl: string | null;
   secret: string;
-  code: string;
   copiedSecret: boolean;
   copiedRecovery: boolean;
   recoveryCodes: string[];
@@ -49,7 +50,6 @@ const INITIAL_SETUP_STATE: TwoFactorSetupState = {
   step: "scan",
   qrDataUrl: null,
   secret: "",
-  code: "",
   copiedSecret: false,
   copiedRecovery: false,
   recoveryCodes: [],
@@ -60,12 +60,17 @@ const INITIAL_SETUP_STATE: TwoFactorSetupState = {
 export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFactorSetupDialogProps) {
   const [setupState, setSetupState] = useState<TwoFactorSetupState>(INITIAL_SETUP_STATE);
 
+  const methods = useForm<{ code: string }>({
+    resolver: zodResolver(z.object({ code: z.string().regex(/^\d{6}$/, "Enter six digits") })),
+    defaultValues: { code: "" },
+  });
   const setupMutation = useSetupTwoFactor();
   const { mutateAsync: runSetup } = setupMutation;
   const enableMutation = useEnableTwoFactor();
 
   const resetState = () => {
     setSetupState(INITIAL_SETUP_STATE);
+    methods.reset();
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -153,19 +158,9 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
     toast.success("Recovery codes downloaded");
   };
 
-  const handleConfirmCode = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!setupState.code || setupState.code.length !== 6) {
-      setSetupState((prev) => ({
-        ...prev,
-        errorMsg: "Please enter a valid 6-digit verification code",
-      }));
-      return;
-    }
-
-    setSetupState((prev) => ({ ...prev, errorMsg: null }));
+  const handleConfirmCode = async (values: { code: string }) => {
     try {
-      const res = await enableMutation.mutateAsync({ code: setupState.code });
+      const res = await enableMutation.mutateAsync({ code: values.code });
       const codes = res?.recoveryCodes ?? [];
       setSetupState((prev) => ({
         ...prev,
@@ -223,7 +218,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                     <img
                       src={setupState.qrDataUrl}
                       alt="Two Factor QR Code"
-                      className="size-48 rounded-xl bg-white p-2 shadow-xs"
+                      className="bg-background size-48 rounded-xl p-2 shadow-xs"
                     />
                   ) : (
                     <div className="bg-muted text-muted-foreground flex size-48 items-center justify-center rounded-xl">
@@ -231,7 +226,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                     </div>
                   )}
 
-                  <p className="text-muted-foreground max-w-xs text-center text-[11px]">
+                  <p className="text-muted-foreground max-w-xs text-center text-xs">
                     Can&apos;t scan the QR code? Enter this key manually in your authenticator app:
                   </p>
 
@@ -249,7 +244,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                       className="border-border/80 size-8.5 shrink-0 rounded-xl"
                     >
                       {setupState.copiedSecret ? (
-                        <CheckIcon className="size-3.5 text-emerald-500" />
+                        <CheckIcon className="text-success size-3.5" />
                       ) : (
                         <CopyIcon className="size-3.5" />
                       )}
@@ -257,34 +252,12 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                   </div>
                 </div>
 
-                <form onSubmit={handleConfirmCode} className="space-y-3">
-                  <div className="space-y-1">
-                    <Label
-                      htmlFor="twoFactorCode"
-                      className="text-muted-foreground text-xs font-medium"
-                    >
-                      Enter 6-Digit Code from App
-                    </Label>
-                    <Input
-                      id="twoFactorCode"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      autoComplete="one-time-code"
-                      placeholder="123456"
-                      value={setupState.code}
-                      onChange={(e) =>
-                        setSetupState((prev) => ({
-                          ...prev,
-                          code: e?.target?.value?.replace(/\D/g, "") ?? "",
-                        }))
-                      }
-                      className="border-border/80 h-10 rounded-xl text-center font-mono text-base tracking-widest"
-                      required
-                    />
-                  </div>
-
+                <FormWrapper methods={methods} onSubmit={handleConfirmCode} className="space-y-3">
+                  <FormOtpInput
+                    name="code"
+                    label="Enter 6-Digit Code from App"
+                    disabled={enableMutation.isPending}
+                  />
                   <DialogFooter className="pt-2">
                     <Button
                       type="button"
@@ -297,7 +270,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                     </Button>
                     <Button
                       type="submit"
-                      disabled={enableMutation.isPending || setupState.code.length !== 6}
+                      disabled={enableMutation.isPending}
                       className="h-10 rounded-xl text-xs"
                     >
                       {enableMutation.isPending ? (
@@ -310,13 +283,13 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                       )}
                     </Button>
                   </DialogFooter>
-                </form>
+                </FormWrapper>
               </>
             )}
           </div>
         ) : (
           <div className="space-y-4 py-2">
-            <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+            <Alert className="border-warning/20 bg-warning/10 text-warning dark:text-warning rounded-xl">
               <AlertDescription className="text-xs">
                 These recovery codes will <strong>never be shown again</strong>. Download or copy
                 them now to avoid being locked out of your account.
@@ -344,7 +317,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
               >
                 {setupState.copiedRecovery ? (
                   <>
-                    <CheckIcon className="mr-1.5 size-3.5 text-emerald-500" />
+                    <CheckIcon className="text-success mr-1.5 size-3.5" />
                     Copied
                   </>
                 ) : (

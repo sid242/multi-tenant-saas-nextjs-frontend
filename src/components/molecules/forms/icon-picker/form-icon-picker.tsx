@@ -68,7 +68,7 @@ export function FormIconPicker({
             </Label>
           ) : null}
           {badge ? (
-            <Badge variant="secondary" className={cn("px-1.5 py-0 text-[10px]", badgeClassName)}>
+            <Badge variant="secondary" className={cn("px-1.5 py-0 text-xs", badgeClassName)}>
               {badge}
             </Badge>
           ) : null}

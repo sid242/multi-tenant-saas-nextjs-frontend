@@ -136,7 +136,7 @@ export function InviteMemberDialog({
             {maxMembers !== undefined && (
               <Badge
                 variant={isSeatLimitReached ? "destructive" : "secondary"}
-                className="gap-1 font-mono text-[10px]"
+                className="gap-1 font-mono text-xs"
               >
                 <Users className="h-3 w-3" />
                 {activeMembers ?? 0} / {maxMembers} Seats
@@ -163,7 +163,7 @@ export function InviteMemberDialog({
             <div className="border-border/80 bg-muted/30 flex items-center justify-between rounded-lg border p-3">
               <div>
                 <div className="text-xs font-medium">Need more team seats?</div>
-                <div className="text-muted-foreground text-[11px]">
+                <div className="text-muted-foreground text-xs">
                   View plans and upgrade in workspace settings.
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function InviteMemberDialog({
         ) : (
           <FormWrapper methods={methods} onSubmit={onSubmit} className="grid gap-4 py-3">
             {remainingSeats !== undefined && remainingSeats <= 2 && remainingSeats > 0 ? (
-              <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-600 dark:text-amber-400">
+              <div className="border-warning/30 bg-warning/10 text-warning dark:text-warning rounded-md border px-3 py-2 text-xs">
                 ⚠️ Only <strong>{remainingSeats}</strong> seat
                 {remainingSeats === 1 ? "" : "s"} remaining on your plan.
               </div>
@@ -197,7 +197,7 @@ export function InviteMemberDialog({
                 required
                 placeholder="colleague@company.com"
               />
-              <div className="min-h-4 text-[11px]">
+              <div className="min-h-4 text-xs">
                 {isCheckingMember ? (
                   <span className="text-muted-foreground flex items-center gap-1">
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -210,7 +210,7 @@ export function InviteMemberDialog({
                       User is already a member of this workspace
                     </span>
                   ) : memberCheck.available ? (
-                    <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                    <span className="text-success dark:text-success flex items-center gap-1 font-medium">
                       <CheckCircle2 className="h-3 w-3" />
                       Email is available for invitation
                     </span>

@@ -193,18 +193,18 @@ export function ChannelSettingsDialog({
                         alt={m.profile.displayName}
                       />
                     )}
-                    <AvatarFallback className="text-[10px]">
+                    <AvatarFallback className="text-xs">
                       {getInitials(m.profile.displayName)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-xs font-medium">{m.profile.displayName}</span>
-                      <Badge variant="outline" className="px-1 py-0 text-[10px]">
+                      <Badge variant="outline" className="px-1 py-0 text-xs">
                         {m.role}
                       </Badge>
                     </div>
-                    <p className="text-muted-foreground truncate text-[11px]">{m.profile.email}</p>
+                    <p className="text-muted-foreground truncate text-xs">{m.profile.email}</p>
                   </div>
                 </div>
 
@@ -274,7 +274,7 @@ export function ChannelSettingsDialog({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-6 px-2 text-[11px]"
+                        className="h-6 px-2 text-xs"
                         disabled={addMembers.isPending}
                         onClick={() =>
                           void addMembers.mutateAsync({

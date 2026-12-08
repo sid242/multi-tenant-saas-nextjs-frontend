@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { type ComponentType, type Ref, type SVGProps } from "react";
 import { HelpCircleIcon, icons, type LucideIcon, type LucideProps } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * Registry for custom SVG icons. Can be extended globally or per domain.
  */
-export type CustomIconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+export type CustomIconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 const customIconRegistry: Record<string, CustomIconComponent> = {};
 
 /**
@@ -53,7 +53,7 @@ export interface DynamicIconProps extends LucideProps {
   name: string;
   fallback?: LucideIcon | null;
   className?: string;
-  ref?: React.Ref<SVGSVGElement>;
+  ref?: Ref<SVGSVGElement>;
 }
 
 /**
@@ -85,9 +85,7 @@ export function DynamicIcon({
     return null;
   }
 
-  const Element = Component as React.ComponentType<
-    LucideProps & { ref?: React.Ref<SVGSVGElement> }
-  >;
+  const Element = Component as ComponentType<LucideProps & { ref?: Ref<SVGSVGElement> }>;
   return <Element ref={ref} size={size} className={className} {...props} />;
 }
 

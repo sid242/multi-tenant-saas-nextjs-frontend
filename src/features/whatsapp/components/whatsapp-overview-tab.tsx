@@ -10,7 +10,7 @@ import type { WhatsAppTab } from "@/config/permissions";
 
 import {
   whatsAppAccountQueryOptions,
-  whatsAppConversationsQueryOptions,
+  whatsAppOverviewQueryOptions,
   whatsAppPhoneNumbersQueryOptions,
   whatsAppTemplatesQueryOptions,
   whatsAppUsageSummaryQueryOptions,
@@ -36,8 +36,8 @@ export function WhatsAppOverviewTab({ onNavigate, canAccess }: WhatsAppOverviewT
     ...whatsAppTemplatesQueryOptions(),
     enabled: canAccess("templates"),
   });
-  const { data: conversations, dataUpdatedAt: conversationsFetchedAt } = useQuery({
-    ...whatsAppConversationsQueryOptions(),
+  const { data: inbox } = useQuery({
+    ...whatsAppOverviewQueryOptions(),
     enabled: canAccess("conversations"),
   });
   const { data: usage } = useQuery({
@@ -60,12 +60,9 @@ export function WhatsAppOverviewTab({ onNavigate, canAccess }: WhatsAppOverviewT
     },
     {
       tab: "conversations",
-      title: "Active conversation windows",
+      title: "Unread inbox messages",
       icon: InboxIcon,
-      count: conversations?.filter((conversation) => {
-        const expiresAt = conversation?.customerServiceWindowExpiresAt;
-        return expiresAt && Date.parse(expiresAt) > conversationsFetchedAt;
-      })?.length,
+      count: inbox?.unreadCount,
     },
     {
       tab: "usage",

@@ -111,19 +111,19 @@ export const STATUS_FILTER_OPTIONS: SelectOption<EmailTemplateStatus | "ALL">[] 
 
 export const STATUS_COLORS: Record<string, { bg: string; text: string; border: string }> = {
   PUBLISHED: {
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-    text: "text-emerald-700 dark:text-emerald-300",
-    border: "border-emerald-500/20",
+    bg: "bg-success/10 dark:bg-success/20",
+    text: "text-success dark:text-success",
+    border: "border-success/20",
   },
   DRAFT: {
-    bg: "bg-amber-500/10 dark:bg-amber-500/20",
-    text: "text-amber-700 dark:text-amber-300",
-    border: "border-amber-500/20",
+    bg: "bg-warning/10 dark:bg-warning/20",
+    text: "text-warning dark:text-warning",
+    border: "border-warning/20",
   },
   ARCHIVED: {
-    bg: "bg-neutral-500/10 dark:bg-neutral-500/20",
-    text: "text-neutral-700 dark:text-neutral-400",
-    border: "border-neutral-500/20",
+    bg: "bg-muted/10 dark:bg-muted/20",
+    text: "text-foreground dark:text-muted-foreground",
+    border: "border-border/20",
   },
 };
 

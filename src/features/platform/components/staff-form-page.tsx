@@ -101,7 +101,7 @@ export function StaffFormPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight">Provision Platform Staff Member</h1>
-              <Badge variant="secondary" className="font-mono text-[10px]">
+              <Badge variant="secondary" className="font-mono text-xs">
                 Internal Staff
               </Badge>
             </div>
@@ -155,7 +155,7 @@ export function StaffFormPage() {
                   placeholder="e.g. jane@platform.io"
                   required
                 />
-                <div className="min-h-4 text-[11px]">
+                <div className="min-h-4 text-xs">
                   {isCheckingEmail ? (
                     <span className="text-muted-foreground flex items-center gap-1">
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -163,7 +163,7 @@ export function StaffFormPage() {
                     </span>
                   ) : emailCheck && debouncedEmail ? (
                     emailCheck.available ? (
-                      <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="text-success dark:text-success flex items-center gap-1 font-medium">
                         <CheckCircle2 className="h-3 w-3" />
                         Email is available
                       </span>
@@ -186,7 +186,7 @@ export function StaffFormPage() {
                 placeholder="Minimum 8 characters with numbers & symbols"
                 required
               />
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 The operator will be prompted to verify multi-factor authentication (TOTP) upon
                 their first login.
               </p>

@@ -101,12 +101,12 @@ export function TenantBillingCard() {
                 </CardTitle>
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/40 font-mono text-[10px] text-emerald-500 uppercase"
+                  className="border-success/40 text-success font-mono text-xs uppercase"
                 >
                   {subscription?.status ?? "ACTIVE"}
                 </Badge>
                 {isCancelling ? (
-                  <Badge variant="destructive" className="font-mono text-[10px] uppercase">
+                  <Badge variant="destructive" className="font-mono text-xs uppercase">
                     Cancels at period end
                   </Badge>
                 ) : null}
@@ -135,7 +135,7 @@ export function TenantBillingCard() {
                   onClick={() => setChangeDialogOpen(true)}
                   className="h-10 gap-1.5 rounded-xl text-xs shadow-xs"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                  <Sparkles className="text-warning h-3.5 w-3.5" />
                   Upgrade / Switch Plan
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Button>
@@ -154,7 +154,7 @@ export function TenantBillingCard() {
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold tracking-tight">{plan?.name ?? "Free Tier"}</h4>
-                  <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                  <Badge variant="outline" className="font-mono text-xs uppercase">
                     {plan?.key ?? "FREE"}
                   </Badge>
                 </div>
@@ -166,7 +166,7 @@ export function TenantBillingCard() {
 
             <div className="sm:border-border/60 text-right sm:border-l sm:pl-4">
               <span className="font-mono text-xl font-bold tracking-tight">{formattedPrice}</span>
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 Billed {plan?.billingInterval?.toLowerCase() ?? "monthly"}
               </p>
             </div>
@@ -188,15 +188,15 @@ export function TenantBillingCard() {
               value={seatPercentage}
               className={`h-2 ${
                 isAtLimit
-                  ? "[&>div]:bg-red-500"
+                  ? "[&>div]:bg-destructive"
                   : isNearLimit
-                    ? "[&>div]:bg-amber-500"
+                    ? "[&>div]:bg-warning"
                     : "[&>div]:bg-primary"
               }`}
             />
 
             {isAtLimit ? (
-              <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-2.5 text-xs text-red-500">
+              <div className="border-destructive/20 bg-destructive/10 text-destructive flex items-center gap-2 rounded-lg border p-2.5 text-xs">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>
                   Maximum seat limit reached. New member invitations are paused until you upgrade
@@ -204,15 +204,15 @@ export function TenantBillingCard() {
                 </span>
               </div>
             ) : isNearLimit ? (
-              <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 p-2.5 text-xs text-amber-500">
+              <div className="border-warning/20 bg-warning/10 text-warning flex items-center gap-2 rounded-lg border p-2.5 text-xs">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>
                   Only {maxMembers - activeMembers} seat remaining before plan limit is reached.
                 </span>
               </div>
             ) : (
-              <div className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+              <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                <CheckCircle2 className="text-success h-3.5 w-3.5" />
                 <span>{usage?.remainingSeats ?? 0} seats available for new team members.</span>
               </div>
             )}
@@ -226,7 +226,7 @@ export function TenantBillingCard() {
                 Cloud Storage Quota
               </div>
               <div className="font-mono text-base font-bold">{storageDisplay}</div>
-              <p className="text-muted-foreground text-[10px]">Encrypted S3 bucket storage</p>
+              <p className="text-muted-foreground text-xs">Encrypted S3 bucket storage</p>
             </div>
 
             <div className="border-border/50 bg-background/50 rounded-lg border p-3">
@@ -237,7 +237,7 @@ export function TenantBillingCard() {
               <div className="text-sm font-semibold">
                 {plan?.entitlements?.hasCustomRoles ? "Custom Roles Enabled" : "Standard Roles"}
               </div>
-              <p className="text-muted-foreground text-[10px]">Fine-grained action authorization</p>
+              <p className="text-muted-foreground text-xs">Fine-grained action authorization</p>
             </div>
 
             <div className="border-border/50 bg-background/50 rounded-lg border p-3">
@@ -250,7 +250,7 @@ export function TenantBillingCard() {
                   ? "Priority SLA (24/7)"
                   : "Standard Community"}
               </div>
-              <p className="text-muted-foreground text-[10px]">
+              <p className="text-muted-foreground text-xs">
                 {plan?.entitlements?.hasAuditRetentionDays ?? 7}-day audit retention
               </p>
             </div>

@@ -1,5 +1,6 @@
 export const platformKeys = {
   all: ["platform"] as const,
+  summary: (staffId?: string) => [...platformKeys.all, "summary", staffId] as const,
   staff: () => [...platformKeys.all, "staff"] as const,
   staffList: (params?: unknown) => [...platformKeys.staff(), "list", params] as const,
   staffDetail: (id: string) => [...platformKeys.staff(), "detail", id] as const,

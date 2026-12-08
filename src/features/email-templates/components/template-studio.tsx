@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeftIcon,
   CodeIcon,
@@ -14,31 +15,25 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import type { EditorRef } from "react-email-editor";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
+import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { ROUTES } from "@/config/routes";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
-import { generateSlug } from "@/lib/utils";
 
 import { CATEGORY_SELECT_OPTIONS, DEFAULT_STARTER_HTML, STATUS_SELECT_OPTIONS } from "../constants";
 import { useCreateEmailTemplate, useUpdateEmailTemplate } from "../queries";
-import type {
-  CreateEmailTemplateInput,
-  EmailTemplate,
-  EmailTemplateCategory,
-  EmailTemplateStatus,
-} from "../types";
+import type { CreateEmailTemplateInput, EmailTemplate } from "../types";
 import { DevicePreview } from "./device-preview";
+import { TestSendDialog } from "./test-send-dialog";
 import { VariableHelper } from "./variable-helper";
 
 // Dynamically import Monaco Editor without SSR
@@ -72,20 +67,19 @@ export interface TemplateStudioProps {
   initialTemplate?: EmailTemplate | null;
 }
 
-interface StudioState {
-  editorMode: "code" | "visual";
-  mobileTab: "editor" | "preview";
-  name: string;
-  slug: string;
-  subject: string;
-  category: EmailTemplateCategory;
-  status: EmailTemplateStatus;
-  description: string;
-  senderName: string;
-  fromEmail: string;
-  replyTo: string;
-  htmlContent: string;
-}
+const studioSchema = z.object({
+  name: z.string().trim().min(1, "Template name is required"),
+  slug: z.string().trim(),
+  subject: z.string().trim().min(1, "Subject is required"),
+  category: z.enum(["MARKETING", "TRANSACTIONAL", "NOTIFICATION", "CUSTOM"]),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  description: z.string(),
+  senderName: z.string(),
+  fromEmail: z.union([z.literal(""), z.email()]),
+  replyTo: z.union([z.literal(""), z.email()]),
+  htmlContent: z.string().min(1, "Email body is required"),
+});
+type StudioInput = z.infer<typeof studioSchema>;
 
 /** Renders the template studio component. */
 export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
@@ -94,56 +88,50 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
   const { resolvedTheme } = useTheme();
 
   const isEditing = Boolean(initialTemplate?.id);
+  const [tools, setTools] = useState({ variables: false, testSend: false });
+  const sendPolicy = useCan("email-templates", "send");
+  const sendPermission = usePermission(TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE);
 
-  const [studioState, setStudioState] = useState<StudioState>({
-    editorMode: initialTemplate?.designJson ? "visual" : "code",
-    mobileTab: "editor",
-    name: initialTemplate?.name ?? "",
-    slug: initialTemplate?.slug ?? "",
-    subject: initialTemplate?.subject ?? "",
-    category: initialTemplate?.category ?? "CUSTOM",
-    status: initialTemplate?.status ?? "DRAFT",
-    description: initialTemplate?.description ?? "",
-    senderName: initialTemplate?.senderName ?? "",
-    fromEmail: initialTemplate?.fromEmail ?? "",
-    replyTo: initialTemplate?.replyTo ?? "",
-    htmlContent: initialTemplate?.htmlContent ?? DEFAULT_STARTER_HTML,
+  const [studioState, setStudioState] = useState<{
+    editorMode: "code" | "visual";
+    mobileTab: "editor" | "preview";
+  }>({ editorMode: initialTemplate?.designJson ? "visual" : "code", mobileTab: "editor" });
+  const methods = useForm<StudioInput>({
+    resolver: zodResolver(studioSchema),
+    defaultValues: {
+      name: initialTemplate?.name ?? "",
+      slug: initialTemplate?.slug ?? "",
+      subject: initialTemplate?.subject ?? "",
+      category: initialTemplate?.category ?? "CUSTOM",
+      status: initialTemplate?.status ?? "DRAFT",
+      description: initialTemplate?.description ?? "",
+      senderName: initialTemplate?.senderName ?? "",
+      fromEmail: initialTemplate?.fromEmail ?? "",
+      replyTo: initialTemplate?.replyTo ?? "",
+      htmlContent: initialTemplate?.htmlContent ?? DEFAULT_STARTER_HTML,
+    },
   });
+  const values = methods.watch();
 
   const emailEditorRef = useRef<EditorRef | null>(null);
 
   const createMutation = useCreateEmailTemplate({
     onSuccess: () => {
-      router.push(tenantHref("/email-templates"));
+      router.push(tenantHref(ROUTES.TENANT_PATHS.EMAIL_TEMPLATES));
     },
   });
 
   const updateMutation = useUpdateEmailTemplate({
     onSuccess: () => {
-      router.push(tenantHref("/email-templates"));
+      router.push(tenantHref(ROUTES.TENANT_PATHS.EMAIL_TEMPLATES));
     },
   });
 
-  const isSaving = createMutation.isPending || updateMutation.isPending;
+  const isSaving =
+    methods.formState.isSubmitting || createMutation.isPending || updateMutation.isPending;
 
-  const handleNameChange = (val: string) => {
-    setStudioState((prev) => {
-      const generatedSlug = !isEditing ? generateSlug(val) : prev.slug;
-      return {
-        ...prev,
-        name: val,
-        slug: generatedSlug,
-      };
-    });
-  };
-
-  const handleInsertVariable = (variableKey: string) => {
-    const mergeTag = `{{${variableKey}}}`;
-    setStudioState((prev) => ({
-      ...prev,
-      htmlContent: prev.htmlContent + mergeTag,
-    }));
-  };
+  const handleInsertVariable = (tag: string) =>
+    methods.setValue("htmlContent", values.htmlContent + tag, { shouldDirty: true });
 
   const handleVisualEditorReady = () => {
     if (initialTemplate?.designJson && emailEditorRef?.current?.editor) {
@@ -155,61 +143,41 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!studioState.name.trim() || !studioState.subject.trim()) return;
-
-    if (studioState.editorMode === "visual" && emailEditorRef?.current?.editor) {
-      emailEditorRef.current.editor.exportHtml(async (data: UnlayerExportData) => {
-        const payload: CreateEmailTemplateInput = {
-          name: studioState.name.trim(),
-          slug: studioState.slug.trim() || undefined,
-          subject: studioState.subject.trim(),
-          category: studioState.category,
-          status: studioState.status,
-          description: studioState.description.trim() || undefined,
-          senderName: studioState.senderName.trim() || undefined,
-          fromEmail: studioState.fromEmail.trim() || undefined,
-          replyTo: studioState.replyTo.trim() || undefined,
-          htmlContent: data?.html ?? studioState.htmlContent,
-          designJson: data?.design ?? undefined,
-        };
-
-        if (isEditing && initialTemplate?.id) {
-          await updateMutation.mutateAsync({ id: initialTemplate.id, data: payload });
-        } else {
-          await createMutation.mutateAsync(payload);
-        }
-      });
-    } else {
+  const handleSubmit = async (input: StudioInput) => {
+    try {
+      const visual =
+        studioState.editorMode === "visual" && emailEditorRef.current?.editor
+          ? await new Promise<UnlayerExportData>((resolve) =>
+              emailEditorRef.current?.editor?.exportHtml(resolve),
+            )
+          : null;
       const payload: CreateEmailTemplateInput = {
-        name: studioState.name.trim(),
-        slug: studioState.slug.trim() || undefined,
-        subject: studioState.subject.trim(),
-        category: studioState.category,
-        status: studioState.status,
-        description: studioState.description.trim() || undefined,
-        senderName: studioState.senderName.trim() || undefined,
-        fromEmail: studioState.fromEmail.trim() || undefined,
-        replyTo: studioState.replyTo.trim() || undefined,
-        htmlContent: studioState.htmlContent,
-        designJson: undefined,
+        ...input,
+        slug: input.slug || undefined,
+        fromEmail: input.fromEmail || undefined,
+        replyTo: input.replyTo || undefined,
+        htmlContent: visual?.html ?? input.htmlContent,
+        designJson: visual?.design,
       };
-
-      if (isEditing && initialTemplate?.id) {
+      if (isEditing && initialTemplate?.id)
         await updateMutation.mutateAsync({ id: initialTemplate.id, data: payload });
-      } else {
-        await createMutation.mutateAsync(payload);
-      }
+      else await createMutation.mutateAsync(payload);
+      methods.reset(input);
+    } catch (error) {
+      methods.setError("root", { message: getErrorMessage(error) });
     }
   };
 
   const mergeTagCount = useMemo(() => {
-    return studioState.htmlContent.match(/\{\{([a-zA-Z0-9_]+)\}\}/g)?.length || 0;
-  }, [studioState.htmlContent]);
+    return values.htmlContent.match(/\{\{([a-zA-Z0-9_]+)\}\}/g)?.length || 0;
+  }, [values.htmlContent]);
 
   return (
-    <form onSubmit={handleSubmit} className="flex min-h-[calc(100vh-8rem)] flex-col space-y-4">
+    <FormWrapper
+      methods={methods}
+      onSubmit={handleSubmit}
+      className="flex min-h-[calc(100vh-8rem)] flex-col space-y-4"
+    >
       {/* Top Header & Sticky Navigation Bar */}
       <div className="border-border bg-card/95 supports-[backdrop-filter]:bg-card/80 sticky top-0 z-20 flex flex-col justify-between gap-3 rounded-lg border p-3 shadow-xs backdrop-blur-md sm:flex-row sm:items-center sm:px-4 sm:py-3">
         <div className="flex items-center gap-3">
@@ -221,7 +189,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
             asChild
             title="Back to Templates"
           >
-            <Link href={tenantHref("/email-templates")}>
+            <Link href={tenantHref(ROUTES.TENANT_PATHS.EMAIL_TEMPLATES)}>
               <ArrowLeftIcon className="size-4" />
             </Link>
           </Button>
@@ -230,7 +198,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
               <h1 className="text-foreground text-base font-semibold tracking-tight sm:text-lg">
                 {isEditing ? `Edit: ${initialTemplate?.name}` : "Create Email Template"}
               </h1>
-              <span className="bg-primary/10 text-primary border-primary/20 hidden rounded-full border px-2 py-0.5 text-[11px] font-medium sm:inline-block">
+              <span className="bg-primary/10 text-primary border-primary/20 hidden rounded-full border px-2 py-0.5 text-xs font-medium sm:inline-block">
                 Studio
               </span>
             </div>
@@ -244,6 +212,28 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
 
         {/* Action Controls & Mode Switcher */}
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setTools((state) => ({ ...state, variables: true }))}
+          >
+            Merge variables
+          </Button>
+          {initialTemplate?.canSend && sendPolicy && sendPermission && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSaving || methods.formState.isDirty}
+              title={
+                methods.formState.isDirty
+                  ? "Save changes before sending a test"
+                  : "Send the saved template"
+              }
+              onClick={() => setTools((state) => ({ ...state, testSend: true }))}
+            >
+              Test send
+            </Button>
+          )}
           {/* Editor Mode Switcher */}
           <div className="border-border/80 bg-muted/50 flex items-center rounded-xl border p-1 shadow-xs">
             <Button
@@ -275,7 +265,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
             variant="outline"
             size="sm"
             className="border-border/80 h-9 rounded-xl text-xs"
-            onClick={() => router.push(tenantHref("/email-templates"))}
+            onClick={() => router.push(tenantHref(ROUTES.TENANT_PATHS.EMAIL_TEMPLATES))}
             disabled={isSaving}
           >
             Cancel
@@ -284,7 +274,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
           <Button
             type="submit"
             size="sm"
-            disabled={isSaving || !studioState.name.trim() || !studioState.subject.trim()}
+            disabled={isSaving || !values.name.trim() || !values.subject.trim()}
             className="h-9 gap-1.5 rounded-xl px-3.5 text-xs shadow-xs"
           >
             {isSaving ? (
@@ -302,159 +292,40 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
         </div>
       </div>
 
-      {/* Metadata Configuration Section (Fully Responsive Grid) */}
-      <div className="border-border/80 bg-card rounded-2xl border p-4 shadow-xs">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Template Name */}
-          <div className="space-y-1 sm:col-span-1 lg:col-span-4">
-            <Label htmlFor="studio-name" className="text-muted-foreground text-xs font-medium">
-              Template Name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="studio-name"
-              required
-              placeholder="e.g. Project Welcome Brochure"
-              className="border-border/80 h-9 rounded-xl text-xs"
-              value={studioState.name}
-              onChange={(e) => handleNameChange(e.target.value)}
-            />
-          </div>
-
-          {/* Slug */}
-          <div className="space-y-1 sm:col-span-1 lg:col-span-3">
-            <Label htmlFor="studio-slug" className="text-muted-foreground text-xs font-medium">
-              Slug (Unique ID)
-            </Label>
-            <Input
-              id="studio-slug"
-              placeholder="project-welcome-brochure"
-              className="border-border/80 h-9 rounded-xl font-mono text-xs"
-              value={studioState.slug}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, slug: e.target.value }))}
-            />
-          </div>
-
-          {/* Subject Line */}
-          <div className="space-y-1 sm:col-span-2 lg:col-span-5">
-            <Label htmlFor="studio-subject" className="text-muted-foreground text-xs font-medium">
-              Email Subject Line <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="studio-subject"
-              required
-              placeholder="e.g. Welcome to {{project_name}} — Exclusive Details Inside"
-              className="border-border/80 h-9 rounded-xl text-xs"
-              value={studioState.subject}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, subject: e.target.value }))}
-            />
-          </div>
-
-          {/* Sender Name, From Email, Reply-To Row */}
-          <div className="space-y-1 sm:col-span-1 lg:col-span-4">
-            <Label
-              htmlFor="studio-sender-name"
-              className="text-muted-foreground text-xs font-medium"
-            >
-              Sender Name
-            </Label>
-            <Input
-              id="studio-sender-name"
-              placeholder="e.g. Savitara Support"
-              className="border-border/80 h-9 rounded-xl text-xs"
-              value={studioState.senderName}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, senderName: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-1 sm:col-span-1 lg:col-span-4">
-            <Label
-              htmlFor="studio-from-email"
-              className="text-muted-foreground text-xs font-medium"
-            >
-              From Email
-            </Label>
-            <Input
-              id="studio-from-email"
-              type="email"
-              placeholder="e.g. alerts@savitara.com"
-              className="border-border/80 h-9 rounded-xl font-mono text-xs"
-              value={studioState.fromEmail}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, fromEmail: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-1 sm:col-span-2 lg:col-span-4">
-            <Label htmlFor="studio-reply-to" className="text-muted-foreground text-xs font-medium">
-              Reply-To
-            </Label>
-            <Input
-              id="studio-reply-to"
-              type="email"
-              placeholder="e.g. billing@savitara.com"
-              className="border-border/80 h-9 rounded-xl font-mono text-xs"
-              value={studioState.replyTo}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, replyTo: e.target.value }))}
-            />
-          </div>
-
-          {/* Category */}
-          <div className="space-y-1 sm:col-span-1 lg:col-span-3">
-            <Label className="text-muted-foreground text-xs font-medium">Category</Label>
-            <Select
-              value={studioState.category}
-              onValueChange={(v) =>
-                setStudioState((prev) => ({ ...prev, category: v as EmailTemplateCategory }))
-              }
-            >
-              <SelectTrigger className="border-border/80 h-9 rounded-xl text-xs">
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent className="border-border/80 rounded-xl shadow-md">
-                {CATEGORY_SELECT_OPTIONS?.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Status */}
-          <div className="space-y-1 sm:col-span-1 lg:col-span-3">
-            <Label className="text-muted-foreground text-xs font-medium">Status</Label>
-            <Select
-              value={studioState.status}
-              onValueChange={(v) =>
-                setStudioState((prev) => ({ ...prev, status: v as EmailTemplateStatus }))
-              }
-            >
-              <SelectTrigger className="border-border/80 h-9 rounded-xl text-xs">
-                <SelectValue placeholder="Select Status" />
-              </SelectTrigger>
-              <SelectContent className="border-border/80 rounded-xl shadow-md">
-                {STATUS_SELECT_OPTIONS?.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Description */}
-          <div className="space-y-1 sm:col-span-2 lg:col-span-6">
-            <Label htmlFor="studio-desc" className="text-muted-foreground text-xs font-medium">
-              Internal Notes / Description
-            </Label>
-            <Input
-              id="studio-desc"
-              placeholder="Usage notes, target segment or automation trigger info..."
-              className="text-muted-foreground placeholder:text-muted-foreground/60 border-border/80 h-9 rounded-xl text-xs"
-              value={studioState.description}
-              onChange={(e) => setStudioState((prev) => ({ ...prev, description: e.target.value }))}
-            />
-          </div>
-        </div>
+      <p role="status" className="text-muted-foreground text-xs">
+        {isSaving
+          ? "Saving changes…"
+          : methods.formState.isDirty
+            ? "Unsaved changes"
+            : "All changes saved"}
+      </p>
+      {methods.formState.errors.root?.message && (
+        <p role="alert" className="text-destructive text-sm">
+          {methods.formState.errors.root.message}
+        </p>
+      )}
+      <div className="bg-card border-border/80 grid gap-4 rounded-2xl border p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-3">
+        <ControlledInput name="name" label="Template name" disabled={isSaving} required />
+        <ControlledInput name="slug" label="Slug (unique ID)" disabled={isSaving} />
+        <ControlledInput name="subject" label="Email subject" disabled={isSaving} required />
+        <ControlledInput name="senderName" label="Sender name" disabled={isSaving} />
+        <ControlledInput name="fromEmail" label="From email" type="email" disabled={isSaving} />
+        <ControlledInput name="replyTo" label="Reply-to email" type="email" disabled={isSaving} />
+        <ControlledSelect
+          name="category"
+          label="Category"
+          options={CATEGORY_SELECT_OPTIONS.map((option) => ({ ...option }))}
+          returnPrimitiveValue
+          disabled={isSaving}
+        />
+        <ControlledSelect
+          name="status"
+          label="Status"
+          options={STATUS_SELECT_OPTIONS.map((option) => ({ ...option }))}
+          returnPrimitiveValue
+          disabled={isSaving}
+        />
+        <ControlledInput name="description" label="Internal notes" disabled={isSaving} />
       </div>
 
       {/* Mobile / Tablet Segmented Switcher (Visible on < lg screens) */}
@@ -498,8 +369,8 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                     <CodeIcon className="text-primary size-3.5" />
                     <span>HTML &amp; Liquid Template Source</span>
                   </div>
-                  <span className="text-muted-foreground font-mono text-[11px]">
-                    {studioState.htmlContent.length} chars • {mergeTagCount} variables
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {values.htmlContent.length} chars • {mergeTagCount} variables
                   </span>
                 </div>
                 <div className="h-155 w-full">
@@ -507,9 +378,9 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                     height="100%"
                     language="html"
                     theme={resolvedTheme === "dark" ? "vs-dark" : "vs-light"}
-                    value={studioState.htmlContent}
+                    value={values.htmlContent}
                     onChange={(val) =>
-                      setStudioState((prev) => ({ ...prev, htmlContent: val ?? "" }))
+                      methods.setValue("htmlContent", val ?? "", { shouldDirty: true })
                     }
                     options={{
                       minimap: { enabled: false },
@@ -531,7 +402,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                     <LayoutTemplateIcon className="text-primary size-3.5" />
                     <span>Unlayer Drag &amp; Drop Visual Builder</span>
                   </div>
-                  <span className="text-muted-foreground text-[11px]">
+                  <span className="text-muted-foreground text-xs">
                     Drag components from right drawer into email canvas
                   </span>
                 </div>
@@ -551,11 +422,11 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
             <div className="lg:col-span-5">
               <div className="sticky top-20">
                 <DevicePreview
-                  htmlContent={studioState.htmlContent}
-                  subject={studioState.subject}
-                  senderName={studioState.senderName}
-                  fromEmail={studioState.fromEmail}
-                  replyTo={studioState.replyTo}
+                  htmlContent={values.htmlContent}
+                  subject={values.subject}
+                  senderName={values.senderName}
+                  fromEmail={values.fromEmail}
+                  replyTo={values.replyTo}
                   bodyMaxHeight="min-h-145 max-h-160"
                 />
               </div>
@@ -576,8 +447,8 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                       <CodeIcon className="text-primary size-3.5" />
                       <span>HTML Source</span>
                     </div>
-                    <span className="text-muted-foreground font-mono text-[11px]">
-                      {studioState.htmlContent.length} chars
+                    <span className="text-muted-foreground font-mono text-xs">
+                      {values.htmlContent.length} chars
                     </span>
                   </div>
                   <div className="h-120 w-full">
@@ -585,9 +456,9 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                       height="100%"
                       language="html"
                       theme={resolvedTheme === "dark" ? "vs-dark" : "vs-light"}
-                      value={studioState.htmlContent}
+                      value={values.htmlContent}
                       onChange={(val) =>
-                        setStudioState((prev) => ({ ...prev, htmlContent: val ?? "" }))
+                        methods.setValue("htmlContent", val ?? "", { shouldDirty: true })
                       }
                       options={{
                         minimap: { enabled: false },
@@ -616,17 +487,33 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
           ) : (
             <div className="w-full">
               <DevicePreview
-                htmlContent={studioState.htmlContent}
-                subject={studioState.subject}
-                senderName={studioState.senderName}
-                fromEmail={studioState.fromEmail}
-                replyTo={studioState.replyTo}
+                htmlContent={values.htmlContent}
+                subject={values.subject}
+                senderName={values.senderName}
+                fromEmail={values.fromEmail}
+                replyTo={values.replyTo}
                 bodyMaxHeight="min-h-112.5"
               />
             </div>
           )}
         </div>
       </div>
-    </form>
+      <Sheet
+        open={tools.variables}
+        onOpenChange={(variables) => setTools((state) => ({ ...state, variables }))}
+      >
+        <SheetContent className="overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Merge variables</SheetTitle>
+          </SheetHeader>
+          <VariableHelper onInsert={handleInsertVariable} />
+        </SheetContent>
+      </Sheet>
+      <TestSendDialog
+        template={initialTemplate ?? null}
+        open={tools.testSend}
+        onOpenChange={(testSend) => setTools((state) => ({ ...state, testSend }))}
+      />
+    </FormWrapper>
   );
 }

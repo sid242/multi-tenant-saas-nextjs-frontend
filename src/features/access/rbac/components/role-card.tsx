@@ -12,48 +12,48 @@ export function ActionBadge({ action, permKey }: { action?: string; permKey?: st
   const act = (action ?? permKey?.split(":")[1] ?? "manage").toLowerCase();
   if (act === "read" || act === "view") {
     return (
-      <span className="inline-flex items-center rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+      <span className="border-success/20 bg-success/10 text-success dark:text-success inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Read
       </span>
     );
   }
   if (act === "create" || act === "write" || act === "upload") {
     return (
-      <span className="inline-flex items-center rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-blue-600 uppercase dark:text-blue-400">
+      <span className="border-info/20 bg-info/10 text-info dark:text-info inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Create
       </span>
     );
   }
   if (act === "update" || act === "edit") {
     return (
-      <span className="inline-flex items-center rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400">
+      <span className="border-warning/20 bg-warning/10 text-warning dark:text-warning inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Update
       </span>
     );
   }
   if (act === "delete" || act === "remove") {
     return (
-      <span className="inline-flex items-center rounded border border-rose-500/20 bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-rose-600 uppercase dark:text-rose-400">
+      <span className="border-destructive/20 bg-destructive/10 text-destructive dark:text-destructive inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Delete
       </span>
     );
   }
   if (act === "invite") {
     return (
-      <span className="inline-flex items-center rounded border border-cyan-500/20 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-cyan-600 uppercase dark:text-cyan-400">
+      <span className="border-info/20 bg-info/10 text-info dark:text-info inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Invite
       </span>
     );
   }
   if (act === "assign") {
     return (
-      <span className="inline-flex items-center rounded border border-violet-500/20 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-violet-600 uppercase dark:text-violet-400">
+      <span className="border-primary/20 bg-primary/10 text-primary dark:text-primary inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
         Assign
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded border border-purple-500/20 bg-purple-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-purple-600 uppercase dark:text-purple-400">
+    <span className="border-primary/20 bg-primary/10 text-primary dark:text-primary inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-bold tracking-wider uppercase">
       {action ?? "Manage"}
     </span>
   );
@@ -93,13 +93,13 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
               </CardTitle>
 
               {role?.code && (
-                <Badge variant="outline" className="font-mono text-[9px] uppercase">
+                <Badge variant="outline" className="font-mono text-xs uppercase">
                   {role.code}
                 </Badge>
               )}
 
               {role?.isActive === false && (
-                <Badge variant="destructive" className="h-5 px-1.5 font-mono text-[9px]">
+                <Badge variant="destructive" className="h-5 px-1.5 font-mono text-xs">
                   ARCHIVED
                 </Badge>
               )}
@@ -107,19 +107,19 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
               {role?.isSystem ? (
                 <Badge
                   variant="outline"
-                  className="border-muted h-5 gap-1 px-1.5 font-mono text-[9px]"
+                  className="border-muted h-5 gap-1 px-1.5 font-mono text-xs"
                 >
                   <Lock className="size-2.5" /> SYSTEM
                 </Badge>
               ) : (
-                <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[9px]">
+                <Badge variant="secondary" className="h-5 px-1.5 font-mono text-xs">
                   CUSTOM
                 </Badge>
               )}
 
               <Badge
                 variant="outline"
-                className="text-muted-foreground h-5 gap-1 font-mono text-[10px]"
+                className="text-muted-foreground h-5 gap-1 font-mono text-xs"
               >
                 <Users className="size-2.5" /> {role?.assignedUsersCount ?? role?.usersCount ?? 0}{" "}
                 members
@@ -128,7 +128,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
               {role?.assignedGroupsCount !== undefined && role.assignedGroupsCount > 0 ? (
                 <Badge
                   variant="outline"
-                  className="text-muted-foreground h-5 gap-1 font-mono text-[10px]"
+                  className="text-muted-foreground h-5 gap-1 font-mono text-xs"
                 >
                   {role.assignedGroupsCount} groups
                 </Badge>
@@ -187,13 +187,13 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
 
       <CardContent className="border-border/40 border-t pt-2">
         <div className="space-y-2">
-          <div className="text-muted-foreground flex items-center justify-between text-[11px] font-medium">
+          <div className="text-muted-foreground flex items-center justify-between text-xs font-medium">
             <span>
               Granted Permissions ({isWildcard ? "Full Wildcard Authority" : permissionsList.length}
               )
             </span>
             {isWildcard && (
-              <span className="font-mono text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+              <span className="text-primary dark:text-primary font-mono text-xs font-semibold">
                 Full System Superuser (*)
               </span>
             )}
@@ -201,7 +201,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
 
           <div className="flex flex-wrap gap-1.5">
             {isWildcard ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <span className="border-primary/30 bg-primary/10 text-primary dark:text-primary inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold">
                 <Shield className="size-3.5" /> Wildcard Superuser Authority (*)
               </span>
             ) : permissionsList.length === 0 ? (
@@ -219,7 +219,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
                     key={perm}
                     className="border-border/60 bg-muted/30 text-foreground inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs"
                   >
-                    <span className="font-mono text-[11px]">{resource}</span>
+                    <span className="font-mono text-xs">{resource}</span>
                     {action && <ActionBadge action={action} />}
                   </div>
                 );

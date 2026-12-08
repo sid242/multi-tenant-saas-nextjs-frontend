@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Archive, Edit, Eye, Loader2, MoreVertical, Plus, Search, Users } from "lucide-react";
+import { Archive, Edit, Eye, MoreVertical, Plus, Search, Users } from "lucide-react";
 
+import { EmptyState } from "@/components/molecules/empty-state";
+import { DataTable } from "@/components/organisms/data-table";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,14 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatusBadge } from "./group-status-badge";
@@ -137,29 +131,16 @@ export function GroupsTable({
 
       {/* Main Table */}
       <div className="bg-card/40 overflow-hidden rounded-2xl border shadow-xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-60">Group Name</TableHead>
-              <TableHead className="w-44">Slug</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead className="w-28">Status</TableHead>
-              <TableHead className="w-28 text-center">Members</TableHead>
-              <TableHead className="w-36">Created</TableHead>
-              <TableHead className="w-16 text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-48 text-center">
-                  <Loader2 className="text-muted-foreground mx-auto h-6 w-6 animate-spin" />
-                  <p className="text-muted-foreground mt-2 text-sm">Loading user groups...</p>
-                </TableCell>
-              </TableRow>
-            ) : groups.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-48 text-center">
+        <DataTable
+          label="groups table"
+          rows={groups ?? []}
+          getRowId={(group) => String(group.id)}
+          loading={isLoading}
+          emptyState={
+            <EmptyState
+              title="No records to display"
+              description={
+                <>
                   <Users className="text-muted-foreground/60 mx-auto h-8 w-8" />
                   <h3 className="mt-2 text-base font-semibold">No user groups found</h3>
                   <p className="text-muted-foreground mt-1 text-sm">
@@ -167,149 +148,194 @@ export function GroupsTable({
                       ? "No groups matched your search criteria."
                       : "Create your first user group to organize members."}
                   </p>
-                </TableCell>
-              </TableRow>
-            ) : (
-              groups.map((group) => {
-                const isArchived = group.status === "ARCHIVED";
-
+                </>
+              }
+            />
+          }
+          columns={[
+            {
+              id: "field-0",
+              heading: <>Group Name</>,
+              className: "text-foreground font-semibold",
+              cell: (group) => {
                 return (
-                  <TableRow key={group.id} className="hover:bg-muted/30 transition-colors">
-                    <TableCell className="text-foreground font-semibold">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-600 dark:border-indigo-800/40 dark:bg-indigo-950/40 dark:text-indigo-400">
-                          {group.name.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          {detailHref ? (
-                            <Link
-                              href={detailHref(group)}
-                              className="text-foreground hover:text-primary text-sm font-semibold transition-colors hover:underline"
-                            >
-                              {group.name}
-                            </Link>
-                          ) : (
-                            <div className="text-sm font-medium">{group.name}</div>
-                          )}
-                        </div>
+                  <>
+                    <div className="flex items-center gap-2">
+                      <div className="border-primary bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/10 dark:text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-bold">
+                        {group.name.slice(0, 2).toUpperCase()}
                       </div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-xs">
-                      {group.slug}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground max-w-xs truncate text-sm">
-                      {group.description || "—"}
-                    </TableCell>
-                    <TableCell>
-                      <GroupStatusBadge status={group.status} />
-                    </TableCell>
-                    <TableCell className="text-center font-medium">
-                      {detailHref ? (
-                        <Link
-                          href={detailHref(group)}
-                          className="bg-muted hover:bg-muted/80 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
-                          title="Click to view/manage group members"
-                        >
-                          <Users className="text-muted-foreground h-3 w-3" />
-                          {group.memberCount ?? 0}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onManageMembersClick?.(group)}
-                          className="bg-muted hover:bg-muted/80 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
-                          title="Click to view/manage group members"
-                        >
-                          <Users className="text-muted-foreground h-3 w-3" />
-                          {group.memberCount ?? 0}
-                        </button>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {new Date(group.createdAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-lg"
+                      <div>
+                        {detailHref ? (
+                          <Link
+                            href={detailHref(group)}
+                            className="text-foreground hover:text-primary text-sm font-semibold transition-colors hover:underline"
                           >
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44">
-                          {detailHref && (
-                            <DropdownMenuItem asChild>
-                              <Link href={detailHref(group)} className="cursor-pointer">
-                                <Eye className="mr-2 h-4 w-4" />
-                                View Details
-                              </Link>
-                            </DropdownMenuItem>
-                          )}
+                            {group.name}
+                          </Link>
+                        ) : (
+                          <div className="text-sm font-medium">{group.name}</div>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                );
+              },
+            },
+            {
+              id: "field-1",
+              heading: <>Slug</>,
+              className: "text-muted-foreground font-mono text-xs",
+              cell: (group) => {
+                return <>{group.slug}</>;
+              },
+            },
+            {
+              id: "field-2",
+              heading: <>Description</>,
+              className: "text-muted-foreground max-w-xs truncate text-sm",
+              cell: (group) => {
+                return <>{group.description || "—"}</>;
+              },
+            },
+            {
+              id: "field-3",
+              heading: <>Status</>,
+              className: "w-28",
+              cell: (group) => {
+                return (
+                  <>
+                    <GroupStatusBadge status={group.status} />
+                  </>
+                );
+              },
+            },
+            {
+              id: "field-4",
+              heading: <>Members</>,
+              className: "text-center font-medium",
+              cell: (group) => {
+                return (
+                  <>
+                    {detailHref ? (
+                      <Link
+                        href={detailHref(group)}
+                        className="bg-muted hover:bg-muted/80 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
+                        title="Click to view/manage group members"
+                      >
+                        <Users className="text-muted-foreground h-3 w-3" />
+                        {group.memberCount ?? 0}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onManageMembersClick?.(group)}
+                        className="bg-muted hover:bg-muted/80 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
+                        title="Click to view/manage group members"
+                      >
+                        <Users className="text-muted-foreground h-3 w-3" />
+                        {group.memberCount ?? 0}
+                      </button>
+                    )}
+                  </>
+                );
+              },
+            },
+            {
+              id: "field-5",
+              heading: <>Created</>,
+              className: "text-muted-foreground text-xs",
+              cell: (group) => {
+                return <>{new Date(group.createdAt).toLocaleDateString()}</>;
+              },
+            },
+            {
+              id: "field-6",
+              heading: <>Actions</>,
+              className: "text-right",
+              cell: (group) => {
+                const isArchived = group.status === "ARCHIVED";
+                return (
+                  <>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-lg"
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        {detailHref && (
+                          <DropdownMenuItem asChild>
+                            <Link href={detailHref(group)} className="cursor-pointer">
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
+                            </Link>
+                          </DropdownMenuItem>
+                        )}
 
-                          {detailHref ? (
-                            <DropdownMenuItem asChild>
-                              <Link href={detailHref(group)} className="cursor-pointer">
-                                <Users className="mr-2 h-4 w-4" />
-                                {canManageMembers &&
-                                (group.scope === "PLATFORM" || group.canManageMembers === true)
-                                  ? "Manage Members"
-                                  : "View Members"}
-                              </Link>
-                            </DropdownMenuItem>
-                          ) : onManageMembersClick ? (
-                            <DropdownMenuItem onClick={() => onManageMembersClick(group)}>
+                        {detailHref ? (
+                          <DropdownMenuItem asChild>
+                            <Link href={detailHref(group)} className="cursor-pointer">
                               <Users className="mr-2 h-4 w-4" />
                               {canManageMembers &&
                               (group.scope === "PLATFORM" || group.canManageMembers === true)
                                 ? "Manage Members"
                                 : "View Members"}
-                            </DropdownMenuItem>
-                          ) : null}
+                            </Link>
+                          </DropdownMenuItem>
+                        ) : onManageMembersClick ? (
+                          <DropdownMenuItem onClick={() => onManageMembersClick(group)}>
+                            <Users className="mr-2 h-4 w-4" />
+                            {canManageMembers &&
+                            (group.scope === "PLATFORM" || group.canManageMembers === true)
+                              ? "Manage Members"
+                              : "View Members"}
+                          </DropdownMenuItem>
+                        ) : null}
 
-                          {canEdit &&
-                            (group.scope === "PLATFORM" || group.canUpdate === true) &&
-                            !isArchived &&
-                            (editHref ? (
-                              <DropdownMenuItem asChild>
-                                <Link href={editHref(group)} className="cursor-pointer">
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  Edit Group
-                                </Link>
-                              </DropdownMenuItem>
-                            ) : onEditClick ? (
-                              <DropdownMenuItem onClick={() => onEditClick(group)}>
+                        {canEdit &&
+                          (group.scope === "PLATFORM" || group.canUpdate === true) &&
+                          !isArchived &&
+                          (editHref ? (
+                            <DropdownMenuItem asChild>
+                              <Link href={editHref(group)} className="cursor-pointer">
                                 <Edit className="mr-2 h-4 w-4" />
                                 Edit Group
-                              </DropdownMenuItem>
-                            ) : null)}
+                              </Link>
+                            </DropdownMenuItem>
+                          ) : onEditClick ? (
+                            <DropdownMenuItem onClick={() => onEditClick(group)}>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Group
+                            </DropdownMenuItem>
+                          ) : null)}
 
-                          {canArchive &&
-                            (group.scope === "PLATFORM" || group.canDelete === true) &&
-                            !isArchived &&
-                            onArchiveClick && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onClick={() => onArchiveClick(group)}
-                                  className="text-destructive focus:text-destructive"
-                                >
-                                  <Archive className="mr-2 h-4 w-4" />
-                                  Archive Group
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
+                        {canArchive &&
+                          (group.scope === "PLATFORM" || group.canDelete === true) &&
+                          !isArchived &&
+                          onArchiveClick && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => onArchiveClick(group)}
+                                className="text-destructive focus:text-destructive"
+                              >
+                                <Archive className="mr-2 h-4 w-4" />
+                                Archive Group
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              },
+            },
+          ]}
+        />
 
         {/* Pagination Footer */}
         {total > 0 && (

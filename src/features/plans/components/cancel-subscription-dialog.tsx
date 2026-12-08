@@ -71,10 +71,10 @@ export function CancelSubscriptionDialog({
 
           <div className="border-border/60 bg-muted/30 space-y-2 rounded-xl border p-3">
             <div className="text-foreground flex items-center gap-1.5 font-semibold">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="text-success h-4 w-4" />
               Data Retention Guarantee
             </div>
-            <p className="text-muted-foreground text-[11px] leading-relaxed">
+            <p className="text-muted-foreground text-xs leading-relaxed">
               Cancelling your paid plan will{" "}
               <strong>never delete your workspace data, members, or files</strong>. Your account
               will automatically transition to the Free plan tier.
@@ -94,7 +94,7 @@ export function CancelSubscriptionDialog({
                 }`}
               >
                 <div>At Period End (Recommended)</div>
-                <div className="mt-0.5 text-[10px] font-normal opacity-75">
+                <div className="mt-0.5 text-xs font-normal opacity-75">
                   Keep access until{" "}
                   {currentPeriodEnd
                     ? new Date(currentPeriodEnd).toLocaleDateString()
@@ -112,7 +112,7 @@ export function CancelSubscriptionDialog({
                 }`}
               >
                 <div>Cancel Immediately</div>
-                <div className="mt-0.5 text-[10px] font-normal opacity-75">
+                <div className="mt-0.5 text-xs font-normal opacity-75">
                   Revert to Free tier limits right now
                 </div>
               </button>

@@ -12,6 +12,7 @@ import {
   ControlledTextarea,
   FormWrapper,
 } from "@/components/molecules/forms";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,14 +24,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -170,17 +163,14 @@ export function WhatsAppCampaignsTab() {
         return (
           <Badge
             variant="outline"
-            className="border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20"
+            className="border-success bg-success/10 text-success dark:bg-success/10"
           >
             Completed
           </Badge>
         );
       case "SENDING":
         return (
-          <Badge
-            variant="outline"
-            className="border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/20"
-          >
+          <Badge variant="outline" className="border-info bg-info/10 text-info dark:bg-info/10">
             Sending
           </Badge>
         );
@@ -188,7 +178,7 @@ export function WhatsAppCampaignsTab() {
         return (
           <Badge
             variant="outline"
-            className="border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-950/20"
+            className="border-primary bg-primary/10 text-primary dark:bg-primary/10"
           >
             Scheduled
           </Badge>
@@ -203,7 +193,7 @@ export function WhatsAppCampaignsTab() {
         return (
           <Badge
             variant="outline"
-            className="border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/20"
+            className="border-destructive bg-destructive/10 text-destructive dark:bg-destructive/10"
           >
             Cancelled
           </Badge>
@@ -212,7 +202,7 @@ export function WhatsAppCampaignsTab() {
         return (
           <Badge
             variant="outline"
-            className="border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/20"
+            className="border-destructive bg-destructive/10 text-destructive dark:bg-destructive/10"
           >
             Failed
           </Badge>
@@ -269,75 +259,132 @@ export function WhatsAppCampaignsTab() {
               No campaigns created yet.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Campaign Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Recipients</TableHead>
-                  <TableHead>Accepted</TableHead>
-                  <TableHead>Delivered</TableHead>
-                  <TableHead>Read</TableHead>
-                  <TableHead>Failed</TableHead>
-                  <TableHead>Scheduled / Created</TableHead>
-                  {canManage && <TableHead className="text-right">Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {campaigns.map((camp) => (
-                  <TableRow key={camp.id}>
-                    <TableCell className="font-medium">{camp.name}</TableCell>
-                    <TableCell>{getStatusBadge(camp.status)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1 text-sm font-medium">
-                        <UsersIcon className="text-muted-foreground h-3.5 w-3.5" />
-                        <span>{camp.totalRecipients}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{camp.acceptedCount}</TableCell>
-                    <TableCell className="text-muted-foreground">{camp.deliveredCount}</TableCell>
-                    <TableCell className="font-medium text-sky-600">{camp.readCount}</TableCell>
-                    <TableCell className="text-rose-600">{camp.failedCount}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {camp.scheduledAt
-                        ? `Scheduled: ${new Date(camp.scheduledAt).toLocaleString()}`
-                        : new Date(camp.createdAt).toLocaleDateString()}
-                    </TableCell>
-                    {canManage && (
-                      <TableCell className="space-x-2 text-right">
-                        {camp?.canManage === true && camp.status === "DRAFT" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              scheduleForm.reset();
-                              setDialog({ kind: "schedule", id: camp.id });
-                            }}
-                            className="h-8 gap-1"
-                          >
-                            <PlayIcon className="h-3.5 w-3.5" />
-                            Launch / Schedule
-                          </Button>
-                        )}
-                        {camp?.canManage === true &&
-                          (camp.status === "SCHEDULED" || camp.status === "DRAFT") && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={cancelMutation?.isPending}
-                              onClick={() => cancelMutation.mutate(camp.id)}
-                              className="text-destructive hover:text-destructive h-8 gap-1"
-                            >
-                              <BanIcon className="h-3.5 w-3.5" />
-                              Cancel
-                            </Button>
-                          )}
-                      </TableCell>
-                    )}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              label="whatsapp campaigns tab"
+              rows={campaigns}
+              getRowId={(camp) => camp.id ?? ""}
+              loading={false}
+              emptyState={null}
+              columns={[
+                {
+                  id: "column-0",
+                  heading: <>Campaign Name</>,
+                  className: "font-medium",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{camp.name}</>;
+                  },
+                },
+                {
+                  id: "column-1",
+                  heading: <>Status</>,
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{getStatusBadge(camp.status)}</>;
+                  },
+                },
+                {
+                  id: "column-2",
+                  heading: <>Recipients</>,
+                  cell: (camp: WhatsAppCampaign) => {
+                    return (
+                      <>
+                        <div className="flex items-center gap-1 text-sm font-medium">
+                          <UsersIcon className="text-muted-foreground h-3.5 w-3.5" />
+                          <span>{camp.totalRecipients}</span>
+                        </div>
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "column-3",
+                  heading: <>Accepted</>,
+                  className: "text-muted-foreground",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{camp.acceptedCount}</>;
+                  },
+                },
+                {
+                  id: "column-4",
+                  heading: <>Delivered</>,
+                  className: "text-muted-foreground",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{camp.deliveredCount}</>;
+                  },
+                },
+                {
+                  id: "column-5",
+                  heading: <>Read</>,
+                  className: "font-medium text-info",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{camp.readCount}</>;
+                  },
+                },
+                {
+                  id: "column-6",
+                  heading: <>Failed</>,
+                  className: "text-destructive",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return <>{camp.failedCount}</>;
+                  },
+                },
+                {
+                  id: "column-7",
+                  heading: <>Scheduled / Created</>,
+                  className: "text-muted-foreground text-xs",
+                  cell: (camp: WhatsAppCampaign) => {
+                    return (
+                      <>
+                        {camp.scheduledAt
+                          ? `Scheduled: ${new Date(camp.scheduledAt).toLocaleString()}`
+                          : new Date(camp.createdAt).toLocaleDateString()}
+                      </>
+                    );
+                  },
+                },
+                ...(canManage
+                  ? [
+                      {
+                        id: "column-8",
+                        heading: <>Actions</>,
+                        className: "space-x-2 text-right",
+                        cell: (camp: WhatsAppCampaign) => {
+                          return (
+                            <>
+                              {camp?.canManage === true && camp.status === "DRAFT" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    scheduleForm.reset();
+                                    setDialog({ kind: "schedule", id: camp.id });
+                                  }}
+                                  className="h-8 gap-1"
+                                >
+                                  <PlayIcon className="h-3.5 w-3.5" />
+                                  Launch / Schedule
+                                </Button>
+                              )}
+                              {camp?.canManage === true &&
+                                (camp.status === "SCHEDULED" || camp.status === "DRAFT") && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={cancelMutation?.isPending}
+                                    onClick={() => cancelMutation.mutate(camp.id)}
+                                    className="text-destructive hover:text-destructive h-8 gap-1"
+                                  >
+                                    <BanIcon className="h-3.5 w-3.5" />
+                                    Cancel
+                                  </Button>
+                                )}
+                            </>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           )}
         </CardContent>
       </Card>

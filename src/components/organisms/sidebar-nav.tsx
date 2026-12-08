@@ -233,7 +233,7 @@ export function SidebarNav({
               : hasSectionTitle && (
                   <div
                     className={cn(
-                      "text-sidebar-foreground/50 px-3 text-[11px] font-semibold tracking-wider uppercase select-none",
+                      "text-sidebar-foreground/50 px-3 text-xs font-semibold tracking-wider uppercase select-none",
                       sIdx === 0 ? "pt-1 pb-1" : "pt-3 pb-1",
                     )}
                   >
@@ -321,7 +321,7 @@ export function SidebarNav({
                                     {translateNavTitle(subItem?.title)}
                                   </span>
                                   {subItem?.badge != null && (
-                                    <span className="bg-muted text-muted-foreground ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
+                                    <span className="bg-muted text-muted-foreground ml-auto rounded-full px-1.5 py-0.5 text-xs font-semibold">
                                       {subItem.badge}
                                     </span>
                                   )}
@@ -361,7 +361,7 @@ export function SidebarNav({
                         <div className="flex items-center gap-2">
                           <span>{translateNavTitle(item?.title)}</span>
                           {item?.badge != null && (
-                            <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
+                            <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-xs font-semibold">
                               {item.badge}
                             </span>
                           )}
@@ -389,7 +389,7 @@ export function SidebarNav({
                         <Icon className="group-hover:text-sidebar-foreground size-4 shrink-0 transition-colors" />
                         <span className="flex-1 truncate">{translateNavTitle(item?.title)}</span>
                         {item?.badge != null && (
-                          <span className="bg-sidebar-accent text-sidebar-foreground/80 mr-1 rounded-full px-2 py-0.5 text-[10px] font-semibold">
+                          <span className="bg-sidebar-accent text-sidebar-foreground/80 mr-1 rounded-full px-2 py-0.5 text-xs font-semibold">
                             {item.badge}
                           </span>
                         )}
@@ -440,7 +440,7 @@ export function SidebarNav({
                                   {translateNavTitle(subItem?.title)}
                                 </span>
                                 {subItem?.badge != null && (
-                                  <span className="bg-sidebar-accent text-sidebar-foreground/80 ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
+                                  <span className="bg-sidebar-accent text-sidebar-foreground/80 ml-auto rounded-full px-1.5 py-0.5 text-xs font-semibold">
                                     {subItem.badge}
                                   </span>
                                 )}
@@ -474,7 +474,7 @@ export function SidebarNav({
                     <Icon className="group-hover:text-sidebar-foreground size-4 shrink-0 transition-colors" />
                     <span className="flex-1 truncate">{translateNavTitle(item?.title)}</span>
                     {item?.badge != null && (
-                      <span className="bg-sidebar-accent text-sidebar-foreground/80 ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="bg-sidebar-accent text-sidebar-foreground/80 ml-auto rounded-full px-2 py-0.5 text-xs font-semibold">
                         {item.badge}
                       </span>
                     )}

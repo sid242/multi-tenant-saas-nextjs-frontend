@@ -1,24 +1,27 @@
 "use client";
 
-import * as React from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2Icon, ClockIcon, ShieldCheckIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { SubmitButton } from "@/components/molecules/submit-button";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { formatDateTime } from "@/lib/format";
 
 import { useTenantAuditPolicy, useUpdateTenantAuditPolicy } from "../queries";
+import { updateTenantAuditPolicySchema, type UpdateTenantAuditPolicyInput } from "../schemas";
 import type { TenantAuditPolicy } from "../types";
+
+const COMPLIANCE_STANDARDS = [
+  { value: "SOC2", label: "SOC2 Type II" },
+  { value: "HIPAA", label: "HIPAA (Healthcare)" },
+  { value: "GDPR", label: "GDPR (EU Privacy)" },
+  { value: "ISO27001", label: "ISO 27001" },
+  { value: "CUSTOM", label: "Custom Enterprise" },
+];
 
 interface AuditRetentionCardProps {
   tenantId: string;
@@ -38,7 +41,7 @@ export function AuditRetentionCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ClockIcon className="text-primary h-5 w-5" />
-            <CardTitle className="text-lg">Audit Log Retention & Compliance</CardTitle>
+            <CardTitle className="text-lg">Audit Log Retention &amp; Compliance</CardTitle>
           </div>
           <Badge variant="outline" className="border-primary/40 text-primary">
             <ShieldCheckIcon className="mr-1 h-3.5 w-3.5" />
@@ -79,13 +82,15 @@ function AuditRetentionFormInner({
 }: AuditRetentionFormInnerProps) {
   const updatePolicyMutation = useUpdateTenantAuditPolicy(tenantId);
 
-  const [formData, setFormData] = React.useState({
-    retentionDays: policy?.retentionDays ?? 90,
-    complianceFramework: policy?.complianceFramework ?? "SOC2",
+  const methods = useForm<UpdateTenantAuditPolicyInput>({
+    resolver: zodResolver(updateTenantAuditPolicySchema),
+    defaultValues: {
+      retentionDays: policy?.retentionDays ?? 90,
+      complianceFramework: policy?.complianceFramework ?? "SOC2",
+    },
   });
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async (values: UpdateTenantAuditPolicyInput) => {
     if (!isPolicyManageAllowed) {
       toast.error("You lack permission to update audit retention policies.");
       return;
@@ -93,8 +98,8 @@ function AuditRetentionFormInner({
 
     try {
       await updatePolicyMutation.mutateAsync({
-        retentionDays: Number(formData.retentionDays),
-        complianceFramework: formData.complianceFramework,
+        retentionDays: Number(values.retentionDays),
+        complianceFramework: values.complianceFramework,
       });
       toast.success("Retention policy updated successfully");
     } catch (err: unknown) {
@@ -104,70 +109,55 @@ function AuditRetentionFormInner({
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-4">
+    <FormWrapper methods={methods} onSubmit={handleSave} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="retentionDays">Retention Window (Days)</Label>
-          <Input
-            id="retentionDays"
-            type="number"
-            min={7}
-            max={3650}
-            value={formData.retentionDays}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                retentionDays: Number(e.target.value),
-              }))
-            }
-            disabled={isLoading || !isPolicyManageAllowed}
-          />
-          <span className="text-muted-foreground text-xs">
-            Standard plans allow up to 90 days. Enterprise plans allow up to 3650 days (10 years).
-          </span>
-        </div>
+        <ControlledInput
+          name="retentionDays"
+          label="Retention Window (Days)"
+          type="number"
+          min={7}
+          max={3650}
+          disabled={isLoading || !isPolicyManageAllowed}
+          hint="Standard plans allow up to 90 days. Enterprise plans allow up to 3650 days (10 years)."
+          handleChange={(e) => {
+            const parsed = Number(e?.target?.value);
+            methods.setValue("retentionDays", Number.isFinite(parsed) ? parsed : 0, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+          }}
+        />
 
-        <div className="space-y-2">
-          <Label htmlFor="complianceFramework">Compliance Standard</Label>
-          <Select
-            value={formData.complianceFramework}
-            onValueChange={(val) => setFormData((prev) => ({ ...prev, complianceFramework: val }))}
-            disabled={isLoading || !isPolicyManageAllowed}
-          >
-            <SelectTrigger id="complianceFramework">
-              <SelectValue placeholder="Select standard" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="SOC2">SOC2 Type II</SelectItem>
-              <SelectItem value="HIPAA">HIPAA (Healthcare)</SelectItem>
-              <SelectItem value="GDPR">GDPR (EU Privacy)</SelectItem>
-              <SelectItem value="ISO27001">ISO 27001</SelectItem>
-              <SelectItem value="CUSTOM">Custom Enterprise</SelectItem>
-            </SelectContent>
-          </Select>
-          <span className="text-muted-foreground text-xs">
-            Framework used to format metadata hashes in automated compliance exports.
-          </span>
-        </div>
+        <ControlledSelect
+          name="complianceFramework"
+          label="Compliance Standard"
+          placeholder="Select standard"
+          options={COMPLIANCE_STANDARDS}
+          returnPrimitiveValue
+          isClearable={false}
+          disabled={isLoading || !isPolicyManageAllowed}
+          hint="Framework used to format metadata hashes in automated compliance exports."
+        />
       </div>
 
       <div className="flex items-center justify-between pt-2">
         <div className="text-muted-foreground text-xs">
           {policy?.lastArchivedAt ? (
-            <>Last automatic archival run: {new Date(policy.lastArchivedAt).toLocaleString()}</>
+            <>Last automatic archival run: {formatDateTime(policy.lastArchivedAt)}</>
           ) : (
             <>Logs are actively maintained according to policy schedule.</>
           )}
         </div>
 
-        <Button
-          type="submit"
+        <SubmitButton
+          pending={updatePolicyMutation.isPending}
+          pendingText="Saving..."
           disabled={isLoading || updatePolicyMutation.isPending || !isPolicyManageAllowed}
         >
           <CheckCircle2Icon className="mr-2 h-4 w-4" />
-          {updatePolicyMutation.isPending ? "Saving..." : "Save Policy"}
-        </Button>
+          Save Policy
+        </SubmitButton>
       </div>
-    </form>
+    </FormWrapper>
   );
 }

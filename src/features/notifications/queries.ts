@@ -61,12 +61,16 @@ export function useNotificationPreferences() {
 }
 
 /** React hook for mark notification read. */
-export function useMarkNotificationRead() {
+export function useMarkNotificationRead(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => markNotificationRead(id),
+    mutationFn: (id: string) => markNotificationRead(id, scope),
     onSuccess: (_, id) => {
+      if (scope === "platform") {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        return;
+      }
       queryClient.setQueryData<NotificationItem[]>(notificationKeys.list(), (old = []) =>
         old.map((n) => (n.id === id ? { ...n, read: true, readAt: new Date().toISOString() } : n)),
       );
@@ -76,12 +80,16 @@ export function useMarkNotificationRead() {
 }
 
 /** React hook for mark all notifications read. */
-export function useMarkAllNotificationsRead() {
+export function useMarkAllNotificationsRead(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (category?: string) => markAllNotificationsRead(category),
+    mutationFn: (category?: string) => markAllNotificationsRead(category, scope),
     onSuccess: () => {
+      if (scope === "platform") {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        return;
+      }
       queryClient.setQueryData<NotificationItem[]>(notificationKeys.list(), (old = []) =>
         old.map((n) => ({ ...n, read: true, readAt: new Date().toISOString() })),
       );
@@ -91,12 +99,16 @@ export function useMarkAllNotificationsRead() {
 }
 
 /** React hook for archive notification. */
-export function useArchiveNotification() {
+export function useArchiveNotification(scope: PushScope = "tenant") {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => archiveNotification(id),
+    mutationFn: (id: string) => archiveNotification(id, scope),
     onSuccess: (_, id) => {
+      if (scope === "platform") {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        return;
+      }
       queryClient.setQueryData<NotificationItem[]>(notificationKeys.list(), (old = []) =>
         old.filter((n) => n.id !== id),
       );

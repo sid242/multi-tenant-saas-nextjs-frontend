@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
+import { FilterBar } from "@/components/molecules/filter-bar";
+import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
+import { StatusBadge } from "@/components/molecules/status-badge";
+import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,216 +30,358 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { useActiveTenant } from "@/features/tenants";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
-import { useCan } from "@/lib/auth/capabilities";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { formatMinorCurrency } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
-import { useDeleteLead, useLeads } from "../queries";
-import type { Lead, LeadStatus } from "../types";
+import { useDeleteLead, useLeads, useLeadSummary } from "../queries";
+import { leadStatusSchema } from "../schemas";
+import type { Lead, LeadStatus, ListLeadsFilter } from "../types";
 
-const STATUS_VARIANTS: Record<
-  LeadStatus,
-  { label: string; variant: "default" | "secondary" | "outline" | "destructive" }
-> = {
-  new: { label: "New", variant: "outline" },
-  contacted: { label: "Contacted", variant: "secondary" },
-  qualified: { label: "Qualified", variant: "default" },
-  proposal: { label: "Proposal", variant: "secondary" },
-  won: { label: "Won", variant: "default" },
-  lost: { label: "Lost", variant: "destructive" },
-};
+const statusDisplay = {
+  new: { label: "New", tone: "info" },
+  contacted: { label: "Contacted", tone: "neutral" },
+  qualified: { label: "Qualified", tone: "info" },
+  proposal: { label: "Proposal", tone: "warning" },
+  won: { label: "Won", tone: "success" },
+  lost: { label: "Lost", tone: "destructive" },
+} as const;
 
-/** Renders the leads table component. */
-export function LeadsTable() {
+const stageOptions = [
+  { label: "All", value: "all" as const },
+  ...leadStatusSchema.options.map((value) => ({ label: statusDisplay[value].label, value })),
+];
+
+export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const tenantHref = useTenantHref();
-  const { activeTenant } = useActiveTenant();
-  const [search, setSearch] = useState("");
-
-  const { data, isLoading, error } = useLeads({ search: search || undefined });
+  const { activeTenant, activeTenantId } = useActiveTenant();
+  const [view, setView] = useState<{
+    search: string;
+    status: LeadStatus | "all";
+    page: number;
+    limit: number;
+    sorting: Pick<ListLeadsFilter, "sortBy" | "sortOrder">;
+  }>({
+    search: initialSearch,
+    status: "all",
+    page: 1,
+    limit: 20,
+    sorting: { sortBy: "createdAt", sortOrder: "desc" },
+  });
+  const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
+  const search = useDebouncedValue(view.search.trim(), 200);
+  const list = useLeads({
+    ...view.sorting,
+    search: search || undefined,
+    status: view.status === "all" ? undefined : view.status,
+    page: view.page,
+    limit: view.limit,
+  });
+  const summary = useLeadSummary(search || undefined);
   const deleteMutation = useDeleteLead();
 
-  const isForbidden = error instanceof ApiError && error.status === 403;
-  const canCreate = useCan("leads", "create", activeTenant?.id);
-  const canEdit = useCan("leads", "update", activeTenant?.id);
-  const canDelete = useCan("leads", "delete", activeTenant?.id);
-  const showActions = canEdit || canDelete;
-  const columnCount = showActions ? 6 : 5;
+  const createPolicy = useCan("leads", "create", activeTenantId);
+  const editPolicy = useCan("leads", "update", activeTenantId);
+  const deletePolicy = useCan("leads", "delete", activeTenantId);
+  const canCreate = usePermission(TENANT_PERMISSIONS.LEADS_CREATE, activeTenantId) && createPolicy;
+  const canEdit = usePermission(TENANT_PERMISSIONS.LEADS_UPDATE, activeTenantId) && editPolicy;
+  const canDelete = usePermission(TENANT_PERMISSIONS.LEADS_DELETE, activeTenantId) && deletePolicy;
 
-  const leads = data?.items ?? [];
+  const leads = list.data?.items ?? [];
+  const count = list.data?.total ?? 0;
+  const page = list.data?.page ?? view.page;
+  const limit = list.data?.limit ?? view.limit;
+  const loading = list.isLoading || view.search.trim() !== search;
+  const filtered = Boolean(view.search.trim()) || view.status !== "all";
 
-  const handleDelete = async (lead: Lead) => {
-    if (!confirm(`Are you sure you want to delete lead "${lead.name}"?`)) return;
-    try {
-      await deleteMutation.mutateAsync(lead.id);
-    } catch (deleteError) {
-      toast.error(getErrorMessage(deleteError));
+  function goToPage(page: number) {
+    setView((previous) => ({ ...previous, page }));
+  }
+
+  async function confirmDelete() {
+    if (!leadToDelete || deleteMutation.isPending || !canDelete) return;
+    if (!leads.some((record) => record.id === leadToDelete.id && record.canDelete === true)) {
+      setLeadToDelete(null);
+      return;
     }
-  };
+
+    try {
+      await deleteMutation.mutateAsync(leadToDelete.id);
+      setLeadToDelete(null);
+      if (leads.length === 1 && page > 1) goToPage(page - 1);
+      toast.success("Lead deleted");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  }
+
+  const columns: DataTableColumn<Lead>[] = [
+    {
+      id: "contact",
+      heading: "Contact / Company",
+      sortable: true,
+      cell: (lead) => (
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="font-medium">{lead.name}</span>
+            {lead.isConfidential && (
+              <Badge variant="warning">
+                <LockIcon aria-hidden="true" /> Confidential
+              </Badge>
+            )}
+          </div>
+          <p className="text-muted-foreground text-xs">
+            {[lead.email, lead.company].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "status",
+      heading: "Status",
+      cell: (lead) => (
+        <StatusBadge {...(statusDisplay[lead.status] ?? { label: lead.status, tone: "neutral" })} />
+      ),
+    },
+    {
+      id: "value",
+      heading: "Value",
+      className: "text-right tabular-nums",
+      cell: (lead) => {
+        const currency = lead.currency || activeTenant?.currency;
+        const amount = lead.valueMinor ?? lead.value;
+        return currency
+          ? formatMinorCurrency(amount, currency)
+          : amount.toLocaleString() + " minor units";
+      },
+    },
+    {
+      id: "department",
+      heading: "Department",
+      className: "text-muted-foreground text-xs",
+      cell: (lead) => lead.departmentId || "—",
+    },
+    {
+      id: "region",
+      heading: "Region",
+      className: "text-muted-foreground text-xs",
+      cell: (lead) => lead.regionId || "—",
+    },
+  ];
+  if (canEdit || canDelete) {
+    columns.push({
+      id: "actions",
+      heading: "Actions",
+      className: "w-20 text-right",
+      cell: (lead) => {
+        const edit = canEdit && lead.canUpdate === true;
+        const remove = canDelete && lead.canDelete === true;
+        if (!edit && !remove) return <span className="sr-only">No available actions</span>;
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={"Actions for " + lead.name}>
+                <MoreHorizontalIcon aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {edit && (
+                <DropdownMenuItem asChild>
+                  <Link href={tenantHref(TENANT_PATHS.LEAD_EDIT(lead.id))}>
+                    <Edit2Icon aria-hidden="true" /> Edit Lead
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {edit && remove && <DropdownMenuSeparator />}
+              {remove && (
+                <DropdownMenuItem
+                  onSelect={() => setLeadToDelete(lead)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2Icon aria-hidden="true" /> Delete Lead
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+    });
+  }
+
+  const createButton = canCreate ? (
+    <Button asChild>
+      <Link href={tenantHref(TENANT_PATHS.LEAD_NEW)}>
+        <PlusIcon aria-hidden="true" /> Create Lead
+      </Link>
+    </Button>
+  ) : undefined;
+
+  if (list.error instanceof ApiError && list.error.status === 403) {
+    return (
+      <AccessRestrictedState description="Your workspace role does not allow you to view CRM leads." />
+    );
+  }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="relative max-w-sm flex-1">
-          <SearchIcon className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
+      <FilterBar label="Search CRM leads" actions={createButton}>
+        <div className="relative w-full max-w-sm">
+          <SearchIcon
+            aria-hidden="true"
+            className="text-muted-foreground absolute top-3 left-3 size-4"
+          />
           <Input
-            placeholder="Search leads by name, email, company..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
+            type="search"
+            aria-label="Search leads"
+            placeholder="Search by name, email, or company"
+            value={view.search}
+            maxLength={100}
+            onChange={(event) =>
+              setView((previous) => ({ ...previous, search: event?.target?.value ?? "", page: 1 }))
+            }
+            className="pl-9"
           />
         </div>
-        {canCreate && (
-          <Button asChild className="gap-2">
-            <Link href={tenantHref(TENANT_PATHS.LEAD_NEW)}>
-              <PlusIcon className="h-4 w-4" />
-              Create Lead
-            </Link>
+      </FilterBar>
+      <div role="group" aria-label="Lead stages" className="flex flex-wrap gap-1.5">
+        {stageOptions.map(({ value, label }) => (
+          <Button
+            key={value}
+            type="button"
+            size="sm"
+            aria-pressed={value === view.status}
+            variant={value === view.status ? "secondary" : "outline"}
+            onClick={() => setView((previous) => ({ ...previous, status: value, page: 1 }))}
+          >
+            {label}
           </Button>
-        )}
+        ))}
+      </div>
+      {summary.data && summary.data.length > 0 && (
+        <div
+          aria-label="Pipeline totals by stage"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6"
+        >
+          {leadStatusSchema.options.map((stage) => {
+            const groups = summary.data?.filter((item) => item.status === stage) ?? [];
+            return (
+              <KpiStatCard
+                key={stage}
+                label={statusDisplay[stage].label}
+                value={groups.reduce((sum, item) => sum + item.count, 0).toLocaleString()}
+                detail={
+                  groups
+                    .filter((item) => item.currency)
+                    .map((item) => formatMinorCurrency(item.valueMinor, item.currency ?? undefined))
+                    .join(" · ") || undefined
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+      <div role="group" aria-label="Sort leads" className="flex flex-wrap gap-1.5">
+        {(
+          [
+            { sortBy: "createdAt", sortOrder: "desc", label: "Newest" },
+            { sortBy: "name", sortOrder: "asc", label: "Name A–Z" },
+          ] as const
+        ).map(({ sortBy, sortOrder, label }) => (
+          <Button
+            key={sortBy}
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-pressed={sortBy === view.sorting.sortBy && sortOrder === view.sorting.sortOrder}
+            onClick={() =>
+              setView((previous) => ({ ...previous, sorting: { sortBy, sortOrder }, page: 1 }))
+            }
+          >
+            {label}
+          </Button>
+        ))}
       </div>
 
-      <div className="bg-card rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Contact / Company</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Value</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Region</TableHead>
-              {showActions && <TableHead className="w-20">Actions</TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={columnCount} className="text-muted-foreground py-8 text-center">
-                  Loading CRM leads...
-                </TableCell>
-              </TableRow>
-            ) : isForbidden ? (
-              <TableRow>
-                <TableCell colSpan={columnCount} className="py-12 text-center">
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <div className="rounded-full bg-amber-500/10 p-3 text-amber-600 dark:text-amber-400">
-                      <LockIcon className="h-6 w-6" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Access Restricted</p>
-                      <p className="text-muted-foreground mx-auto max-w-sm text-xs">
-                        Your workspace role does not have permission to view CRM leads. Contact an
-                        administrator to update your PBAC policy or assign a role with read access.
-                      </p>
-                    </div>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : leads.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={columnCount} className="text-muted-foreground py-8 text-center">
-                  No leads found. Either none have been created or your assigned workspace PBAC
-                  policy restricts access to these records.
-                </TableCell>
-              </TableRow>
-            ) : (
-              leads.map((lead) => {
-                const statusMeta = STATUS_VARIANTS[lead.status] ?? {
-                  label: lead.status,
-                  variant: "outline",
-                };
-                return (
-                  <TableRow key={lead.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{lead.name}</span>
-                        {lead.isConfidential && (
-                          <Badge
-                            variant="outline"
-                            className="gap-1 border-amber-500/30 text-[10px] text-amber-500"
-                          >
-                            <LockIcon className="h-2.5 w-2.5" />
-                            Confidential
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="text-muted-foreground text-xs">
-                        {lead.email} {lead.company ? `• ${lead.company}` : ""}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center text-sm">
-                        {lead.value.toLocaleString()} {lead.currency ?? ""}
-                        <span className="text-muted-foreground ml-1 text-xs">minor units</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {lead.departmentId || "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs uppercase">
-                      {lead.regionId || "—"}
-                    </TableCell>
-                    {showActions && (
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              aria-label={`Actions for ${lead.name}`}
-                            >
-                              <MoreHorizontalIcon className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {canEdit && lead.canUpdate === true && (
-                              <DropdownMenuItem asChild>
-                                <Link
-                                  href={tenantHref(TENANT_PATHS.LEAD_EDIT(lead.id))}
-                                  className="flex cursor-pointer items-center gap-2"
-                                >
-                                  <Edit2Icon className="h-4 w-4" />
-                                  Edit Lead
-                                </Link>
-                              </DropdownMenuItem>
-                            )}
-                            {canEdit &&
-                              lead.canUpdate === true &&
-                              canDelete &&
-                              lead.canDelete === true && <DropdownMenuSeparator />}
-                            {canDelete && lead.canDelete === true && (
-                              <DropdownMenuItem
-                                onClick={() => handleDelete(lead)}
-                                className="text-destructive focus:text-destructive cursor-pointer gap-2"
-                              >
-                                <Trash2Icon className="h-4 w-4" />
-                                Delete Lead
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    )}
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {list.isError && !loading ? (
+        <ErrorState message="Could not load CRM leads." onRetry={() => void list.refetch()} />
+      ) : (
+        <DataTable
+          label="CRM leads"
+          columns={columns}
+          rows={leads}
+          getRowId={(lead) => lead.id}
+          loading={loading}
+          sorting={{
+            columnId: view.sorting.sortBy === "name" ? "contact" : "createdAt",
+            direction: view.sorting.sortOrder ?? "desc",
+            onChange: (_id, direction) =>
+              setView((previous) => ({
+                ...previous,
+                sorting: { sortBy: "name", sortOrder: direction },
+                page: 1,
+              })),
+          }}
+          emptyState={
+            <EmptyState
+              title={filtered ? "No matching leads" : "No leads to display"}
+              description={
+                filtered
+                  ? "Try a different search or stage."
+                  : "Leads you have access to will appear here."
+              }
+              action={
+                page > 1 ? (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      goToPage(Math.max(1, Math.min(page - 1, Math.ceil(count / limit))))
+                    }
+                  >
+                    Previous page
+                  </Button>
+                ) : filtered ? (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setView((previous) => ({ ...previous, search: "", status: "all", page: 1 }))
+                    }
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+          pagination={{
+            currentPage: page,
+            totalPages: Math.ceil(count / limit),
+            totalItems: count,
+            pageSize: limit,
+            itemLabel: "leads",
+            onPageChange: goToPage,
+            onPageSizeChange: (newLimit) =>
+              setView((previous) => ({ ...previous, limit: newLimit, page: 1 })),
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={Boolean(leadToDelete) && canDelete}
+        onOpenChange={(open) => {
+          if (!open) setLeadToDelete(null);
+        }}
+        title="Delete lead?"
+        description={leadToDelete ? "Delete “" + leadToDelete.name + "” from this workspace?" : ""}
+        confirmLabel="Delete Lead"
+        destructive
+        pending={deleteMutation.isPending}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }

@@ -1,5 +1,26 @@
 import { z } from "zod";
 
+export const webhookDeliveryResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      endpointId: z.string(),
+      eventType: z.string(),
+      status: z.enum(["PENDING", "SUCCESS", "FAILED"]),
+      responseStatus: z.number().nullable(),
+      responseBodySnippet: z.string().nullable(),
+      attempt: z.number(),
+      durationMs: z.number().nullable(),
+      createdAt: z.string(),
+      updatedAt: z.string(),
+      payload: z.record(z.string(), z.unknown()),
+    }),
+  ),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
 export const API_KEY_SCOPES = [
   { value: "members:read", label: "Read Members", description: "List workspace team members" },
   { value: "files:read", label: "Read Files", description: "List and download workspace files" },

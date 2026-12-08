@@ -226,6 +226,8 @@ export default function TeamPage() {
 
         {viewMode === "directory" ? (
           <TeamMembersList
+            seatLimit={subscription?.usage?.maxMembers}
+            usedSeats={subscription?.usage?.activeMembers}
             members={members}
             isLoading={isLoading}
             searchQuery={searchQuery}

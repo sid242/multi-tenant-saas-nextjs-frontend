@@ -59,14 +59,14 @@ function ChannelRow({
             {peer.avatarUrl && (
               <AvatarImage src={resolveStorageUrl(peer.avatarUrl)} alt={peer.displayName} />
             )}
-            <AvatarFallback className="text-[10px] font-semibold">
+            <AvatarFallback className="text-xs font-semibold">
               {getInitials(peer.displayName)}
             </AvatarFallback>
           </Avatar>
           <span
             className={cn(
               "border-background absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2",
-              isPeerOnline ? "bg-emerald-500" : "bg-muted-foreground/40",
+              isPeerOnline ? "bg-success" : "bg-muted-foreground/40",
             )}
             title={isPeerOnline ? "Online" : "Offline"}
           />
@@ -119,7 +119,7 @@ function ChannelRow({
           >
             {channel.name || "Conversation"}
           </span>
-          <span className="text-muted-foreground shrink-0 text-[10px]">
+          <span className="text-muted-foreground shrink-0 text-xs">
             {formatChannelTimestamp(channel.lastMessageAt)}
           </span>
         </div>
@@ -136,7 +136,7 @@ function ChannelRow({
             {channel.isMuted && <BellOffIcon className="text-muted-foreground h-3 w-3" />}
             {channel.isPinned && <PinIcon className="text-primary h-3 w-3" />}
             {channel.unreadCount > 0 && (
-              <Badge className="h-4 min-w-4 px-1 text-[10px] leading-none">
+              <Badge className="h-4 min-w-4 px-1 text-xs leading-none">
                 {channel.unreadCount > 99 ? "99+" : channel.unreadCount}
               </Badge>
             )}
@@ -185,7 +185,7 @@ export function ChatSidebar({
             {scope === "platform" ? "Operator Chat" : "Workspace Chat"}
           </h2>
           {totalUnread > 0 && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
+            <Badge variant="secondary" className="h-5 px-1.5 text-xs">
               {totalUnread} unread
             </Badge>
           )}
@@ -245,7 +245,7 @@ export function ChatSidebar({
           <>
             {pinned.length > 0 && (
               <div className="space-y-0.5">
-                <p className="text-muted-foreground px-2.5 pb-1 text-[10px] font-semibold tracking-wider uppercase">
+                <p className="text-muted-foreground px-2.5 pb-1 text-xs font-semibold tracking-wider uppercase">
                   Pinned
                 </p>
                 {pinned.map((c) => (
@@ -261,7 +261,7 @@ export function ChatSidebar({
             )}
 
             <div className="space-y-0.5">
-              <p className="text-muted-foreground px-2.5 pb-1 text-[10px] font-semibold tracking-wider uppercase">
+              <p className="text-muted-foreground px-2.5 pb-1 text-xs font-semibold tracking-wider uppercase">
                 Channels ({roomChannels.length})
               </p>
               {roomChannels.map((c) => (
@@ -276,7 +276,7 @@ export function ChatSidebar({
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-muted-foreground px-2.5 pb-1 text-[10px] font-semibold tracking-wider uppercase">
+              <p className="text-muted-foreground px-2.5 pb-1 text-xs font-semibold tracking-wider uppercase">
                 Direct Messages ({directMessages.length})
               </p>
               {directMessages.map((c) => (

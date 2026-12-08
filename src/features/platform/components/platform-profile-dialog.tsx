@@ -67,7 +67,7 @@ function PlatformProfileFormInner({ onClose }: { onClose: () => void }) {
     <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4">
       {/* Avatar Preview */}
       <div className="flex items-center gap-4 py-1">
-        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-indigo-500/30 bg-indigo-500/10">
+        <div className="border-primary/30 bg-primary/10 relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- Profile picture preview from dynamic URL
             <img
@@ -76,17 +76,17 @@ function PlatformProfileFormInner({ onClose }: { onClose: () => void }) {
               className="h-full w-full object-cover"
             />
           ) : displayName ? (
-            <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="text-primary dark:text-primary text-xl font-bold">
               {displayName.charAt(0).toUpperCase()}
             </span>
           ) : (
-            <User className="h-8 w-8 text-indigo-500" />
+            <User className="text-primary h-8 w-8" />
           )}
         </div>
         <div className="space-y-1">
           <p className="text-sm font-semibold">{displayName || "Platform Operator"}</p>
           <p className="text-muted-foreground text-xs">{staff?.email}</p>
-          <span className="inline-block rounded-md border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
+          <span className="border-primary/20 bg-primary/10 text-primary dark:text-primary inline-block rounded-md border px-2 py-0.5 font-mono text-xs font-medium">
             {staff?.roleName ?? staff?.roleKey ?? "Operator"}
           </span>
         </div>

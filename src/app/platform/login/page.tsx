@@ -35,7 +35,7 @@ export default async function PlatformLoginPage({
         <PlatformLoginForm next={typeof next === "string" ? next : undefined} />
       </div>
 
-      <div className="text-muted-foreground/60 mx-auto max-w-sm text-center font-mono text-xs">
+      <div className="text-muted-foreground mx-auto max-w-sm text-center font-mono text-xs">
         Restricted to verified internal personnel. All login attempts and IP addresses are recorded
         to the platform security audit trail.
       </div>

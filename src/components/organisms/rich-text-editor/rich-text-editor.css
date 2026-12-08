@@ -14,7 +14,7 @@
 }
 
 .tiptap-editor-c label .required {
-  color: #ef4444;
+  color: var(--destructive);
   margin-left: 4px;
 }
 
@@ -25,8 +25,8 @@
   align-items: center;
   gap: 2px;
   padding: 6px 8px;
-  background: var(--card, #fff);
-  border: 1px solid var(--border, #e5e7eb);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-bottom: none;
   border-radius: 6px 6px 0 0;
   user-select: none;
@@ -42,7 +42,7 @@
   background: transparent;
   font-size: 13px;
   cursor: pointer;
-  color: var(--foreground, #333);
+  color: var(--foreground);
   line-height: 1.4;
   transition:
     background 0.15s,
@@ -51,14 +51,14 @@
 }
 
 .tiptap-btn:hover:not(.is-disabled) {
-  background: var(--accent, #f3f4f6);
-  border-color: var(--border, #ccc);
+  background: var(--accent);
+  border-color: var(--border);
 }
 
 .tiptap-btn.is-active {
-  background: var(--accent, #e8f0fe);
-  border-color: #4285f4;
-  color: #1a73e8;
+  background: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .tiptap-btn.is-disabled {
@@ -70,23 +70,23 @@
   display: inline-block;
   width: 1px;
   height: 20px;
-  background: var(--border, #ddd);
+  background: var(--border);
   margin: 0 4px;
 }
 
 .tiptap-select {
   padding: 3px 6px;
-  border: 1px solid var(--border, #ccc);
+  border: 1px solid var(--border);
   border-radius: 4px;
   font-size: 13px;
-  background: var(--card, #fff);
+  background: var(--card);
   cursor: pointer;
-  color: var(--foreground, #333);
+  color: var(--foreground);
 }
 
 .tiptap-select:focus {
   outline: none;
-  border-color: #4285f4;
+  border-color: var(--primary);
 }
 
 /* Colour picker row */
@@ -102,8 +102,8 @@
 }
 
 .tiptap-color-wrap:hover {
-  background: var(--accent, #f0f0f0);
-  border-color: var(--border, #ccc);
+  background: var(--accent);
+  border-color: var(--border);
 }
 
 .tiptap-color-label {
@@ -127,23 +127,23 @@
   max-height: 24rem;
   overflow-y: auto;
   padding: 12px 16px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border);
   border-radius: 0 0 6px 6px;
   outline: none;
   font-size: 14px;
   line-height: 1.6;
-  color: var(--foreground, #1a1a1a);
-  background: var(--card, #fff);
+  color: var(--foreground);
+  background: var(--card);
 }
 
 .tiptap-content .ProseMirror:focus {
-  border-color: #4285f4;
-  box-shadow: 0 0 0 1px #4285f4;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 /* Placeholder */
 .tiptap-content .ProseMirror p.is-editor-empty:first-child::before {
-  color: #aaa;
+  color: var(--muted-foreground);
   content: attr(data-placeholder);
   float: left;
   height: 0;
@@ -217,18 +217,18 @@
 
 /* Blockquote */
 .tiptap-content .ProseMirror blockquote {
-  border-left: 4px solid #ccc;
+  border-left: 4px solid var(--border);
   margin: 1rem 0;
   padding: 0.5rem 1rem;
-  color: #555;
+  color: var(--muted-foreground);
   font-style: italic;
-  background: #f9f9f9;
+  background: var(--muted);
   border-radius: 0 4px 4px 0;
 }
 
 /* Code */
 .tiptap-content .ProseMirror code {
-  background: #f4f4f4;
+  background: var(--muted);
   border-radius: 3px;
   font-family: monospace;
   font-size: 0.875em;
@@ -236,8 +236,8 @@
 }
 
 .tiptap-content .ProseMirror pre {
-  background: #2d2d2d;
-  color: #f8f8f2;
+  background: var(--muted);
+  color: var(--foreground);
   font-family: monospace;
   padding: 1rem;
   border-radius: 4px;
@@ -255,7 +255,7 @@
 
 /* Link */
 .tiptap-content .ProseMirror a {
-  color: #1a73e8;
+  color: var(--primary);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -297,15 +297,15 @@
 
 .tiptap-content .ProseMirror [data-resize-wrapper]:hover::after,
 .tiptap-content .ProseMirror [data-resize-wrapper][data-resize-state="resizing"]::after {
-  border-color: #4285f4;
+  border-color: var(--primary);
 }
 
 .tiptap-content .ProseMirror [data-resize-handle] {
   position: absolute !important;
   width: 10px;
   height: 10px;
-  background: #ffffff;
-  border: 2px solid #4285f4;
+  background: var(--background);
+  border: 2px solid var(--primary);
   border-radius: 50%;
   z-index: 50;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
@@ -315,7 +315,7 @@
 }
 
 .tiptap-content .ProseMirror [data-resize-handle]:hover {
-  background: #4285f4;
+  background: var(--primary);
   transform: scale(1.2);
 }
 
@@ -356,7 +356,7 @@
 
 .tiptap-content .ProseMirror table td,
 .tiptap-content .ProseMirror table th {
-  border: 1px solid #d0d0d0;
+  border: 1px solid var(--border);
   padding: 8px 12px;
   vertical-align: top;
   min-width: 60px;
@@ -365,19 +365,19 @@
 }
 
 .tiptap-content .ProseMirror table th {
-  background: #f0f4ff;
+  background: var(--accent);
   font-weight: 600;
   font-size: 0.85rem;
   text-align: left;
-  color: #333;
+  color: var(--foreground);
 }
 
 .tiptap-content .ProseMirror table tr:nth-child(even) td {
-  background: #fafafa;
+  background: var(--muted);
 }
 
 .tiptap-content .ProseMirror table tr:hover td {
-  background: #f0f7ff;
+  background: var(--accent);
 }
 
 .tiptap-content .ProseMirror table .selectedCell::after {
@@ -398,7 +398,7 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background: #4285f4;
+  background: var(--primary);
   cursor: col-resize;
   opacity: 0;
   transition: opacity 0.15s;
@@ -417,17 +417,17 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #2d2d2d;
+  background: var(--muted);
   border-radius: 6px;
   padding: 4px 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border: 1px solid #444;
+  border: 1px solid var(--border);
 }
 
 .tiptap-bubble-menu .bubble-btn {
   background: transparent;
   border: none;
-  color: #eee;
+  color: var(--foreground);
   font-size: 12px;
   font-weight: 500;
   padding: 4px 8px;
@@ -439,39 +439,39 @@
 }
 
 .tiptap-bubble-menu .bubble-btn:hover {
-  background: #444;
-  color: #fff;
+  background: var(--border);
+  color: var(--background);
 }
 
 .tiptap-bubble-menu .bubble-btn.is-active {
-  background: #4285f4;
-  color: #fff;
+  background: var(--primary);
+  color: var(--background);
 }
 
 .tiptap-bubble-menu .bubble-alt-input {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #1f2937;
+  background: var(--muted);
   padding: 4px;
   border-radius: 4px;
 }
 
 .tiptap-bubble-menu .bubble-alt-input input {
   min-width: 12rem;
-  background: #fff;
-  border: 1px solid #ccc;
+  background: var(--background);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 4px 6px;
   font-size: 12px;
-  color: #111;
+  color: var(--foreground);
   outline: none;
 }
 
 .tiptap-bubble-menu .bubble-sep {
   width: 1px;
   height: 16px;
-  background: #555;
+  background: var(--muted-foreground);
   margin: 0 4px;
 }
 

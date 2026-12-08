@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,14 +21,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -222,57 +215,86 @@ export function ReportsManager() {
             </p>
           ) : (
             <div className="border-border/60 overflow-hidden rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs font-semibold">Name</TableHead>
-                    <TableHead className="text-xs font-semibold">Type</TableHead>
-                    <TableHead className="text-xs font-semibold">Format</TableHead>
-                    <TableHead className="text-xs font-semibold">Created</TableHead>
-                    <TableHead className="text-right text-xs font-semibold">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {definitions?.map((def) => (
-                    <TableRow key={def.id}>
-                      <TableCell className="text-foreground text-xs font-medium">
-                        {def.name}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="font-mono text-[10px]">
-                          {def.type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="font-mono text-[10px]">
-                          {def.format}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatDateTime(def.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {canRun && def.canRun === true && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            disabled={triggerRunMutation.isPending}
-                            onClick={() => handleRunReport(def.id)}
-                            className="h-7 px-2.5 text-xs"
-                          >
-                            {triggerRunMutation.isPending ? (
-                              <Loader2 className="mr-1 size-3 animate-spin" />
-                            ) : (
-                              <Play className="text-primary fill-primary mr-1 size-3" />
-                            )}
-                            Run Now
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                label="reports manager"
+                rows={definitions ?? []}
+                getRowId={(def) => def.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Name</>,
+                    className: "text-foreground text-xs font-medium",
+                    cell: (def) => {
+                      return <>{def.name}</>;
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Type</>,
+                    className: "text-xs font-semibold",
+                    cell: (def) => {
+                      return (
+                        <>
+                          <Badge variant="outline" className="font-mono text-xs">
+                            {def.type}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Format</>,
+                    className: "text-xs font-semibold",
+                    cell: (def) => {
+                      return (
+                        <>
+                          <Badge variant="secondary" className="font-mono text-xs">
+                            {def.format}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Created</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (def) => {
+                      return <>{formatDateTime(def.createdAt)}</>;
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Action</>,
+                    className: "text-right",
+                    cell: (def) => {
+                      return (
+                        <>
+                          {canRun && def.canRun === true && (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              disabled={triggerRunMutation.isPending}
+                              onClick={() => handleRunReport(def.id)}
+                              className="h-7 px-2.5 text-xs"
+                            >
+                              {triggerRunMutation.isPending ? (
+                                <Loader2 className="mr-1 size-3 animate-spin" />
+                              ) : (
+                                <Play className="text-primary fill-primary mr-1 size-3" />
+                              )}
+                              Run Now
+                            </Button>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>
@@ -305,71 +327,98 @@ export function ReportsManager() {
             </p>
           ) : (
             <div className="border-border/60 overflow-hidden rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs font-semibold">Status</TableHead>
-                    <TableHead className="text-xs font-semibold">Rows Exported</TableHead>
-                    <TableHead className="text-xs font-semibold">Completed At</TableHead>
-                    <TableHead className="text-right text-xs font-semibold">Download</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {runs?.map((run) => (
-                    <TableRow key={run.id}>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            run.status === "COMPLETED"
-                              ? "default"
-                              : run.status === "FAILED"
-                                ? "destructive"
-                                : "outline"
-                          }
-                          className="font-mono text-[10px]"
-                        >
-                          {run.status}
-                        </Badge>
-                        {run.error && (
-                          <span className="text-destructive mt-0.5 block max-w-[200px] truncate text-[11px]">
-                            {run.error}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {run.rowCount} row{run.rowCount === 1 ? "" : "s"}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {run.finishedAt ? formatDateTime(run.finishedAt) : "In progress..."}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {canRun && run.downloadUrl ? (
-                          <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="h-7 px-2.5 text-xs"
+              <DataTable
+                label="reports manager"
+                rows={runs ?? []}
+                getRowId={(run) => run.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Status</>,
+                    className: "text-xs font-semibold",
+                    cell: (run) => {
+                      return (
+                        <>
+                          <Badge
+                            variant={
+                              run.status === "COMPLETED"
+                                ? "default"
+                                : run.status === "FAILED"
+                                  ? "destructive"
+                                  : "outline"
+                            }
+                            className="font-mono text-xs"
                           >
-                            <a
-                              href={run.downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              download
-                              className="text-primary inline-flex items-center gap-1"
+                            {run.status}
+                          </Badge>
+                          {run.error && (
+                            <span className="text-destructive mt-0.5 block max-w-50 truncate text-xs">
+                              {run.error}
+                            </span>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Rows Exported</>,
+                    className: "font-mono text-xs",
+                    cell: (run) => {
+                      return (
+                        <>
+                          {run.rowCount} row{run.rowCount === 1 ? "" : "s"}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Completed At</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (run) => {
+                      return (
+                        <>{run.finishedAt ? formatDateTime(run.finishedAt) : "In progress..."}</>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Download</>,
+                    className: "text-right",
+                    cell: (run) => {
+                      return (
+                        <>
+                          {canRun && run.downloadUrl ? (
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className="h-7 px-2.5 text-xs"
                             >
-                              <Download className="mr-1 size-3" /> Download
-                            </a>
-                          </Button>
-                        ) : (
-                          <span className="text-muted-foreground text-xs italic">
-                            {run.status === "COMPLETED" ? "Expired" : "Pending"}
-                          </span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                              <a
+                                href={run.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                                className="text-primary inline-flex items-center gap-1"
+                              >
+                                <Download className="mr-1 size-3" /> Download
+                              </a>
+                            </Button>
+                          ) : (
+                            <span className="text-muted-foreground text-xs italic">
+                              {run.status === "COMPLETED" ? "Expired" : "Pending"}
+                            </span>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>

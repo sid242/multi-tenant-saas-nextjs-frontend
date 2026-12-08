@@ -21,7 +21,9 @@ import {
 } from "lucide-react";
 
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,14 +42,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PATHS } from "@/config/routes";
 import {
   hasTenantPermission,
@@ -101,6 +95,8 @@ const TEMPLATE_COLUMN_LABELS: Record<TemplateColumnId, string> = {
 
 /** Renders the templates table component. */
 export function TemplatesTable() {
+  const { confirm, confirmationDialog } = useConfirmation();
+
   const router = useRouter();
   const tenantHref = useTenantHref();
   const { get, getNumber, setParam, setParams } = useSearchQueryParams();
@@ -188,7 +184,7 @@ export function TemplatesTable() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete email template "${name}"?`)) {
+    if (await confirm(`Are you sure you want to delete email template "${name}"?`)) {
       await deleteMutation.mutateAsync(id);
     }
   };
@@ -238,7 +234,7 @@ export function TemplatesTable() {
     switch (colId) {
       case "name":
         return (
-          <TableCell key={colId} className="font-medium">
+          <div key={colId} className="font-medium">
             <Link
               href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_DETAIL(tpl?.id ?? ""))}
               className="group flex flex-col focus:outline-none"
@@ -248,37 +244,37 @@ export function TemplatesTable() {
                   {tpl?.name}
                 </span>
                 {tpl?.currentVersion && (
-                  <Badge variant="outline" className="h-4 px-1 py-0 font-mono text-[10px]">
+                  <Badge variant="outline" className="h-4 px-1 py-0 font-mono text-xs">
                     v{tpl.currentVersion}
                   </Badge>
                 )}
                 {tpl?.isSystemOverride && (
-                  <Badge variant="secondary" className="h-4 px-1 py-0 text-[10px]">
+                  <Badge variant="secondary" className="h-4 px-1 py-0 text-xs">
                     System
                   </Badge>
                 )}
               </div>
-              <span className="text-muted-foreground font-mono text-[11px]">/{tpl?.slug}</span>
+              <span className="text-muted-foreground font-mono text-xs">/{tpl?.slug}</span>
             </Link>
-          </TableCell>
+          </div>
         );
 
       case "subject":
         return (
-          <TableCell key={colId}>
+          <div key={colId}>
             <span className="text-foreground/90 line-clamp-1 text-xs" title={tpl?.subject}>
               {tpl?.subject}
             </span>
-          </TableCell>
+          </div>
         );
 
       case "category":
         return (
-          <TableCell key={colId}>
-            <Badge variant="outline" className="text-[11px] font-normal">
+          <div key={colId}>
+            <Badge variant="outline" className="text-xs font-normal">
               {CATEGORY_LABELS[tpl?.category] || tpl?.category}
             </Badge>
-          </TableCell>
+          </div>
         );
 
       case "status": {
@@ -289,30 +285,30 @@ export function TemplatesTable() {
             border: "border-border",
           };
         return (
-          <TableCell key={colId}>
+          <div key={colId}>
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
             >
               {tpl?.status === "PUBLISHED" && <CheckCircleIcon className="size-3" />}
               {tpl?.status === "DRAFT" && <ClockIcon className="size-3" />}
               {tpl?.status === "ARCHIVED" && <ArchiveIcon className="size-3" />}
               <span>{tpl?.status}</span>
             </span>
-          </TableCell>
+          </div>
         );
       }
 
       case "variables":
         return (
-          <TableCell key={colId}>
+          <div key={colId}>
             <div className="flex flex-wrap gap-1">
               {tpl?.variables && tpl?.variables?.length > 0 ? (
                 <>
-                  <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[10px]">
+                  <Badge variant="secondary" className="h-5 px-1.5 font-mono text-xs">
                     {tpl?.variables?.length} vars
                   </Badge>
                   {tpl?.variables?.slice(0, 2).map((v) => (
-                    <span key={v} className="text-muted-foreground font-mono text-[10px]">
+                    <span key={v} className="text-muted-foreground font-mono text-xs">
                       {`{{${v}}}`}
                     </span>
                   ))}
@@ -321,19 +317,19 @@ export function TemplatesTable() {
                 <span className="text-muted-foreground text-xs italic">None</span>
               )}
             </div>
-          </TableCell>
+          </div>
         );
 
       case "updatedAt":
         return (
-          <TableCell key={colId} className="text-muted-foreground text-xs">
+          <div key={colId} className="text-muted-foreground text-xs">
             {formatDate(tpl?.updatedAt)}
-          </TableCell>
+          </div>
         );
 
       case "actions":
         return (
-          <TableCell key={colId} className="w-24 min-w-24 pr-4 text-right">
+          <div key={colId} className="w-24 min-w-24 pr-4 text-right">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="size-8">
@@ -385,212 +381,214 @@ export function TemplatesTable() {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-          </TableCell>
+          </div>
         );
     }
   };
 
   return (
-    <div className="space-y-5">
-      {/* Filter and Search Bar: BrixUI Elevated Card */}
-      <div className="border-border/80 bg-card flex flex-col gap-3 rounded-2xl border p-3.5 shadow-xs sm:p-4">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="relative min-w-50 flex-1">
-            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input
-              value={searchInput}
-              onChange={handleSearchChange}
-              placeholder="Search templates by name, slug or subject..."
-              className="h-10 rounded-xl pr-8 pl-9 text-xs sm:text-sm"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput("");
-                  syncSearchParam.run("");
-                }}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 p-1"
-                title="Clear search"
-              >
-                <XIcon className="size-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Select value={categoryFilter} onValueChange={handleCategoryChange}>
-              <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-37.5">
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORY_FILTER_OPTIONS?.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={statusFilter} onValueChange={handleStatusChange}>
-              <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-32.5">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_FILTER_OPTIONS?.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <ColumnConfigDropdown tableColumns={tableColumns} />
-
-            {hasActiveFilters && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                className="text-muted-foreground hover:text-foreground h-10 gap-1.5 rounded-xl text-xs"
-              >
-                <RotateCcwIcon className="size-3.5" />
-                <span>Reset</span>
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Active Filters Summary Chips */}
-        {hasActiveFilters && (
-          <div className="border-border/50 flex flex-wrap items-center gap-2 border-t pt-2 text-xs">
-            <span className="text-muted-foreground text-[11px] font-medium">Active Filters:</span>
-            {searchInput && (
-              <Badge variant="secondary" className="gap-1 text-[11px] font-normal">
-                Query: &ldquo;{searchInput}&rdquo;
-                <XIcon
-                  className="size-3 cursor-pointer"
+    <>
+      {confirmationDialog}
+      <div className="space-y-5">
+        {/* Filter and Search Bar: BrixUI Elevated Card */}
+        <div className="border-border/80 bg-card flex flex-col gap-3 rounded-2xl border p-3.5 shadow-xs sm:p-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="relative min-w-50 flex-1">
+              <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+              <Input
+                value={searchInput}
+                onChange={handleSearchChange}
+                placeholder="Search templates by name, slug or subject..."
+                className="h-10 rounded-xl pr-8 pl-9 text-xs sm:text-sm"
+              />
+              {searchInput && (
+                <button
+                  type="button"
                   onClick={() => {
                     setSearchInput("");
                     syncSearchParam.run("");
                   }}
-                />
-              </Badge>
-            )}
-            {categoryFilter !== "ALL" && (
-              <Badge variant="secondary" className="gap-1 text-[11px] font-normal">
-                Category: {categoryFilter}
-                <XIcon
-                  className="size-3 cursor-pointer"
-                  onClick={() => handleCategoryChange("ALL")}
-                />
-              </Badge>
-            )}
-            {statusFilter !== "ALL" && (
-              <Badge variant="secondary" className="gap-1 text-[11px] font-normal">
-                Status: {statusFilter}
-                <XIcon
-                  className="size-3 cursor-pointer"
-                  onClick={() => handleStatusChange("ALL")}
-                />
-              </Badge>
-            )}
-          </div>
-        )}
-      </div>
+                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 p-1"
+                  title="Clear search"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              )}
+            </div>
 
-      {/* Table Container: BrixUI Elevated Table with Horizontal Overflow Wrapper */}
-      <div className="border-border/80 bg-card overflow-hidden rounded-2xl border shadow-xs">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center space-y-2 p-12">
-            <Spinner className="text-primary size-6" />
-            <span className="text-muted-foreground text-xs font-medium">Loading templates...</span>
-          </div>
-        ) : templates?.length === 0 ? (
-          <div className="flex flex-col items-center justify-center space-y-3 p-12 text-center">
-            <div className="bg-primary/10 text-primary flex size-12 items-center justify-center rounded-2xl">
-              <MailIcon className="size-6" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold">No email templates found</h3>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                {hasActiveFilters
-                  ? "No templates match your search criteria. Try resetting filters."
-                  : "Get started by creating your first personalized email template."}
-              </p>
-            </div>
-            {hasActiveFilters ? (
-              <Button
-                onClick={clearFilters}
-                variant="outline"
-                size="sm"
-                className="mt-2 gap-1.5 rounded-xl"
-              >
-                <RotateCcwIcon className="size-3.5" />
-                <span>Reset Filters</span>
-              </Button>
-            ) : canCreate ? (
-              <Button asChild variant="outline" size="sm" className="mt-2 gap-1.5 rounded-xl">
-                <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_NEW)}>
-                  <PlusIcon className="size-3.5" />
-                  <span>Create Template</span>
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <>
-            <div className="w-full overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-muted/40">
-                  <TableRow>
-                    {tableColumns.orderedVisibleColumns?.map((colId) => (
-                      <TableHead key={colId} className={getHeaderClass(colId)}>
-                        {TEMPLATE_COLUMN_LABELS[colId]}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedTemplates?.map((tpl) => (
-                    <TableRow key={tpl?.id} className="hover:bg-muted/30 transition-colors">
-                      {tableColumns.orderedVisibleColumns?.map((colId) => renderCell(colId, tpl))}
-                    </TableRow>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={categoryFilter} onValueChange={handleCategoryChange}>
+                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-37.5">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORY_FILTER_OPTIONS?.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
                   ))}
-                </TableBody>
-              </Table>
+                </SelectContent>
+              </Select>
+
+              <Select value={statusFilter} onValueChange={handleStatusChange}>
+                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-32.5">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_FILTER_OPTIONS?.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <ColumnConfigDropdown tableColumns={tableColumns} />
+
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="text-muted-foreground hover:text-foreground h-10 gap-1.5 rounded-xl text-xs"
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                  <span>Reset</span>
+                </Button>
+              )}
             </div>
+          </div>
 
-            <TablePagination
-              currentPage={safePage}
-              totalPages={totalPages}
-              totalItems={templates.length}
-              pageSize={pageSize}
-              pageSizeOptions={[10, 20, 50]}
-              onPageSizeChange={handlePageSizeChange}
-              onPageChange={(p) =>
-                setParam("page", p <= 1 ? null : p, { mode: "replace", scroll: false })
-              }
-              itemLabel="email templates"
-            />
-          </>
-        )}
+          {/* Active Filters Summary Chips */}
+          {hasActiveFilters && (
+            <div className="border-border/50 flex flex-wrap items-center gap-2 border-t pt-2 text-xs">
+              <span className="text-muted-foreground text-xs font-medium">Active Filters:</span>
+              {searchInput && (
+                <Badge variant="secondary" className="gap-1 text-xs font-normal">
+                  Query: &ldquo;{searchInput}&rdquo;
+                  <XIcon
+                    className="size-3 cursor-pointer"
+                    onClick={() => {
+                      setSearchInput("");
+                      syncSearchParam.run("");
+                    }}
+                  />
+                </Badge>
+              )}
+              {categoryFilter !== "ALL" && (
+                <Badge variant="secondary" className="gap-1 text-xs font-normal">
+                  Category: {categoryFilter}
+                  <XIcon
+                    className="size-3 cursor-pointer"
+                    onClick={() => handleCategoryChange("ALL")}
+                  />
+                </Badge>
+              )}
+              {statusFilter !== "ALL" && (
+                <Badge variant="secondary" className="gap-1 text-xs font-normal">
+                  Status: {statusFilter}
+                  <XIcon
+                    className="size-3 cursor-pointer"
+                    onClick={() => handleStatusChange("ALL")}
+                  />
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Table Container: BrixUI Elevated Table with Horizontal Overflow Wrapper */}
+        <div className="border-border/80 bg-card overflow-hidden rounded-2xl border shadow-xs">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center space-y-2 p-12">
+              <Spinner className="text-primary size-6" />
+              <span className="text-muted-foreground text-xs font-medium">
+                Loading templates...
+              </span>
+            </div>
+          ) : templates?.length === 0 ? (
+            <div className="flex flex-col items-center justify-center space-y-3 p-12 text-center">
+              <div className="bg-primary/10 text-primary flex size-12 items-center justify-center rounded-2xl">
+                <MailIcon className="size-6" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold">No email templates found</h3>
+                <p className="text-muted-foreground mt-0.5 text-xs">
+                  {hasActiveFilters
+                    ? "No templates match your search criteria. Try resetting filters."
+                    : "Get started by creating your first personalized email template."}
+                </p>
+              </div>
+              {hasActiveFilters ? (
+                <Button
+                  onClick={clearFilters}
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 gap-1.5 rounded-xl"
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                  <span>Reset Filters</span>
+                </Button>
+              ) : canCreate ? (
+                <Button asChild variant="outline" size="sm" className="mt-2 gap-1.5 rounded-xl">
+                  <Link href={tenantHref(TENANT_PATHS.EMAIL_TEMPLATE_NEW)}>
+                    <PlusIcon className="size-3.5" />
+                    <span>Create Template</span>
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <div className="w-full overflow-x-auto">
+                <DataTable<EmailTemplate>
+                  label="templates table"
+                  rows={paginatedTemplates ?? []}
+                  getRowId={(tpl) => String(tpl?.id)}
+                  loading={false}
+                  emptyState={null}
+                  columns={tableColumns.orderedVisibleColumns.map((colId) => {
+                    return {
+                      id: colId,
+                      heading: <>{TEMPLATE_COLUMN_LABELS[colId]}</>,
+                      className: getHeaderClass(colId),
+                      cell: (tpl) => renderCell(colId, tpl),
+                    };
+                  })}
+                />
+              </div>
+
+              <TablePagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                totalItems={templates.length}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 50]}
+                onPageSizeChange={handlePageSizeChange}
+                onPageChange={(p) =>
+                  setParam("page", p <= 1 ? null : p, { mode: "replace", scroll: false })
+                }
+                itemLabel="email templates"
+              />
+            </>
+          )}
+        </div>
+
+        {/* Test Send Dialog */}
+        <TestSendDialog
+          template={testSendModal.template}
+          open={testSendModal.isOpen}
+          onOpenChange={(open) => setTestSendModal((prev) => ({ ...prev, isOpen: open }))}
+        />
+
+        {/* Version History Drawer */}
+        <VersionHistoryDrawer
+          template={versionDrawerTemplate}
+          open={!!versionDrawerTemplate}
+          onOpenChange={(open) => !open && setVersionDrawerTemplate(null)}
+        />
       </div>
-
-      {/* Test Send Dialog */}
-      <TestSendDialog
-        template={testSendModal.template}
-        open={testSendModal.isOpen}
-        onOpenChange={(open) => setTestSendModal((prev) => ({ ...prev, isOpen: open }))}
-      />
-
-      {/* Version History Drawer */}
-      <VersionHistoryDrawer
-        template={versionDrawerTemplate}
-        open={!!versionDrawerTemplate}
-        onOpenChange={(open) => !open && setVersionDrawerTemplate(null)}
-      />
-    </div>
+    </>
   );
 }

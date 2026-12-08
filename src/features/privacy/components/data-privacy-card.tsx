@@ -1,9 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, FileText, Loader2, ShieldAlert, Trash2, Undo2 } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ErrorState } from "@/components/molecules/error-state";
+import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +22,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { formatBytes, formatDateOnly, formatDateTime } from "@/lib/format";
+import { getErrorMessage, isApiError } from "@/lib/api/errors";
+import { formatDateOnly, formatDateTime } from "@/lib/format";
 
+import { accountDeletionFormSchema } from "../privacy-form.schemas";
 import {
   useAccountDeletionStatus,
   useCancelAccountDeletion,
@@ -29,21 +35,30 @@ import {
   useRequestUserDataExport,
   useUserDataExports,
 } from "../queries";
+import { CoolingPeriodBanner } from "./cooling-period-banner";
+import { ExportHistory } from "./export-history";
 
 /** Renders the data privacy card component. */
 export function DataPrivacyCard() {
-  const { data: exportsList, isLoading: exportsLoading } = useUserDataExports();
+  const {
+    data: exportsList,
+    isLoading: exportsLoading,
+    error: exportsError,
+    refetch: reloadExports,
+  } = useUserDataExports();
   const { mutate: requestExport, isPending: exportPending } = useRequestUserDataExport();
 
   const { data: deletionStatus, isLoading: deletionLoading } = useAccountDeletionStatus();
-  const { mutate: requestDeletion, isPending: deletionPending } = useRequestAccountDeletion();
+  const { mutateAsync: requestDeletion, isPending: deletionPending } = useRequestAccountDeletion();
   const { mutate: cancelDeletion, isPending: cancelPending } = useCancelAccountDeletion();
 
   const { data: consentData } = useConsentStatus();
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deletePassword, setDeletePassword] = useState("");
-  const [deleteReason, setDeleteReason] = useState("");
+  const methods = useForm<z.infer<typeof accountDeletionFormSchema>>({
+    resolver: zodResolver(accountDeletionFormSchema),
+    defaultValues: { password: "", reason: "" },
+  });
 
   const handleRequestExport = () => {
     requestExport(undefined, {
@@ -56,24 +71,19 @@ export function DataPrivacyCard() {
     });
   };
 
-  const handleConfirmDeletion = () => {
-    requestDeletion(
-      {
-        password: deletePassword || undefined,
-        reason: deleteReason || undefined,
-      },
-      {
-        onSuccess: () => {
-          setDeleteDialogOpen(false);
-          setDeletePassword("");
-          setDeleteReason("");
-          toast.success("Account deletion request submitted. 14-day cooling period active.");
-        },
-        onError: (err: Error) => {
-          toast.error(err.message || "Failed to request account deletion.");
-        },
-      },
-    );
+  const handleConfirmDeletion = async (values: z.infer<typeof accountDeletionFormSchema>) => {
+    if (deletionPending) return;
+    try {
+      await requestDeletion({
+        password: values.password || undefined,
+        reason: values.reason || undefined,
+      });
+      setDeleteDialogOpen(false);
+      methods.reset();
+      toast.success("Account deletion request submitted. 14-day cooling period active.");
+    } catch (error) {
+      methods.setError("root", { message: getErrorMessage(error) });
+    }
   };
 
   const handleCancelDeletion = () => {
@@ -123,65 +133,27 @@ export function DataPrivacyCard() {
           </div>
         </CardHeader>
         <CardContent>
-          {exportsLoading ? (
-            <p className="text-muted-foreground text-xs">Loading past export requests...</p>
-          ) : !exportsList || exportsList.length === 0 ? (
-            <p className="text-muted-foreground text-xs">
-              No data export requests submitted yet. You can request an export once every 24 hours.
-            </p>
+          {exportsError ? (
+            isApiError(exportsError, 403) ? (
+              <AccessRestrictedState description="You cannot view these exports." />
+            ) : (
+              <ErrorState
+                message={getErrorMessage(exportsError)}
+                onRetry={() => void reloadExports()}
+              />
+            )
           ) : (
-            <div className="divide-border/40 border-border/60 divide-y rounded-md border">
-              {exportsList.map((item) => {
-                const isCompleted = item.status === "COMPLETED";
-                const isExpired = item.expiresAt ? new Date(item.expiresAt) < new Date() : false;
-                const canDownload = isCompleted && !isExpired && item.downloadUrl;
-
-                return (
-                  <div key={item.id} className="flex items-center justify-between p-3 text-xs">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{formatDateTime(item.createdAt)}</span>
-                        <Badge
-                          variant={
-                            item.status === "COMPLETED"
-                              ? "default"
-                              : item.status === "FAILED"
-                                ? "destructive"
-                                : "secondary"
-                          }
-                          className="text-[10px]"
-                        >
-                          {item.status}
-                        </Badge>
-                        {isExpired && isCompleted && (
-                          <Badge variant="outline" className="text-muted-foreground text-[10px]">
-                            Link Expired
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-muted-foreground">
-                        {item.fileSizeBytes
-                          ? formatBytes(item.fileSizeBytes)
-                          : "Pending processing"}
-                      </p>
-                    </div>
-
-                    {canDownload && (
-                      <Button variant="ghost" size="sm" asChild>
-                        <a href={item.downloadUrl!} target="_blank" rel="noopener noreferrer">
-                          <Download className="mr-1.5 h-3.5 w-3.5" />
-                          Download
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <ExportHistory items={exportsList ?? []} loading={exportsLoading} />
           )}
         </CardContent>
       </Card>
 
+      {isCoolingPeriodActive && deletionStatus?.graceEndsAt && (
+        <CoolingPeriodBanner
+          key={deletionStatus.graceEndsAt}
+          deadline={deletionStatus.graceEndsAt}
+        />
+      )}
       {/* 2. Consent & Legal Documents */}
       {consentData?.documents && consentData.documents.length > 0 && (
         <Card className="border-border/60 shadow-xs">
@@ -288,76 +260,68 @@ export function DataPrivacyCard() {
       {/* Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-destructive flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5" />
-              Request Account Deletion
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              Are you sure you want to request account deletion? Please review the consequences:
-            </DialogDescription>
-          </DialogHeader>
+          <FormWrapper methods={methods} onSubmit={handleConfirmDeletion}>
+            {methods.formState.errors.root?.message && (
+              <p role="alert" className="text-destructive text-sm">
+                {methods.formState.errors.root.message}
+              </p>
+            )}
+            <DialogHeader>
+              <DialogTitle className="text-destructive flex items-center gap-2">
+                <ShieldAlert className="h-5 w-5" />
+                Request Account Deletion
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                Are you sure you want to request account deletion? Please review the consequences:
+              </DialogDescription>
+            </DialogHeader>
 
-          <div className="text-muted-foreground space-y-3 text-xs">
-            <ul className="list-disc space-y-1 pl-5">
-              <li>A 14-day cooling period will begin immediately.</li>
-              <li>You will be logged out of all active sessions across devices.</li>
-              <li>
-                After 14 days, your profile data, email, and credentials will be irreversibly
-                anonymized.
-              </li>
-              <li>
-                You cannot delete your account if you are the sole Owner of an active workspace.
-              </li>
-            </ul>
+            <div className="text-muted-foreground space-y-3 text-xs">
+              <ul className="list-disc space-y-1 pl-5">
+                <li>A 14-day cooling period will begin immediately.</li>
+                <li>You will be logged out of all active sessions across devices.</li>
+                <li>
+                  After 14 days, your profile data, email, and credentials will be irreversibly
+                  anonymized.
+                </li>
+                <li>
+                  You cannot delete your account if you are the sole Owner of an active workspace.
+                </li>
+              </ul>
 
-            <Separator />
+              <Separator />
 
-            <div className="space-y-2">
-              <Label htmlFor="delete-password" className="text-xs">
-                Confirm Password
-              </Label>
-              <Input
-                id="delete-password"
+              <ControlledInput
+                name="password"
                 type="password"
-                placeholder="Enter your current password"
-                value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
+                autoComplete="current-password"
+                label="Confirm password"
+                disabled={deletionPending}
+              />
+
+              <ControlledInput
+                name="reason"
+                label="Reason for leaving (optional)"
+                disabled={deletionPending}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="delete-reason" className="text-xs">
-                Reason for leaving (Optional)
-              </Label>
-              <Input
-                id="delete-reason"
-                placeholder="Help us improve our service"
-                value={deleteReason}
-                onChange={(e) => setDeleteReason(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="mt-4 gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setDeleteDialogOpen(false)}
-              disabled={deletionPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleConfirmDeletion}
-              disabled={deletionPending}
-            >
-              {deletionPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Confirm Deletion Request
-            </Button>
-          </DialogFooter>
+            <DialogFooter className="mt-4 gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteDialogOpen(false)}
+                disabled={deletionPending}
+              >
+                Cancel
+              </Button>
+              <Button variant="destructive" size="sm" type="submit" disabled={deletionPending}>
+                {deletionPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Confirm Deletion Request
+              </Button>
+            </DialogFooter>
+          </FormWrapper>
         </DialogContent>
       </Dialog>
     </div>

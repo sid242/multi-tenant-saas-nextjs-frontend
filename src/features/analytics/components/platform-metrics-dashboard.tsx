@@ -47,7 +47,7 @@ export function PlatformMetricsDashboard() {
             Global metrics across all hosted customer tenant organizations.
           </p>
         </div>
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           Snapshot updated: {formatDateTime(updatedAt)}
         </span>
       </div>
@@ -67,7 +67,7 @@ export function PlatformMetricsDashboard() {
           <CardContent className="space-y-1 pt-1 text-xs">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Active:</span>
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="text-success dark:text-success font-semibold">
                 {kpis?.activeTenants ?? 0}
               </span>
             </div>
@@ -85,7 +85,7 @@ export function PlatformMetricsDashboard() {
               <CardDescription className="text-xs font-medium tracking-wider uppercase">
                 Registered Users
               </CardDescription>
-              <Users className="size-4 text-blue-500" />
+              <Users className="text-info size-4" />
             </div>
             <CardTitle className="text-2xl font-bold">{kpis?.totalUsers ?? 0}</CardTitle>
           </CardHeader>
@@ -101,7 +101,7 @@ export function PlatformMetricsDashboard() {
               <CardDescription className="text-xs font-medium tracking-wider uppercase">
                 Global S3 Storage
               </CardDescription>
-              <HardDrive className="size-4 text-amber-500" />
+              <HardDrive className="text-warning size-4" />
             </div>
             <CardTitle className="text-2xl font-bold">
               {formatBytes(kpis?.totalStorageBytes ?? 0)}
@@ -119,7 +119,7 @@ export function PlatformMetricsDashboard() {
               <CardDescription className="text-xs font-medium tracking-wider uppercase">
                 Active Tiers
               </CardDescription>
-              <Layers className="size-4 text-purple-500" />
+              <Layers className="text-primary size-4" />
             </div>
             <CardTitle className="text-2xl font-bold">
               {kpis?.planDistribution?.length ?? 0} Plans
@@ -128,7 +128,7 @@ export function PlatformMetricsDashboard() {
           <CardContent className="space-y-1 pt-1 text-xs">
             <div className="flex flex-wrap gap-1">
               {kpis?.planDistribution?.slice(0, 3).map((p) => (
-                <Badge key={p.plan} variant="secondary" className="text-[10px]">
+                <Badge key={p.plan} variant="secondary" className="text-xs">
                   {p.plan}: {p.count}
                 </Badge>
               ))}
@@ -158,7 +158,7 @@ export function PlatformMetricsDashboard() {
                   {p.plan}
                 </span>
                 <span className="text-foreground mt-2 text-2xl font-bold">{p.count}</span>
-                <span className="text-muted-foreground text-[11px]">Tenants</span>
+                <span className="text-muted-foreground text-xs">Tenants</span>
               </div>
             ))}
           </div>

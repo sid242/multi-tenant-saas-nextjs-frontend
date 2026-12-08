@@ -132,7 +132,7 @@ function PolicyChecklistBody({
           )}
         </div>
 
-        <div className="divide-border max-h-[340px] divide-y overflow-y-auto rounded-xl border">
+        <div className="divide-border max-h-85 divide-y overflow-y-auto rounded-xl border">
           {isLoading ? (
             <div className="flex h-40 items-center justify-center">
               <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
@@ -169,16 +169,16 @@ function PolicyChecklistBody({
                         variant="outline"
                         className={
                           isDeny
-                            ? "border-red-500/40 bg-red-50 font-mono text-[10px] text-red-700 uppercase dark:bg-red-950/30 dark:text-red-400"
-                            : "border-emerald-500/40 bg-emerald-50 font-mono text-[10px] text-emerald-700 uppercase dark:bg-emerald-950/30 dark:text-emerald-400"
+                            ? "border-destructive/40 bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive font-mono text-xs uppercase"
+                            : "border-success/40 bg-success/10 text-success dark:bg-success/10 dark:text-success font-mono text-xs uppercase"
                         }
                       >
                         {policy.effect}
                       </Badge>
-                      <Badge variant="secondary" className="font-mono text-[10px]">
+                      <Badge variant="secondary" className="font-mono text-xs">
                         {policy.resource}:{policy.action}
                       </Badge>
-                      <Badge variant="outline" className="font-mono text-[10px]">
+                      <Badge variant="outline" className="font-mono text-xs">
                         P:{policy.priority}
                       </Badge>
                     </div>

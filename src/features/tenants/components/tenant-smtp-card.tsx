@@ -131,7 +131,7 @@ function SmtpForm({
         <Card className="border-border/60 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription className="text-xs font-medium">SMTP Server Status</CardDescription>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+            <div className="bg-success/10 text-success flex size-8 items-center justify-center rounded-lg">
               <CheckCircle2Icon className="size-4" />
             </div>
           </CardHeader>
@@ -150,7 +150,7 @@ function SmtpForm({
         <Card className="border-border/60 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription className="text-xs font-medium">Encryption & Security</CardDescription>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
+            <div className="bg-info/10 text-info flex size-8 items-center justify-center rounded-lg">
               <KeyIcon className="size-4" />
             </div>
           </CardHeader>
@@ -167,7 +167,7 @@ function SmtpForm({
         <Card className="border-border/60 shadow-xs sm:col-span-2 lg:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription className="text-xs font-medium">From Identity</CardDescription>
-            <div className="flex size-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600">
+            <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
               <MailIcon className="size-4" />
             </div>
           </CardHeader>

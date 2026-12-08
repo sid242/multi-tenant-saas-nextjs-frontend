@@ -4,9 +4,17 @@ import { useRef, useState } from "react";
 import { UploadIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 import { FILE_INPUT_ACCEPT, MAX_UPLOAD_MB } from "../constants";
+import { useUploadStore } from "../upload-store";
 import { useUploadFiles } from "../use-upload-files";
 import { UploadList } from "./upload-list";
 
@@ -18,10 +26,15 @@ interface FileUploaderProps {
 export function FileUploader({ folderId }: FileUploaderProps = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const count = useUploadStore((state) => state.items.length);
   const uploadFiles = useUploadFiles(folderId);
 
   function handle(files: FileList | null) {
-    if (files && files.length > 0) void uploadFiles(Array.from(files));
+    if (files && files.length > 0) {
+      setQueueOpen(true);
+      void uploadFiles(Array.from(files));
+    }
     if (inputRef.current) inputRef.current.value = ""; // allow re-selecting the same file
   }
 
@@ -64,7 +77,28 @@ export function FileUploader({ folderId }: FileUploaderProps = {}) {
           />
         </div>
       </div>
-      <UploadList />
+      {count > 0 && (
+        <Button type="button" variant="outline" onClick={() => setQueueOpen(true)}>
+          Upload queue ({count})
+        </Button>
+      )}
+      <Sheet open={queueOpen} onOpenChange={setQueueOpen}>
+        <SheetContent className="overflow-y-auto sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle>Upload queue</SheetTitle>
+            <SheetDescription>
+              Track uploads, cancel pending files, and review failures.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="p-4">
+            {count === 0 ? (
+              <p className="text-muted-foreground text-sm">No uploads queued.</p>
+            ) : (
+              <UploadList />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
+import { ControlledTextarea, FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -92,13 +92,12 @@ export function ResetPasswordDialog({
               disabled={isPending}
               required
             />
-            <ControlledInput
-              control={methods.control}
+            <FormOtpInput
               name="code"
               label="Your authenticator code"
-              autoComplete="one-time-code"
+              control={methods.control}
               disabled={isPending}
-              required
+              autoFocus
             />
             <DialogFooter>
               <Button type="button" variant="outline" disabled={isPending} onClick={close}>

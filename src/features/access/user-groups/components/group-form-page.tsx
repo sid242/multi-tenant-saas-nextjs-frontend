@@ -426,23 +426,23 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
                                   {roleCode && (
                                     <Badge
                                       variant="outline"
-                                      className="px-1 py-0 font-mono text-[9px]"
+                                      className="px-1 py-0 font-mono text-xs"
                                     >
                                       {roleCode}
                                     </Badge>
                                   )}
                                   {role.isSystem && (
-                                    <Badge variant="secondary" className="px-1 py-0 text-[9px]">
+                                    <Badge variant="secondary" className="px-1 py-0 text-xs">
                                       System
                                     </Badge>
                                   )}
                                 </div>
                                 {role.description && (
-                                  <p className="text-muted-foreground line-clamp-1 text-[11px]">
+                                  <p className="text-muted-foreground line-clamp-1 text-xs">
                                     {role.description}
                                   </p>
                                 )}
-                                <div className="text-muted-foreground truncate text-[11px] font-medium">
+                                <div className="text-muted-foreground truncate text-xs font-medium">
                                   {formatPermissionsSummary(role.permissions)}
                                 </div>
                               </div>
@@ -450,7 +450,7 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
                             {isSelected && (
                               <Badge
                                 variant="outline"
-                                className="text-primary ml-1.5 shrink-0 text-[9px]"
+                                className="text-primary ml-1.5 shrink-0 text-xs"
                               >
                                 Selected
                               </Badge>
@@ -513,7 +513,7 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
                             />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-medium">{candidate.name}</div>
-                              <div className="text-muted-foreground truncate text-[11px]">
+                              <div className="text-muted-foreground truncate text-xs">
                                 {candidate.email}
                               </div>
                             </div>
@@ -521,7 +521,7 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
                           {isSelected && (
                             <Badge
                               variant="outline"
-                              className="text-primary ml-1.5 shrink-0 text-[9px]"
+                              className="text-primary ml-1.5 shrink-0 text-xs"
                             >
                               Selected
                             </Badge>

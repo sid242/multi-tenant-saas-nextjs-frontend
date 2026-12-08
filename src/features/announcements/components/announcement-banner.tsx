@@ -22,31 +22,31 @@ function getSeverityConfig(severity: AnnouncementSeverity) {
     case "INCIDENT":
       return {
         icon: AlertCircleIcon,
-        containerClass: "border-rose-500/30 bg-rose-500/10 text-rose-950 dark:text-rose-200",
-        iconClass: "text-rose-600 dark:text-rose-400",
+        containerClass:
+          "border-destructive/30 bg-destructive/10 text-destructive dark:text-destructive",
+        iconClass: "text-destructive dark:text-destructive",
         badge: "Incident",
       };
     case "MAINTENANCE":
       return {
         icon: AlertTriangleIcon,
-        containerClass: "border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200",
-        iconClass: "text-amber-600 dark:text-amber-400",
+        containerClass: "border-warning/30 bg-warning/10 text-warning dark:text-warning",
+        iconClass: "text-warning dark:text-warning",
         badge: "Maintenance",
       };
     case "FEATURE":
       return {
         icon: SparklesIcon,
-        containerClass:
-          "border-purple-500/30 bg-purple-500/10 text-purple-950 dark:text-purple-200",
-        iconClass: "text-purple-600 dark:text-purple-400",
+        containerClass: "border-info/30 bg-info/10 text-info dark:text-info",
+        iconClass: "text-info dark:text-info",
         badge: "New Feature",
       };
     case "INFO":
     default:
       return {
         icon: InfoIcon,
-        containerClass: "border-sky-500/30 bg-sky-500/10 text-sky-950 dark:text-sky-200",
-        iconClass: "text-sky-600 dark:text-sky-400",
+        containerClass: "border-info/30 bg-info/10 text-info dark:text-info",
+        iconClass: "text-info dark:text-info",
         badge: "Announcement",
       };
   }
@@ -94,7 +94,7 @@ export function AnnouncementBanner() {
                   asChild
                   variant="ghost"
                   size="sm"
-                  className="h-6 gap-1 px-2 text-[11px] hover:bg-black/10 dark:hover:bg-white/10"
+                  className="hover:bg-foreground/10 dark:hover:bg-background/10 h-6 gap-1 px-2 text-xs"
                 >
                   <Link href={ann.link} target="_blank" rel="noopener noreferrer">
                     <span>Learn More</span>
@@ -107,7 +107,7 @@ export function AnnouncementBanner() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6 hover:bg-black/10 dark:hover:bg-white/10"
+                  className="hover:bg-foreground/10 dark:hover:bg-background/10 size-6"
                   onClick={() => dismissMutation.mutate(ann.id)}
                   aria-label="Dismiss announcement"
                 >

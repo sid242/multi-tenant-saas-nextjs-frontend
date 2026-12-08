@@ -220,8 +220,8 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
       <div className="space-y-6">
         <Skeleton className="h-10 w-48 rounded-xl" />
         <div className="grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-[600px] lg:col-span-8" />
-          <Skeleton className="h-[450px] lg:col-span-4" />
+          <Skeleton className="h-150 lg:col-span-8" />
+          <Skeleton className="h-112.5 lg:col-span-4" />
         </div>
       </div>
     );
@@ -252,18 +252,18 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
         <div className="flex items-center gap-2">
           <Badge
             variant={previewIsActive ? "default" : "secondary"}
-            className="h-6 gap-1 font-mono text-[10px]"
+            className="h-6 gap-1 font-mono text-xs"
           >
             <span
               className={cn(
                 "size-1.5 rounded-full",
-                previewIsActive ? "animate-pulse bg-emerald-400" : "bg-muted-foreground",
+                previewIsActive ? "bg-success animate-pulse" : "bg-muted-foreground",
               )}
             />
             {previewIsActive ? "ACTIVE TIER" : "INACTIVE DRAFT"}
           </Badge>
           {previewIsPublic && (
-            <Badge variant="outline" className="border-primary/30 text-primary h-6 text-[10px]">
+            <Badge variant="outline" className="border-primary/30 text-primary h-6 text-xs">
               PUBLIC CATALOGUE
             </Badge>
           )}
@@ -345,7 +345,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                         <button
                           type="button"
                           onClick={handleKeyAutoGenerate}
-                          className="text-primary hover:text-primary/80 text-[11px] font-medium"
+                          className="text-primary hover:text-primary/80 text-xs font-medium"
                         >
                           Auto-generate from name
                         </button>
@@ -372,7 +372,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                   <div className="flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <Label className="text-xs font-semibold">Public Catalog Visibility</Label>
-                      <p className="text-muted-foreground text-[11px]">
+                      <p className="text-muted-foreground text-xs">
                         Allow any organization to self-serve upgrade to this plan.
                       </p>
                     </div>
@@ -382,7 +382,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                   <div className="flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <Label className="text-xs font-semibold">Operational Status</Label>
-                      <p className="text-muted-foreground text-[11px]">
+                      <p className="text-muted-foreground text-xs">
                         Active plans can be assigned and renewed by subscribers.
                       </p>
                     </div>
@@ -523,11 +523,11 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold">Custom RBAC &amp; Roles</span>
-                      <Badge variant="outline" className="h-4 px-1 text-[9px]">
+                      <Badge variant="outline" className="h-4 px-1 text-xs">
                         Security
                       </Badge>
                     </div>
-                    <p className="text-muted-foreground text-[11px]">
+                    <p className="text-muted-foreground text-xs">
                       Allows workspace administrators to craft custom roles with granular permission
                       matrices.
                     </p>
@@ -541,11 +541,11 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                       <span className="text-xs font-semibold">
                         Advanced Analytics &amp; Reports
                       </span>
-                      <Badge variant="outline" className="h-4 px-1 text-[9px]">
+                      <Badge variant="outline" className="h-4 px-1 text-xs">
                         Insights
                       </Badge>
                     </div>
-                    <p className="text-muted-foreground text-[11px]">
+                    <p className="text-muted-foreground text-xs">
                       Unlocks real-time metrics, telemetry graphs, and exportable CSV audit records.
                     </p>
                   </div>
@@ -556,11 +556,11 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold">24/7 Priority Support SLA</span>
-                      <Badge variant="outline" className="h-4 px-1 text-[9px]">
+                      <Badge variant="outline" className="h-4 px-1 text-xs">
                         Enterprise SLA
                       </Badge>
                     </div>
-                    <p className="text-muted-foreground text-[11px]">
+                    <p className="text-muted-foreground text-xs">
                       Guaranteed response time within 1 hour with dedicated solution engineer.
                     </p>
                   </div>
@@ -579,7 +579,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                     <CardTitle className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                       Live Customer Pricing Preview
                     </CardTitle>
-                    <Badge variant="outline" className="font-mono text-[9px]">
+                    <Badge variant="outline" className="font-mono text-xs">
                       SIMULATION
                     </Badge>
                   </div>
@@ -588,7 +588,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                   {/* Preview Pricing Card that customers see */}
                   <div className="border-border/80 bg-card hover:border-primary/50 relative overflow-hidden rounded-2xl border p-5 shadow-xs transition-all">
                     {previewIsPublic && (
-                      <div className="bg-primary text-primary-foreground absolute top-0 right-0 rounded-bl-lg px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
+                      <div className="bg-primary text-primary-foreground absolute top-0 right-0 rounded-bl-lg px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase">
                         Popular
                       </div>
                     )}
@@ -625,26 +625,26 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
 
                       {/* Included Feature Checklist */}
                       <div className="border-border/40 space-y-2 border-t pt-3 text-xs">
-                        <div className="text-foreground text-[11px] font-semibold tracking-wider uppercase">
+                        <div className="text-foreground text-xs font-semibold tracking-wider uppercase">
                           What&apos;s Included:
                         </div>
                         <ul className="space-y-2">
                           <li className="text-muted-foreground flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
+                            <CheckCircle2 className="text-success size-3.5 shrink-0" />
                             <span>
                               <strong className="text-foreground">{previewMembers}</strong> Team
                               Members
                             </span>
                           </li>
                           <li className="text-muted-foreground flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
+                            <CheckCircle2 className="text-success size-3.5 shrink-0" />
                             <span>
                               <strong className="text-foreground">{previewStorageGb} GB</strong>{" "}
                               Encrypted Cloud Storage
                             </span>
                           </li>
                           <li className="text-muted-foreground flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
+                            <CheckCircle2 className="text-success size-3.5 shrink-0" />
                             <span>
                               <strong className="text-foreground">
                                 {previewRetentionDays} days
@@ -661,9 +661,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                             <CheckCircle2
                               className={cn(
                                 "size-3.5 shrink-0",
-                                previewHasCustomRoles
-                                  ? "text-emerald-500"
-                                  : "text-muted-foreground",
+                                previewHasCustomRoles ? "text-success" : "text-muted-foreground",
                               )}
                             />
                             <span>Custom RBAC &amp; Roles</span>
@@ -677,7 +675,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                             <CheckCircle2
                               className={cn(
                                 "size-3.5 shrink-0",
-                                previewHasAnalytics ? "text-emerald-500" : "text-muted-foreground",
+                                previewHasAnalytics ? "text-success" : "text-muted-foreground",
                               )}
                             />
                             <span>Advanced Analytics &amp; Reporting</span>
@@ -691,7 +689,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                             <CheckCircle2
                               className={cn(
                                 "size-3.5 shrink-0",
-                                previewHasSupport ? "text-emerald-500" : "text-muted-foreground",
+                                previewHasSupport ? "text-success" : "text-muted-foreground",
                               )}
                             />
                             <span>Priority 24/7 SLA Support</span>

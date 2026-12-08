@@ -19,8 +19,11 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
+import { TablePagination } from "@/components/molecules/table-pagination";
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +42,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -46,14 +50,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -237,133 +233,174 @@ export function WebhooksCard() {
             </div>
           ) : (
             <div className="border-border/50 overflow-x-auto rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs">Endpoint URL</TableHead>
-                    <TableHead className="text-xs">Status</TableHead>
-                    <TableHead className="text-xs">Subscribed Events</TableHead>
-                    <TableHead className="text-xs">Failures</TableHead>
-                    <TableHead className="text-xs">Created</TableHead>
-                    <TableHead className="w-12 text-right text-xs">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((endpoint) => (
-                    <TableRow key={endpoint.id}>
-                      <TableCell className="max-w-xs font-mono text-xs">
-                        <div className="truncate font-medium">{endpoint.url}</div>
-                        {endpoint.description && (
-                          <div className="text-muted-foreground truncate font-sans text-[11px]">
-                            {endpoint.description}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {endpoint.status === "ACTIVE" ? (
-                          <Badge
-                            variant="outline"
-                            className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-400"
-                          >
-                            <CheckCircle2Icon className="size-3" />
-                            Active
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="border-destructive/30 bg-destructive/10 text-destructive gap-1 text-[10px]"
-                          >
-                            <XCircleIcon className="size-3" />
-                            Disabled
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {endpoint.events?.map((evt) => (
+              <DataTable
+                label="webhooks card"
+                rows={items ?? []}
+                getRowId={(endpoint) => endpoint.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Endpoint URL</>,
+                    className: "max-w-xs font-mono text-xs",
+                    cell: (endpoint) => {
+                      return (
+                        <>
+                          <div className="truncate font-medium">{endpoint.url}</div>
+                          {endpoint.description && (
+                            <div className="text-muted-foreground truncate font-sans text-xs">
+                              {endpoint.description}
+                            </div>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Status</>,
+                    className: "text-xs",
+                    cell: (endpoint) => {
+                      return (
+                        <>
+                          {endpoint.status === "ACTIVE" ? (
                             <Badge
-                              key={evt}
-                              variant="secondary"
-                              className="px-1.5 py-0 text-[10px] font-normal"
+                              variant="outline"
+                              className="border-success/30 bg-success/10 text-success dark:text-success gap-1 text-xs"
                             >
-                              {evt}
+                              <CheckCircle2Icon className="size-3" />
+                              Active
                             </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {endpoint.failureCount > 0 ? (
-                          <span className="text-destructive font-semibold">
-                            {endpoint.failureCount} failed
-                          </span>
-                        ) : (
-                          "0"
-                        )}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatDate(endpoint.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {(() => {
-                          const canSendTestRow =
-                            canManageRbac && (endpoint?.canManage ?? canManagePolicy);
-                          const canRotateRow =
-                            canManageRbac && (endpoint?.canUpdate ?? canUpdatePolicy);
-                          const canDeleteRow =
-                            canManageRbac && (endpoint?.canDelete ?? canDeletePolicy);
-                          return (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-7">
-                                  <MoreVerticalIcon className="size-3.5" />
-                                  <span className="sr-only">Actions</span>
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuItem
-                                  onClick={() => setSelectedEndpointForDeliveries(endpoint)}
-                                  className="gap-2 text-xs"
-                                >
-                                  <WebhookIcon className="size-3.5" />
-                                  View Deliveries
-                                </DropdownMenuItem>
-                                {canSendTestRow && (
+                          ) : (
+                            <Badge
+                              variant="outline"
+                              className="border-destructive/30 bg-destructive/10 text-destructive gap-1 text-xs"
+                            >
+                              <XCircleIcon className="size-3" />
+                              Disabled
+                            </Badge>
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Subscribed Events</>,
+                    className: "text-xs",
+                    cell: (endpoint) => {
+                      return (
+                        <>
+                          <div className="flex flex-wrap gap-1">
+                            {endpoint.events?.map((evt) => (
+                              <Badge
+                                key={evt}
+                                variant="secondary"
+                                className="px-1.5 py-0 text-xs font-normal"
+                              >
+                                {evt}
+                              </Badge>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Failures</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (endpoint) => {
+                      return (
+                        <>
+                          {endpoint.failureCount > 0 ? (
+                            <span className="text-destructive font-semibold">
+                              {endpoint.failureCount} failed
+                            </span>
+                          ) : (
+                            "0"
+                          )}
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Created</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (endpoint) => {
+                      return <>{formatDate(endpoint.createdAt)}</>;
+                    },
+                  },
+                  {
+                    id: "column-5",
+                    heading: <>Actions</>,
+                    className: "text-right",
+                    cell: (endpoint) => {
+                      return (
+                        <>
+                          {(() => {
+                            const canSendTestRow =
+                              canManageRbac && (endpoint?.canManage ?? canManagePolicy);
+                            const canRotateRow =
+                              canManageRbac && (endpoint?.canUpdate ?? canUpdatePolicy);
+                            const canDeleteRow =
+                              canManageRbac && (endpoint?.canDelete ?? canDeletePolicy);
+                            return (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="size-7">
+                                    <MoreVerticalIcon className="size-3.5" />
+                                    <span className="sr-only">Actions</span>
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-40">
                                   <DropdownMenuItem
-                                    onClick={() => handleSendTest(endpoint)}
-                                    disabled={sendTestMutation.isPending}
+                                    onClick={() => setSelectedEndpointForDeliveries(endpoint)}
                                     className="gap-2 text-xs"
                                   >
-                                    <SendIcon className="size-3.5" />
-                                    Send Test Ping
+                                    <WebhookIcon className="size-3.5" />
+                                    View Deliveries
                                   </DropdownMenuItem>
-                                )}
-                                {canRotateRow && (
-                                  <DropdownMenuItem
-                                    onClick={() => handleRotateSecret(endpoint)}
-                                    className="gap-2 text-xs"
-                                  >
-                                    <KeyRoundIcon className="size-3.5" />
-                                    Rotate Secret
-                                  </DropdownMenuItem>
-                                )}
-                                {canDeleteRow && (
-                                  <DropdownMenuItem
-                                    onClick={() => setConfirmDeleteEndpoint(endpoint)}
-                                    className="text-destructive focus:text-destructive gap-2 text-xs"
-                                  >
-                                    <Trash2Icon className="size-3.5" />
-                                    Delete Endpoint
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          );
-                        })()}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                                  {canSendTestRow && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleSendTest(endpoint)}
+                                      disabled={sendTestMutation.isPending}
+                                      className="gap-2 text-xs"
+                                    >
+                                      <SendIcon className="size-3.5" />
+                                      Send Test Ping
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canRotateRow && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleRotateSecret(endpoint)}
+                                      className="gap-2 text-xs"
+                                    >
+                                      <KeyRoundIcon className="size-3.5" />
+                                      Rotate Secret
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canDeleteRow && (
+                                    <DropdownMenuItem
+                                      onClick={() => setConfirmDeleteEndpoint(endpoint)}
+                                      className="text-destructive focus:text-destructive gap-2 text-xs"
+                                    >
+                                      <Trash2Icon className="size-3.5" />
+                                      Delete Endpoint
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            );
+                          })()}
+                        </>
+                      );
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>
@@ -413,7 +450,7 @@ export function WebhooksCard() {
                         >
                           {evt.label}
                         </label>
-                        <p className="text-muted-foreground text-[11px]">{evt.description}</p>
+                        <p className="text-muted-foreground text-xs">{evt.description}</p>
                       </div>
                     </div>
                   );
@@ -447,7 +484,7 @@ export function WebhooksCard() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+            <div className="bg-success/10 text-success mx-auto flex size-10 items-center justify-center rounded-full">
               <KeyRoundIcon className="size-5" />
             </div>
             <DialogTitle className="text-center text-base">Webhook Signing Secret</DialogTitle>
@@ -504,7 +541,13 @@ export function WebhooksCard() {
           </SheetHeader>
 
           {selectedEndpointForDeliveries && (
-            <DeliveriesList tenantId={tenantId} endpointId={selectedEndpointForDeliveries.id} />
+            <DeliveriesList
+              tenantId={tenantId}
+              endpointId={selectedEndpointForDeliveries.id}
+              canRetry={
+                canManageRbac && (selectedEndpointForDeliveries.canManage ?? canManagePolicy)
+              }
+            />
           )}
         </SheetContent>
       </Sheet>
@@ -550,8 +593,32 @@ export function WebhooksCard() {
   );
 }
 
-function DeliveriesList({ tenantId, endpointId }: { tenantId?: string; endpointId: string }) {
-  const { data, isLoading, refetch } = useWebhookDeliveries(tenantId, endpointId);
+function DeliveriesList({
+  tenantId,
+  endpointId,
+  canRetry,
+}: {
+  tenantId?: string;
+  endpointId: string;
+  canRetry: boolean;
+}) {
+  const [filters, setFilters] = useState<{
+    status: "all" | "PENDING" | "SUCCESS" | "FAILED";
+    httpStatus: string;
+    page: number;
+  }>({ status: "all", httpStatus: "", page: 1 });
+  const httpStatus =
+    /^\d{3}$/.test(filters.httpStatus) &&
+    Number(filters.httpStatus) >= 100 &&
+    Number(filters.httpStatus) <= 599
+      ? Number(filters.httpStatus)
+      : undefined;
+  const { data, isLoading, error, refetch } = useWebhookDeliveries(tenantId, endpointId, {
+    status: filters.status,
+    httpStatus,
+    page: filters.page,
+    limit: 20,
+  });
   const redeliverMutation = useRedeliverWebhook(tenantId, endpointId);
 
   const deliveries = data?.items ?? [];
@@ -564,11 +631,18 @@ function DeliveriesList({ tenantId, endpointId }: { tenantId?: string; endpointI
     );
   }
 
-  if (deliveries.length === 0) {
+  if (error)
+    return <ErrorState message="Could not load delivery history." onRetry={() => void refetch()} />;
+  if (
+    deliveries.length === 0 &&
+    filters.status === "all" &&
+    !filters.httpStatus &&
+    filters.page === 1
+  ) {
     return (
       <div className="mt-8 flex flex-col items-center justify-center text-center">
         <p className="text-muted-foreground text-xs">No deliveries recorded yet.</p>
-        <p className="text-muted-foreground mt-1 text-[11px]">
+        <p className="text-muted-foreground mt-1 text-xs">
           Click &quot;Send Test Ping&quot; from the actions menu to verify delivery.
         </p>
       </div>
@@ -577,6 +651,31 @@ function DeliveriesList({ tenantId, endpointId }: { tenantId?: string; endpointI
 
   return (
     <div className="mt-4 space-y-3">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Delivery status">
+        {(["all", "PENDING", "SUCCESS", "FAILED"] as const).map((status) => (
+          <Button
+            key={status}
+            size="sm"
+            type="button"
+            variant={filters.status === status ? "secondary" : "outline"}
+            aria-pressed={filters.status === status}
+            onClick={() => setFilters((previous) => ({ ...previous, status, page: 1 }))}
+          >
+            {status}
+          </Button>
+        ))}
+        <Input
+          type="number"
+          min={100}
+          max={599}
+          aria-label="HTTP response code"
+          placeholder="HTTP code"
+          value={filters.httpStatus}
+          onChange={(event) =>
+            setFilters((previous) => ({ ...previous, httpStatus: event.target.value, page: 1 }))
+          }
+        />
+      </div>
       <div className="text-muted-foreground flex items-center justify-between text-xs">
         <span>Recent Events ({deliveries.length})</span>
         <Button variant="ghost" size="sm" onClick={() => refetch()} className="h-7 gap-1 text-xs">
@@ -595,42 +694,70 @@ function DeliveriesList({ tenantId, endpointId }: { tenantId?: string; endpointI
               <div className="flex items-center gap-2">
                 <Badge
                   variant={delivery.deliveryStatus === "SUCCESS" ? "default" : "destructive"}
-                  className="px-1.5 py-0 text-[10px]"
+                  className="px-1.5 py-0 text-xs"
                 >
                   {delivery.deliveryStatus}
                 </Badge>
                 <code className="text-xs font-semibold">{delivery.event}</code>
               </div>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {formatDate(delivery.createdAt)}
               </span>
             </div>
 
-            <div className="text-muted-foreground flex items-center justify-between text-[11px]">
+            <div className="text-muted-foreground flex items-center justify-between text-xs">
               <span>
                 HTTP Status: <strong>{delivery.httpStatus ?? "N/A"}</strong>
                 {delivery.durationMs ? ` (${delivery.durationMs}ms)` : ""}
               </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-6 gap-1 px-2 text-[11px]"
-                disabled={redeliverMutation.isPending}
-                onClick={() => redeliverMutation.mutate(delivery.id)}
-              >
-                <RefreshCwIcon className="size-2.5" />
-                Redeliver
-              </Button>
+              {canRetry && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1 px-2 text-xs"
+                  disabled={redeliverMutation.isPending}
+                  onClick={() => redeliverMutation.mutate(delivery.id)}
+                >
+                  <RefreshCwIcon className="size-2.5" />
+                  Redeliver
+                </Button>
+              )}
             </div>
 
+            <details className="rounded-xl border p-3">
+              <summary className="cursor-pointer font-medium">
+                Payload & response · attempt {delivery.attemptNumber}
+              </summary>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <p className="font-medium">Request payload</p>
+                  <pre className="bg-muted max-h-64 overflow-auto rounded-lg p-3 text-xs">
+                    {JSON.stringify(delivery.payload ?? {}, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <p className="font-medium">Response</p>
+                  <pre className="bg-muted max-h-64 overflow-auto rounded-lg p-3 text-xs break-all whitespace-pre-wrap">
+                    {delivery.responseBody ?? "No response body recorded"}
+                  </pre>
+                </div>
+              </div>
+            </details>
             {delivery.error && (
-              <div className="bg-destructive/10 text-destructive rounded p-2 font-mono text-[10px] break-all">
+              <div className="bg-destructive/10 text-destructive rounded p-2 font-mono text-xs break-all">
                 {delivery.error}
               </div>
             )}
           </div>
         ))}
       </div>
+      <TablePagination
+        currentPage={filters.page}
+        totalPages={Math.ceil((data?.total ?? 0) / 20)}
+        totalItems={data?.total ?? 0}
+        pageSize={20}
+        onPageChange={(page) => setFilters((previous) => ({ ...previous, page }))}
+      />
     </div>
   );
 }

@@ -56,14 +56,14 @@ function OrgChartMemberCard({ node, level = 0 }: OrgChartMemberCardProps) {
               </AvatarFallback>
             </Avatar>
             <div className="space-y-0.5">
-              <div className="text-foreground max-w-[150px] truncate text-xs font-semibold">
+              <div className="text-foreground max-w-37.5 truncate text-xs font-semibold">
                 {node.name}
               </div>
-              <div className="text-muted-foreground flex max-w-[160px] items-center gap-1 truncate text-[11px]">
+              <div className="text-muted-foreground flex max-w-40 items-center gap-1 truncate text-xs">
                 <Briefcase className="size-2.5 shrink-0" />
                 <span>{node.jobTitle || node.role}</span>
               </div>
-              <div className="text-muted-foreground flex max-w-[160px] items-center gap-1 truncate text-[11px]">
+              <div className="text-muted-foreground flex max-w-40 items-center gap-1 truncate text-xs">
                 <Mail className="size-2.5 shrink-0" />
                 <span>{node.email}</span>
               </div>
@@ -73,12 +73,12 @@ function OrgChartMemberCard({ node, level = 0 }: OrgChartMemberCardProps) {
           <div className="flex flex-col items-end gap-1">
             <Badge
               variant={node.role === "OWNER" || node.role === "ADMIN" ? "default" : "secondary"}
-              className="px-1.5 py-0 font-mono text-[9px] uppercase"
+              className="px-1.5 py-0 font-mono text-xs uppercase"
             >
               {node.role}
             </Badge>
             {node.department && (
-              <Badge variant="outline" className="max-w-[80px] truncate px-1.5 py-0 text-[9px]">
+              <Badge variant="outline" className="max-w-20 truncate px-1.5 py-0 text-xs">
                 {node.department}
               </Badge>
             )}
@@ -87,7 +87,7 @@ function OrgChartMemberCard({ node, level = 0 }: OrgChartMemberCardProps) {
 
         {hasReports && (
           <div className="border-border/40 text-muted-foreground mt-2.5 flex items-center justify-between border-t pt-2 text-xs">
-            <span className="flex items-center gap-1 text-[11px]">
+            <span className="flex items-center gap-1 text-xs">
               <Users className="size-3" />
               {node.directReportsCount} direct report{node.directReportsCount === 1 ? "" : "s"}
             </span>
@@ -95,7 +95,7 @@ function OrgChartMemberCard({ node, level = 0 }: OrgChartMemberCardProps) {
               variant="ghost"
               size="sm"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-primary h-6 px-1.5 text-[11px]"
+              className="text-primary h-6 px-1.5 text-xs"
             >
               {isExpanded ? (
                 <>

@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { Lock, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
+import { ROUTES } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { TenantLogo, TenantThemeProvider } from "@/features/tenants";
 import { tenantSlugFromPath } from "@/lib/auth/paths";
@@ -10,7 +12,7 @@ import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 import { resolveStorageUrl } from "@/lib/storage";
 
 /** Renders the auth layout component. */
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
   const headerList = await headers();
   const host = headerList.get("host") ?? undefined;
   const xPathname = headerList.get("x-pathname") ?? "";
@@ -47,77 +49,49 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <TenantThemeProvider overrideBranding={resolved?.branding}>
         <div className="bg-background min-h-dvh">
           <div className="grid min-h-dvh lg:grid-cols-12">
-            {/* Side Hero Banner (Desktop: 5 cols) */}
-            <div
-              className="relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:col-span-5 lg:flex"
-              style={{
-                backgroundColor: "var(--primary, #09090b)",
-              }}
-            >
-              {/* Optional Background Cover Art */}
-              {coverUrl ? (
-                <div
-                  className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay"
-                  style={{ backgroundImage: `url(${coverUrl})` }}
-                />
-              ) : null}
-
-              {/* Dynamic Brand Gradients */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/85 via-black/55 to-transparent" />
-              <div
-                className="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full opacity-35 blur-3xl"
-                style={{ backgroundColor: "var(--accent, #38bdf8)" }}
-              />
-
-              {/* Top Logo */}
-              <div className="relative z-10">
-                <Link href="/" className="inline-flex items-center gap-2.5">
+            <div className="bg-primary text-primary-foreground hidden flex-col justify-between gap-6 p-10 lg:col-span-5 lg:flex">
+              <div>
+                <Link
+                  href={ROUTES.MARKETING.HOME}
+                  className="inline-flex items-center gap-2.5 font-semibold"
+                >
                   <TenantLogo
                     variant="full"
                     branding={resolved.branding}
                     tenant={resolved.tenant}
-                    showName
-                    className="text-white"
+                    showName={false}
                   />
+                  <span>{tenantName}</span>
                 </Link>
               </div>
 
-              {/* Middle Pitch & Badges */}
-              <div className="relative z-10 my-auto max-w-md space-y-6 py-12">
+              <div className="my-auto max-w-md space-y-6 py-8">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-                    <Shield className="size-3.5 text-white" />
+                  <div className="border-primary-foreground/35 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold">
+                    <Shield aria-hidden="true" className="size-3.5" />
                     <span>Secure Tenant Workspace</span>
                   </div>
-                  <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                     {headline}
                   </h1>
-                  <p className="text-sm leading-relaxed text-white/80">{subtitle}</p>
+                  <p className="text-sm leading-relaxed text-pretty">{subtitle}</p>
                 </div>
-
-                {/* Trust & Compliance badges */}
-                <div className="grid grid-cols-2 gap-3 border-t border-white/15 pt-4 text-xs text-white/90">
-                  <div className="flex items-center gap-2">
-                    <div className="size-2 animate-pulse rounded-full bg-emerald-400" />
-                    <span>SOC-2 Ready Architecture</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Lock className="size-3.5 text-white/70" />
-                    <span>Row-Level Kernel Isolation</span>
-                  </div>
-                </div>
+                {coverUrl && (
+                  <div
+                    aria-hidden="true"
+                    className="border-primary-foreground/25 aspect-video rounded-2xl border bg-cover bg-center"
+                    style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
+                  />
+                )}
               </div>
 
               {/* Bottom Footer */}
-              <div className="relative z-10 flex items-center justify-between text-xs text-white/60">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span>
                   &copy; {new Date().getFullYear()} {tenantName}
                 </span>
                 {supportEmail && (
-                  <a
-                    href={`mailto:${supportEmail}`}
-                    className="text-white/80 underline underline-offset-2 transition-colors hover:text-white"
-                  >
+                  <a href={`mailto:${supportEmail}`} className="underline underline-offset-2">
                     Contact Support
                   </a>
                 )}
@@ -129,7 +103,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               {/* Header with mobile logo & theme toggle */}
               <header className="border-border/40 flex h-16 items-center justify-between border-b px-6">
                 <div className="flex items-center gap-2 lg:hidden">
-                  <Link href="/" className="flex items-center gap-2">
+                  <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
                     <TenantLogo
                       variant="full"
                       branding={resolved.branding}
@@ -153,7 +127,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                       Having trouble signing in?{" "}
                       <a
                         href={`mailto:${supportEmail}`}
-                        className="text-primary font-medium hover:underline"
+                        className="text-foreground font-medium underline underline-offset-2"
                       >
                         Contact organization admin
                       </a>
@@ -161,7 +135,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                   )}
 
                   {!branding?.hideWatermark && (
-                    <p className="text-muted-foreground/60 text-center text-[11px]">
+                    <p className="text-muted-foreground text-center text-xs">
                       Powered by{" "}
                       <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
                     </p>
@@ -183,12 +157,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div
           className="pointer-events-none absolute top-0 left-1/2 h-96 w-full max-w-7xl -translate-x-1/2 rounded-full opacity-15 blur-3xl"
           style={{
-            background: "radial-gradient(circle, var(--primary, #4F46E5) 0%, transparent 70%)",
+            background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
           }}
         />
 
         <header className="border-border/40 relative z-10 flex h-16 items-center justify-between border-b px-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
             {resolved ? (
               <TenantLogo
                 variant="full"
@@ -211,14 +185,14 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 Having trouble?{" "}
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="text-primary font-medium hover:underline"
+                  className="text-foreground font-medium underline underline-offset-2"
                 >
                   Contact {tenantName} support
                 </a>
               </p>
             )}
             {!branding?.hideWatermark && (
-              <p className="text-muted-foreground/60 text-center text-[11px]">
+              <p className="text-muted-foreground text-center text-xs">
                 Powered by{" "}
                 <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
               </p>

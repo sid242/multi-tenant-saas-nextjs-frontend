@@ -42,6 +42,13 @@ import type {
   UpdatePlatformTenantSubscriptionInput,
   UpdateStaffInput,
 } from "./schemas";
+import { platformSummarySchema } from "./summary-schema";
+
+export async function getPlatformSummary(signal?: AbortSignal) {
+  return platformSummarySchema.parse(
+    await api.get<unknown>("/platform/metrics/summary", { signal }),
+  );
+}
 
 /**
  * Redeem an emailed, single-use staff recovery token and set a new password.

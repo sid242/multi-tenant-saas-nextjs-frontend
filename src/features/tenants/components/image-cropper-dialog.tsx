@@ -224,7 +224,7 @@ function ImageCropperBody({
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <Crop className="text-primary size-4" /> {getTitle()}
           </DialogTitle>
-          <Badge variant="outline" className="font-mono text-[10px]">
+          <Badge variant="outline" className="font-mono text-xs">
             {selectedPreset.idealWidth} × {selectedPreset.idealHeight} px
           </Badge>
         </div>
@@ -260,7 +260,7 @@ function ImageCropperBody({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          className="border-border/80 relative flex h-[340px] w-full cursor-grab items-center justify-center overflow-hidden rounded-lg border bg-zinc-950 select-none active:cursor-grabbing"
+          className="border-border/80 bg-muted relative flex h-85 w-full cursor-grab items-center justify-center overflow-hidden rounded-lg border select-none active:cursor-grabbing"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -276,7 +276,7 @@ function ImageCropperBody({
 
           {/* Visual Crop Overlay & Rule-of-Thirds Grid */}
           <div
-            className="pointer-events-none absolute border-2 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)]"
+            className="border-border/90 pointer-events-none absolute border-2 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)]"
             style={{
               aspectRatio: `${selectedPreset.aspectRatio}`,
               width: selectedPreset.aspectRatio >= 1 ? "85%" : "auto",
@@ -287,20 +287,20 @@ function ImageCropperBody({
           >
             {/* Rule of thirds lines */}
             <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-30">
-              <div className="border-r border-b border-white" />
-              <div className="border-r border-b border-white" />
-              <div className="border-b border-white" />
-              <div className="border-r border-b border-white" />
-              <div className="border-r border-b border-white" />
-              <div className="border-b border-white" />
-              <div className="border-r border-white" />
-              <div className="border-r border-white" />
+              <div className="border-border border-r border-b" />
+              <div className="border-border border-r border-b" />
+              <div className="border-border border-b" />
+              <div className="border-border border-r border-b" />
+              <div className="border-border border-r border-b" />
+              <div className="border-border border-b" />
+              <div className="border-border border-r" />
+              <div className="border-border border-r" />
               <div />
             </div>
           </div>
 
           {/* Corner Alignment Indicators */}
-          <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-[10px] text-white/80 backdrop-blur">
+          <div className="bg-foreground/60 text-primary-foreground/80 pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded px-2 py-1 text-xs backdrop-blur">
             <Maximize2 className="size-3" />
             <span>Drag to re-center • Scroll/slider to zoom</span>
           </div>

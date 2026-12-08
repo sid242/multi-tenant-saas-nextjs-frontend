@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
+import { ErrorState } from "@/components/molecules/error-state";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +30,7 @@ import { Separator } from "@/components/ui/separator";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useSocket, useSocketEvent } from "@/features/realtime";
 import { useActiveTenant } from "@/features/tenants";
-import { getErrorMessage } from "@/lib/api/errors";
+import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
 
 import { whatsappKeys } from "../keys";
@@ -58,7 +60,12 @@ export function WhatsAppConversationsTab() {
   const templatePermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_TEMPLATE_READ);
   const templatePolicy = useCan("whatsapp-templates", "read");
 
-  const { data: conversations = [], isLoading: isLoadingConversations } = useQuery(
+  const {
+    data: conversations = [],
+    isLoading: isLoadingConversations,
+    error: conversationsError,
+    refetch: reloadConversations,
+  } = useQuery(
     whatsAppConversationsQueryOptions(statusFilter === "all" ? undefined : statusFilter),
   );
 
@@ -73,9 +80,12 @@ export function WhatsAppConversationsTab() {
     contactPermission &&
     selectedConversation?.canReply === true;
 
-  const { data: messages = [], isLoading: isLoadingMessages } = useQuery(
-    whatsAppConversationMessagesQueryOptions(activeConversationId),
-  );
+  const {
+    data: messages = [],
+    isLoading: isLoadingMessages,
+    error: messagesError,
+    refetch: reloadMessages,
+  } = useQuery(whatsAppConversationMessagesQueryOptions(activeConversationId));
   const { data: templatesData } = useQuery({
     ...whatsAppTemplatesQueryOptions(),
     enabled: templatePermission && templatePolicy,
@@ -137,6 +147,18 @@ export function WhatsAppConversationsTab() {
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
+  if (isApiError(conversationsError, 403) || isApiError(messagesError, 403))
+    return <AccessRestrictedState description="You cannot view these conversations." />;
+  if (conversationsError || messagesError)
+    return (
+      <ErrorState
+        message={getErrorMessage(conversationsError ?? messagesError)}
+        onRetry={() => {
+          void reloadConversations();
+          if (activeConversationId) void reloadMessages();
+        }}
+      />
+    );
   return (
     <Card className="overflow-hidden border shadow-sm">
       <CardHeader className="bg-muted/20 border-b px-6 py-4">
@@ -221,7 +243,7 @@ export function WhatsAppConversationsTab() {
                         variant="outline"
                         className={
                           windowOpen
-                            ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30"
+                            ? "border-success bg-success/10 text-success dark:bg-success/10"
                             : "border-muted text-muted-foreground"
                         }
                       >
@@ -262,12 +284,12 @@ export function WhatsAppConversationsTab() {
 
                 <div className="flex items-center gap-2">
                   {isWindowActive ? (
-                    <Badge variant="outline" className="border-emerald-500 text-emerald-600">
+                    <Badge variant="outline" className="border-success text-success">
                       <ClockIcon className="mr-1 h-3.5 w-3.5" />
                       24h Window Open
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="border-amber-500 text-amber-600">
+                    <Badge variant="outline" className="border-warning text-warning">
                       <AlertCircleIcon className="mr-1 h-3.5 w-3.5" />
                       Window Closed (Template Required)
                     </Badge>
@@ -305,7 +327,7 @@ export function WhatsAppConversationsTab() {
                           (renderedTemplate.body || renderedTemplate.header) ? (
                             <div className="space-y-1.5">
                               <div
-                                className={`text-[10px] font-medium tracking-wide uppercase ${
+                                className={`text-xs font-medium tracking-wide uppercase ${
                                   isOutbound
                                     ? "text-primary-foreground/75"
                                     : "text-muted-foreground"
@@ -321,7 +343,9 @@ export function WhatsAppConversationsTab() {
                                 renderedTemplate.header.format !== "TEXT" && (
                                   <div
                                     className={`rounded px-2 py-1 text-xs font-medium ${
-                                      isOutbound ? "bg-white/15" : "bg-muted text-muted-foreground"
+                                      isOutbound
+                                        ? "bg-background/15"
+                                        : "bg-muted text-muted-foreground"
                                     }`}
                                   >
                                     [{renderedTemplate.header.format}] Media Header
@@ -332,7 +356,7 @@ export function WhatsAppConversationsTab() {
                               )}
                               {renderedTemplate.footer && (
                                 <div
-                                  className={`border-t pt-1 text-[11px] ${
+                                  className={`border-t pt-1 text-xs ${
                                     isOutbound
                                       ? "border-primary-foreground/20 text-primary-foreground/75"
                                       : "text-muted-foreground"
@@ -346,9 +370,9 @@ export function WhatsAppConversationsTab() {
                                   {renderedTemplate.buttons.map((btn, bIdx) => (
                                     <span
                                       key={bIdx}
-                                      className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
+                                      className={`rounded border px-2 py-0.5 text-xs font-medium ${
                                         isOutbound
-                                          ? "border-primary-foreground/30 bg-white/10"
+                                          ? "border-primary-foreground/30 bg-background/10"
                                           : "bg-muted/50"
                                       }`}
                                     >
@@ -364,7 +388,7 @@ export function WhatsAppConversationsTab() {
                             </div>
                           )}
                           <div
-                            className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
+                            className={`mt-1 flex items-center justify-end gap-1 text-xs ${
                               isOutbound ? "text-primary-foreground/70" : "text-muted-foreground"
                             }`}
                           >
@@ -373,7 +397,7 @@ export function WhatsAppConversationsTab() {
                               <CheckCheckIcon
                                 className={`h-3 w-3 ${
                                   msg.internalStatus === "READ"
-                                    ? "text-sky-300"
+                                    ? "text-info"
                                     : "text-primary-foreground/70"
                                 }`}
                               />
@@ -413,7 +437,7 @@ export function WhatsAppConversationsTab() {
                       )}
                     </FormWrapper>
                   ) : (
-                    <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">
+                    <div className="border-warning bg-warning/10 text-warning dark:border-warning/50 dark:bg-warning/10 dark:text-warning rounded-md border p-3 text-xs">
                       <p className="font-medium">
                         Meta 24-Hour Customer Service Window has expired.
                       </p>

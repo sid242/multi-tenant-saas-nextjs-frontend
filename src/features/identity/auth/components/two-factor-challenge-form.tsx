@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, KeyRoundIcon, ShieldAlertIcon, ShieldCheckIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { ControlledInput, FormOtpInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -93,18 +93,28 @@ export function TwoFactorChallengeForm({
           </Alert>
         ) : null}
 
-        <ControlledInput
-          name="code"
-          label={useRecoveryCode ? "Recovery Code" : "Authentication Code"}
-          placeholder={useRecoveryCode ? "e.g. A1B2C3D4E5" : "••••••"}
-          autoComplete="one-time-code"
-          inputMode={useRecoveryCode ? "text" : "numeric"}
-          autoCapitalize={useRecoveryCode ? "characters" : "none"}
-          disabled={verifyMutation?.isPending}
-          autoFocus
-          className="text-center font-mono text-lg tracking-widest"
-          required
-        />
+        {useRecoveryCode ? (
+          <ControlledInput
+            name="code"
+            label={useRecoveryCode ? "Recovery Code" : "Authentication Code"}
+            placeholder={useRecoveryCode ? "e.g. A1B2C3D4E5" : "••••••"}
+            autoComplete="one-time-code"
+            inputMode={useRecoveryCode ? "text" : "numeric"}
+            maxLength={useRecoveryCode ? undefined : 6}
+            autoCapitalize={useRecoveryCode ? "characters" : "none"}
+            disabled={verifyMutation?.isPending}
+            autoFocus
+            className="text-center font-mono text-lg tracking-widest"
+            required
+          />
+        ) : (
+          <FormOtpInput
+            name="code"
+            label="Authentication Code"
+            disabled={verifyMutation?.isPending}
+            autoFocus
+          />
+        )}
 
         <SubmitButton pending={verifyMutation?.isPending} pendingText="Verifying…">
           Verify and Sign In

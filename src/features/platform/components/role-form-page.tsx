@@ -211,7 +211,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
                   : "Create Custom Platform Role"}
               </h1>
               {existingRole?.isSystem && (
-                <Badge variant="outline" className="gap-1 font-mono text-[10px]">
+                <Badge variant="outline" className="gap-1 font-mono text-xs">
                   <Lock className="size-2.5" /> System Immutable
                 </Badge>
               )}
@@ -343,7 +343,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
                         <span className="font-mono text-xs font-bold tracking-wider uppercase">
                           {resource.replace(/_/g, " ")}
                         </span>
-                        <Badge variant="outline" className="font-mono text-[10px]">
+                        <Badge variant="outline" className="font-mono text-xs">
                           {perms.length} {perms.length === 1 ? "Action" : "Actions"}
                         </Badge>
                       </div>
@@ -353,7 +353,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleCategory(perms)}
-                        className="h-7 text-[11px]"
+                        className="h-7 text-xs"
                         disabled={existingRole?.isSystem}
                       >
                         {allCatSelected ? "Clear Category" : "Select All in Category"}
@@ -384,11 +384,11 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
                               <div className="text-foreground text-xs leading-tight font-semibold">
                                 {perm.name}
                               </div>
-                              <code className="text-muted-foreground mt-1 block font-mono text-[10px]">
+                              <code className="text-muted-foreground mt-1 block font-mono text-xs">
                                 {perm.key}
                               </code>
                               {perm.description && (
-                                <p className="text-muted-foreground mt-1 line-clamp-2 text-[10px]">
+                                <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
                                   {perm.description}
                                 </p>
                               )}

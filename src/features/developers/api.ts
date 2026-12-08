@@ -1,16 +1,16 @@
 import { api } from "@/lib/api/http";
 
-import type {
-  CreateApiKeyValues,
-  CreateWebhookEndpointValues,
-  UpdateWebhookEndpointValues,
+import {
+  webhookDeliveryResponseSchema,
+  type CreateApiKeyValues,
+  type CreateWebhookEndpointValues,
+  type UpdateWebhookEndpointValues,
 } from "./schemas";
 import type {
   ApiKeyItem,
   CreatedApiKeyResult,
   CreatedWebhookEndpointResult,
   RotatedApiKeyResult,
-  WebhookDeliveryItem,
   WebhookEndpointItem,
 } from "./types";
 
@@ -107,15 +107,47 @@ export const sendTestWebhook = (tenantId: string, endpointId: string) =>
 /**
  * Lists webhook deliveries.
  */
-export const listWebhookDeliveries = (tenantId: string, endpointId: string) =>
-  api.get<{ items: WebhookDeliveryItem[]; total: number }>(
-    `/tenants/${tenantId}/developers/webhooks/${endpointId}/deliveries`,
+export interface WebhookDeliveryFilter {
+  status?: "all" | "PENDING" | "SUCCESS" | "FAILED";
+  httpStatus?: number;
+  page?: number;
+  limit?: number;
+}
+export const listWebhookDeliveries = async (
+  tenantId: string,
+  endpointId: string,
+  filters: WebhookDeliveryFilter = {},
+  signal?: AbortSignal,
+) => {
+  const response = webhookDeliveryResponseSchema.parse(
+    await api.get<unknown>(`/tenants/${tenantId}/developers/webhooks/${endpointId}/deliveries`, {
+      params: filters,
+      signal,
+    }),
   );
+  return {
+    ...response,
+    items: response.items.map((row) => ({
+      id: row.id,
+      endpointId: row.endpointId,
+      event: row.eventType,
+      deliveryStatus: row.status,
+      httpStatus: row.responseStatus,
+      responseBody: row.responseBodySnippet,
+      error: null,
+      attemptNumber: row.attempt,
+      durationMs: row.durationMs,
+      deliveredAt: row.status === "SUCCESS" ? row.updatedAt : null,
+      createdAt: row.createdAt,
+      payload: row.payload,
+    })),
+  };
+};
 
 /**
  * Handles redeliver webhook.
  */
-export const redeliverWebhook = (tenantId: string, deliveryId: string) =>
-  api.post<{ deliveryId: string; status: string }>(
-    `/tenants/${tenantId}/developers/webhooks/deliveries/${deliveryId}/redeliver`,
+export const redeliverWebhook = (tenantId: string, endpointId: string, deliveryId: string) =>
+  api.post<{ success: boolean; message: string }>(
+    `/tenants/${tenantId}/developers/webhooks/${endpointId}/deliveries/${deliveryId}/redeliver`,
   );

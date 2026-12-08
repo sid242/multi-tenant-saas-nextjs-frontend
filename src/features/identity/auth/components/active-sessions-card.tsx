@@ -3,9 +3,11 @@
 import { LaptopIcon, LogOutIcon, ShieldOffIcon, SmartphoneIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 
@@ -13,7 +15,7 @@ import { useRevokeOtherSessions, useRevokeSession, useUserSessions } from "../qu
 
 /** Renders the active sessions card component. */
 export function ActiveSessionsCard() {
-  const { data: sessions = [], isLoading } = useUserSessions();
+  const { data: sessions = [], isLoading, isError, error, refetch } = useUserSessions();
   const revokeSessionMutation = useRevokeSession();
   const revokeOthersMutation = useRevokeOtherSessions();
 
@@ -64,9 +66,9 @@ export function ActiveSessionsCard() {
       </CardHeader>
       <CardContent className="p-0">
         {isLoading ? (
-          <div className="text-muted-foreground animate-pulse p-6 text-center text-xs">
-            Loading active sessions…
-          </div>
+          <Skeleton className="m-6 h-24" />
+        ) : isError ? (
+          <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />
         ) : sessions.length === 0 ? (
           <div className="text-muted-foreground p-6 text-center text-xs">
             No other active sessions found.
@@ -102,13 +104,13 @@ export function ActiveSessionsCard() {
                         {session.isCurrent && (
                           <Badge
                             variant="outline"
-                            className="border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-600"
+                            className="border-success/20 bg-success/10 text-success text-xs"
                           >
                             Current Device
                           </Badge>
                         )}
                       </div>
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-xs">
                         IP: <span className="font-mono">{session.ipAddress ?? "Unknown"}</span>
                         {location ? ` • ${location}` : ""} • Last active{" "}
                         {formatDate(session.lastActiveAt)}

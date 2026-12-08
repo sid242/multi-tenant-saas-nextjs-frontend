@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/molecules/status-badge";
 import type { FileScanStatus, FileStatus } from "@/lib/api/types";
 
 const STATUS: Record<FileStatus, { label: string; variant: "success" | "warning" }> = {
@@ -15,14 +15,14 @@ export function FileStatusBadge({
   scanStatus?: FileScanStatus;
 }) {
   if (scanStatus === "INFECTED") {
-    return <Badge variant="destructive">Quarantined</Badge>;
+    return <StatusBadge tone="destructive" label="Quarantined" />;
   }
-  if (scanStatus === "FAILED") return <Badge variant="destructive">Scan failed</Badge>;
+  if (scanStatus === "FAILED") return <StatusBadge tone="destructive" label="Scan failed" />;
   if (status === "UPLOADED" && scanStatus !== "CLEAN") {
     return (
-      <Badge variant="warning">{scanStatus === "SKIPPED" ? "Unverified" : "Processing"}</Badge>
+      <StatusBadge tone="warning" label={scanStatus === "SKIPPED" ? "Unverified" : "Processing"} />
     );
   }
   const { label, variant } = STATUS[status] ?? { label: status, variant: "warning" };
-  return <Badge variant={variant}>{label}</Badge>;
+  return <StatusBadge tone={variant} label={label} />;
 }

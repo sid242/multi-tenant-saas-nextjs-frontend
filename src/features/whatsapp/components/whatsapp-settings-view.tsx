@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3Icon,
   InboxIcon,
@@ -11,6 +12,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 
+import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   WHATSAPP_SETTINGS_PERMISSIONS,
@@ -22,6 +24,7 @@ import { useCan } from "@/lib/auth/capabilities";
 import { usePersistedTab } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 
+import { whatsAppOverviewQueryOptions } from "../queries";
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
 import { WhatsAppCampaignsTab } from "./whatsapp-campaigns-tab";
 import { WhatsAppContactsTab } from "./whatsapp-contacts-tab";
@@ -101,6 +104,10 @@ function WhatsAppSettingsTabs() {
   const canAccess = (tab: WhatsAppTab) =>
     hasTenantPermission(context?.permissions, WHATSAPP_TAB_PERMISSIONS[tab]) && policyAllows(tab);
   const visibleTabs = tabs.filter((tab) => canAccess(tab?.id));
+  const { data: inbox } = useQuery({
+    ...whatsAppOverviewQueryOptions(),
+    enabled: canAccess("conversations"),
+  });
   const allowedTabIds = visibleTabs.map((t) => t.id);
 
   const [activeTab, setActiveTab] = usePersistedTab<WhatsAppTab>({
@@ -116,9 +123,7 @@ function WhatsAppSettingsTabs() {
 
   if (!activeTab || visibleTabs.length === 0)
     return (
-      <p role="status">
-        Access Restricted: no WhatsApp sections are available for your current permissions.
-      </p>
+      <AccessRestrictedState description="No WhatsApp sections are available for your current permissions." />
     );
 
   return (
@@ -127,24 +132,60 @@ function WhatsAppSettingsTabs() {
         <h1 className="text-2xl font-bold tracking-tight">{t("whatsapp.title")}</h1>
         <p className="text-muted-foreground text-sm">{t("whatsapp.description")}</p>
       </div>
-      <Tabs value={activeTab} onValueChange={navigate} className="space-y-6">
-        <div className="w-full overflow-x-auto pb-1">
-          <TabsList
-            aria-label={t("whatsapp.title")}
-            className="bg-muted/60 inline-flex h-auto w-max flex-nowrap items-center justify-start gap-1 p-1"
-          >
-            {visibleTabs.map(({ id, label, icon: Icon }) => (
-              <TabsTrigger
-                key={id}
-                value={id}
-                className="data-[state=active]:bg-background shrink-0 gap-1.5 whitespace-nowrap"
+      <Tabs
+        value={activeTab}
+        onValueChange={navigate}
+        orientation="vertical"
+        className="gap-6 md:flex-row"
+      >
+        <TabsList
+          aria-label={t("whatsapp.title")}
+          className="bg-muted/60 h-auto w-full shrink-0 flex-col items-stretch gap-1 overflow-visible p-2 md:w-56"
+        >
+          {[
+            { label: "Operations", ids: ["overview", "conversations", "campaigns", "contacts"] },
+            {
+              label: "Assets & Setup",
+              ids: ["templates", "messages", "phone-numbers", "account", "usage"],
+            },
+          ].map((group) => {
+            const groupTabs = visibleTabs.filter((tab) => group.ids.includes(tab.id));
+            if (groupTabs.length === 0) return null;
+            return (
+              <div
+                key={group.label}
+                role="group"
+                aria-label={group.label}
+                className="flex flex-col gap-1"
               >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                <span>{t(label)}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
+                <span
+                  aria-hidden="true"
+                  className="text-muted-foreground px-3 pt-2 text-xs font-semibold"
+                >
+                  {group.label}
+                </span>
+                {groupTabs.map(({ id, label, icon: Icon }) => (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className="data-[state=active]:bg-background justify-start gap-1.5"
+                  >
+                    <Icon aria-hidden="true" className="size-4 shrink-0" />
+                    <span>{t(label)}</span>
+                    {id === "conversations" && (inbox?.unreadCount ?? 0) > 0 && (
+                      <span
+                        className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 text-xs tabular-nums"
+                        aria-label={`${inbox?.unreadCount} unread messages`}
+                      >
+                        {inbox?.unreadCount}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                ))}
+              </div>
+            );
+          })}
+        </TabsList>
         {visibleTabs.map((tab) => (
           <TabsContent key={tab?.id} value={tab?.id}>
             {"Content" in tab ? (

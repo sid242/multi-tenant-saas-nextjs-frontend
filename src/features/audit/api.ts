@@ -13,7 +13,7 @@ export async function getTenantAuditLogs(
   signal?: AbortSignal,
 ): Promise<AuditLogsResponse> {
   const query = filters ? buildQueryString(filters as Record<string, unknown>) : "";
-  const endpoint = `/tenants/${tenantId}/audit${query ? `?${query}` : ""}`;
+  const endpoint = `/tenants/${tenantId}/audit${query}`;
   return api.get<AuditLogsResponse>(endpoint, { signal });
 }
 
@@ -27,7 +27,7 @@ export async function exportTenantAuditLogs(
 ): Promise<Blob> {
   const queryParams = { ...(filters ?? {}), format };
   const query = buildQueryString(queryParams as Record<string, unknown>);
-  const endpoint = `/tenants/${tenantId}/audit/export${query ? `?${query}` : ""}`;
+  const endpoint = `/tenants/${tenantId}/audit/export${query}`;
 
   const response = await fetch(`/api/proxy${endpoint}`, {
     method: "GET",

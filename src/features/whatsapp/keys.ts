@@ -1,5 +1,6 @@
 export const whatsappKeys = {
   all: ["whatsapp"] as const,
+  overview: () => [...whatsappKeys.all, "overview"] as const,
   account: () => [...whatsappKeys.all, "account"] as const,
   phoneNumbers: () => [...whatsappKeys.all, "phone-numbers"] as const,
   templates: (filters?: Record<string, unknown>) =>

@@ -137,11 +137,11 @@ export function TenantUrlCard() {
     <div className="space-y-6">
       {/* Plan Fallback Warning Banner */}
       {reason === "PLAN" && (
-        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200">
-          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="border-warning/30 bg-warning/10 text-warning dark:text-warning flex items-start gap-3 rounded-lg border p-4">
+          <ShieldAlert className="text-warning dark:text-warning mt-0.5 size-5 shrink-0" />
           <div className="text-sm">
             <p className="font-semibold">Plan Downgrade Notice</p>
-            <p className="text-muted-foreground mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+            <p className="text-muted-foreground text-warning dark:text-warning mt-0.5 text-xs">
               Your subscription plan no longer includes custom domain or subdomain URLs. Your
               workspace is currently being served via its canonical fallback path URL:{" "}
               <span className="font-mono font-medium">{canonicalBase}</span>.
@@ -190,7 +190,7 @@ export function TenantUrlCard() {
                 className="h-8 gap-1.5 text-xs"
               >
                 {copiedKey === "canonical" ? (
-                  <Check className="size-3.5 text-emerald-500" />
+                  <Check className="text-success size-3.5" />
                 ) : (
                   <Copy className="size-3.5" />
                 )}
@@ -216,14 +216,14 @@ export function TenantUrlCard() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold">Path-based</span>
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       Default / Fallback
                     </Badge>
                   </div>
                   <p className="text-muted-foreground font-mono text-xs">
                     {urls?.path ?? `${canonicalBase}`}
                   </p>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     Available on all plans. Safe downgrade fallback that never breaks bookmarks.
                   </p>
                 </div>
@@ -262,14 +262,14 @@ export function TenantUrlCard() {
                         asChild
                         variant="ghost"
                         size="sm"
-                        className="text-primary hover:text-primary/80 h-auto p-0 text-[11px]"
+                        className="text-primary hover:text-primary/80 h-auto p-0 text-xs"
                       >
                         <Link href={tenantHref("/settings/billing")}>
                           Upgrade to Pro <ArrowUpRight className="size-3" />
                         </Link>
                       </Button>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         Pro+
                       </Badge>
                     )}
@@ -277,7 +277,7 @@ export function TenantUrlCard() {
                   <p className="text-muted-foreground font-mono text-xs">
                     {urls?.subdomain ?? `https://${activeTenant?.slug ?? "slug"}.example.com`}
                   </p>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     Gives your organization its own dedicated branded subdomain.
                   </p>
                 </div>
@@ -316,14 +316,14 @@ export function TenantUrlCard() {
                         asChild
                         variant="ghost"
                         size="sm"
-                        className="text-primary hover:text-primary/80 h-auto p-0 text-[11px]"
+                        className="text-primary hover:text-primary/80 h-auto p-0 text-xs"
                       >
                         <Link href={tenantHref("/settings/billing")}>
                           Upgrade to Enterprise <ArrowUpRight className="size-3" />
                         </Link>
                       </Button>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         Enterprise
                       </Badge>
                     )}
@@ -334,7 +334,7 @@ export function TenantUrlCard() {
                         ? `https://${urlSettings.customDomain}`
                         : "https://portal.yourdomain.com")}
                   </p>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     White-label custom domain completely branded to your company.
                   </p>
                 </div>
@@ -366,7 +366,7 @@ export function TenantUrlCard() {
                           ? "destructive"
                           : "secondary"
                     }
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     {status}
                   </Badge>
@@ -406,14 +406,14 @@ export function TenantUrlCard() {
 
               {/* DNS Challenge Instructions */}
               {(urlSettings?.customDomain || customDomainInput.trim()) && (
-                <div className="border-border/50 bg-background/60 space-y-3 rounded-md border p-3 font-mono text-[11px]">
+                <div className="border-border/50 bg-background/60 space-y-3 rounded-md border p-3 font-mono text-xs">
                   <p className="text-foreground font-sans font-semibold">
                     DNS Configuration Instructions
                   </p>
 
                   {/* CNAME Target */}
                   <div className="space-y-1">
-                    <span className="text-muted-foreground font-sans text-[10px] font-medium tracking-wider uppercase">
+                    <span className="text-muted-foreground font-sans text-xs font-medium tracking-wider uppercase">
                       1. CNAME Record
                     </span>
                     <div className="bg-muted/60 flex items-center justify-between rounded border p-2">
@@ -434,10 +434,10 @@ export function TenantUrlCard() {
                             "cname",
                           )
                         }
-                        className="h-6 px-2 text-[10px]"
+                        className="h-6 px-2 text-xs"
                       >
                         {copiedKey === "cname" ? (
-                          <Check className="size-3 text-emerald-500" />
+                          <Check className="text-success size-3" />
                         ) : (
                           <Copy className="size-3" />
                         )}
@@ -447,7 +447,7 @@ export function TenantUrlCard() {
 
                   {/* TXT Verification */}
                   <div className="space-y-1">
-                    <span className="text-muted-foreground font-sans text-[10px] font-medium tracking-wider uppercase">
+                    <span className="text-muted-foreground font-sans text-xs font-medium tracking-wider uppercase">
                       2. TXT Verification Record
                     </span>
                     <div className="bg-muted/60 flex items-center justify-between rounded border p-2">
@@ -471,10 +471,10 @@ export function TenantUrlCard() {
                             "txt",
                           )
                         }
-                        className="h-6 px-2 text-[10px]"
+                        className="h-6 px-2 text-xs"
                       >
                         {copiedKey === "txt" ? (
-                          <Check className="size-3 text-emerald-500" />
+                          <Check className="text-success size-3" />
                         ) : (
                           <Copy className="size-3" />
                         )}

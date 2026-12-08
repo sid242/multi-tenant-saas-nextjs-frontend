@@ -84,7 +84,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
   if (token && verifyMutation.isSuccess) {
     return (
       <div className="grid gap-4 py-4 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+        <div className="bg-success/10 text-success mx-auto flex size-12 items-center justify-center rounded-full">
           <CheckCircle2Icon className="size-6" />
         </div>
         <div className="grid gap-1">
@@ -105,7 +105,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
   if (token && verifyMutation.isError) {
     return (
       <div className="grid gap-4 py-2">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-rose-500/10 text-rose-600">
+        <div className="bg-destructive/10 text-destructive mx-auto flex size-12 items-center justify-center rounded-full">
           <XCircleIcon className="size-6" />
         </div>
         <div className="grid gap-1 text-center">
@@ -118,7 +118,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
 
         {resendSuccess ? (
           <div className="grid gap-2">
-            <Alert className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+            <Alert className="border-success/20 bg-success/10 text-success dark:text-success">
               <CheckCircle2Icon className="size-4" />
               <AlertDescription className="text-xs font-medium">
                 {backendMsg || "A fresh verification email has been sent. Please check your inbox."}
@@ -181,7 +181,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
   // 4. No token provided: request email form
   return (
     <div className="grid gap-4 py-2">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-blue-500/10 text-blue-600">
+      <div className="bg-info/10 text-info mx-auto flex size-12 items-center justify-center rounded-full">
         <MailIcon className="size-6" />
       </div>
 
@@ -194,7 +194,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
 
       {resendSuccess ? (
         <div className="grid gap-3 text-center">
-          <Alert className="border-emerald-500/20 bg-emerald-500/10 text-left text-emerald-700 dark:text-emerald-400">
+          <Alert className="border-success/20 bg-success/10 text-success dark:text-success text-left">
             <CheckCircle2Icon className="size-4" />
             <AlertDescription className="text-xs font-medium">
               {backendMsg ||

@@ -42,6 +42,7 @@ jobs:
       # Formatting remains an explicit local opt-in, separate from CI verification.
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run lint:design-tokens
       - run: npm test
       - run: npm run build
         env: { NEXT_TELEMETRY_DISABLED: "1" }

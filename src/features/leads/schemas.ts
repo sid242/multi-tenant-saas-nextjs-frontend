@@ -9,6 +9,15 @@ export const leadStatusSchema = z.enum([
   "lost",
 ]);
 
+export const leadSummarySchema = z.array(
+  z.object({
+    status: leadStatusSchema,
+    currency: z.string().nullable(),
+    count: z.number().int().nonnegative(),
+    valueMinor: z.number().int(),
+  }),
+);
+
 export const createLeadSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
   email: z.string().email("Valid email required"),

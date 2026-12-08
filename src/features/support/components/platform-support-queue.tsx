@@ -3,18 +3,11 @@
 import { useState } from "react";
 import { LifeBuoy, RefreshCw } from "lucide-react";
 
+import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
 
 import { usePlatformFeedback, usePlatformTickets } from "../queries";
@@ -79,64 +72,97 @@ export function PlatformSupportQueue() {
             </p>
           ) : (
             <div className="border-border/60 overflow-hidden rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs font-semibold">Reference</TableHead>
-                    <TableHead className="text-xs font-semibold">Subject</TableHead>
-                    <TableHead className="text-xs font-semibold">Category</TableHead>
-                    <TableHead className="text-xs font-semibold">Priority</TableHead>
-                    <TableHead className="text-xs font-semibold">Status</TableHead>
-                    <TableHead className="text-xs font-semibold">Created</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tickets.map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="text-foreground font-mono text-xs font-medium">
-                        {t.ticketRef}
-                      </TableCell>
-                      <TableCell className="max-w-[240px] truncate text-xs font-medium">
-                        {t.subject}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="font-mono text-[10px] uppercase">
-                          {t.category}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            t.priority === "URGENT" || t.priority === "HIGH"
-                              ? "destructive"
-                              : "secondary"
-                          }
-                          className="font-mono text-[10px]"
-                        >
-                          {t.priority}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            t.status === "OPEN"
-                              ? "default"
-                              : t.status === "RESOLVED"
-                                ? "secondary"
-                                : "outline"
-                          }
-                          className="font-mono text-[10px]"
-                        >
-                          {t.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatDateTime(t.createdAt)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                label="platform support queue"
+                rows={tickets ?? []}
+                getRowId={(t) => t.id}
+                loading={false}
+                emptyState={null}
+                columns={[
+                  {
+                    id: "column-0",
+                    heading: <>Reference</>,
+                    className: "text-foreground font-mono text-xs font-medium",
+                    cell: (t) => {
+                      return <>{t.ticketRef}</>;
+                    },
+                  },
+                  {
+                    id: "column-1",
+                    heading: <>Subject</>,
+                    className: "max-w-60 truncate text-xs font-medium",
+                    cell: (t) => {
+                      return <>{t.subject}</>;
+                    },
+                  },
+                  {
+                    id: "column-2",
+                    heading: <>Category</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge variant="outline" className="font-mono text-xs uppercase">
+                            {t.category}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-3",
+                    heading: <>Priority</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge
+                            variant={
+                              t.priority === "URGENT" || t.priority === "HIGH"
+                                ? "destructive"
+                                : "secondary"
+                            }
+                            className="font-mono text-xs"
+                          >
+                            {t.priority}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-4",
+                    heading: <>Status</>,
+                    className: "text-xs font-semibold",
+                    cell: (t) => {
+                      return (
+                        <>
+                          <Badge
+                            variant={
+                              t.status === "OPEN"
+                                ? "default"
+                                : t.status === "RESOLVED"
+                                  ? "secondary"
+                                  : "outline"
+                            }
+                            className="font-mono text-xs"
+                          >
+                            {t.status}
+                          </Badge>
+                        </>
+                      );
+                    },
+                  },
+                  {
+                    id: "column-5",
+                    heading: <>Created</>,
+                    className: "text-muted-foreground text-xs",
+                    cell: (t) => {
+                      return <>{formatDateTime(t.createdAt)}</>;
+                    },
+                  },
+                ]}
+              />
             </div>
           )}
         </CardContent>
@@ -171,13 +197,13 @@ export function PlatformSupportQueue() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-foreground font-semibold">Rating: {item.rating}/5</span>
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-xs">
                         {item.category}
                       </Badge>
                     </div>
                     <p className="text-foreground">{item.comment}</p>
                   </div>
-                  <span className="text-muted-foreground shrink-0 text-[11px]">
+                  <span className="text-muted-foreground shrink-0 text-xs">
                     {formatDateTime(item.createdAt)}
                   </span>
                 </div>
