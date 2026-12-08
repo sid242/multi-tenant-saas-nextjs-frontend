@@ -39,7 +39,13 @@ const challengeSchema = z.object({
 });
 
 /** Renders the platform login form component. */
-export function PlatformLoginForm({ next }: { next?: string }) {
+export function PlatformLoginForm({
+  next,
+  unboxed = false,
+}: {
+  next?: string;
+  unboxed?: boolean;
+}) {
   const hydrated = useHydrated();
   const [{ errorMsg, challengeToken, useRecoveryCode }, setAuthState] = useState<{
     errorMsg: string | null;
@@ -122,6 +128,97 @@ export function PlatformLoginForm({ next }: { next?: string }) {
   };
 
   if (challengeToken) {
+    const challengeBody = (
+      <>
+        <FormWrapper methods={challengeMethods} onSubmit={onVerifyChallenge} className="space-y-4">
+          {errorMsg ? (
+            <Alert variant="destructive">
+              <AlertDescription>{errorMsg}</AlertDescription>
+            </Alert>
+          ) : null}
+          {useRecoveryCode ? (
+            <ControlledInput
+              control={challengeMethods.control}
+              name="code"
+              label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
+              autoComplete="one-time-code"
+              inputMode={useRecoveryCode ? "text" : "numeric"}
+              maxLength={useRecoveryCode ? undefined : 6}
+              className="font-mono tracking-widest"
+              disabled={isVerifying}
+              required
+            />
+          ) : (
+            <FormOtpInput
+              name="code"
+              label="6-Digit Authenticator Code"
+              control={challengeMethods.control}
+              disabled={isVerifying}
+              autoFocus
+            />
+          )}
+          <SubmitButton pending={isVerifying} pendingText="Verifying…" className="w-full">
+            Verify and Access Console
+          </SubmitButton>
+        </FormWrapper>
+
+        <div className="mt-4 flex flex-col gap-2 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setUseRecoveryCode(!useRecoveryCode);
+              setCode("");
+              setErrorMsg(null);
+            }}
+            className="text-primary cursor-pointer text-xs font-medium hover:underline"
+          >
+            {useRecoveryCode
+              ? "Use 6-digit Authenticator app code"
+              : "Lost device? Use emergency recovery code"}
+          </button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setChallengeToken(null);
+              setCode("");
+              setErrorMsg(null);
+            }}
+            className="text-muted-foreground hover:text-foreground text-xs"
+          >
+            <ArrowLeft className="mr-1 size-3.5" />
+            Return to operator login
+          </Button>
+        </div>
+      </>
+    );
+
+    if (unboxed) {
+      return (
+        <div className="w-full space-y-6">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight">Two-Factor Authentication</h1>
+              <Badge
+                variant="outline"
+                className="border-primary/30 bg-primary/10 text-primary font-mono text-xs"
+              >
+                REQUIRED
+              </Badge>
+            </div>
+            <p className="text-muted-foreground text-sm">
+              {useRecoveryCode
+                ? "Enter one of your 10-character emergency recovery codes."
+                : "Enter the 6-digit code from your authenticator app to access the Platform Console."}
+            </p>
+          </div>
+          {challengeBody}
+        </div>
+      );
+    }
+
     return (
       <div className="mx-auto w-full max-w-md space-y-6">
         {/* Brand Header */}
@@ -156,75 +253,74 @@ export function PlatformLoginForm({ next }: { next?: string }) {
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            <FormWrapper
-              methods={challengeMethods}
-              onSubmit={onVerifyChallenge}
-              className="space-y-4"
-            >
-              {errorMsg ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{errorMsg}</AlertDescription>
-                </Alert>
-              ) : null}
-              {useRecoveryCode ? (
-                <ControlledInput
-                  control={challengeMethods.control}
-                  name="code"
-                  label={useRecoveryCode ? "Emergency Recovery Code" : "6-Digit Authenticator Code"}
-                  autoComplete="one-time-code"
-                  inputMode={useRecoveryCode ? "text" : "numeric"}
-                  maxLength={useRecoveryCode ? undefined : 6}
-                  className="font-mono tracking-widest"
-                  disabled={isVerifying}
-                  required
-                />
-              ) : (
-                <FormOtpInput
-                  name="code"
-                  label="6-Digit Authenticator Code"
-                  control={challengeMethods.control}
-                  disabled={isVerifying}
-                  autoFocus
-                />
-              )}
-              <SubmitButton pending={isVerifying} pendingText="Verifying…" className="w-full">
-                Verify and Access Console
-              </SubmitButton>
-            </FormWrapper>
-
-            <div className="mt-4 flex flex-col gap-2 text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setUseRecoveryCode(!useRecoveryCode);
-                  setCode("");
-                  setErrorMsg(null);
-                }}
-                className="text-primary cursor-pointer text-xs font-medium hover:underline"
-              >
-                {useRecoveryCode
-                  ? "Use 6-digit Authenticator app code"
-                  : "Lost device? Use emergency recovery code"}
-              </button>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setChallengeToken(null);
-                  setCode("");
-                  setErrorMsg(null);
-                }}
-                className="text-muted-foreground hover:text-foreground text-xs"
-              >
-                <ArrowLeft className="mr-1 size-3.5" />
-                Return to operator login
-              </Button>
-            </div>
-          </CardContent>
+          <CardContent>{challengeBody}</CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  const loginBody = (
+    <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4">
+      {errorMsg ? (
+        <Alert variant="destructive">
+          <AlertDescription>{errorMsg}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <ControlledInput
+        name="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        placeholder="operator@platform.com"
+        prefix={<Mail className="h-4 w-4" />}
+        disabled={!hydrated || isLoggingIn}
+        required
+        className="h-10 font-mono text-xs"
+      />
+
+      <ControlledInput
+        name="password"
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        placeholder="••••••••••••"
+        prefix={<KeyRound className="h-4 w-4" />}
+        disabled={!hydrated || isLoggingIn}
+        required
+        className="h-10 text-xs"
+      />
+
+      <SubmitButton
+        pending={isLoggingIn}
+        pendingText="Verifying Credentials..."
+        disabled={!hydrated}
+        className="bg-primary text-primary-foreground h-10 w-full gap-2 text-sm shadow-sm"
+      >
+        Authenticate Platform Session
+        <ArrowRight className="h-4 w-4" />
+      </SubmitButton>
+    </FormWrapper>
+  );
+
+  if (unboxed) {
+    return (
+      <div className="w-full space-y-6">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">SaaS Platform Console</h1>
+            <Badge
+              variant="outline"
+              className="border-primary/30 bg-primary/10 text-primary font-mono text-xs"
+            >
+              SECURE
+            </Badge>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            Authenticate using your provisioned internal SaaS platform credentials.
+          </p>
+        </div>
+        {loginBody}
       </div>
     );
   }
