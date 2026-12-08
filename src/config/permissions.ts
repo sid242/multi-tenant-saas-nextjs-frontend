@@ -222,6 +222,9 @@ export const PLATFORM_PERMISSION_KEYS = {
   CHAT_READ: "platform_chat:read",
   CHAT_WRITE: "platform_chat:write",
   CHAT_MANAGE: "platform_chat:manage",
+
+  // Geo Reference Data
+  GEO_READ: "geo:read",
 } as const;
 
 export type PlatformPermissionKey =

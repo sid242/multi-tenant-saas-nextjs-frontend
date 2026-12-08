@@ -56,6 +56,7 @@ export const PLATFORM_ROUTES = {
   GROUP_DETAIL: (id: string) => `/platform/groups/${id}` as const,
   GROUP_EDIT: (id: string) => `/platform/groups/${id}/edit` as const,
   USERS: "/platform/users",
+  GEO: "/platform/geo",
   AUDIT_LOGS: "/platform/audit-logs",
   SUPPORT_SESSIONS: "/platform/support-sessions",
   SUPPORT_SESSION_NEW: "/platform/support-sessions/new",

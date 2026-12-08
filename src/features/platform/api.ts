@@ -18,8 +18,12 @@ import type {
   CreateStaffInput,
   ExecuteTenantDatabaseOperationInput,
   InviteStaffInput,
+  ListPlatformGeoQuery,
   ListTenantDatabasesQuery,
   PlatformAuditLog,
+  PlatformGeoListResponse,
+  PlatformGeoOption,
+  PlatformGeoPinDetails,
   PlatformLoginInput,
   PlatformPermission,
   PlatformRole,
@@ -862,4 +866,46 @@ export async function getPlatformPolicyRegistry(
   signal?: AbortSignal,
 ): Promise<Pick<PolicyRegistry, "resources" | "operators">> {
   return api.get("/platform/policies/registry", { signal });
+}
+
+// ==========================================
+// Geo Reference Data (Read-Only)
+// ==========================================
+
+export async function getPlatformGeoEntities(
+  params?: ListPlatformGeoQuery,
+  signal?: AbortSignal,
+): Promise<PlatformGeoListResponse> {
+  const qs = buildQueryString(params as Record<string, unknown>);
+  return api.get<PlatformGeoListResponse>(`/platform/geo${qs}`, { signal });
+}
+
+export async function getPlatformGeoSources(signal?: AbortSignal): Promise<string[]> {
+  return api.get<string[]>("/platform/geo/sources", { signal });
+}
+
+export async function getPlatformGeoCountries(signal?: AbortSignal): Promise<PlatformGeoOption[]> {
+  return api.get<PlatformGeoOption[]>("/platform/geo/countries", { signal });
+}
+
+export async function getPlatformGeoStates(signal?: AbortSignal): Promise<PlatformGeoOption[]> {
+  return api.get<PlatformGeoOption[]>("/platform/geo/states", { signal });
+}
+
+export async function getPlatformGeoChildren(
+  parentId: number,
+  level: number,
+  signal?: AbortSignal,
+): Promise<PlatformGeoOption[]> {
+  const qs = buildQueryString({ parentId, level });
+  return api.get<PlatformGeoOption[]>(`/platform/geo/children${qs}`, { signal });
+}
+
+export async function lookupPlatformGeoPin(
+  pin: string,
+  signal?: AbortSignal,
+): Promise<PlatformGeoPinDetails> {
+  return api.get<PlatformGeoPinDetails>(`/platform/geo/pincode/${encodeURIComponent(pin)}`, {
+    signal,
+  });
 }

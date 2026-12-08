@@ -29,6 +29,11 @@ import {
   endSupportSession,
   executeTenantDatabaseOperation,
   getPlatformAuditLogs,
+  getPlatformGeoChildren,
+  getPlatformGeoCountries,
+  getPlatformGeoEntities,
+  getPlatformGeoSources,
+  getPlatformGeoStates,
   getPlatformMe,
   getPlatformPermissions,
   getPlatformPolicies,
@@ -52,6 +57,7 @@ import {
   inviteStaffMember,
   loginPlatformStaff,
   logoutPlatformStaff,
+  lookupPlatformGeoPin,
   migrateTenantDatabase,
   provisionTenant,
   resendStaffInvite,
@@ -81,6 +87,7 @@ import type {
   CreateStaffInput,
   ExecuteTenantDatabaseOperationInput,
   InviteStaffInput,
+  ListPlatformGeoQuery,
   ListTenantDatabasesQuery,
   PlatformLoginInput,
   ProvisionTenantInput,
@@ -1009,5 +1016,71 @@ export function usePlatformPolicyRegistry() {
     queryKey: ["platform", "policy-registry"],
     queryFn: ({ signal }) => getPlatformPolicyRegistry(signal),
     staleTime: 300_000,
+  });
+}
+
+// ==========================================
+// Platform Geo Reference Data Hooks
+// ==========================================
+
+const GEO_STALE_TIME = 1000 * 60 * 60 * 24;
+
+export function usePlatformGeoEntities(params?: ListPlatformGeoQuery) {
+  return useQuery({
+    queryKey: platformKeys.geoList(params),
+    queryFn: ({ signal }) => getPlatformGeoEntities(params, signal),
+    staleTime: 60_000,
+  });
+}
+
+export function usePlatformGeoSources() {
+  return useQuery({
+    queryKey: platformKeys.geoSources(),
+    queryFn: ({ signal }) => getPlatformGeoSources(signal),
+    staleTime: GEO_STALE_TIME,
+  });
+}
+
+export function usePlatformGeoCountries() {
+  return useQuery({
+    queryKey: platformKeys.geoCountries(),
+    queryFn: ({ signal }) => getPlatformGeoCountries(signal),
+    staleTime: GEO_STALE_TIME,
+  });
+}
+
+export function usePlatformGeoStates() {
+  return useQuery({
+    queryKey: platformKeys.geoStates(),
+    queryFn: ({ signal }) => getPlatformGeoStates(signal),
+    staleTime: GEO_STALE_TIME,
+  });
+}
+
+export function usePlatformGeoChildren(
+  parentId?: number | null,
+  level?: number | null,
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: platformKeys.geoChildren(parentId, level),
+    queryFn: ({ signal }) => {
+      if (!parentId || !level) return Promise.resolve([]);
+      return getPlatformGeoChildren(parentId, level, signal);
+    },
+    enabled: Boolean(parentId && level && (options?.enabled ?? true)),
+    staleTime: GEO_STALE_TIME,
+  });
+}
+
+export function usePlatformGeoPin(pin?: string) {
+  const normalized = pin?.trim() ?? "";
+  const isValid = /^[1-9]\d{5}$/.test(normalized);
+  return useQuery({
+    queryKey: platformKeys.geoPin(normalized),
+    queryFn: ({ signal }) => lookupPlatformGeoPin(normalized, signal),
+    enabled: isValid,
+    staleTime: GEO_STALE_TIME,
+    retry: false,
   });
 }

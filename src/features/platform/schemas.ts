@@ -552,3 +552,63 @@ export const executeTenantDatabaseOperationSchema = z.object({
 export type ExecuteTenantDatabaseOperationInput = z.infer<
   typeof executeTenantDatabaseOperationSchema
 >;
+
+// ==========================================
+// 9. Geo Reference Data (Read-Only)
+// ==========================================
+
+export const GEO_LEVEL_LABELS: Record<number, string> = {
+  1: "Country",
+  2: "State",
+  3: "District",
+  4: "Subdistrict",
+  5: "City",
+  6: "Village",
+  7: "Area / PIN",
+};
+
+export interface PlatformGeoEntity {
+  id: number;
+  levelId: number;
+  parentId: number | null;
+  parentName: string | null;
+  name: string;
+  localName: string | null;
+  source: string;
+  sourceCode: string | null;
+  isActive: boolean;
+}
+
+export interface PlatformGeoListResponse {
+  items: PlatformGeoEntity[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface ListPlatformGeoQuery {
+  q?: string;
+  levelId?: number;
+  parentId?: number;
+  source?: string;
+  isActive?: "true" | "false";
+  page?: number;
+  limit?: number;
+}
+
+export interface PlatformGeoOption {
+  id: number;
+  name: string;
+  code?: string | null;
+  levelId?: number;
+}
+
+export interface PlatformGeoPinDetails {
+  pin: string;
+  area: PlatformGeoOption;
+  state: PlatformGeoOption | null;
+  district: PlatformGeoOption | null;
+  subdistrict: PlatformGeoOption | null;
+  chain: PlatformGeoOption[];
+}

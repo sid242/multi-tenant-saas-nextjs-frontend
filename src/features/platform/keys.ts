@@ -38,4 +38,13 @@ export const platformKeys = {
 
   me: () => [...platformKeys.all, "me"] as const,
   twoFactorStatus: () => [...platformKeys.all, "2fa", "status"] as const,
+
+  geo: () => [...platformKeys.all, "geo"] as const,
+  geoList: (params?: unknown) => [...platformKeys.geo(), "list", params] as const,
+  geoSources: () => [...platformKeys.geo(), "sources"] as const,
+  geoCountries: () => [...platformKeys.geo(), "countries"] as const,
+  geoStates: () => [...platformKeys.geo(), "states"] as const,
+  geoChildren: (parentId?: number | null, level?: number | null) =>
+    [...platformKeys.geo(), "children", parentId ?? null, level ?? null] as const,
+  geoPin: (pin: string) => [...platformKeys.geo(), "pin", pin] as const,
 };

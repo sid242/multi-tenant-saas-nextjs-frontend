@@ -63,6 +63,12 @@ export {
   useAttachPlatformPolicyToRole,
   useDetachPlatformPolicyFromRole,
   usePlatformRolePolicies,
+  usePlatformGeoEntities,
+  usePlatformGeoSources,
+  usePlatformGeoCountries,
+  usePlatformGeoStates,
+  usePlatformGeoChildren,
+  usePlatformGeoPin,
 } from "./queries";
 
 export { PlatformShell } from "./components/platform-shell";
@@ -73,6 +79,7 @@ export { PlatformUsersTable } from "./components/users-table";
 export { RolesMatrix } from "./components/roles-matrix";
 export { SupportSessionsTable } from "./components/support-sessions-table";
 export { AuditLogsTable } from "./components/audit-logs-table";
+export { GeoDataTable } from "./components/geo-data-table";
 export { PlatformLoginForm } from "./components/platform-login-form";
 export { SupportSessionBanner } from "./components/support-session-banner";
 export { TenantsTable } from "./components/tenants-table";
