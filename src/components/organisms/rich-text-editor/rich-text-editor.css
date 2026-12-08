@@ -136,6 +136,15 @@
   background: var(--card);
 }
 
+.tiptap-preview:not(.is-bordered):not(.is-card) .ProseMirror-static {
+  min-height: 0;
+  max-height: none;
+  overflow-y: visible;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
 .tiptap-content .ProseMirror:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
@@ -151,72 +160,114 @@
 }
 
 /* Headings */
-.tiptap-content .ProseMirror h1 {
+.tiptap-content .ProseMirror h1,
+.tiptap-preview .ProseMirror-static h1 {
   font-size: 2rem;
   font-weight: 700;
-  margin: 1rem 0 0.5rem;
+  line-height: 1.25;
+  margin: 1.5rem 0 0.75rem;
+  scroll-margin-top: 6rem;
 }
-.tiptap-content .ProseMirror h2 {
+.tiptap-content .ProseMirror h2,
+.tiptap-preview .ProseMirror-static h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  margin: 0.9rem 0 0.4rem;
+  line-height: 1.3;
+  margin: 1.5rem 0 0.6rem;
+  scroll-margin-top: 6rem;
 }
-.tiptap-content .ProseMirror h3 {
+.tiptap-content .ProseMirror h3,
+.tiptap-preview .ProseMirror-static h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  margin: 0.8rem 0 0.4rem;
+  line-height: 1.35;
+  margin: 1.25rem 0 0.5rem;
+  scroll-margin-top: 6rem;
 }
 .tiptap-content .ProseMirror h4,
 .tiptap-content .ProseMirror h5,
-.tiptap-content .ProseMirror h6 {
+.tiptap-content .ProseMirror h6,
+.tiptap-preview .ProseMirror-static h4,
+.tiptap-preview .ProseMirror-static h5,
+.tiptap-preview .ProseMirror-static h6 {
   font-size: 1rem;
   font-weight: 600;
-  margin: 0.6rem 0 0.3rem;
+  line-height: 1.4;
+  margin: 1rem 0 0.4rem;
+  scroll-margin-top: 6rem;
 }
 
-.tiptap-content .ProseMirror p {
-  margin: 0.5rem 0;
+.tiptap-content .ProseMirror p,
+.tiptap-preview .ProseMirror-static p {
+  margin: 0.65rem 0;
 }
 
-.tiptap-content .ProseMirror strong {
+.tiptap-content .ProseMirror strong,
+.tiptap-preview .ProseMirror-static strong {
   font-weight: 700;
 }
-.tiptap-content .ProseMirror em {
+.tiptap-content .ProseMirror em,
+.tiptap-preview .ProseMirror-static em {
   font-style: italic;
 }
-.tiptap-content .ProseMirror u {
+.tiptap-content .ProseMirror u,
+.tiptap-preview .ProseMirror-static u {
   text-decoration: underline;
 }
-.tiptap-content .ProseMirror s {
+.tiptap-content .ProseMirror s,
+.tiptap-preview .ProseMirror-static s {
   text-decoration: line-through;
 }
-.tiptap-content .ProseMirror sub {
+.tiptap-content .ProseMirror sub,
+.tiptap-preview .ProseMirror-static sub {
   vertical-align: sub;
   font-size: smaller;
 }
-.tiptap-content .ProseMirror sup {
+.tiptap-content .ProseMirror sup,
+.tiptap-preview .ProseMirror-static sup {
   vertical-align: super;
   font-size: smaller;
+}
+.tiptap-content .ProseMirror mark,
+.tiptap-preview .ProseMirror-static mark {
+  border-radius: 2px;
+  padding: 0 2px;
+}
+.tiptap-content .ProseMirror hr,
+.tiptap-preview .ProseMirror-static hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
 }
 
 /* Lists */
 .tiptap-content .ProseMirror ul,
-.tiptap-content .ProseMirror ol {
+.tiptap-content .ProseMirror ol,
+.tiptap-preview .ProseMirror-static ul,
+.tiptap-preview .ProseMirror-static ol {
   padding-left: 1.5rem;
-  margin: 0.5rem 0;
+  margin: 0.65rem 0;
 }
-.tiptap-content .ProseMirror ul {
+.tiptap-content .ProseMirror ul,
+.tiptap-preview .ProseMirror-static ul {
   list-style-type: disc;
 }
-.tiptap-content .ProseMirror ol {
+.tiptap-content .ProseMirror ol,
+.tiptap-preview .ProseMirror-static ol {
   list-style-type: decimal;
 }
-.tiptap-content .ProseMirror li {
+.tiptap-content .ProseMirror li,
+.tiptap-preview .ProseMirror-static li {
+  margin: 0.25rem 0;
+}
+.tiptap-content .ProseMirror li > p,
+.tiptap-preview .ProseMirror-static li > p {
   margin: 0.2rem 0;
 }
 
 /* Blockquote */
-.tiptap-content .ProseMirror blockquote {
+.tiptap-content .ProseMirror blockquote,
+.tiptap-preview .ProseMirror-static blockquote {
   border-left: 4px solid var(--border);
   margin: 1rem 0;
   padding: 0.5rem 1rem;
@@ -227,7 +278,8 @@
 }
 
 /* Code */
-.tiptap-content .ProseMirror code {
+.tiptap-content .ProseMirror code,
+.tiptap-preview .ProseMirror-static code {
   background: var(--muted);
   border-radius: 3px;
   font-family: monospace;
@@ -235,18 +287,20 @@
   padding: 0.1em 0.3em;
 }
 
-.tiptap-content .ProseMirror pre {
+.tiptap-content .ProseMirror pre,
+.tiptap-preview .ProseMirror-static pre {
   background: var(--muted);
   color: var(--foreground);
   font-family: monospace;
   padding: 1rem;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow-x: auto;
   font-size: 0.875rem;
   margin: 1rem 0;
 }
 
-.tiptap-content .ProseMirror pre code {
+.tiptap-content .ProseMirror pre code,
+.tiptap-preview .ProseMirror-static pre code {
   background: transparent;
   color: inherit;
   padding: 0;
@@ -254,19 +308,29 @@
 }
 
 /* Link */
-.tiptap-content .ProseMirror a {
+.tiptap-content .ProseMirror a,
+.tiptap-preview .ProseMirror-static a {
   color: var(--primary);
   text-decoration: underline;
   cursor: pointer;
 }
 
 /* Image & Resizer */
-.tiptap-content .ProseMirror img {
+.tiptap-content .ProseMirror img,
+.tiptap-preview .ProseMirror-static img {
   max-width: 100%;
   height: auto;
-  border-radius: 4px;
+  border-radius: 6px;
   display: block;
-  margin: 0;
+  margin: 1rem 0;
+}
+.tiptap-preview .ProseMirror-static img[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+.tiptap-preview .ProseMirror-static img[data-align="right"] {
+  margin-left: auto;
+  margin-right: 0;
 }
 
 .tiptap-content .ProseMirror [data-resize-container] {
@@ -345,7 +409,8 @@
 }
 
 /* Table */
-.tiptap-content .ProseMirror table {
+.tiptap-content .ProseMirror table,
+.tiptap-preview .ProseMirror-static table {
   border-collapse: collapse;
   width: 100%;
   margin: 1rem 0;
@@ -355,7 +420,9 @@
 }
 
 .tiptap-content .ProseMirror table td,
-.tiptap-content .ProseMirror table th {
+.tiptap-content .ProseMirror table th,
+.tiptap-preview .ProseMirror-static table td,
+.tiptap-preview .ProseMirror-static table th {
   border: 1px solid var(--border);
   padding: 8px 12px;
   vertical-align: top;
@@ -364,7 +431,8 @@
   box-sizing: border-box;
 }
 
-.tiptap-content .ProseMirror table th {
+.tiptap-content .ProseMirror table th,
+.tiptap-preview .ProseMirror-static table th {
   background: var(--accent);
   font-weight: 600;
   font-size: 0.85rem;
@@ -372,11 +440,13 @@
   color: var(--foreground);
 }
 
-.tiptap-content .ProseMirror table tr:nth-child(even) td {
+.tiptap-content .ProseMirror table tr:nth-child(even) td,
+.tiptap-preview .ProseMirror-static table tr:nth-child(even) td {
   background: var(--muted);
 }
 
-.tiptap-content .ProseMirror table tr:hover td {
+.tiptap-content .ProseMirror table tr:hover td,
+.tiptap-preview .ProseMirror-static table tr:hover td {
   background: var(--accent);
 }
 
