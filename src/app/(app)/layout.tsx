@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 import { AppShell } from "@/components/organisms/app-shell";
-import { AnnouncementBanner } from "@/features/announcements";
+import { AnnouncementBanner, ChangelogDrawer } from "@/features/announcements";
 import { ImpersonationBanner, UserMenu, UserProfileFooter } from "@/features/identity/auth";
 import { NotificationBell } from "@/features/notifications";
 import { SupportSessionBanner } from "@/features/platform";
@@ -94,7 +94,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             userProfile={<UserProfileFooter user={user} />}
             tenantSwitcher={user.support ? undefined : <TenantSwitcher />}
             notifications={<NotificationBell />}
-            headerSlot={<ConnectionStatus />}
+            headerSlot={
+              <div className="flex items-center gap-2">
+                <ChangelogDrawer />
+                <ConnectionStatus />
+              </div>
+            }
             topBanner={topBanner}
             navigationSlot={<TenantSidebarNav />}
           >
