@@ -69,19 +69,19 @@ export function DevicePreview({
 
   return (
     <div
-      className={`border-border/80 bg-card flex flex-col overflow-hidden rounded-2xl border shadow-xs ${className}`}
+      className={`border-border/80 bg-card flex min-w-0 flex-col overflow-hidden rounded-2xl border shadow-xs ${className}`}
     >
       {/* Device Toolbar: BrixUI Segmented Controller */}
       <div className="border-border/60 bg-muted/30 flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 sm:px-4 sm:py-3">
-        <div className="flex items-center gap-2">
-          <div className="bg-primary/10 text-primary flex size-6 items-center justify-center rounded-md">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-md">
             <EyeIcon className="size-3.5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-foreground text-xs font-semibold sm:text-sm">
               Interactive Preview
             </span>
-            <span className="text-muted-foreground hidden text-xs sm:ml-2 sm:inline">
+            <span className="text-muted-foreground hidden text-xs 2xl:ml-2 2xl:inline">
               (Live merge variable resolution)
             </span>
           </div>
@@ -198,13 +198,13 @@ export function DevicePreview({
 
       {/* Email Body Frame: Responsive Simulated Canvas with Fluid Device Viewport */}
       <div
-        className={`bg-muted/90 dark:bg-muted/60 flex flex-1 items-start justify-center overflow-y-auto p-3 transition-all sm:p-6 ${
+        className={`bg-muted/90 dark:bg-muted/60 flex-1 overflow-auto p-3 transition-all sm:p-5 ${
           bodyMaxHeight || "max-h-175 min-h-90 sm:min-h-120"
         }`}
       >
         {device === "mobile" ? (
           /* Mobile Frame Silhouette */
-          <div className="border-border bg-background dark:border-border w-full max-w-94 overflow-hidden rounded-4xl border-4 shadow-2xl transition-all duration-300">
+          <div className="border-border bg-background dark:border-border mx-auto w-full max-w-94 overflow-hidden rounded-4xl border-4 shadow-2xl transition-all duration-300">
             {/* Phone Speaker Notch */}
             <div className="bg-muted dark:bg-muted mx-auto mb-1 flex h-4 w-28 items-center justify-center rounded-b-xl">
               <div className="bg-muted/80 mr-1.5 size-1 rounded-full" />
@@ -212,13 +212,13 @@ export function DevicePreview({
             </div>
 
             <div
-              className="prose prose-sm dark:prose-invert text-foreground max-w-none overflow-x-hidden p-3.5"
+              className="prose prose-sm dark:prose-invert text-foreground max-w-none overflow-x-auto p-3.5 break-words"
               dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(renderedHtml) }}
             />
           </div>
         ) : (
           /* Desktop Browser Viewport Frame */
-          <div className="border-border/90 bg-background dark:border-border w-full max-w-160 overflow-hidden rounded-xl border shadow-sm transition-all duration-300">
+          <div className="border-border/90 bg-background dark:border-border mx-auto w-full max-w-160 overflow-hidden rounded-xl border shadow-sm transition-all duration-300">
             {/* Browser Top Window Bar */}
             <div className="border-border bg-muted dark:border-border dark:bg-muted/80 flex items-center gap-1.5 border-b px-3 py-2">
               <div className="bg-destructive size-2.5 rounded-full" />
@@ -230,7 +230,7 @@ export function DevicePreview({
             </div>
 
             <div
-              className="prose prose-sm dark:prose-invert text-foreground max-w-none overflow-x-hidden p-5 sm:p-7"
+              className="prose prose-sm dark:prose-invert text-foreground max-w-none overflow-x-auto p-4 break-words sm:p-6"
               dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(renderedHtml) }}
             />
           </div>

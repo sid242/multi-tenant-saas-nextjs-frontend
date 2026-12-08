@@ -330,8 +330,8 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
         <ControlledInput name="description" label="Internal notes" disabled={isSaving} />
       </div>
 
-      {/* Mobile / Tablet Segmented Switcher (Visible on < lg screens) */}
-      <div className="lg:hidden">
+      {/* Mobile / Tablet Segmented Switcher (Visible on < xl screens) */}
+      <div className="xl:hidden">
         <Tabs
           value={studioState.mobileTab}
           onValueChange={(v) =>
@@ -352,14 +352,16 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
         </Tabs>
       </div>
 
-      {/* Main Workspace Area (Responsive: Stack on mobile, split-screen on desktop) */}
-      <div className="flex-1">
-        {/* Desktop View: Side-by-Side (7 cols editor, 5 cols preview) */}
-        <div className="hidden lg:grid lg:grid-cols-12 lg:gap-4">
+      {/* Main Workspace Area (Responsive: Tabbed on < xl, split-screen on xl+) */}
+      <div className="min-w-0 flex-1">
+        {/* Desktop View: Side-by-Side (6/7 cols editor, 6/5 cols preview) */}
+        <div className="hidden xl:grid xl:grid-cols-12 xl:gap-4">
           {/* Left Column: Variable Helper + Editor (Code or Visual) */}
           <div
-            className={`flex flex-col space-y-3 ${
-              studioState.editorMode === "code" ? "lg:col-span-7" : "lg:col-span-12"
+            className={`flex min-w-0 flex-col space-y-3 ${
+              studioState.editorMode === "code"
+                ? "xl:col-span-6 2xl:col-span-7"
+                : "xl:col-span-12"
             }`}
           >
             <VariableHelper onInsert={handleInsertVariable} />
@@ -421,7 +423,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
 
           {/* Right Column: Live Interactive Device Preview (only in code mode on desktop) */}
           {studioState.editorMode === "code" && (
-            <div className="lg:col-span-5">
+            <div className="min-w-0 xl:col-span-6 2xl:col-span-5">
               <div className="sticky top-20">
                 <DevicePreview
                   htmlContent={values.htmlContent}
@@ -437,7 +439,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
         </div>
 
         {/* Mobile / Tablet View: Tab-based full width */}
-        <div className="block lg:hidden">
+        <div className="block xl:hidden">
           {studioState.mobileTab === "editor" ? (
             <div className="flex flex-col space-y-3">
               <VariableHelper onInsert={handleInsertVariable} />
