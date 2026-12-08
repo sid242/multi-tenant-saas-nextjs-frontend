@@ -172,6 +172,9 @@ export const PLATFORM_PERMISSION_KEYS = {
   FAQ_UPDATE: "faq:update",
   FAQ_PUBLISH: "faq:publish",
 
+  ANNOUNCEMENTS_READ: "announcements:read",
+  ANNOUNCEMENTS_MANAGE: "announcements:manage",
+
   STAFF_READ: "platform_staff:read",
   STAFF_CREATE: "platform_staff:create",
   STAFF_UPDATE: "platform_staff:update",

@@ -1,0 +1,568 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { HistoryIcon, MegaphoneIcon, Trash2Icon } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { EmptyState } from "@/components/molecules/empty-state";
+import {
+  ControlledInput,
+  ControlledSelect,
+  ControlledSwitch,
+  ControlledTextarea,
+  FormWrapper,
+} from "@/components/molecules/forms";
+import { StatusBadge } from "@/components/molecules/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { announcementKeys } from "@/features/announcements/queries";
+import type { ChangelogEntry } from "@/features/announcements/types";
+import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
+import { getErrorMessage } from "@/lib/api/errors";
+import { api } from "@/lib/api/http";
+import { formatDate } from "@/lib/format";
+import { useAppMutation, useAppQuery } from "@/lib/query/hooks";
+
+import {
+  adminAnnouncementsQueryOptions,
+  adminChangelogQueryOptions,
+  announcementsAdminKeys,
+  type AdminAnnouncement,
+} from "../queries";
+
+const announcementFormSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200),
+  body: z.string().trim().min(1, "Message is required").max(10000),
+  severity: z.enum(["INFO", "MAINTENANCE", "INCIDENT", "FEATURE"]),
+  audience: z.enum(["ALL", "PLAN", "TENANT", "ROLE"]),
+  audienceFilterText: z.string().max(1000).optional(),
+  status: z.enum(["DRAFT", "SCHEDULED", "LIVE", "ENDED"]),
+  dismissible: z.boolean(),
+  link: z.string().trim().max(500).optional(),
+  startsAt: z.string().optional(),
+  endsAt: z.string().optional(),
+});
+
+const changelogFormSchema = z.object({
+  version: z.string().trim().min(1, "Version is required").max(50),
+  title: z.string().trim().min(1, "Title is required").max(200),
+  body: z.string().trim().min(1, "Release notes are required").max(20000),
+  tagsText: z.string().max(500).optional(),
+});
+
+type AnnouncementFormValues = z.infer<typeof announcementFormSchema>;
+type ChangelogFormValues = z.infer<typeof changelogFormSchema>;
+
+function toDateTimeLocal(iso?: string | null) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+export function AnnouncementsManager() {
+  const { data: staff } = usePlatformMe();
+  const canManage = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.ANNOUNCEMENTS_MANAGE);
+  const [tab, setTab] = useState<"announcements" | "changelog">("announcements");
+
+  return (
+    <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ANNOUNCEMENTS_READ}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Announcements &amp; Changelog</h1>
+          <p className="text-muted-foreground text-sm">
+            Broadcast targeted workspace banners and publish product changelog updates.
+          </p>
+        </div>
+
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as "announcements" | "changelog")}
+          className="space-y-4"
+        >
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="announcements" className="gap-1.5">
+              <MegaphoneIcon className="size-3.5" />
+              Banners &amp; Notices
+            </TabsTrigger>
+            <TabsTrigger value="changelog" className="gap-1.5">
+              <HistoryIcon className="size-3.5" />
+              Product Changelog
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="announcements">
+            <AnnouncementsTab canManage={canManage} />
+          </TabsContent>
+          <TabsContent value="changelog">
+            <ChangelogTab canManage={canManage} />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </PlatformPermissionGate>
+  );
+}
+
+function AnnouncementsTab({ canManage }: { canManage: boolean }) {
+  const client = useQueryClient();
+  const [editing, setEditing] = useState<AdminAnnouncement | null>(null);
+  const query = useAppQuery(adminAnnouncementsQueryOptions());
+
+  const emptyDefaults: AnnouncementFormValues = {
+    title: "",
+    body: "",
+    severity: "INFO",
+    audience: "ALL",
+    audienceFilterText: "",
+    status: "LIVE",
+    dismissible: true,
+    link: "",
+    startsAt: "",
+    endsAt: "",
+  };
+
+  const methods = useForm<AnnouncementFormValues>({
+    resolver: zodResolver(announcementFormSchema),
+    defaultValues: emptyDefaults,
+  });
+
+  const selectedAudience = methods.watch("audience");
+
+  const saveMutation = useAppMutation({
+    mutationFn: (values: AnnouncementFormValues) => {
+      const filterList = (values.audienceFilterText ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        title: values.title,
+        body: values.body,
+        severity: values.severity,
+        audience: values.audience,
+        audienceFilter:
+          values.audience !== "ALL" && filterList.length > 0 ? filterList : undefined,
+        status: values.status,
+        dismissible: values.dismissible,
+        link: values.link?.trim() || undefined,
+        startsAt: values.startsAt ? new Date(values.startsAt).toISOString() : undefined,
+        endsAt: values.endsAt ? new Date(values.endsAt).toISOString() : undefined,
+      };
+      return editing
+        ? api.patch(`/announcements/platform/${editing.id}`, payload)
+        : api.post("/announcements/platform", payload);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
+        client.invalidateQueries({ queryKey: announcementKeys.all }),
+      ]);
+      toast.success(editing ? "Announcement updated." : "Announcement created.");
+      setEditing(null);
+      methods.reset(emptyDefaults);
+    },
+  });
+
+  const deleteMutation = useAppMutation({
+    mutationFn: (id: string) => api.delete(`/announcements/platform/${id}`),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
+        client.invalidateQueries({ queryKey: announcementKeys.all }),
+      ]);
+      toast.success("Announcement deleted.");
+    },
+  });
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="space-y-3 lg:col-span-7">
+        {query.isPending ? (
+          <p role="status" className="text-muted-foreground text-sm">
+            Loading announcements…
+          </p>
+        ) : query.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {getErrorMessage(query.error)}
+          </p>
+        ) : (query.data ?? []).length === 0 ? (
+          <EmptyState
+            icon={<MegaphoneIcon />}
+            title="No announcements yet"
+            description="Create a banner to notify workspaces of releases, maintenance, or incidents."
+          />
+        ) : (
+          (query.data ?? []).map((item) => (
+            <Card key={item.id}>
+              <CardContent className="space-y-3 pt-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge
+                        tone={
+                          item.status === "LIVE"
+                            ? "success"
+                            : item.status === "ENDED"
+                              ? "neutral"
+                              : "warning"
+                        }
+                        label={item.status}
+                      />
+                      <Badge variant="outline" className="text-xs">
+                        {item.severity}
+                      </Badge>
+                      <Badge variant="secondary" className="text-xs">
+                        {item.audience}
+                        {item.audience !== "ALL" && item.audienceFilter?.length
+                          ? `: ${item.audienceFilter.join(", ")}`
+                          : ""}
+                      </Badge>
+                    </div>
+                    <p className="font-semibold">{item.title}</p>
+                    <p className="text-muted-foreground text-xs">{item.body}</p>
+                  </div>
+                </div>
+
+                {canManage && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(item);
+                        methods.reset({
+                          title: item.title,
+                          body: item.body,
+                          severity: item.severity,
+                          audience: item.audience,
+                          audienceFilterText: item.audienceFilter?.join(", ") ?? "",
+                          status: item.status,
+                          dismissible: item.dismissible,
+                          link: item.link ?? "",
+                          startsAt: toDateTimeLocal(item.startsAt),
+                          endsAt: toDateTimeLocal(item.endsAt),
+                        });
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:text-destructive gap-1"
+                      disabled={deleteMutation.isPending}
+                      onClick={() => deleteMutation.mutate(item.id)}
+                    >
+                      <Trash2Icon className="size-3.5" />
+                      Delete
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {canManage && (
+        <Card className="lg:col-span-5">
+          <CardHeader>
+            <CardTitle>{editing ? "Edit announcement" : "New announcement"}</CardTitle>
+            <CardDescription>
+              Live announcements appear at the top of matching workspace screens.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormWrapper
+              methods={methods}
+              onSubmit={(values) => saveMutation.mutate(values)}
+              className="space-y-4"
+            >
+              <ControlledInput name="title" label="Title" required />
+              <ControlledTextarea name="body" label="Message" required />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ControlledSelect
+                  name="severity"
+                  label="Severity"
+                  returnPrimitiveValue
+                  options={[
+                    { value: "INFO", label: "Info" },
+                    { value: "FEATURE", label: "Feature" },
+                    { value: "MAINTENANCE", label: "Maintenance" },
+                    { value: "INCIDENT", label: "Incident" },
+                  ]}
+                />
+                <ControlledSelect
+                  name="status"
+                  label="Status"
+                  returnPrimitiveValue
+                  options={[
+                    { value: "LIVE", label: "Live" },
+                    { value: "DRAFT", label: "Draft" },
+                    { value: "SCHEDULED", label: "Scheduled" },
+                    { value: "ENDED", label: "Ended" },
+                  ]}
+                />
+              </div>
+              <ControlledSelect
+                name="audience"
+                label="Audience"
+                returnPrimitiveValue
+                options={[
+                  { value: "ALL", label: "All workspaces" },
+                  { value: "PLAN", label: "Specific plans (e.g. PRO, ENTERPRISE)" },
+                  { value: "TENANT", label: "Specific workspace IDs" },
+                  { value: "ROLE", label: "Specific roles (e.g. OWNER, ADMIN)" },
+                ]}
+              />
+              {selectedAudience !== "ALL" && (
+                <ControlledInput
+                  name="audienceFilterText"
+                  label="Target filter (comma-separated)"
+                  placeholder={
+                    selectedAudience === "PLAN"
+                      ? "PRO, ENTERPRISE"
+                      : selectedAudience === "ROLE"
+                        ? "OWNER, ADMIN"
+                        : "tenant-uuid-1, tenant-uuid-2"
+                  }
+                />
+              )}
+              <ControlledInput
+                name="link"
+                label="Learn more URL (optional)"
+                type="url"
+                placeholder="https://status.example.com"
+              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ControlledInput name="startsAt" label="Starts at (optional)" type="datetime-local" />
+                <ControlledInput name="endsAt" label="Ends at (optional)" type="datetime-local" />
+              </div>
+              <ControlledSwitch name="dismissible" label="Allow users to dismiss" />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={saveMutation.isPending}>
+                  {saveMutation.isPending
+                    ? "Saving…"
+                    : editing
+                      ? "Save changes"
+                      : "Create announcement"}
+                </Button>
+                {editing && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setEditing(null);
+                      methods.reset(emptyDefaults);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </FormWrapper>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function ChangelogTab({ canManage }: { canManage: boolean }) {
+  const client = useQueryClient();
+  const [editing, setEditing] = useState<ChangelogEntry | null>(null);
+  const query = useAppQuery(adminChangelogQueryOptions(1));
+
+  const emptyDefaults: ChangelogFormValues = {
+    version: "",
+    title: "",
+    body: "",
+    tagsText: "",
+  };
+
+  const methods = useForm<ChangelogFormValues>({
+    resolver: zodResolver(changelogFormSchema),
+    defaultValues: emptyDefaults,
+  });
+
+  const saveMutation = useAppMutation({
+    mutationFn: (values: ChangelogFormValues) => {
+      const tags = (values.tagsText ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        version: values.version,
+        title: values.title,
+        body: values.body,
+        tags: tags.length > 0 ? tags : undefined,
+      };
+      return editing
+        ? api.patch(`/announcements/platform/changelog/${editing.id}`, payload)
+        : api.post("/announcements/platform/changelog", payload);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
+        client.invalidateQueries({ queryKey: announcementKeys.all }),
+      ]);
+      toast.success(editing ? "Changelog entry updated." : "Changelog entry published.");
+      setEditing(null);
+      methods.reset(emptyDefaults);
+    },
+  });
+
+  const deleteMutation = useAppMutation({
+    mutationFn: (id: string) => api.delete(`/announcements/platform/changelog/${id}`),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
+        client.invalidateQueries({ queryKey: announcementKeys.all }),
+      ]);
+      toast.success("Changelog entry deleted.");
+    },
+  });
+
+  const entries = query.data?.items ?? [];
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="space-y-3 lg:col-span-7">
+        {query.isPending ? (
+          <p role="status" className="text-muted-foreground text-sm">
+            Loading changelog…
+          </p>
+        ) : query.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {getErrorMessage(query.error)}
+          </p>
+        ) : entries.length === 0 ? (
+          <EmptyState
+            icon={<HistoryIcon />}
+            title="No changelog entries yet"
+            description="Publish release notes so workspace users can see what's new."
+          />
+        ) : (
+          entries.map((entry) => (
+            <Card key={entry.id}>
+              <CardContent className="space-y-3 pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {entry.version}
+                  </Badge>
+                  <span className="text-muted-foreground text-xs">
+                    {formatDate(entry.publishedAt)}
+                  </span>
+                </div>
+                <p className="font-semibold">{entry.title}</p>
+                <p className="text-muted-foreground text-xs whitespace-pre-wrap">{entry.body}</p>
+                {entry.tags && entry.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {entry.tags.map((tag) => (
+                      <Badge key={tag} variant="secondary" className="text-xs">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {canManage && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(entry);
+                        methods.reset({
+                          version: entry.version,
+                          title: entry.title,
+                          body: entry.body,
+                          tagsText: entry.tags?.join(", ") ?? "",
+                        });
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:text-destructive gap-1"
+                      disabled={deleteMutation.isPending}
+                      onClick={() => deleteMutation.mutate(entry.id)}
+                    >
+                      <Trash2Icon className="size-3.5" />
+                      Delete
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {canManage && (
+        <Card className="lg:col-span-5">
+          <CardHeader>
+            <CardTitle>{editing ? "Edit release" : "Publish release"}</CardTitle>
+            <CardDescription>
+              Entries appear in the What&apos;s New changelog drawer for users.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormWrapper
+              methods={methods}
+              onSubmit={(values) => saveMutation.mutate(values)}
+              className="space-y-4"
+            >
+              <ControlledInput
+                name="version"
+                label="Version"
+                placeholder="v2.4.0"
+                required
+              />
+              <ControlledInput name="title" label="Release title" required />
+              <ControlledTextarea name="body" label="Release notes" required />
+              <ControlledInput
+                name="tagsText"
+                label="Tags (comma-separated)"
+                placeholder="feature, security, performance"
+              />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={saveMutation.isPending}>
+                  {saveMutation.isPending
+                    ? "Saving…"
+                    : editing
+                      ? "Save changes"
+                      : "Publish entry"}
+                </Button>
+                {editing && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setEditing(null);
+                      methods.reset(emptyDefaults);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </FormWrapper>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

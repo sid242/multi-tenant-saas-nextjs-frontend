@@ -27,6 +27,7 @@ export const PLATFORM_ROUTES = {
     `/platform/blog/taxonomy/categories/${encodeURIComponent(id)}/edit`,
   BLOG_TAXONOMY: "/platform/blog/taxonomy",
   FAQS: "/platform/faqs",
+  ANNOUNCEMENTS: "/platform/announcements",
   BLOG_PREVIEW: (id: string) => `/platform/blog/${encodeURIComponent(id)}/preview`,
   BLOG_EDIT: (id: string) => `/platform/blog/${encodeURIComponent(id)}/edit`,
   ROOT: "/platform",

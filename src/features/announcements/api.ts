@@ -5,8 +5,14 @@ import type { Announcement, ChangelogEntry } from "./types";
 /**
  * Retrieves active announcements.
  */
-export const getActiveAnnouncements = (tenantId?: string) =>
-  api.get<Announcement[]>(`/announcements/active${tenantId ? `?tenantId=${tenantId}` : ""}`);
+export const getActiveAnnouncements = (tenantId?: string, plan?: string, roles?: string[]) => {
+  const params = new URLSearchParams();
+  if (tenantId) params.set("tenantId", tenantId);
+  if (plan) params.set("plan", plan);
+  if (roles?.length) params.set("roles", roles.join(","));
+  const qs = params.toString();
+  return api.get<Announcement[]>(`/announcements/active${qs ? `?${qs}` : ""}`);
+};
 
 /**
  * Handles dismiss announcement.

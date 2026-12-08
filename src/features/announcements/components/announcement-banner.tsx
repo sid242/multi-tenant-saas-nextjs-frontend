@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { useActiveTenant } from "@/features/tenants";
+import { useActiveTenant, useTenantContext } from "@/features/tenants";
 import { cn } from "@/lib/utils";
 
 import { useActiveAnnouncements, useDismissAnnouncement } from "../queries";
@@ -56,9 +56,12 @@ function getSeverityConfig(severity: AnnouncementSeverity) {
 export function AnnouncementBanner() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id;
+  const { data: context } = useTenantContext(tenantId ?? null, { enabled: Boolean(tenantId) });
+  const plan = context?.tenant?.plan ?? activeTenant?.plan;
+  const roles = context?.membership?.roles;
 
-  const { data: announcements } = useActiveAnnouncements(tenantId);
-  const dismissMutation = useDismissAnnouncement(tenantId);
+  const { data: announcements } = useActiveAnnouncements(tenantId, plan, roles);
+  const dismissMutation = useDismissAnnouncement(tenantId, plan, roles);
 
   const items = announcements ?? [];
   if (items.length === 0) {
