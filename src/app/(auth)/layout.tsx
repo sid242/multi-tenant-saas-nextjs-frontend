@@ -49,8 +49,28 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <TenantThemeProvider overrideBranding={resolved?.branding}>
         <div className="bg-background min-h-dvh">
           <div className="grid min-h-dvh lg:grid-cols-12">
-            <div className="bg-primary text-primary-foreground hidden flex-col justify-between gap-6 p-10 lg:col-span-5 lg:flex">
-              <div>
+            <div
+              className={
+                coverUrl
+                  ? "relative hidden flex-col justify-between gap-6 overflow-hidden bg-slate-950 p-10 text-white lg:col-span-5 lg:flex"
+                  : "bg-primary text-primary-foreground hidden flex-col justify-between gap-6 p-10 lg:col-span-5 lg:flex"
+              }
+            >
+              {coverUrl && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700"
+                    style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/35"
+                  />
+                </>
+              )}
+
+              <div className="relative z-10">
                 <Link
                   href={ROUTES.MARKETING.HOME}
                   className="inline-flex items-center gap-2.5 font-semibold"
@@ -65,28 +85,41 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 </Link>
               </div>
 
-              <div className="my-auto max-w-md space-y-6 py-8">
+              <div className="relative z-10 my-auto max-w-md space-y-5 py-8">
                 <div className="space-y-3">
-                  <div className="border-primary-foreground/35 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold">
+                  <div
+                    className={
+                      coverUrl
+                        ? "inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md"
+                        : "border-primary-foreground/35 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold"
+                    }
+                  >
                     <Shield aria-hidden="true" className="size-3.5" />
                     <span>Secure Tenant Workspace</span>
                   </div>
                   <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                     {headline}
                   </h1>
-                  <p className="text-sm leading-relaxed text-pretty">{subtitle}</p>
+                  <p
+                    className={
+                      coverUrl
+                        ? "text-sm leading-relaxed text-pretty text-white/85"
+                        : "text-sm leading-relaxed text-pretty"
+                    }
+                  >
+                    {subtitle}
+                  </p>
                 </div>
-                {coverUrl && (
-                  <div
-                    aria-hidden="true"
-                    className="border-primary-foreground/25 aspect-video rounded-2xl border bg-cover bg-center"
-                    style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
-                  />
-                )}
               </div>
 
               {/* Bottom Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div
+                className={
+                  coverUrl
+                    ? "relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-white/80"
+                    : "relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs"
+                }
+              >
                 <span>
                   &copy; {new Date().getFullYear()} {tenantName}
                 </span>
@@ -119,7 +152,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
               {/* Main Form Center */}
               <main id="main" className="flex flex-1 items-center justify-center p-6 sm:p-10">
-                <div className="w-full max-w-sm space-y-6">
+                <div className="w-full max-w-md space-y-6">
                   {children}
 
                   {supportEmail && (
@@ -152,14 +185,28 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   // Centered Card Layout (Default & Platform)
   return (
     <TenantThemeProvider overrideBranding={resolved?.branding}>
-      <div className="bg-background selection:bg-primary/20 relative flex min-h-dvh flex-col">
-        {/* Ambient background brand glow */}
-        <div
-          className="pointer-events-none absolute top-0 left-1/2 h-96 w-full max-w-7xl -translate-x-1/2 rounded-full opacity-15 blur-3xl"
-          style={{
-            background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
-          }}
-        />
+      <div className="bg-background selection:bg-primary/20 relative flex min-h-dvh flex-col overflow-hidden">
+        {resolved?.tenant && coverUrl ? (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-25 blur-[2px] scale-105"
+              style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
+            />
+            <div
+              aria-hidden="true"
+              className="from-background/80 via-background/75 to-background/90 pointer-events-none absolute inset-0 bg-gradient-to-b"
+            />
+          </>
+        ) : (
+          /* Ambient background brand glow */
+          <div
+            className="pointer-events-none absolute top-0 left-1/2 h-96 w-full max-w-7xl -translate-x-1/2 rounded-full opacity-15 blur-3xl"
+            style={{
+              background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
+            }}
+          />
+        )}
 
         <header className="border-border/40 relative z-10 flex h-16 items-center justify-between border-b px-6">
           <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
