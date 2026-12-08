@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { GripVerticalIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -17,30 +17,19 @@ import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
+import { useAppMutation, useAppQuery } from "@/lib/query/hooks";
 import { cn } from "@/lib/utils";
 
-const SURFACES = ["home", "pricing", "signup", "help"] as const;
-type FaqSurface = (typeof SURFACES)[number];
+import {
+  adminFaqsQueryOptions,
+  FAQ_SURFACES,
+  faqGroupsQueryOptions,
+  faqKeys,
+  type AdminFaq,
+  type FaqSurface,
+} from "../queries";
 
-interface AdminFaq {
-  id: string;
-  groupId: string | null;
-  status: "draft" | "published" | "archived";
-  displayOrder: number;
-  version: number;
-  surfaces: FaqSurface[];
-  translations: {
-    en?: { question: string; answer: string };
-    hi?: { question: string; answer: string };
-  };
-}
-
-interface FaqGroup {
-  id: string;
-  key: string;
-  displayOrder: number;
-  isActive: boolean;
-}
+const SURFACES = FAQ_SURFACES;
 
 const faqFormSchema = z.object({
   groupId: z.string().nullable().optional(),
@@ -68,19 +57,8 @@ export function FaqManager() {
     overId: string | null;
   }>({ draggedId: null, overId: null });
 
-  const faqsQuery = useQuery({
-    queryKey: ["faqs-admin", surfaceFilter],
-    queryFn: ({ signal }) =>
-      api.get<AdminFaq[]>(
-        surfaceFilter === "all" ? "/platform/faqs" : `/platform/faqs?surface=${surfaceFilter}`,
-        { signal },
-      ),
-  });
-
-  const groupsQuery = useQuery({
-    queryKey: ["faqs-admin", "groups"],
-    queryFn: ({ signal }) => api.get<FaqGroup[]>("/platform/faqs/groups", { signal }),
-  });
+  const faqsQuery = useAppQuery(adminFaqsQueryOptions(surfaceFilter));
+  const groupsQuery = useAppQuery(faqGroupsQueryOptions());
 
   const methods = useForm<FaqFormValues>({
     resolver: zodResolver(faqFormSchema),
@@ -109,7 +87,7 @@ export function FaqManager() {
     });
   };
 
-  const saveMutation = useMutation({
+  const saveMutation = useAppMutation({
     mutationFn: (values: FaqFormValues) => {
       const payload = {
         groupId: values.groupId || null,
@@ -126,14 +104,13 @@ export function FaqManager() {
         : api.post("/platform/faqs", payload);
     },
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      await client.invalidateQueries({ queryKey: faqKeys.all });
       toast.success(editing ? "FAQ updated." : "FAQ draft created.");
       resetForm();
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const statusMutation = useMutation({
+  const statusMutation = useAppMutation({
     mutationFn: ({
       id,
       version,
@@ -144,19 +121,17 @@ export function FaqManager() {
       action: "publish" | "unpublish" | "archive";
     }) => api.post(`/platform/faqs/${id}/${action}`, { version }),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      await client.invalidateQueries({ queryKey: faqKeys.all });
       toast.success("FAQ status updated.");
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const reorderMutation = useMutation({
+  const reorderMutation = useAppMutation({
     mutationFn: (orderedIds: string[]) => api.patch("/platform/faqs/reorder", { orderedIds }),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["faqs-admin"] });
+      await client.invalidateQueries({ queryKey: faqKeys.all });
       toast.success("FAQ order updated.");
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
   });
 
   const canDragReorder = canUpdate && surfaceFilter === "all" && !reorderMutation.isPending;
@@ -176,7 +151,7 @@ export function FaqManager() {
     if (!moved) return;
     next.splice(toIndex, 0, moved);
 
-    client.setQueryData(["faqs-admin", surfaceFilter], next);
+    client.setQueryData(faqKeys.list(surfaceFilter), next);
     reorderMutation.mutate(next.map((item) => item.id));
   };
 
