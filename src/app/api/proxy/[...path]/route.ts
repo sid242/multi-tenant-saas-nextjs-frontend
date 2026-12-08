@@ -124,12 +124,15 @@ async function handler(req: NextRequest, { params }: Ctx) {
     upstreamPath === "/plans/platform" ||
     upstreamPath.startsWith("/plans/platform/") ||
     upstreamPath === "/billing/platform" ||
-    upstreamPath.startsWith("/billing/platform/");
+    upstreamPath.startsWith("/billing/platform/") ||
+    upstreamPath === "/announcements/platform" ||
+    upstreamPath.startsWith("/announcements/platform/");
 
   const isPublicRoute =
     upstreamPath === "/plans" ||
     upstreamPath === "/public/plans" ||
     upstreamPath === "/billing" ||
+    upstreamPath === "/announcements/changelog" ||
     upstreamPath === "/tenants/check-slug" ||
     upstreamPath.startsWith("/tenants/public/");
 
