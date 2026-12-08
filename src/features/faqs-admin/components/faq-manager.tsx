@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon, Trash2Icon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ type FaqFormValues = z.infer<typeof faqFormSchema>;
 
 export function FaqManager() {
   const client = useQueryClient();
+  const { confirm, confirmationDialog } = useConfirmation();
   const { data: staff } = usePlatformMe();
   const canCreate = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_CREATE);
   const canUpdate = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_UPDATE);
@@ -134,6 +136,15 @@ export function FaqManager() {
     },
   });
 
+  const deleteMutation = useAppMutation({
+    mutationFn: (id: string) => api.delete(`/platform/faqs/${id}`),
+    onSuccess: async (_data, deletedId) => {
+      if (editing?.id === deletedId) resetForm();
+      await client.invalidateQueries({ queryKey: faqKeys.all });
+      toast.success("FAQ deleted.");
+    },
+  });
+
   const canDragReorder = canUpdate && surfaceFilter === "all" && !reorderMutation.isPending;
 
   const handleDropReorder = (targetId: string) => {
@@ -165,6 +176,7 @@ export function FaqManager() {
 
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.FAQ_READ}>
+      {confirmationDialog}
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -352,6 +364,27 @@ export function FaqManager() {
                           }
                         >
                           Archive
+                        </Button>
+                      )}
+                      {canPublish && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive gap-1"
+                          disabled={deleteMutation.isPending}
+                          onClick={async () => {
+                            if (
+                              await confirm(
+                                "Delete this FAQ permanently? All translations will be removed.",
+                              )
+                            ) {
+                              deleteMutation.mutate(item.id);
+                            }
+                          }}
+                        >
+                          <Trash2Icon className="size-3.5" />
+                          Delete
                         </Button>
                       )}
                     </div>
