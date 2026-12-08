@@ -160,7 +160,13 @@ export function TenantsTable() {
     );
   };
 
-  const { data: tenantsData, isLoading } = usePlatformTenants();
+  const {
+    data: tenantsData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = usePlatformTenants();
   const { mutateAsync: suspendTenant, isPending: isSuspending } = useSuspendTenant();
   const { mutateAsync: activateTenant, isPending: isActivating } = useActivateTenant();
   const { mutateAsync: retryProvisioning, isPending: isRetrying } = useRetryTenantProvisioning();
@@ -608,6 +614,8 @@ export function TenantsTable() {
               rows={paginatedTenants ?? []}
               getRowId={(t) => String(t.id)}
               loading={isLoading}
+              error={isError ? (error instanceof Error ? error.message : "Failed to load workspaces") : undefined}
+              onRetry={() => void refetch()}
               emptyState={null}
               columns={tableColumns.orderedVisibleColumns.map((colId) => {
                 return {
