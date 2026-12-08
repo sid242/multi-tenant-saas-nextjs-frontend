@@ -5,7 +5,13 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
-export function BlogReadingTools({ children }: { children: ReactNode }) {
+export function BlogReadingTools({
+  children,
+  showTocDropdown = false,
+}: {
+  children: ReactNode;
+  showTocDropdown?: boolean;
+}) {
   const content = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState({
     progress: 0,
@@ -16,7 +22,9 @@ export function BlogReadingTools({ children }: { children: ReactNode }) {
     const element = content.current;
     if (!element) return;
     const headings = Array.from(element.querySelectorAll("h2, h3")).map((heading, index) => {
-      heading.id = `article-section-${index + 1}`;
+      if (!heading.id) {
+        heading.id = `article-section-${index + 1}`;
+      }
       return { id: heading.id, label: heading.textContent ?? "Section" };
     });
     const update = () => {
@@ -39,9 +47,9 @@ export function BlogReadingTools({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="bg-background/95 sticky top-0 z-10 space-y-2 border-b py-3 backdrop-blur-sm">
+      <div className="bg-background/95 sticky top-16 z-10 space-y-2 border-b py-3 backdrop-blur-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {reading.headings?.length > 0 && (
+          {showTocDropdown && reading.headings?.length > 0 ? (
             <details className="relative">
               <summary className="cursor-pointer text-sm font-medium">On this page</summary>
               <nav
@@ -59,6 +67,10 @@ export function BlogReadingTools({ children }: { children: ReactNode }) {
                 ))}
               </nav>
             </details>
+          ) : (
+            <span className="text-muted-foreground text-xs font-medium tabular-nums">
+              {reading.progress}% read
+            </span>
           )}
           <Button
             variant="outline"
