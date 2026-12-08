@@ -12,7 +12,7 @@ export function ResourceFormLayout({
   footer,
 }: {
   children: ReactNode;
-  aside: ReactNode;
+  aside?: ReactNode;
   footer?: ReactNode;
 }) {
   const form = useFormContext();
@@ -58,8 +58,10 @@ export function ResourceFormLayout({
     <>
       {confirmationDialog}
       <div className="grid items-start gap-6 xl:grid-cols-12">
-        <div className="grid min-w-0 gap-6 xl:col-span-8">{children}</div>
-        <aside className="min-w-0 xl:col-span-4">{aside}</aside>
+        <div className={aside ? "grid min-w-0 gap-6 xl:col-span-8" : "grid min-w-0 gap-6 xl:col-span-12"}>
+          {children}
+        </div>
+        {aside && <aside className="min-w-0 xl:col-span-4">{aside}</aside>}
       </div>
       {footer && (
         <div className="bg-background/95 border-border/80 sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-3 border-t py-4 backdrop-blur-md">

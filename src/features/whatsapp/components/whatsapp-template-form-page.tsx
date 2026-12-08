@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, Phone, Plus, Reply, Trash2 } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
@@ -18,6 +18,14 @@ import {
 import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
@@ -143,13 +151,76 @@ function TemplateEditor({ template }: { template?: WhatsAppTemplate | null }) {
           Back to templates
         </Link>
       </Button>
-      <div>
-        <h1 className="text-2xl font-bold text-balance">
-          {template ? "Edit template" : "Create WhatsApp template"}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Draft and preview your message before submitting it to Meta for approval.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-balance">
+            {template ? "Edit template" : "Create WhatsApp template"}
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Draft and preview your message before submitting it to Meta for approval.
+          </p>
+        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button type="button" variant="outline" className="gap-2">
+              <Eye className="size-4" />
+              Preview message
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>WhatsApp Message Preview</DialogTitle>
+              <DialogDescription>
+                Preview of how your template will appear to recipients.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="bg-muted/60 border-border/80 mx-auto flex min-h-96 w-full flex-col overflow-hidden rounded-3xl border">
+              <div className="bg-primary text-primary-foreground flex items-center justify-between px-5 py-3.5 text-sm font-semibold">
+                <span>Your business</span>
+                <span className="text-primary-foreground/80 text-xs font-normal">
+                  {values.category} · {values.language || "en_US"}
+                </span>
+              </div>
+              <div className="flex-1 space-y-3 p-5">
+                <div className="bg-card space-y-2.5 rounded-2xl border p-4 text-sm shadow-xs">
+                  {values.headerType === "TEXT" && values.headerText && (
+                    <p className="text-base font-bold">{values.headerText}</p>
+                  )}
+                  {!["NONE", "TEXT"].includes(values.headerType) && (
+                    <div className="bg-muted text-muted-foreground rounded-xl p-6 text-center text-xs font-medium">
+                      {values.headerType} header placeholder
+                    </div>
+                  )}
+                  <p className="leading-relaxed whitespace-pre-wrap">
+                    {values.bodyText || "Your message preview"}
+                  </p>
+                  {values.footerText && (
+                    <p className="text-muted-foreground pt-1 text-xs">{values.footerText}</p>
+                  )}
+                </div>
+                {values.buttons && values.buttons.length > 0 && (
+                  <div className="space-y-1.5">
+                    {values.buttons.map((button, index) => (
+                      <div
+                        key={index}
+                        className="bg-card text-primary flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium shadow-xs"
+                      >
+                        {button.type === "URL" ? (
+                          <ExternalLink className="size-3.5" />
+                        ) : button.type === "PHONE_NUMBER" ? (
+                          <Phone className="size-3.5" />
+                        ) : (
+                          <Reply className="size-3.5" />
+                        )}
+                        <span>{button.text || "Button"}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
       {form.formState.errors.root?.message && (
         <p role="alert" className="text-destructive">
@@ -166,42 +237,6 @@ function TemplateEditor({ template }: { template?: WhatsAppTemplate | null }) {
               {pending ? "Saving…" : "Save draft"}
             </Button>
           </>
-        }
-        aside={
-          <Card>
-            <CardHeader>
-              <CardTitle>Mobile preview</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="bg-muted border-border/80 mx-auto flex min-h-100 w-full max-w-70 flex-col overflow-hidden rounded-4xl border-4">
-                <div className="bg-primary text-primary-foreground p-4 text-sm font-semibold">
-                  Your business
-                </div>
-                <div className="flex-1 space-y-2 p-3">
-                  <div className="bg-card space-y-2 rounded-2xl border p-3 text-sm">
-                    {values.headerType === "TEXT" && (
-                      <p className="font-bold">{values.headerText}</p>
-                    )}
-                    {!["NONE", "TEXT"].includes(values.headerType) && (
-                      <div className="bg-muted rounded-xl p-4">{values.headerType} header</div>
-                    )}
-                    <p className="whitespace-pre-wrap">
-                      {values.bodyText || "Your message preview"}
-                    </p>
-                    <p className="text-muted-foreground text-xs">{values.footerText}</p>
-                  </div>
-                  {values.buttons?.map((button, index) => (
-                    <div
-                      key={index}
-                      className="bg-card text-primary rounded-xl border p-2 text-center text-sm"
-                    >
-                      {button.text || "Button"}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         }
       >
         <Card>
