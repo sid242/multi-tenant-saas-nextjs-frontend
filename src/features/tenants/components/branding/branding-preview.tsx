@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import Image from "next/image";
 import { Maximize2Icon } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
@@ -88,45 +87,82 @@ export function BrandingPreview() {
           </div>
         </div>
       ) : view.screen === "auth" ? (
-        <div
-          className={cn(
-            "grid flex-1",
-            expanded ? "min-h-120" : "min-h-102",
-            branding.authLayout === "SPLIT" && "@md:grid-cols-2",
-          )}
-        >
-          {branding.authLayout === "SPLIT" && (
-            <div className="bg-primary text-primary-foreground relative hidden space-y-4 p-6 @md:block">
-              {branding.authCoverUrl && (
-                <Image
-                  src={resolveStorageUrl(branding.authCoverUrl)}
-                  alt=""
-                  width={640}
-                  height={360}
-                  unoptimized
-                  className="h-32 w-full rounded-xl object-cover"
-                />
+        (() => {
+          const coverUrl = branding.authCoverUrl
+            ? resolveStorageUrl(branding.authCoverUrl)
+            : undefined;
+          const isSplit = branding.authLayout === "SPLIT";
+          return (
+            <div
+              className={cn(
+                "relative grid flex-1 overflow-hidden",
+                expanded ? "min-h-120" : "min-h-102",
+                isSplit && "@md:grid-cols-2",
               )}
-              <h3 className="text-xl font-bold text-balance">
-                {branding.authHeadline || "Your workspace, connected."}
-              </h3>
-              <p className="text-sm">
-                {branding.authSubtitle || "Everything your team needs in one place."}
-              </p>
+            >
+              {!isSplit && coverUrl && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center opacity-25 blur-[2px]"
+                    style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="from-background/80 via-background/75 to-background/90 pointer-events-none absolute inset-0 bg-gradient-to-b"
+                  />
+                </>
+              )}
+              {isSplit && (
+                <div
+                  className={cn(
+                    "relative hidden flex-col justify-between gap-4 overflow-hidden p-6 @md:flex",
+                    coverUrl ? "bg-slate-950 text-white" : "bg-primary text-primary-foreground",
+                  )}
+                >
+                  {coverUrl && (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/35"
+                      />
+                    </>
+                  )}
+                  <div className="relative z-10 my-auto space-y-3">
+                    <h3 className="text-xl font-bold text-balance">
+                      {branding.authHeadline || "Your workspace, connected."}
+                    </h3>
+                    <p className={cn("text-sm", coverUrl && "text-white/85")}>
+                      {branding.authSubtitle || "Everything your team needs in one place."}
+                    </p>
+                  </div>
+                </div>
+              )}
+              <div
+                className={cn(
+                  "relative z-10 space-y-4 p-6",
+                  !isSplit &&
+                    "bg-card/90 mx-auto my-auto w-full max-w-xs rounded-xl border shadow-sm backdrop-blur-sm",
+                )}
+              >
+                <TenantLogo tenant={{ name: branding.companyName }} branding={branding} />
+                <h3 className="font-semibold">Sign in</h3>
+                <p className="text-muted-foreground text-xs">Email address</p>
+                <div className="bg-muted h-10 rounded-xl border" />
+                <p className="text-muted-foreground text-xs">Password</p>
+                <div className="bg-muted h-10 rounded-xl border" />
+                <Button type="button" className="w-full">
+                  Continue
+                </Button>
+              </div>
             </div>
-          )}
-          <div className="space-y-4 p-6">
-            <TenantLogo tenant={{ name: branding.companyName }} branding={branding} />
-            <h3 className="font-semibold">Sign in</h3>
-            <p className="text-muted-foreground text-xs">Email address</p>
-            <div className="bg-muted h-10 rounded-xl border" />
-            <p className="text-muted-foreground text-xs">Password</p>
-            <div className="bg-muted h-10 rounded-xl border" />
-            <Button type="button" className="w-full">
-              Continue
-            </Button>
-          </div>
-        </div>
+          );
+        })()
       ) : (
         <div className="flex-1 space-y-5 p-6">
           <TenantLogo tenant={{ name: branding.companyName }} branding={branding} />
