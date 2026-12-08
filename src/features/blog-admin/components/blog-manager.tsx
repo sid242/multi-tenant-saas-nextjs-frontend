@@ -140,11 +140,9 @@ function BlogList() {
                   permission={PLATFORM_PERMISSION_KEYS.BLOG_UPDATE}
                   hideInsteadOfBanner
                 >
-                  {post.status !== "published" && post.status !== "scheduled" && (
-                    <Button asChild variant="outline">
-                      <Link href={ROUTES.PLATFORM.BLOG_EDIT(post.id)}>Edit</Link>
-                    </Button>
-                  )}
+                  <Button asChild variant="outline">
+                    <Link href={ROUTES.PLATFORM.BLOG_EDIT(post.id)}>Edit</Link>
+                  </Button>
                 </PlatformPermissionGate>
                 <PlatformPermissionGate
                   permission={PLATFORM_PERMISSION_KEYS.BLOG_PUBLISH}
