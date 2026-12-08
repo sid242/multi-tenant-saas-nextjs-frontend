@@ -9,3 +9,4 @@ export * from "./textarea";
 export * from "./icon-picker";
 export * from "./file-input";
 export * from "./otp-input";
+export * from "./rich-text-editor";

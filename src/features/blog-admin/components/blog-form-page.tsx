@@ -11,12 +11,12 @@ import { useForm } from "react-hook-form";
 import {
   ControlledCheckbox,
   ControlledInput,
+  ControlledRichTextEditor,
   ControlledSelect,
   ControlledSwitch,
   ControlledTextarea,
   FormWrapper,
 } from "@/components/molecules/forms";
-import { ControlledRichTextEditor } from "@/components/organisms/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";

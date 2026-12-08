@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ListOrderedIcon } from "lucide-react";
 
-import { RichTextPreview } from "@/components/organisms/rich-text-editor";
+import { RichTextPreview } from "@/components/molecules/forms/rich-text-editor";
 import { cn } from "@/lib/utils";
 
 import { BlogReadingTools } from "./blog-reading-tools";
