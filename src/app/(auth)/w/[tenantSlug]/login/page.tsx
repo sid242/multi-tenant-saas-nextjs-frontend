@@ -68,7 +68,7 @@ export default async function TenantLoginPage({
             All Workspaces
           </Link>
           <span className="text-muted-foreground/70 inline-flex items-center gap-1 font-mono text-xs">
-            <ShieldCheck className="size-3 text-success" />
+            <ShieldCheck className="text-success size-3" />
             Verified Workspace
           </span>
         </div>
@@ -90,13 +90,13 @@ export default async function TenantLoginPage({
                 />
               ) : (
                 <div
-                  className="shadow-primary/20 flex size-12 items-center justify-center text-primary-foreground shadow-md"
+                  className="shadow-primary/20 text-primary-foreground flex size-12 items-center justify-center shadow-md"
                   style={{
                     backgroundColor: primaryColor || "var(--primary, #09090b)",
                     borderRadius: "var(--radius)",
                   }}
                 >
-                  <Building2 className="size-6 text-primary-foreground" />
+                  <Building2 className="text-primary-foreground size-6" />
                 </div>
               )}
             </div>
@@ -111,7 +111,7 @@ export default async function TenantLoginPage({
             {/* Tenant Badge */}
             <div className="flex justify-center">
               <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 font-mono text-xs">
-                <span className="size-1.5 rounded-full bg-success" />
+                <span className="bg-success size-1.5 rounded-full" />
                 {resolved.tenant?.slug}
               </Badge>
             </div>
