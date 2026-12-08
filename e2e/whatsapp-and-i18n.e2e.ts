@@ -48,48 +48,50 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
       await expect(page.getByRole("tab", { name: tabName, exact: true })).toBeVisible();
     }
 
-    // 3. Test Template Builder Dialog & Features
+    // 3. Test Template Builder Page & Features
     await page.getByRole("tab", { name: "Templates", exact: true }).click();
     await expect(page.getByRole("tab", { name: "Templates", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
 
-    const createTemplateBtn = page.getByRole("button", { name: "Create Template" });
-    await expect(createTemplateBtn).toBeVisible();
-    await createTemplateBtn.click();
+    const createTemplateLink = page.getByRole("link", { name: "Create Template" });
+    await expect(createTemplateLink).toBeVisible();
+    await createTemplateLink.click();
 
-    // Check Dialog opens
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByText("Create WhatsApp Message Template")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${workspace}/whatsapp/templates/new$`));
+    await expect(page.getByRole("heading", { name: "Create WhatsApp template" })).toBeVisible();
 
     // Verify template fields
-    await expect(page.getByLabel(/Template Name/i)).toBeVisible();
-    await expect(page.getByLabel(/Body Text/i)).toBeVisible();
+    await expect(page.getByLabel(/Template name/i)).toBeVisible();
+    const bodyInput = page.getByLabel(/Message body/i);
+    await expect(bodyInput).toBeVisible();
 
-    // Verify dynamic variables helper toolbar and one-click copy button
-    const copyVar1 = page.locator('button[title="Copy {{1}} to clipboard"]');
-    await expect(copyVar1).toBeVisible();
-    await copyVar1.click();
+    // Verify dynamic variable helper inserts {{1}}
+    const insertVarBtn = page.getByRole("button", { name: "Insert variable" });
+    await expect(insertVarBtn).toBeVisible();
+    await insertVarBtn.click();
+    await expect(bodyInput).toHaveValue("{{1}}");
 
     // Verify interactive buttons section and multiple buttons support
-    const addBtn = page.getByRole("button", { name: "Add Button" });
+    const addBtn = page.getByRole("button", { name: "Add button" });
     await expect(addBtn).toBeVisible();
 
-    // Click Add Button to add Button #1
     await addBtn.click();
-    await expect(page.getByText("Button #1")).toBeVisible();
+    await expect(page.getByLabel(/Button label/i)).toHaveCount(1);
 
-    // Click Add Button to add Button #2 (testing multiple buttons)
     await addBtn.click();
-    await expect(page.getByText("Button #2")).toBeVisible();
+    await expect(page.getByLabel(/Button label/i)).toHaveCount(2);
 
     // Verify mobile preview is visible
-    await expect(page.getByText("WhatsApp Mobile Preview")).toBeVisible();
+    await expect(page.getByText("Mobile preview", { exact: true })).toBeVisible();
 
-    // Close Dialog
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).not.toBeVisible();
+    // Navigate back to templates and confirm unsaved changes prompt
+    await page.getByRole("link", { name: "Back to templates" }).click();
+    const unsavedDialog = page.getByRole("dialog", { name: "Confirm action" });
+    await expect(unsavedDialog).toBeVisible();
+    await unsavedDialog.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(new RegExp(`${workspace}/settings/whatsapp`));
 
     // 4. Test Language Switching to Hindi
     const langBtn = page.getByRole("button", { name: "Change language" });

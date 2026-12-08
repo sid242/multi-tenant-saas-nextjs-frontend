@@ -30,10 +30,18 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
-      DATABASE_URL: postgresql://app_ui_fixture:fixture-password@localhost:5432/foundation_e2e_core
-      DATABASE_MIGRATION_URL: postgresql://postgres:fixture-password@localhost:5432/foundation_e2e_core
-      DB_PROVISIONER_URL: postgresql://postgres:fixture-password@localhost:5432/foundation_e2e_core
-      REDIS_URL: redis://localhost:6379/14
+      DATABASE_URL: postgresql://app_ui_fixture:fixture-password@127.0.0.1:5432/foundation_e2e_core
+      DATABASE_MIGRATION_URL: postgresql://postgres:fixture-password@127.0.0.1:5432/foundation_e2e_core
+      DB_PROVISIONER_URL: postgresql://postgres:fixture-password@127.0.0.1:5432/foundation_e2e_core
+      REDIS_URL: redis://127.0.0.1:6379/14
+      RATE_LIMIT_MAX: "3000"
+      AUTH_RATE_LIMIT_MAX: "1000"
+      HOST: 127.0.0.1
+      PORT: "3009"
+      APP_PROTOCOL: http
+      APP_BASE_DOMAIN: localhost:3001
+      CORS_ORIGINS: http://localhost:3001
+      FRONTEND_URL: http://localhost:3001
       JWT_ACCESS_SECRET: ui_fixture_access_secret_at_least_32_chars
       JWT_REFRESH_SECRET: ui_fixture_refresh_secret_at_least_32_chars
       JWT_PLATFORM_SECRET: ui_fixture_platform_secret_at_least_32_chars
@@ -45,8 +53,8 @@ jobs:
       AWS_ACCESS_KEY_ID: local-fixture
       AWS_SECRET_ACCESS_KEY: local-fixture-placeholder
       AWS_EC2_METADATA_DISABLED: "true"
-      API_URL: http://localhost:3009/api/v1
-      SOCKET_URL: http://localhost:3009
+      API_URL: http://127.0.0.1:3009/api/v1
+      SOCKET_URL: http://127.0.0.1:3009
       NEXT_PUBLIC_APP_BASE_DOMAIN: localhost:3001
       NEXT_PUBLIC_APP_PROTOCOL: http
       PLATFORM_HOST: localhost:3001
@@ -56,18 +64,44 @@ jobs:
       FOUNDATION_STAFF_EMAIL: sid.superadmin@yopmail.com
       FOUNDATION_FIXTURE_PASSWORD: Password@123456
       FOUNDATION_STAFF_TOTP_SECRET: JBSWY3DPEHPK3PXP
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: frontend
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: sid242/nodejs-backend
-          ref: jigar_dev
+          ref: main
           path: paired-backend
+      - name: Pair matching backend branch when available
+        if: github.event_name == 'pull_request'
+        working-directory: paired-backend
+        env:
+          FRONTEND_HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          if git ls-remote --exit-code --heads origin "refs/heads/$FRONTEND_HEAD_BRANCH" >/dev/null; then
+            git fetch --depth=1 origin "refs/heads/$FRONTEND_HEAD_BRANCH"
+            git checkout --detach FETCH_HEAD
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with: { node-version: 24, cache: npm }
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            paired-backend/package-lock.json
       - run: npm ci
-      - run: npm ci --prefix paired-backend
+        working-directory: frontend
+      - run: npm ci
+        working-directory: paired-backend
       - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Build production frontend
+        working-directory: frontend
+        env:
+          NODE_ENV: production
+        run: npm run build
       - name: Prepare isolated fixture role
         run: |
           psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 <<'SQL'
@@ -85,21 +119,33 @@ jobs:
         working-directory: paired-backend
         run: node --import tsx src/scripts/foundation-e2e-fixtures.ts
         env: { NODE_ENV: test }
-      - name: Start paired applications
+      - name: Start paired applications and gate desktop/mobile light/dark accessibility
+        shell: bash
         run: |
-          (cd paired-backend && NODE_ENV=test node --import tsx src/server.ts > ../backend-ui.log 2>&1) &
-          npm run dev > frontend-ui.log 2>&1 &
-          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3009/health/ready
-          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:3001/api/ready
-      - name: Gate desktop/mobile light/dark accessibility
-        run: npm run test:e2e -- e2e/visual-baseline.e2e.ts
+          (cd paired-backend && exec env NODE_ENV=test node --import tsx src/server.ts) > backend-ui.log 2>&1 &
+          api_pid=$!
+          cd frontend
+          env NODE_ENV=production node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > ../frontend-ui.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..60}; do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:3009/health/ready >/dev/null && curl --fail --silent --max-time 2 http://localhost:3001/api/ready >/dev/null; then
+              npm run test:e2e -- e2e/visual-baseline.e2e.ts
+              exit $?
+            fi
+            kill -0 "$api_pid" "$web_pid"
+            sleep 2
+          done
+          echo "Paired applications did not become ready"
+          exit 1
       - name: Retain screenshots, axe reports and traces
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: paired-ui-accessibility
           path: |
-            test-results
-            !test-results/redesign-auth/**
+            frontend/test-results
+            !frontend/test-results/redesign-auth/**
             frontend-ui.log
             backend-ui.log

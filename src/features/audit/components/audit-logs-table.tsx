@@ -286,7 +286,7 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
               value={filters.result}
               onValueChange={(val) => setFilters((prev) => ({ ...prev, result: val, page: 1 }))}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by result">
                 <SelectValue placeholder="Result: All" />
               </SelectTrigger>
               <SelectContent>
@@ -303,7 +303,7 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
               value={filters.source}
               onValueChange={(val) => setFilters((prev) => ({ ...prev, source: val, page: 1 }))}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by source">
                 <SelectValue placeholder="Source: All" />
               </SelectTrigger>
               <SelectContent>

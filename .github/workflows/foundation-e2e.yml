@@ -53,6 +53,7 @@ jobs:
       REDIS_URL: redis://127.0.0.1:6379
       # All isolated browser contexts share one loopback IP in this fixture.
       RATE_LIMIT_MAX: "3000"
+      AUTH_RATE_LIMIT_MAX: "1000"
       BFF_SHARED_SECRET: local-foundation-browser-fixture-bff
       JWT_ACCESS_SECRET: local-foundation-browser-fixture-access
       JWT_REFRESH_SECRET: local-foundation-browser-fixture-refresh
