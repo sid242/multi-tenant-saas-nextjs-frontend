@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3Icon,
@@ -21,8 +22,9 @@ import {
 } from "@/config/permissions";
 import { hasTenantPermission, TenantPermissionGate, useTenantContext } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
-import { usePersistedTab } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
+import { clientStorage } from "@/lib/storage";
+import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 import { whatsAppOverviewQueryOptions } from "../queries";
 import { WhatsAppAccountTab } from "./whatsapp-account-tab";
@@ -73,16 +75,17 @@ const tabs = [
 ] as const;
 
 /** Renders the WhatsApp settings view component. */
-export function WhatsAppSettingsView() {
+export function WhatsAppSettingsView({ initialTab }: { initialTab?: WhatsAppTab } = {}) {
   return (
     <TenantPermissionGate permission={WHATSAPP_SETTINGS_PERMISSIONS}>
-      <WhatsAppSettingsTabs />
+      <WhatsAppSettingsTabs initialTab={initialTab} />
     </TenantPermissionGate>
   );
 }
 
-function WhatsAppSettingsTabs() {
+function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
   const { t } = useTranslation();
+  const tenantHref = useTenantHref();
   const { data: context } = useTenantContext();
   const templatesAllowed = useCan("whatsapp-templates", "read");
   const campaignsAllowed = useCan("whatsapp-campaigns", "read");
@@ -110,15 +113,27 @@ function WhatsAppSettingsTabs() {
   });
   const allowedTabIds = visibleTabs.map((t) => t.id);
 
-  const [activeTab, setActiveTab] = usePersistedTab<WhatsAppTab>({
-    paramName: "tab",
-    defaultTab: "overview",
-    allowedTabs: allowedTabIds,
-    storageKey: "whatsapp_active_tab",
+  const [selectedTab, setSelectedTab] = useState<WhatsAppTab | undefined>(() => {
+    if (initialTab) return initialTab;
+    if (typeof window !== "undefined") {
+      const fromQuery = new URLSearchParams(window.location.search).get("tab");
+      if (fromQuery) return fromQuery as WhatsAppTab;
+      const stored = clientStorage.getItem("whatsapp_active_tab");
+      if (stored) return stored as WhatsAppTab;
+    }
+    return "overview";
   });
 
+  const activeTab =
+    selectedTab && allowedTabIds.includes(selectedTab) ? selectedTab : allowedTabIds[0];
+
   const navigate = (value: string) => {
-    setActiveTab(value as WhatsAppTab);
+    const nextTab = value as WhatsAppTab;
+    setSelectedTab(nextTab);
+    if (typeof window !== "undefined") {
+      clientStorage.setItem("whatsapp_active_tab", nextTab);
+      window.history.replaceState(null, "", tenantHref(`/whatsapp/${nextTab}`));
+    }
   };
 
   if (!activeTab || visibleTabs.length === 0)

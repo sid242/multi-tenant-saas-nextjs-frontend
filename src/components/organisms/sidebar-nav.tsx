@@ -26,6 +26,9 @@ import {
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 import {
   DropdownMenu,
@@ -47,7 +50,7 @@ import { useTranslation } from "@/lib/i18n";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<NavIcon, LucideIcon> = {
+const ICONS: Record<NavIcon, LucideIcon | ComponentType<SVGProps<SVGSVGElement>>> = {
   "layout-dashboard": LayoutDashboardIcon,
   "bar-chart": BarChart3Icon,
   users: UsersIcon,
@@ -67,6 +70,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   network: NetworkIcon,
   target: TargetIcon,
   "users-round": UsersRoundIcon,
+  whatsapp: WhatsAppIcon,
 };
 
 function isPathActive(href: string | undefined, pathname: string): boolean {

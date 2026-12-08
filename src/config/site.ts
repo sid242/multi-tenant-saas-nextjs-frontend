@@ -20,7 +20,8 @@ export type NavIcon =
   | "message-circle"
   | "network"
   | "target"
-  | "users-round";
+  | "users-round"
+  | "whatsapp";
 
 export interface NavItem {
   title: string;
@@ -115,7 +116,7 @@ export const navSections: NavSection[] = [
       {
         title: "WhatsApp Business",
         href: "/whatsapp",
-        icon: "message-circle",
+        icon: "whatsapp",
         permission: WHATSAPP_SETTINGS_PERMISSIONS,
       },
       {

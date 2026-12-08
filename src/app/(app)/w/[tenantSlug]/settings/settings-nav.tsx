@@ -12,12 +12,13 @@ import {
   GlobeIcon,
   KeyRoundIcon,
   MailIcon,
-  MessageSquareIcon,
   PaletteIcon,
   ShieldIcon,
   SparklesIcon,
   UserIcon,
 } from "lucide-react";
+
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 import { WHATSAPP_SETTINGS_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
@@ -147,7 +148,7 @@ export function SettingsNav() {
       href: TENANT_PATHS.SETTINGS_INTEGRATIONS_WHATSAPP,
       label: "WhatsApp Business",
       section: "Integrations & Billing",
-      icon: MessageSquareIcon,
+      icon: WhatsAppIcon,
       active:
         normalizedPathname === TENANT_PATHS.SETTINGS_INTEGRATIONS_WHATSAPP ||
         normalizedPathname === TENANT_PATHS.SETTINGS_WHATSAPP,
