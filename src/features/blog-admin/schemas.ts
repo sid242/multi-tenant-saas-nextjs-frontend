@@ -26,16 +26,26 @@ export const postSchema = z.object({
   metaDescription: z.string().nullable().optional(),
 });
 export const editorSchema = z.object({
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1, "Title is required").max(200),
   slug: z
     .string()
-    .min(1)
+    .min(1, "URL slug is required")
     .max(160)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must use lowercase letters, numbers, and hyphens"),
   excerpt: z.string().max(500),
-  content: z.string().trim().min(1),
-  authorId: z.string(),
-  coverUrl: z.string(),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Article content is required")
+    .refine(
+      (val) =>
+        val.replace(/<[^>]*>/g, "").trim().length > 0 ||
+        val.includes("<img") ||
+        val.includes("<table"),
+      "Article content is required",
+    ),
+  authorId: z.string().nullable().optional(),
+  coverUrl: z.string().nullable().optional(),
   coverAlt: z.string().max(300),
   featured: z.boolean(),
   robotsIndex: z.boolean(),

@@ -23,8 +23,8 @@ export async function savePost(values: EditorValues, existing?: { id: string; ve
   const { content, categorySelection, tagSelection, ...rest } = values;
   const body = {
     ...rest,
-    authorId: rest.authorId === "none" ? null : rest.authorId,
-    coverUrl: rest.coverUrl === "none" ? null : rest.coverUrl,
+    authorId: !rest.authorId || rest.authorId === "none" ? null : rest.authorId,
+    coverUrl: !rest.coverUrl || rest.coverUrl === "none" ? null : rest.coverUrl,
     categoryIds: Object.keys(categorySelection).filter((id) => categorySelection[id]),
     tagIds: Object.keys(tagSelection).filter((id) => tagSelection[id]),
     body: { html: content },

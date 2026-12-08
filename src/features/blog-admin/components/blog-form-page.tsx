@@ -155,7 +155,9 @@ function Editor({ postId }: { postId?: string }) {
             required
             handleChange={(event) => {
               if (!postId && !methods.getFieldState("slug").isDirty) {
-                methods.setValue("slug", suggestPostSlug(event?.target?.value ?? ""));
+                methods.setValue("slug", suggestPostSlug(event?.target?.value ?? ""), {
+                  shouldValidate: true,
+                });
               }
             }}
           />
@@ -234,18 +236,18 @@ function Editor({ postId }: { postId?: string }) {
             <p role="alert">Unable to load categories or tags. Retry before saving.</p>
           )}
         </fieldset>
-        {mutation.isError && <p role="alert">{getErrorMessage(mutation.error)}</p>}
+        {Object.keys(methods.formState.errors).length > 0 && (
+          <p role="alert" className="text-destructive text-sm">
+            Please fix the highlighted fields above before saving.
+          </p>
+        )}
+        {mutation.isError && (
+          <p role="alert" className="text-destructive text-sm">
+            {getErrorMessage(mutation.error)}
+          </p>
+        )}
         <div className="flex gap-3">
-          <Button
-            type="submit"
-            disabled={
-              mutation.isPending ||
-              categories.isPending ||
-              tags.isPending ||
-              categories.isError ||
-              tags.isError
-            }
-          >
+          <Button type="submit" disabled={mutation.isPending}>
             {mutation.isPending ? "Saving…" : "Save draft"}
           </Button>
           <Button asChild variant="outline">
