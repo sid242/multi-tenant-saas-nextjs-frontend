@@ -52,6 +52,11 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
                 );
               }}
             >
+              <span
+                aria-hidden
+                className="size-3 rounded-full"
+                style={{ backgroundColor: preset.primaryColor }}
+              />
               {preset.name}
             </Button>
           ))}
