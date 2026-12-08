@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <SocketProvider support={Boolean(user.support)}>
-      <TenantThemeProvider>
+      <TenantThemeProvider waitForReady>
         <AppShell
           searchScope={user.support ? user.id + ":" + user.support.id : user.id}
           userMenu={<UserMenu user={user} />}

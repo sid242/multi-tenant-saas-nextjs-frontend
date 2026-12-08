@@ -36,6 +36,7 @@ export function TwoFactorChallengeForm({
   const queryClient = useQueryClient();
   const [useRecoveryCode, setUseRecoveryCode] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
 
   const methods = useForm<TwoFactorChallengeValues>({
     resolver: zodResolver(twoFactorChallengeSchema),
@@ -48,6 +49,7 @@ export function TwoFactorChallengeForm({
   const verifyMutation = useVerifyTwoFactorChallenge();
 
   const onSubmit = async (values: TwoFactorChallengeValues) => {
+    if (verifyMutation?.isPending || redirecting) return;
     setErrorMsg(null);
     try {
       const response = await verifyMutation.mutateAsync({
@@ -55,6 +57,7 @@ export function TwoFactorChallengeForm({
         code: values?.code?.trim() ?? "",
       });
 
+      setRedirecting(true);
       queryClient.clear();
       resetAllStores();
 
@@ -62,6 +65,7 @@ export function TwoFactorChallengeForm({
       const result = routeAfterLogin(response?.memberships, currentHost, next, targetTenant?.slug);
       await executePostLoginRouting(result, router);
     } catch (err) {
+      setRedirecting(false);
       const message = getErrorMessage(err);
       setErrorMsg(message);
     }
@@ -102,7 +106,7 @@ export function TwoFactorChallengeForm({
             inputMode={useRecoveryCode ? "text" : "numeric"}
             maxLength={useRecoveryCode ? undefined : 6}
             autoCapitalize={useRecoveryCode ? "characters" : "none"}
-            disabled={verifyMutation?.isPending}
+            disabled={verifyMutation?.isPending || redirecting}
             autoFocus
             className="text-center font-mono text-lg tracking-widest"
             required
@@ -111,12 +115,16 @@ export function TwoFactorChallengeForm({
           <FormOtpInput
             name="code"
             label="Authentication Code"
-            disabled={verifyMutation?.isPending}
+            disabled={verifyMutation?.isPending || redirecting}
             autoFocus
           />
         )}
 
-        <SubmitButton pending={verifyMutation?.isPending} pendingText="Verifying…">
+        <SubmitButton
+          pending={verifyMutation?.isPending || redirecting}
+          disabled={verifyMutation?.isPending || redirecting}
+          pendingText={redirecting ? "Redirecting…" : "Verifying…"}
+        >
           Verify and Sign In
         </SubmitButton>
       </FormWrapper>

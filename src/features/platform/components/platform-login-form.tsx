@@ -47,11 +47,12 @@ export function PlatformLoginForm({
   unboxed?: boolean;
 }) {
   const hydrated = useHydrated();
-  const [{ errorMsg, challengeToken, useRecoveryCode }, setAuthState] = useState<{
+  const [{ errorMsg, challengeToken, useRecoveryCode, redirecting }, setAuthState] = useState<{
     errorMsg: string | null;
     challengeToken: string | null;
     useRecoveryCode: boolean;
-  }>({ errorMsg: null, challengeToken: null, useRecoveryCode: false });
+    redirecting: boolean;
+  }>({ errorMsg: null, challengeToken: null, useRecoveryCode: false, redirecting: false });
   const challengeMethods = useForm<z.infer<typeof challengeSchema>>({
     resolver: zodResolver(challengeSchema),
     defaultValues: { code: "" },
@@ -76,6 +77,7 @@ export function PlatformLoginForm({
   });
 
   function finishSignIn() {
+    setAuthState((previous) => ({ ...previous, redirecting: true }));
     const target = safeNextPath(next, PLATFORM_ROUTES.DASHBOARD);
     const { origin, pathname, search, hash } = new URL(target, window.location.origin);
     const destination =
@@ -88,6 +90,7 @@ export function PlatformLoginForm({
   }
 
   const onSubmit = async (values: PlatformLoginInput) => {
+    if (isLoggingIn || redirecting) return;
     setErrorMsg(null);
     try {
       const result = await login({
@@ -102,6 +105,7 @@ export function PlatformLoginForm({
       }
 
       if ("enrollmentRequired" in result && result.enrollmentRequired) {
+        setAuthState((previous) => ({ ...previous, redirecting: true }));
         window.location.replace(PLATFORM_ROUTES.ENROLL_TWO_FACTOR);
         return;
       }
@@ -113,7 +117,7 @@ export function PlatformLoginForm({
   };
 
   const onVerifyChallenge = async ({ code }: z.infer<typeof challengeSchema>) => {
-    if (!challengeToken || !code.trim()) return;
+    if (!challengeToken || !code.trim() || isVerifying || redirecting) return;
 
     setErrorMsg(null);
     try {
@@ -145,7 +149,7 @@ export function PlatformLoginForm({
               inputMode={useRecoveryCode ? "text" : "numeric"}
               maxLength={useRecoveryCode ? undefined : 6}
               className="font-mono tracking-widest"
-              disabled={isVerifying}
+              disabled={isVerifying || redirecting}
               required
             />
           ) : (
@@ -153,11 +157,16 @@ export function PlatformLoginForm({
               name="code"
               label="6-Digit Authenticator Code"
               control={challengeMethods.control}
-              disabled={isVerifying}
+              disabled={isVerifying || redirecting}
               autoFocus
             />
           )}
-          <SubmitButton pending={isVerifying} pendingText="Verifying…" className="w-full">
+          <SubmitButton
+            pending={isVerifying || redirecting}
+            disabled={isVerifying || redirecting}
+            pendingText={redirecting ? "Redirecting…" : "Verifying…"}
+            className="w-full"
+          >
             Verify and Access Console
           </SubmitButton>
         </FormWrapper>
@@ -274,7 +283,7 @@ export function PlatformLoginForm({
         autoComplete="email"
         placeholder="operator@platform.com"
         prefix={<Mail className="h-4 w-4" />}
-        disabled={!hydrated || isLoggingIn}
+        disabled={!hydrated || isLoggingIn || redirecting}
         required
         className="h-10 font-mono text-xs"
       />
@@ -286,15 +295,15 @@ export function PlatformLoginForm({
         autoComplete="current-password"
         placeholder="••••••••••••"
         prefix={<KeyRound className="h-4 w-4" />}
-        disabled={!hydrated || isLoggingIn}
+        disabled={!hydrated || isLoggingIn || redirecting}
         required
         className="h-10 text-xs"
       />
 
       <SubmitButton
-        pending={isLoggingIn}
-        pendingText="Verifying Credentials..."
-        disabled={!hydrated}
+        pending={isLoggingIn || redirecting}
+        pendingText={redirecting ? "Redirecting…" : "Verifying Credentials..."}
+        disabled={!hydrated || isLoggingIn || redirecting}
         className="bg-primary text-primary-foreground h-10 w-full gap-2 text-sm shadow-sm"
       >
         Authenticate Platform Session

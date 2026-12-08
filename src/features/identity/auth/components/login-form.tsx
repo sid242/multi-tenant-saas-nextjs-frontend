@@ -49,6 +49,7 @@ export function LoginForm({
   const authRoutes = targetTenant?.slug ? ROUTES.tenant(targetTenant.slug) : AUTH_ROUTES;
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [ssoLoading, setSsoLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const methods = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -93,12 +94,18 @@ export function LoginForm({
         return;
       }
 
+      setRedirecting(true);
       queryClient?.clear?.();
       resetAllStores();
 
-      const currentHost = typeof window !== "undefined" ? window.location.host : "";
-      const result = routeAfterLogin(data?.memberships, currentHost, next, targetTenant?.slug);
-      await executePostLoginRouting(result, router);
+      try {
+        const currentHost = typeof window !== "undefined" ? window.location.host : "";
+        const result = routeAfterLogin(data?.memberships, currentHost, next, targetTenant?.slug);
+        await executePostLoginRouting(result, router);
+      } catch (err) {
+        setRedirecting(false);
+        throw err;
+      }
     },
   });
 
@@ -122,13 +129,16 @@ export function LoginForm({
     (apiError?.code === "SSO_REQUIRED" || Boolean(apiError?.details?.ssoRequired));
   const ssoDetails = apiError?.details;
   const ssoLoginUrl = ssoDetails?.ssoLoginUrl;
-  const busy = !hydrated || ssoLoading || loginMutation?.isPending;
+  const busy = !hydrated || ssoLoading || loginMutation?.isPending || redirecting;
 
   return (
     <div className="grid gap-5">
       <FormWrapper
         methods={methods}
-        onSubmit={(values) => loginMutation?.mutate(values)}
+        onSubmit={(values) => {
+          if (busy) return;
+          loginMutation?.mutate(values);
+        }}
         className="grid gap-4"
       >
         {isSsoRequired ? (
@@ -205,8 +215,8 @@ export function LoginForm({
           className="h-10 w-full gap-2 rounded-[var(--radius)] font-medium shadow-xs"
           style={{ borderRadius: "var(--radius)" }}
           disabled={busy}
-          pending={loginMutation?.isPending}
-          pendingText="Signing in…"
+          pending={loginMutation?.isPending || redirecting}
+          pendingText={redirecting ? "Redirecting…" : "Signing in…"}
         >
           Sign in
           <ArrowRight className="size-4" />
