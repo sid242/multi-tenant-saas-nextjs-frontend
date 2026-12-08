@@ -74,7 +74,12 @@ export function AppSidebar({
           </div>
 
           {/* Navigation list with independent scroll container */}
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-0.5">
+          <div
+            className={cn(
+              "min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
+              collapsed ? "no-scrollbar" : "pr-0.5",
+            )}
+          >
             {navigationSlot ?? <SidebarNav collapsed={collapsed} />}
           </div>
         </div>
