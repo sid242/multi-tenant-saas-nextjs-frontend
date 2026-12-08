@@ -16,7 +16,7 @@ export function MarketingHeader() {
           <Link href={`${ROUTES.MARKETING.HOME}#platform`}>Platform</Link>
           <Link href={`${ROUTES.MARKETING.HOME}#how-it-works`}>How it works</Link>
           <Link href={ROUTES.AUTH.PRICING}>Pricing</Link>
-          <Link href={ROUTES.MARKETING.BLOG}>Insights</Link>
+          <Link href={ROUTES.MARKETING.BLOG}>Blog</Link>
           <Link href={`${ROUTES.MARKETING.HOME}#faq`}>FAQ</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -25,7 +25,7 @@ export function MarketingHeader() {
               { href: `${ROUTES.MARKETING.HOME}#platform`, label: "Platform" },
               { href: `${ROUTES.MARKETING.HOME}#how-it-works`, label: "How it works" },
               { href: ROUTES.AUTH.PRICING, label: "Pricing" },
-              { href: ROUTES.MARKETING.BLOG, label: "Insights" },
+              { href: ROUTES.MARKETING.BLOG, label: "Blog" },
               { href: `${ROUTES.MARKETING.HOME}#faq`, label: "FAQ" },
               { href: ROUTES.AUTH.LOGIN, label: "Sign in" },
             ]}

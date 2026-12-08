@@ -6,7 +6,7 @@ import { BlogCards, getPublicPosts } from "@/features/blog";
 export async function LatestInsights() {
   let posts;
   try {
-    posts = await getPublicPosts(1, 3);
+    posts = await getPublicPosts(1, 6);
   } catch {
     return null;
   }
