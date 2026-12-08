@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const invoiceStatusSchema = z.enum(["DRAFT", "OPEN", "PAID", "VOID", "UNCOLLECTABLE"]);
+import { INVOICE_STATUSES, PAYMENT_STATUSES } from "./billing.constants";
+
+export const invoiceStatusSchema = z.enum(INVOICE_STATUSES);
 export type InvoiceStatus = z.infer<typeof invoiceStatusSchema>;
 
 export const invoiceLineItemSchema = z.object({
@@ -81,16 +83,7 @@ export type ListInvoicesQuery = z.infer<typeof listInvoicesQuerySchema>;
 // Razorpay Payments & Checkout
 // ==========================================
 
-export const paymentStatusSchema = z.enum([
-  "CREATED",
-  "PENDING",
-  "AUTHORIZED",
-  "CAPTURED",
-  "PAID",
-  "FAILED",
-  "REFUNDED",
-  "PARTIALLY_REFUNDED",
-]);
+export const paymentStatusSchema = z.enum(PAYMENT_STATUSES);
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 
 export const paymentSchema = z.object({

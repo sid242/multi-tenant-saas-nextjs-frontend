@@ -5,18 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3Icon,
+  Building2Icon,
   ChevronDownIcon,
   CircleIcon,
+  FileLockIcon,
   FolderIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   LifeBuoyIcon,
   MailIcon,
+  MessageCircleIcon,
   MessageSquareIcon,
+  NetworkIcon,
   PaletteIcon,
   ScrollTextIcon,
   SettingsIcon,
   ShieldCheckIcon,
+  TargetIcon,
   UsersIcon,
+  UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +60,13 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   settings: SettingsIcon,
   "life-buoy": LifeBuoyIcon,
   circle: CircleIcon,
+  building: Building2Icon,
+  "file-lock": FileLockIcon,
+  "key-round": KeyRoundIcon,
+  "message-circle": MessageCircleIcon,
+  network: NetworkIcon,
+  target: TargetIcon,
+  "users-round": UsersRoundIcon,
 };
 
 function isPathActive(href: string | undefined, pathname: string): boolean {
@@ -151,8 +165,16 @@ export function SidebarNav({
         return t("nav.billing");
       case "Audit Logs":
         return t("nav.auditLogs");
-      case "Support & Help":
+      case "Help & Support":
         return t("nav.help");
+      case "Departments & Shifts":
+        return t("nav.departments");
+      case "Org Hierarchy":
+        return t("nav.hierarchy");
+      case "CRM Leads":
+        return t("nav.leads");
+      case "Administration":
+        return t("nav.administration");
       case "Platform Portal":
         return t("nav.platform");
       default:
@@ -354,7 +376,7 @@ export function SidebarNav({
                             <span className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-1 rounded-r-full" />
                           )}
                           <Icon className="size-4 shrink-0" />
-                          <span className="sr-only">{item?.title}</span>
+                          <span className="sr-only">{translateNavTitle(item?.title)}</span>
                         </Link>
                       </TooltipTrigger>
                       <TooltipContent side="right">

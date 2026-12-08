@@ -6,7 +6,7 @@ export const WORKSPACE_MODULES = {
     navigation: {
       title: "CRM Leads",
       href: TENANT_PATHS.LEADS,
-      icon: "circle",
+      icon: "target",
       permission: TENANT_PERMISSIONS.LEADS_READ,
       module: "leads",
     },

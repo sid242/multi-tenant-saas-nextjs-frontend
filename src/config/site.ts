@@ -13,7 +13,14 @@ export type NavIcon =
   | "scroll-text"
   | "settings"
   | "life-buoy"
-  | "circle";
+  | "circle"
+  | "building"
+  | "file-lock"
+  | "key-round"
+  | "message-circle"
+  | "network"
+  | "target"
+  | "users-round";
 
 export interface NavItem {
   title: string;
@@ -58,7 +65,7 @@ export const navSections: NavSection[] = [
     items: [
       {
         title: "Team & Access",
-        icon: "users",
+        icon: "key-round",
         items: [
           {
             title: "Members",
@@ -69,19 +76,19 @@ export const navSections: NavSection[] = [
           {
             title: "User Groups",
             href: "/groups",
-            icon: "users",
+            icon: "users-round",
             permission: TENANT_PERMISSIONS.GROUPS_READ,
           },
           {
             title: "Departments & Shifts",
             href: "/org",
-            icon: "users",
+            icon: "building",
             permission: [TENANT_PERMISSIONS.DEPARTMENTS_READ, TENANT_PERMISSIONS.SHIFTS_READ],
           },
           {
             title: "Org Hierarchy",
             href: "/hierarchy",
-            icon: "users",
+            icon: "network",
             permission: TENANT_PERMISSIONS.HIERARCHY_READ,
           },
           {
@@ -93,7 +100,7 @@ export const navSections: NavSection[] = [
           {
             title: "Access Policies",
             href: "/policies",
-            icon: "shield-check",
+            icon: "file-lock",
             permission: TENANT_PERMISSIONS.POLICIES_READ,
           },
         ],
@@ -108,7 +115,7 @@ export const navSections: NavSection[] = [
       {
         title: "WhatsApp Business",
         href: "/whatsapp",
-        icon: "message-square",
+        icon: "message-circle",
         permission: WHATSAPP_SETTINGS_PERMISSIONS,
       },
       {

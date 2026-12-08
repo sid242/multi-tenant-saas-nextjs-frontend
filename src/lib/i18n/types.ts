@@ -75,6 +75,10 @@ export interface CommonDictionary {
 }
 
 export interface NavDictionary {
+  departments: string;
+  hierarchy: string;
+  leads: string;
+  administration: string;
   dashboard: string;
   team: string;
   members: string;

@@ -60,6 +60,10 @@ export const fr: TranslationSchema = {
     emailTemplates: "Modèles d'e-mails",
     policies: "Politiques d'accès",
     whatsapp: "WhatsApp Business",
+    departments: "Départements et Équipes",
+    hierarchy: "Hiérarchie",
+    leads: "Prospects CRM",
+    administration: "Administration",
   },
   dashboard: {
     welcome: "Bienvenue, {name}",
