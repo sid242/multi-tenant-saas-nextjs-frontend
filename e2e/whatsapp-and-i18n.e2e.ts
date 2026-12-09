@@ -83,15 +83,20 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
     await addBtn.click();
     await expect(page.getByLabel(/Button label/i)).toHaveCount(2);
 
-    // Verify mobile preview is visible
-    await expect(page.getByText("Mobile preview", { exact: true })).toBeVisible();
+    // Verify message preview modal opens and renders the template body
+    await page.getByRole("button", { name: "Preview message" }).click();
+    const previewDialog = page.getByRole("dialog", { name: "WhatsApp Message Preview" });
+    await expect(previewDialog).toBeVisible();
+    await expect(previewDialog.getByText("{{1}}", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(previewDialog).toBeHidden();
 
     // Navigate back to templates and confirm unsaved changes prompt
     await page.getByRole("link", { name: "Back to templates" }).click();
     const unsavedDialog = page.getByRole("dialog", { name: "Confirm action" });
     await expect(unsavedDialog).toBeVisible();
     await unsavedDialog.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL(new RegExp(`${workspace}/settings/whatsapp`));
+    await expect(page).toHaveURL(new RegExp(`${workspace}/whatsapp/templates$`));
 
     // 4. Test Language Switching to Hindi
     const langBtn = page.getByRole("button", { name: "Change language" });
@@ -109,8 +114,11 @@ test.describe("WhatsApp Business Integration & English/Hindi Language Switching"
     await expect(page.getByText("डैशबोर्ड").first()).toBeVisible();
     await expect(page.getByText("सेटिंग्स").first()).toBeVisible();
 
-    // Verify settings nav tab for WhatsApp translated to Hindi
-    await expect(page.getByText("व्हाट्सएप").first()).toBeVisible();
+    // Verify WhatsApp workspace heading and tab translated to Hindi
+    await expect(
+      page.getByRole("heading", { name: "WhatsApp Business सेटिंग्स", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("tab", { name: "टेम्प्लेट", exact: true })).toBeVisible();
 
     // 5. Switch back to English
     const langBtnHi = page.getByRole("button", { name: "Change language" });
