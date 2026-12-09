@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import {
   ControlledInput,
@@ -34,6 +34,7 @@ import {
 } from "../constants";
 import { useCreateTask, useUpdateTask } from "../queries";
 import { taskFormSchema, type TaskFormValues, type TaskRecord } from "../schemas";
+import { TaskDatePicker } from "./task-date-picker";
 
 export interface AssigneeOption {
   id: string;
@@ -254,13 +255,60 @@ export function TaskFormDialog({
 
           {isAllDay ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ControlledInput name="startDate" label="Start date" type="date" />
-              <ControlledInput name="dueDate" label="Due date" type="date" />
+              <Controller
+                control={methods.control}
+                name="startDate"
+                render={({ field, fieldState }) => (
+                  <TaskDatePicker
+                    label="Start date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+              <Controller
+                control={methods.control}
+                name="dueDate"
+                render={({ field, fieldState }) => (
+                  <TaskDatePicker
+                    label="Due date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ControlledInput name="startsAt" label="Start time" type="datetime-local" required />
-              <ControlledInput name="endsAt" label="End time" type="datetime-local" />
+              <Controller
+                control={methods.control}
+                name="startsAt"
+                render={({ field, fieldState }) => (
+                  <TaskDatePicker
+                    label="Start time"
+                    value={field.value}
+                    onChange={field.onChange}
+                    includeTime
+                    required
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+              <Controller
+                control={methods.control}
+                name="endsAt"
+                render={({ field, fieldState }) => (
+                  <TaskDatePicker
+                    label="End time"
+                    value={field.value}
+                    onChange={field.onChange}
+                    includeTime
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
               <ControlledInput
                 name="timezone"
                 label="Timezone"
