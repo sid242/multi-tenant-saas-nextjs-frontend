@@ -2,6 +2,7 @@ import type { ListInvoicesQuery, ListPaymentsQuery } from "./schemas";
 
 export const billingKeys = {
   all: ["billing"] as const,
+  config: () => [...billingKeys.all, "config"] as const,
   tenantInvoices: (query?: ListInvoicesQuery) => [...billingKeys.all, "invoices", query] as const,
   tenantInvoiceDetail: (id: string) => [...billingKeys.all, "invoice", id] as const,
   platformInvoices: (query?: ListInvoicesQuery & { tenantId?: string }) =>

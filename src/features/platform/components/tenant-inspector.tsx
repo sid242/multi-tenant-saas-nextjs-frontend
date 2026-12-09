@@ -38,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { PLATFORM_ROUTES } from "@/config/routes";
+import { PlatformInvoicesTable, PlatformPaymentsTable } from "@/features/billing";
 import { TenantLogo } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
@@ -397,7 +398,7 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
           </div>
         </TabsContent>
 
-        <TabsContent value="billing">
+        <TabsContent value="billing" className="space-y-4">
           <Card className="border-border/80 rounded-2xl shadow-xs">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
@@ -459,6 +460,8 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
               )}
             </CardContent>
           </Card>
+          <PlatformPaymentsTable tenantId={tenantId} />
+          <PlatformInvoicesTable tenantId={tenantId} />
         </TabsContent>
         <TabsContent value="database">
           <Card>
@@ -723,6 +726,8 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
               )}
             </CardContent>
           </Card>
+          <PlatformPaymentsTable tenantId={tenantId} />
+          <PlatformInvoicesTable tenantId={tenantId} />
         </TabsContent>
 
         {/* White-Label Branding Card */}

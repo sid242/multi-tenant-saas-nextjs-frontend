@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-
 import { WHATSAPP_SETTINGS_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import {
@@ -132,7 +131,7 @@ export function SettingsNav() {
       section: "Integrations & Billing",
       icon: CreditCardIcon,
       active: normalizedPathname === TENANT_PATHS.SETTINGS_BILLING,
-      visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
+      visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.BILLING_READ),
     },
     {
       href: TENANT_PATHS.SETTINGS_EMAIL,

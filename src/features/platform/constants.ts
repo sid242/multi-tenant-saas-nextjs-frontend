@@ -1,6 +1,7 @@
 import {
   Building2,
   CalendarDays,
+  CreditCard,
   Database,
   FileText,
   FolderTree,
@@ -14,6 +15,7 @@ import {
   MapPin,
   Megaphone,
   MessageSquare,
+  Receipt,
   Shield,
   ShieldCheck,
   Tags,
@@ -98,6 +100,32 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         description: "Browse countries, states, districts, cities & PIN codes",
         icon: MapPin,
         permission: PLATFORM_PERMISSION_KEYS.GEO_READ,
+      },
+    ],
+  },
+  {
+    title: "Billing & Revenue",
+    items: [
+      {
+        href: PLATFORM_ROUTES.PAYMENTS,
+        label: "Payments & Refunds",
+        description: "Razorpay & manual transactions, modes & refunds",
+        icon: CreditCard,
+        permission: PLATFORM_PERMISSION_KEYS.BILLING_READ,
+      },
+      {
+        href: PLATFORM_ROUTES.INVOICES,
+        label: "Invoices",
+        description: "GST-itemized workspace invoices & statements",
+        icon: Receipt,
+        permission: PLATFORM_PERMISSION_KEYS.BILLING_READ,
+      },
+      {
+        href: PLATFORM_ROUTES.SUBSCRIPTIONS,
+        label: "Subscriptions",
+        description: "Active, trialing & past-due tenant subscriptions",
+        icon: Layers,
+        permission: PLATFORM_PERMISSION_KEYS.BILLING_READ,
       },
     ],
   },

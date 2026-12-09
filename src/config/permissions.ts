@@ -12,6 +12,7 @@ export const TENANT_PERMISSIONS = {
   TENANTS_UPDATE: "tenants:update",
   TENANTS_DELETE: "tenants:delete",
   BILLING_READ: "billing:read",
+  BILLING_MANAGE: "billing:manage",
 
   // Members & Teams
   MEMBER_ADDRESSES_READ: "member-addresses:read",

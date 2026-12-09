@@ -1,6 +1,7 @@
 import { api } from "@/lib/api/http";
 
 import type {
+  BillingConfig,
   CancelSubscriptionInput,
   CheckoutOrderInput,
   CheckoutOrderResponse,
@@ -14,6 +15,20 @@ import type {
   VerifyOrderPaymentInput,
   VerifySubscriptionPaymentInput,
 } from "./schemas";
+
+/**
+ * Retrieves safe public billing gateway configuration.
+ */
+export async function getBillingConfig(signal?: AbortSignal): Promise<BillingConfig> {
+  return api.get<BillingConfig>("/billing/config", { signal });
+}
+
+/**
+ * Returns the BFF proxy URL for a printable HTML invoice receipt.
+ */
+export function getTenantInvoiceReceiptUrl(invoiceId: string): string {
+  return `/api/proxy/billing/invoices/${encodeURIComponent(invoiceId)}/receipt`;
+}
 
 /**
  * Retrieves tenant invoices.

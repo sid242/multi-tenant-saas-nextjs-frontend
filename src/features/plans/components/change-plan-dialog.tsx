@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
-import { CreditCard } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { CreditCard, FlaskConical } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,13 +21,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  billingKeys,
   loadRazorpayScript,
+  useBillingConfig,
+  useCancelTenantSubscription,
   useCreateCheckoutOrder,
+  useCreateSubscriptionCheckout,
   useVerifyOrderPayment,
+  useVerifySubscriptionPayment,
   type RazorpayPaymentSuccessResponse,
 } from "@/features/billing";
+import { useSocketEvent } from "@/features/realtime";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
+import { api } from "@/lib/api/http";
+import type { User } from "@/lib/api/types";
 import { formatMinorCurrency } from "@/lib/format";
 
 import { clearSessionPlanHint } from "../plan-hint";
@@ -41,7 +50,9 @@ type CheckoutState = {
   phase: "idle" | "checkout" | "verifying" | "unconfirmed" | "verified";
   error: string | null;
   amount?: string;
+  keyId?: string;
   receipt?: RazorpayPaymentSuccessResponse;
+  mode?: "order" | "subscription";
 };
 
 export function ChangePlanDialog({
@@ -69,9 +80,19 @@ export function ChangePlanDialog({
   const { data: context } = useTenantContext();
   const canManage = hasTenantPermission(context?.permissions, "billing:manage");
   const plansQuery = usePublicPlans();
+  const billingConfigQuery = useBillingConfig();
+  const meQuery = useQuery({
+    queryKey: ["users", "me"],
+    queryFn: ({ signal }) => api.get<User>("/users/me", { signal }),
+    staleTime: 5 * 60 * 1000,
+    enabled: open,
+  });
   const changeSub = useChangeSubscription();
+  const cancelSub = useCancelTenantSubscription();
   const createOrder = useCreateCheckoutOrder();
   const verifyPayment = useVerifyOrderPayment();
+  const createSubscription = useCreateSubscriptionCheckout();
+  const verifySubscription = useVerifySubscriptionPayment();
   const methods = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
@@ -83,8 +104,27 @@ export function ChangePlanDialog({
   const interval = methods.watch("billingInterval");
   const targetKey = methods.watch("planKey");
   const busy =
-    checkout.phase === "checkout" || checkout.phase === "verifying" || changeSub.isPending;
+    checkout.phase === "checkout" ||
+    checkout.phase === "verifying" ||
+    changeSub.isPending ||
+    cancelSub.isPending;
   const paymentReceived = checkout.phase === "unconfirmed" || checkout.phase === "verified";
+  const isTestMode =
+    billingConfigQuery.data?.mode === "test" || Boolean(checkout.keyId?.startsWith("rzp_test_"));
+
+  const handleRealtimeBillingUpdate = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: billingKeys.all });
+    void queryClient.invalidateQueries({ queryKey: tenantSubscriptionQueryOptions().queryKey });
+    void queryClient.invalidateQueries({ queryKey: ["tenants"] });
+    setCheckout((state) =>
+      state.phase === "checkout" || state.phase === "verifying" || state.phase === "unconfirmed"
+        ? { ...state, phase: "verified", error: null, receipt: undefined }
+        : state,
+    );
+  }, [queryClient]);
+
+  useSocketEvent("billing:payment_success", handleRealtimeBillingUpdate);
+  useSocketEvent("billing:subscription_activated", handleRealtimeBillingUpdate);
 
   useEffect(() => {
     if (!open) return;
@@ -98,14 +138,25 @@ export function ChangePlanDialog({
   }, [open, initialPlanKey, initialBillingInterval, currentPlanKey, methods]);
 
   const confirmPayment = useCallback(
-    async (receipt: RazorpayPaymentSuccessResponse) => {
-      setCheckout((state) => ({ ...state, phase: "verifying", receipt, error: null }));
+    async (receipt: RazorpayPaymentSuccessResponse, mode: "order" | "subscription" = "order") => {
+      setCheckout((state) => ({ ...state, phase: "verifying", receipt, mode, error: null }));
       try {
-        if (!receipt.razorpay_order_id) throw new Error("Missing payment order reference");
-        await verifyPayment.mutateAsync({
-          ...receipt,
-          razorpay_order_id: receipt.razorpay_order_id,
-        });
+        if (mode === "subscription") {
+          if (!receipt.razorpay_subscription_id) {
+            throw new Error("Missing subscription reference");
+          }
+          await verifySubscription.mutateAsync({
+            razorpay_subscription_id: receipt.razorpay_subscription_id,
+            razorpay_payment_id: receipt.razorpay_payment_id,
+            razorpay_signature: receipt.razorpay_signature,
+          });
+        } else {
+          if (!receipt.razorpay_order_id) throw new Error("Missing payment order reference");
+          await verifyPayment.mutateAsync({
+            ...receipt,
+            razorpay_order_id: receipt.razorpay_order_id,
+          });
+        }
         await queryClient.invalidateQueries({
           queryKey: tenantSubscriptionQueryOptions().queryKey,
         });
@@ -121,7 +172,7 @@ export function ChangePlanDialog({
         }));
       }
     },
-    [verifyPayment, queryClient, onVerified],
+    [verifyPayment, verifySubscription, queryClient, onVerified],
   );
 
   const onSubmit = useCallback(
@@ -130,7 +181,17 @@ export function ChangePlanDialog({
       setCheckout({ phase: "idle", error: null });
       if (values.planKey === "FREE") {
         try {
-          await changeSub.mutateAsync({ planKey: "FREE", seatCount: 1 });
+          try {
+            await cancelSub.mutateAsync({
+              immediately: true,
+              reason: "Switched to Free plan",
+            });
+          } catch {
+            await changeSub.mutateAsync({ planKey: "FREE", seatCount: 1 });
+          }
+          await queryClient.invalidateQueries({
+            queryKey: tenantSubscriptionQueryOptions().queryKey,
+          });
           clearSessionPlanHint();
           onOpenChange(false);
         } catch (error) {
@@ -142,37 +203,113 @@ export function ChangePlanDialog({
       try {
         if (!(await loadRazorpayScript()) || !window.Razorpay)
           throw new Error("Unable to load the payment gateway. Please retry.");
-        const order = await createOrder.mutateAsync({
-          planKey: values.planKey,
-          billingInterval: values.billingInterval,
-        });
-        setCheckout({
-          phase: "checkout",
-          error: null,
-          amount: formatMinorCurrency(order.amountMinor, order.currency),
-        });
-        const gateway = new window.Razorpay({
-          key: order.keyId,
-          amount: order.amountMinor,
-          currency: order.currency,
-          name: "Workspace",
-          description: `${order.planName} (${values.billingInterval})`,
-          order_id: order.orderId,
-          handler: (receipt) =>
-            confirmPayment({
-              ...receipt,
-              razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
-            }),
-          modal: {
-            ondismiss: () => {
-              setCheckout((state) =>
-                state.phase === "checkout" ? { phase: "idle", error: null } : state,
-              );
-              onDismissed?.();
+
+        const selectedPlan = plansQuery.data?.find((p) => p.key === values.planKey);
+        const isOneTime = selectedPlan?.billingInterval === "LIFETIME";
+        const meFullName = meQuery.data
+          ? `${meQuery.data.firstName} ${meQuery.data.lastName}`.trim()
+          : "";
+        const prefill = {
+          name: meFullName || context?.tenant?.name || undefined,
+          email: meQuery.data?.email ?? undefined,
+        };
+
+        if (isOneTime) {
+          const order = await createOrder.mutateAsync({
+            planKey: values.planKey,
+            billingInterval: values.billingInterval,
+          });
+          setCheckout({
+            phase: "checkout",
+            error: null,
+            keyId: order.keyId,
+            amount: formatMinorCurrency(order.amountMinor, order.currency),
+            mode: "order",
+          });
+          const gateway = new window.Razorpay({
+            key: order.keyId,
+            amount: order.amountMinor,
+            currency: order.currency,
+            name: context?.tenant?.name || "Workspace",
+            description: `${order.planName} (${values.billingInterval})`,
+            order_id: order.orderId,
+            prefill,
+            handler: (receipt) =>
+              confirmPayment(
+                {
+                  ...receipt,
+                  razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
+                },
+                "order",
+              ),
+            modal: {
+              ondismiss: () => {
+                setCheckout((state) =>
+                  state.phase === "checkout" ? { phase: "idle", error: null } : state,
+                );
+                onDismissed?.();
+              },
             },
-          },
-        });
-        gateway.open();
+          });
+          gateway.on?.("payment.failed", (resp) => {
+            setCheckout({
+              phase: "idle",
+              error:
+                resp?.error?.description ||
+                resp?.error?.reason ||
+                "Payment failed at Razorpay. Please try again.",
+            });
+          });
+          gateway.open();
+        } else {
+          const sub = await createSubscription.mutateAsync({
+            planKey: values.planKey,
+            billingInterval: values.billingInterval,
+            totalCount: values.billingInterval === "ANNUAL" ? 10 : 120,
+          });
+          setCheckout({
+            phase: "checkout",
+            error: null,
+            keyId: sub.keyId,
+            amount: formatMinorCurrency(sub.amountMinor, sub.currency),
+            mode: "subscription",
+          });
+          const gateway = new window.Razorpay({
+            key: sub.keyId,
+            amount: sub.amountMinor,
+            currency: sub.currency,
+            name: context?.tenant?.name || "Workspace",
+            description: `${sub.planName} (${values.billingInterval})`,
+            subscription_id: sub.subscriptionId,
+            prefill,
+            handler: (receipt) =>
+              confirmPayment(
+                {
+                  ...receipt,
+                  razorpay_subscription_id: receipt?.razorpay_subscription_id ?? sub.subscriptionId,
+                },
+                "subscription",
+              ),
+            modal: {
+              ondismiss: () => {
+                setCheckout((state) =>
+                  state.phase === "checkout" ? { phase: "idle", error: null } : state,
+                );
+                onDismissed?.();
+              },
+            },
+          });
+          gateway.on?.("payment.failed", (resp) => {
+            setCheckout({
+              phase: "idle",
+              error:
+                resp?.error?.description ||
+                resp?.error?.reason ||
+                "Subscription payment failed at Razorpay. Please try again.",
+            });
+          });
+          gateway.open();
+        }
       } catch (error) {
         setCheckout({ phase: "idle", error: getErrorMessage(error) });
       }
@@ -181,9 +318,15 @@ export function ChangePlanDialog({
       canManage,
       busy,
       paymentReceived,
+      cancelSub,
       changeSub,
+      queryClient,
       onOpenChange,
+      plansQuery.data,
+      meQuery.data,
+      context?.tenant?.name,
       createOrder,
+      createSubscription,
       confirmPayment,
       onDismissed,
     ],
@@ -223,6 +366,15 @@ export function ChangePlanDialog({
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="size-5" />
             Change workspace plan
+            {isTestMode && (
+              <Badge
+                variant="outline"
+                className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              >
+                <FlaskConical className="mr-1 size-3" />
+                Razorpay Test Mode
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
             Choose a tier and billing interval. The secure checkout shows the final order amount.
@@ -303,7 +455,7 @@ export function ChangePlanDialog({
               <Button
                 type="button"
                 onClick={() => {
-                  if (checkout.receipt) void confirmPayment(checkout.receipt);
+                  if (checkout.receipt) void confirmPayment(checkout.receipt, checkout.mode);
                 }}
               >
                 Check confirmation

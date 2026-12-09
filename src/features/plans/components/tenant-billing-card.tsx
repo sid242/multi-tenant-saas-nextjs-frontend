@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TENANT_PATHS } from "@/config/routes";
+import { useBillingConfig } from "@/features/billing";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { formatMinorCurrency } from "@/lib/format";
 import { useSearchQueryParams } from "@/lib/hooks";
@@ -38,6 +39,7 @@ export function TenantBillingCard() {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const autoOpenedRef = useRef(false);
   const { data: subscription, isLoading, error } = useTenantSubscription();
+  const { data: billingConfig } = useBillingConfig();
   const { data: tenantContext } = useTenantContext();
   const canManageBilling = hasTenantPermission(tenantContext?.permissions, "billing:manage");
 
@@ -136,6 +138,14 @@ export function TenantBillingCard() {
                 {isCancelling ? (
                   <Badge variant="destructive" className="font-mono text-xs uppercase">
                     Cancels at period end
+                  </Badge>
+                ) : null}
+                {billingConfig?.mode === "test" ? (
+                  <Badge
+                    variant="outline"
+                    className="border-amber-500/40 bg-amber-500/10 font-mono text-xs text-amber-600 uppercase dark:text-amber-400"
+                  >
+                    Test Mode
                   </Badge>
                 ) : null}
               </div>

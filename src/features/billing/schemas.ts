@@ -91,6 +91,7 @@ export const paymentSchema = z.object({
   tenantId: z.string().uuid(),
   subscriptionId: z.string().uuid().nullable().optional(),
   provider: z.string(),
+  mode: z.enum(["test", "live"]).optional(),
   providerOrderId: z.string().nullable().optional(),
   providerPaymentId: z.string().nullable().optional(),
   amountMinor: z.number().int(),
@@ -152,6 +153,14 @@ export const checkoutSubscriptionInputSchema = z.object({
   totalCount: z.number().int().min(1).default(12),
 });
 export type CheckoutSubscriptionInput = z.infer<typeof checkoutSubscriptionInputSchema>;
+
+export const billingConfigSchema = z.object({
+  provider: z.string(),
+  mode: z.enum(["test", "live"]),
+  configured: z.boolean(),
+  currency: z.string(),
+});
+export type BillingConfig = z.infer<typeof billingConfigSchema>;
 
 export const verifySubscriptionPaymentInputSchema = z.object({
   razorpay_subscription_id: z.string().trim().min(1),

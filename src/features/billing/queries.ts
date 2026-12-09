@@ -5,6 +5,8 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import {
   cancelTenantSubscription,
   createCheckoutOrder,
+  createSubscriptionCheckout,
+  getBillingConfig,
   getPlatformInvoices,
   getPlatformPayments,
   getTenantInvoiceById,
@@ -12,15 +14,18 @@ import {
   getTenantPayments,
   issuePlatformRefund,
   verifyOrderPayment,
+  verifySubscriptionPayment,
 } from "./api";
 import { billingKeys } from "./keys";
 import type {
   CancelSubscriptionInput,
   CheckoutOrderInput,
+  CheckoutSubscriptionInput,
   IssueRefundInput,
   ListInvoicesQuery,
   ListPaymentsQuery,
   VerifyOrderPaymentInput,
+  VerifySubscriptionPaymentInput,
 } from "./schemas";
 
 /**
@@ -92,6 +97,23 @@ export function useTenantPayments(query?: ListPaymentsQuery) {
   return useQuery(tenantPaymentsQueryOptions(query));
 }
 
+/**
+ * Handles billing config query options.
+ */
+export const billingConfigQueryOptions = () =>
+  queryOptions({
+    queryKey: billingKeys.config(),
+    queryFn: ({ signal }) => getBillingConfig(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+
+/**
+ * React hook for billing gateway config (mode, configured, currency).
+ */
+export function useBillingConfig() {
+  return useQuery(billingConfigQueryOptions());
+}
+
 /** React hook for create checkout order. */
 export function useCreateCheckoutOrder() {
   return useMutation({
@@ -104,6 +126,26 @@ export function useVerifyOrderPayment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: VerifyOrderPaymentInput) => verifyOrderPayment(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: billingKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["plans"] });
+      queryClient.invalidateQueries({ queryKey: ["tenants"] });
+    },
+  });
+}
+
+/** React hook for create subscription checkout. */
+export function useCreateSubscriptionCheckout() {
+  return useMutation({
+    mutationFn: (input: CheckoutSubscriptionInput) => createSubscriptionCheckout(input),
+  });
+}
+
+/** React hook for verify subscription payment. */
+export function useVerifySubscriptionPayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VerifySubscriptionPaymentInput) => verifySubscriptionPayment(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: billingKeys.all });
       queryClient.invalidateQueries({ queryKey: ["plans"] });

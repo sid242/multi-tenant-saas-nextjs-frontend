@@ -83,6 +83,16 @@ export interface ServerToClientEvents {
     messageId: string;
     deletedAt: string;
   }) => void;
+  "billing:payment_success": (payload: {
+    orderId?: string | null;
+    subscriptionId?: string | null;
+    paymentId?: string;
+    planName?: string;
+  }) => void;
+  "billing:subscription_activated": (payload: {
+    subscriptionId: string;
+    paymentId: string;
+  }) => void;
   "chat:reaction:updated": (payload: {
     scope: "tenant" | "platform";
     channelId: string;

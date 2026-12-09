@@ -3,4 +3,7 @@ export * from "./keys";
 export * from "./queries";
 export * from "./components/invoices-table";
 export * from "./components/payments-table";
+export * from "./components/platform-invoices-table";
+export * from "./components/platform-payments-table";
+export * from "./components/platform-subscriptions-table";
 export * from "./utils/load-razorpay";

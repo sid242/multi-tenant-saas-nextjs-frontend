@@ -38,6 +38,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
 import { useSearchQueryParams } from "@/lib/hooks";
 
+import { getTenantInvoiceReceiptUrl } from "../api";
 import { useTenantInvoices } from "../queries";
 import type { Invoice, InvoiceStatus } from "../schemas";
 
@@ -277,7 +278,24 @@ export function InvoicesTable() {
                                   <span className="sr-only">Download</span>
                                 </a>
                               </Button>
-                            ) : null}
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-muted-foreground hover:text-foreground h-7 w-7 p-0"
+                                title="View / Print Receipt"
+                                asChild
+                              >
+                                <a
+                                  href={getTenantInvoiceReceiptUrl(inv.id)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                  <span className="sr-only">Print Receipt</span>
+                                </a>
+                              </Button>
+                            )}
                           </div>
                         </>
                       );
@@ -406,6 +424,19 @@ export function InvoicesTable() {
                     {formatCurrency(selectedInvoice.totalCents, selectedInvoice.currency)}
                   </span>
                 </div>
+              </div>
+
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <Button variant="outline" size="sm" asChild>
+                  <a
+                    href={selectedInvoice.pdfUrl || getTenantInvoiceReceiptUrl(selectedInvoice.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Download className="mr-1.5 h-3.5 w-3.5" />
+                    {selectedInvoice.pdfUrl ? "Download PDF" : "Print / Save Receipt"}
+                  </a>
+                </Button>
               </div>
             </div>
           ) : null}

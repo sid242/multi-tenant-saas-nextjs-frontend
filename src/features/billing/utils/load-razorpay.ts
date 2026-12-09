@@ -27,9 +27,20 @@ export interface RazorpayOptions {
   };
 }
 
+export interface RazorpayFailedResponse {
+  error?: {
+    code?: string;
+    description?: string;
+    source?: string;
+    step?: string;
+    reason?: string;
+  };
+}
+
 export interface RazorpayInstance {
   open: () => void;
   close?: () => void;
+  on?: (event: string, handler: (response: RazorpayFailedResponse) => void) => void;
 }
 
 declare global {
