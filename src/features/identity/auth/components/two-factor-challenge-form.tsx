@@ -11,6 +11,7 @@ import { ControlledInput, FormOtpInput, FormWrapper } from "@/components/molecul
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { readPlanHintFromSearchParams, readSessionPlanHint } from "@/features/plans/plan-hint";
 import { getErrorMessage } from "@/lib/api/errors";
 import { resetAllStores } from "@/lib/stores/reset";
 import { executePostLoginRouting, routeAfterLogin } from "@/lib/tenancy/after-login";
@@ -62,7 +63,13 @@ export function TwoFactorChallengeForm({
       resetAllStores();
 
       const currentHost = typeof window !== "undefined" ? window.location.host : "";
-      const result = routeAfterLogin(response?.memberships, currentHost, next, targetTenant?.slug);
+      const searchParams =
+        typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+      const planHint = readPlanHintFromSearchParams(searchParams) ?? readSessionPlanHint();
+      const result = routeAfterLogin(response?.memberships, currentHost, next, targetTenant?.slug, {
+        isPlatformStaff: Boolean(response?.user?.isPlatformStaff),
+        planHint,
+      });
       await executePostLoginRouting(result, router);
     } catch (err) {
       setRedirecting(false);

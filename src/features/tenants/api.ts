@@ -35,8 +35,29 @@ export async function getTenants(signal?: AbortSignal): Promise<Tenant[]> {
 /**
  * Creates tenant.
  */
-export async function createTenant(input: CreateTenantInput): Promise<Tenant> {
+export async function createTenant(
+  input: Pick<CreateTenantInput, "name" | "slug"> & { plan?: CreateTenantInput["plan"] },
+): Promise<Tenant> {
   return await api.post<Tenant>("/tenants", input);
+}
+
+/**
+ * Retrieves the user's server-side signup plan hint (if any).
+ */
+export async function getSignupIntent(
+  signal?: AbortSignal,
+): Promise<{ planKey: string; interval: "monthly" | "yearly" } | null> {
+  return await api.get<{ planKey: string; interval: "monthly" | "yearly" } | null>(
+    "/tenants/signup-intent",
+    { signal },
+  );
+}
+
+/**
+ * Clears any stored server-side signup plan hint.
+ */
+export async function clearSignupIntent(): Promise<void> {
+  await api.delete("/tenants/signup-intent");
 }
 
 /**

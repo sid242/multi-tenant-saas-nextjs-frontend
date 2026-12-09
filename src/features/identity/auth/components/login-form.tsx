@@ -15,6 +15,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
 import { initiateSso } from "@/features/identity/sso";
+import { readPlanHintFromSearchParams, readSessionPlanHint } from "@/features/plans/plan-hint";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { resetAllStores } from "@/lib/stores/reset";
@@ -100,7 +101,13 @@ export function LoginForm({
 
       try {
         const currentHost = typeof window !== "undefined" ? window.location.host : "";
-        const result = routeAfterLogin(data?.memberships, currentHost, next, targetTenant?.slug);
+        const searchParams =
+          typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+        const planHint = readPlanHintFromSearchParams(searchParams) ?? readSessionPlanHint();
+        const result = routeAfterLogin(data?.memberships, currentHost, next, targetTenant?.slug, {
+          isPlatformStaff: Boolean(data?.user?.isPlatformStaff),
+          planHint,
+        });
         await executePostLoginRouting(result, router);
       } catch (err) {
         setRedirecting(false);

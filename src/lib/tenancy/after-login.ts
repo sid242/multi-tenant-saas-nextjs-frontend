@@ -1,8 +1,15 @@
 import { AUTH_ROUTES, ROUTES, TENANT_PATHS } from "@/config/routes";
 import { isProtectedPath, safeNextPath } from "@/lib/auth/paths";
+import { appendPlanHintParams, type PlanHint } from "@/lib/plans/plan-hint";
 
 import { initiateSessionHandoff } from "./handoff";
 import { classifyHost, isIpAddress, normalizeHost } from "./host";
+
+export interface AfterLoginOptions {
+  isPlatformStaff?: boolean;
+  hasPendingInvitations?: boolean;
+  planHint?: PlanHint | null;
+}
 
 export interface UserMembershipSummary {
   tenantId: string;
@@ -86,6 +93,7 @@ export function routeAfterLogin(
   currentHost: string,
   requestedNext?: string | null,
   preferredSlug?: string,
+  options?: AfterLoginOptions,
 ): AfterLoginResult {
   const activeMemberships = (memberships ?? []).filter(
     (m) => m?.status === "ACTIVE" || m?.status === "TRIALING",
@@ -113,7 +121,18 @@ export function routeAfterLogin(
     byPath ??
     (activeMemberships.length === 1 ? activeMemberships[0] : undefined);
 
-  if (!membership) return { type: "navigate", path: AUTH_ROUTES.SELECT_WORKSPACE };
+  if (!membership) {
+    if (activeMemberships.length === 0 && !options?.isPlatformStaff) {
+      if (options?.hasPendingInvitations) {
+        return { type: "navigate", path: AUTH_ROUTES.ACCEPT_INVITE };
+      }
+      return {
+        type: "navigate",
+        path: appendPlanHintParams(AUTH_ROUTES.CREATE_WORKSPACE, options?.planHint),
+      };
+    }
+    return { type: "navigate", path: AUTH_ROUTES.SELECT_WORKSPACE };
+  }
   return resolveMembershipDestination(membership, cleanHost, isPlatform, next, requestedSlug);
 }
 

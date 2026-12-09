@@ -14,6 +14,7 @@ export const AUTH_ROUTES = {
   VERIFY_EMAIL: "/verify-email",
   ACCEPT_INVITE: "/accept-invite",
   SELECT_WORKSPACE: "/select-workspace",
+  CREATE_WORKSPACE: "/onboarding/create-workspace",
   TENANT_SUSPENDED: "/tenant-suspended",
   PRICING: "/pricing",
 } as const;

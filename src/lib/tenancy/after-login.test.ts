@@ -33,14 +33,38 @@ describe("routeAfterLogin", () => {
     status: "ACTIVE",
   };
 
-  it("routes to /select-workspace when user has 0 memberships", () => {
+  it("routes to /onboarding/create-workspace when user has 0 memberships", () => {
     const result = routeAfterLogin([], cleanHost);
+    expect(result).toEqual({ type: "navigate", path: "/onboarding/create-workspace" });
+  });
+
+  it("routes to /onboarding/create-workspace with plan hint when user has 0 memberships", () => {
+    const result = routeAfterLogin([], cleanHost, null, undefined, {
+      planHint: { planKey: "PRO", interval: "yearly" },
+    });
+    expect(result).toEqual({
+      type: "navigate",
+      path: "/onboarding/create-workspace?plan=PRO&interval=yearly",
+    });
+  });
+
+  it("routes to /accept-invite when user has 0 memberships and pending invitations", () => {
+    const result = routeAfterLogin([], cleanHost, null, undefined, {
+      hasPendingInvitations: true,
+    });
+    expect(result).toEqual({ type: "navigate", path: "/accept-invite" });
+  });
+
+  it("routes platform staff with 0 memberships to /select-workspace", () => {
+    const result = routeAfterLogin([], cleanHost, null, undefined, {
+      isPlatformStaff: true,
+    });
     expect(result).toEqual({ type: "navigate", path: "/select-workspace" });
   });
 
-  it("routes to /select-workspace when memberships is null/undefined", () => {
+  it("routes to /onboarding/create-workspace when memberships is null/undefined", () => {
     const result = routeAfterLogin(undefined, cleanHost);
-    expect(result).toEqual({ type: "navigate", path: "/select-workspace" });
+    expect(result).toEqual({ type: "navigate", path: "/onboarding/create-workspace" });
   });
 
   it("routes single membership on same platform host to /w/{slug}/dashboard", () => {

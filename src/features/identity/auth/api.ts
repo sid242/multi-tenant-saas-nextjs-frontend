@@ -1,4 +1,5 @@
 import { unsubscribeBrowserPushOnLogout } from "@/features/notifications";
+import { clearSessionPlanHint } from "@/features/plans/plan-hint";
 import { authApi } from "@/lib/api/http";
 import type { User } from "@/lib/api/types";
 import type { UserMembershipSummary } from "@/lib/tenancy/after-login";
@@ -42,7 +43,9 @@ export const login = (values: LoginValues) => authApi.post<LoginResult>("/login"
 /**
  * Registers the target value.
  */
-export const register = (values: RegisterValues) =>
+export const register = (
+  values: RegisterValues & { planKey?: string; billingInterval?: "monthly" | "yearly" },
+) =>
   authApi.post<{ user: User; emailVerificationRequired?: boolean; message?: string }>(
     "/register",
     values,
@@ -50,6 +53,7 @@ export const register = (values: RegisterValues) =>
 
 /** Handles logout. */
 export const logout = async () => {
+  clearSessionPlanHint();
   await unsubscribeBrowserPushOnLogout("tenant");
   return authApi.post("/logout");
 };

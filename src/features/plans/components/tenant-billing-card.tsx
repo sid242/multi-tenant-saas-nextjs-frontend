@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -16,20 +17,47 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TENANT_PATHS } from "@/config/routes";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { formatMinorCurrency } from "@/lib/format";
+import { useSearchQueryParams } from "@/lib/hooks";
+import { useTenantHref } from "@/lib/tenancy/context";
 
+import { readPlanHintFromSearchParams, toApiBillingInterval } from "../plan-hint";
 import { useTenantSubscription } from "../queries";
 import { CancelSubscriptionDialog } from "./cancel-subscription-dialog";
 import { ChangePlanDialog } from "./change-plan-dialog";
 
 /** Renders the tenant billing card component. */
 export function TenantBillingCard() {
+  const router = useRouter();
+  const tenantHref = useTenantHref();
+  const dashboardHref = tenantHref(TENANT_PATHS.DASHBOARD);
+  const { get, searchParams } = useSearchQueryParams();
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const autoOpenedRef = useRef(false);
   const { data: subscription, isLoading, error } = useTenantSubscription();
   const { data: tenantContext } = useTenantContext();
   const canManageBilling = hasTenantPermission(tenantContext?.permissions, "billing:manage");
+
+  const urlPlanHint = readPlanHintFromSearchParams(searchParams);
+  const isCheckoutRequested = get("checkout") === "1";
+  const isOnboardingFlow = get("onboarding") === "1";
+
+  useEffect(() => {
+    if (
+      !autoOpenedRef.current &&
+      canManageBilling &&
+      urlPlanHint &&
+      urlPlanHint.planKey !== "FREE" &&
+      urlPlanHint.planKey !== "ENTERPRISE" &&
+      (isCheckoutRequested || urlPlanHint.planKey !== subscription?.plan?.key)
+    ) {
+      autoOpenedRef.current = true;
+      setChangeDialogOpen(true);
+    }
+  }, [canManageBilling, urlPlanHint, isCheckoutRequested, subscription?.plan?.key]);
 
   if (isLoading) {
     return (
@@ -260,8 +288,33 @@ export function TenantBillingCard() {
 
       <ChangePlanDialog
         open={changeDialogOpen}
-        onOpenChange={setChangeDialogOpen}
+        onOpenChange={(open) => {
+          setChangeDialogOpen(open);
+          if (!open && isOnboardingFlow) {
+            router.replace(dashboardHref);
+          }
+        }}
         currentPlanKey={plan?.key}
+        initialPlanKey={urlPlanHint?.planKey}
+        initialBillingInterval={
+          urlPlanHint ? toApiBillingInterval(urlPlanHint.interval) : undefined
+        }
+        autoTriggerCheckout={isCheckoutRequested}
+        onVerified={
+          isOnboardingFlow
+            ? () => {
+                router.replace(dashboardHref);
+                router.refresh();
+              }
+            : undefined
+        }
+        onDismissed={
+          isOnboardingFlow
+            ? () => {
+                router.replace(dashboardHref);
+              }
+            : undefined
+        }
       />
 
       <CancelSubscriptionDialog

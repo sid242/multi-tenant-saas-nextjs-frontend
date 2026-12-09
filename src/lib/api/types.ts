@@ -9,6 +9,7 @@ export interface User {
   timezone?: string | null;
   dateFormat?: string | null;
   phoneNumber?: string | null;
+  isPlatformStaff?: boolean;
   createdAt: string;
 }
 

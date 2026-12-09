@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,13 @@ import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
+import {
+  appendPlanHintParams,
+  readPlanHintFromSearchParams,
+  readSessionPlanHint,
+  writeSessionPlanHint,
+  type PlanHint,
+} from "@/features/plans/plan-hint";
 import { getErrorMessage } from "@/lib/api/errors";
 import { resetAllStores } from "@/lib/stores/reset";
 
@@ -28,6 +35,17 @@ export function RegisterForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [planHint] = useState<PlanHint | null>(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    return readPlanHintFromSearchParams(params) ?? readSessionPlanHint();
+  });
+
+  useEffect(() => {
+    if (planHint) {
+      writeSessionPlanHint(planHint);
+    }
+  }, [planHint]);
   const methods = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
@@ -67,10 +85,27 @@ export function RegisterForm({
         </div>
         <div className="grid gap-2 pt-2">
           <Button asChild className="w-full">
-            <Link href="/verify-email">Enter verification token</Link>
+            <Link
+              href={appendPlanHintParams(
+                targetTenant?.slug
+                  ? `/w/${encodeURIComponent(targetTenant.slug)}${AUTH_ROUTES.VERIFY_EMAIL}`
+                  : AUTH_ROUTES.VERIFY_EMAIL,
+                planHint,
+                targetTenant?.slug ? { tenant: targetTenant.slug } : undefined,
+              )}
+            >
+              Enter verification token
+            </Link>
           </Button>
           <Button asChild variant="outline" className="w-full">
-            <Link href="/login">Back to Sign In</Link>
+            <Link
+              href={appendPlanHintParams(
+                targetTenant?.slug ? ROUTES.tenant(targetTenant.slug).LOGIN : AUTH_ROUTES.LOGIN,
+                planHint,
+              )}
+            >
+              Back to Sign In
+            </Link>
           </Button>
         </div>
       </div>
@@ -80,7 +115,13 @@ export function RegisterForm({
   return (
     <FormWrapper
       methods={methods}
-      onSubmit={(values) => mutation?.mutate(values)}
+      onSubmit={(values) =>
+        mutation?.mutate(
+          planHint
+            ? { ...values, planKey: planHint.planKey, billingInterval: planHint.interval }
+            : values,
+        )
+      }
       className="grid gap-4"
     >
       {mutation?.isError ? (

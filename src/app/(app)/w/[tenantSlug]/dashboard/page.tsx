@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/molecules/page-header";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { FilesSummary, RecentFilesCard } from "@/features/files";
 import { OnboardingChecklistCard } from "@/features/onboarding";
+import { PendingUpgradeBanner } from "@/features/plans";
 import { TenantPermissionGate } from "@/features/tenants";
 import { requireUser } from "@/lib/auth/session";
 
@@ -18,6 +19,9 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6">
       <PageHeader title={`Welcome back, ${user.firstName}`} />
+      <TenantPermissionGate permission={TENANT_PERMISSIONS.BILLING_READ} hideInsteadOfBanner>
+        <PendingUpgradeBanner />
+      </TenantPermissionGate>
       <DashboardQuickActions />
       <TenantPermissionGate permission={TENANT_PERMISSIONS.ONBOARDING_READ} hideInsteadOfBanner>
         <OnboardingChecklistCard />

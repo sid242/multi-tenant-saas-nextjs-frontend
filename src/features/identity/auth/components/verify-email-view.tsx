@@ -14,7 +14,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { AUTH_ROUTES, ROUTES } from "@/config/routes";
+import {
+  appendPlanHintParams,
+  readPlanHintFromSearchParams,
+  readSessionPlanHint,
+} from "@/features/plans/plan-hint";
 import { getErrorMessage } from "@/lib/api/errors";
+import { safeNextPath, tenantSlugFromPath } from "@/lib/auth/paths";
 import { useCountdown, useSearchQueryParams } from "@/lib/hooks";
 
 import { useRequestEmailVerification, useVerifyEmail } from "../queries";
@@ -22,10 +29,22 @@ import { requestEmailVerificationSchema, type RequestEmailVerificationValues } f
 
 /** Renders the verify email view component. */
 export function VerifyEmailView({ token: propToken }: { token?: string }) {
-  const { get } = useSearchQueryParams();
+  const { get, searchParams } = useSearchQueryParams();
   const [manualToken, setManualToken] = useState("");
   const [submittedToken, setSubmittedToken] = useState<string | undefined>(undefined);
   const token = submittedToken ?? propToken ?? get("token") ?? undefined;
+  const planHint = readPlanHintFromSearchParams(searchParams) ?? readSessionPlanHint();
+  const rawNext = get("next");
+  const safeNext = rawNext ? safeNextPath(rawNext, "") || undefined : undefined;
+  const tenantParam =
+    get("tenant") ??
+    (typeof window !== "undefined" ? tenantSlugFromPath(window.location.pathname) : undefined) ??
+    undefined;
+  const loginHref = appendPlanHintParams(
+    tenantParam ? ROUTES.tenant(tenantParam).LOGIN : AUTH_ROUTES.LOGIN,
+    planHint,
+    { next: safeNext },
+  );
   const [resendSuccess, setResendSuccess] = useState(false);
   const [backendMsg, setBackendMsg] = useState<string | null>(null);
   const verifyMutation = useVerifyEmail();
@@ -95,7 +114,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
           </p>
         </div>
         <Button asChild className="mt-2 w-full">
-          <Link href="/login">Continue to Sign In</Link>
+          <Link href={loginHref}>Continue to Sign In</Link>
         </Button>
       </div>
     );
@@ -168,7 +187,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
 
         <div className="pt-2 text-center">
           <Link
-            href="/login"
+            href={loginHref}
             className="text-muted-foreground hover:text-foreground text-xs font-medium"
           >
             Back to Sign In
@@ -222,7 +241,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
           )}
 
           <Button asChild variant="outline" className="w-full">
-            <Link href="/login">Return to Sign In</Link>
+            <Link href={loginHref}>Return to Sign In</Link>
           </Button>
         </div>
       ) : (
@@ -269,7 +288,7 @@ export function VerifyEmailView({ token: propToken }: { token?: string }) {
 
       <div className="pt-2 text-center">
         <Link
-          href="/login"
+          href={loginHref}
           className="text-muted-foreground hover:text-foreground text-xs font-medium"
         >
           Back to Sign In

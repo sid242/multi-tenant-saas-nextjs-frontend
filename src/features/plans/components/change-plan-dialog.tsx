@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard } from "lucide-react";
@@ -29,6 +29,7 @@ import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import { formatMinorCurrency } from "@/lib/format";
 
+import { clearSessionPlanHint } from "../plan-hint";
 import { tenantSubscriptionQueryOptions, useChangeSubscription, usePublicPlans } from "../queries";
 import { changeSubscriptionSchema } from "../schemas";
 
@@ -47,12 +48,23 @@ export function ChangePlanDialog({
   open,
   onOpenChange,
   currentPlanKey,
+  initialPlanKey,
+  initialBillingInterval,
+  autoTriggerCheckout = false,
+  onVerified,
+  onDismissed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   currentPlanKey?: string;
+  initialPlanKey?: string;
+  initialBillingInterval?: "MONTHLY" | "ANNUAL";
+  autoTriggerCheckout?: boolean;
+  onVerified?: () => void;
+  onDismissed?: () => void;
 }) {
   const [checkout, setCheckout] = useState<CheckoutState>({ phase: "idle", error: null });
+  const autoTriggeredRef = useRef(false);
   const queryClient = useQueryClient();
   const { data: context } = useTenantContext();
   const canManage = hasTenantPermission(context?.permissions, "billing:manage");
@@ -62,7 +74,11 @@ export function ChangePlanDialog({
   const verifyPayment = useVerifyOrderPayment();
   const methods = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { planKey: currentPlanKey ?? "PRO", seatCount: 1, billingInterval: "MONTHLY" },
+    defaultValues: {
+      planKey: initialPlanKey ?? currentPlanKey ?? "PRO",
+      seatCount: 1,
+      billingInterval: initialBillingInterval ?? "MONTHLY",
+    },
   });
   const interval = methods.watch("billingInterval");
   const targetKey = methods.watch("planKey");
@@ -70,72 +86,127 @@ export function ChangePlanDialog({
     checkout.phase === "checkout" || checkout.phase === "verifying" || changeSub.isPending;
   const paymentReceived = checkout.phase === "unconfirmed" || checkout.phase === "verified";
 
-  const confirmPayment = async (receipt: RazorpayPaymentSuccessResponse) => {
-    setCheckout((state) => ({ ...state, phase: "verifying", receipt, error: null }));
-    try {
-      if (!receipt.razorpay_order_id) throw new Error("Missing payment order reference");
-      await verifyPayment.mutateAsync({ ...receipt, razorpay_order_id: receipt.razorpay_order_id });
-      await queryClient.invalidateQueries({ queryKey: tenantSubscriptionQueryOptions().queryKey });
-      setCheckout((state) => ({ ...state, phase: "verified", receipt: undefined }));
-    } catch {
-      setCheckout((state) => ({
-        ...state,
-        phase: "unconfirmed",
-        error:
-          "The gateway accepted your payment, but subscription confirmation is still pending. Check confirmation again before starting another payment.",
-      }));
+  useEffect(() => {
+    if (!open) return;
+    if (initialPlanKey || initialBillingInterval) {
+      methods.reset({
+        planKey: initialPlanKey ?? currentPlanKey ?? "PRO",
+        seatCount: 1,
+        billingInterval: initialBillingInterval ?? "MONTHLY",
+      });
     }
-  };
+  }, [open, initialPlanKey, initialBillingInterval, currentPlanKey, methods]);
 
-  const onSubmit = async (values: CheckoutInput) => {
-    if (!canManage || busy || paymentReceived) return;
-    setCheckout({ phase: "idle", error: null });
-    if (values.planKey === "FREE") {
+  const confirmPayment = useCallback(
+    async (receipt: RazorpayPaymentSuccessResponse) => {
+      setCheckout((state) => ({ ...state, phase: "verifying", receipt, error: null }));
       try {
-        await changeSub.mutateAsync({ planKey: "FREE", seatCount: 1 });
-        onOpenChange(false);
+        if (!receipt.razorpay_order_id) throw new Error("Missing payment order reference");
+        await verifyPayment.mutateAsync({
+          ...receipt,
+          razorpay_order_id: receipt.razorpay_order_id,
+        });
+        await queryClient.invalidateQueries({
+          queryKey: tenantSubscriptionQueryOptions().queryKey,
+        });
+        clearSessionPlanHint();
+        setCheckout((state) => ({ ...state, phase: "verified", receipt: undefined }));
+        onVerified?.();
+      } catch {
+        setCheckout((state) => ({
+          ...state,
+          phase: "unconfirmed",
+          error:
+            "The gateway accepted your payment, but subscription confirmation is still pending. Check confirmation again before starting another payment.",
+        }));
+      }
+    },
+    [verifyPayment, queryClient, onVerified],
+  );
+
+  const onSubmit = useCallback(
+    async (values: CheckoutInput) => {
+      if (!canManage || busy || paymentReceived) return;
+      setCheckout({ phase: "idle", error: null });
+      if (values.planKey === "FREE") {
+        try {
+          await changeSub.mutateAsync({ planKey: "FREE", seatCount: 1 });
+          clearSessionPlanHint();
+          onOpenChange(false);
+        } catch (error) {
+          setCheckout({ phase: "idle", error: getErrorMessage(error) });
+        }
+        return;
+      }
+      setCheckout({ phase: "checkout", error: null });
+      try {
+        if (!(await loadRazorpayScript()) || !window.Razorpay)
+          throw new Error("Unable to load the payment gateway. Please retry.");
+        const order = await createOrder.mutateAsync({
+          planKey: values.planKey,
+          billingInterval: values.billingInterval,
+        });
+        setCheckout({
+          phase: "checkout",
+          error: null,
+          amount: formatMinorCurrency(order.amountMinor, order.currency),
+        });
+        const gateway = new window.Razorpay({
+          key: order.keyId,
+          amount: order.amountMinor,
+          currency: order.currency,
+          name: "Workspace",
+          description: `${order.planName} (${values.billingInterval})`,
+          order_id: order.orderId,
+          handler: (receipt) =>
+            confirmPayment({
+              ...receipt,
+              razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
+            }),
+          modal: {
+            ondismiss: () => {
+              setCheckout((state) =>
+                state.phase === "checkout" ? { phase: "idle", error: null } : state,
+              );
+              onDismissed?.();
+            },
+          },
+        });
+        gateway.open();
       } catch (error) {
         setCheckout({ phase: "idle", error: getErrorMessage(error) });
       }
-      return;
+    },
+    [
+      canManage,
+      busy,
+      paymentReceived,
+      changeSub,
+      onOpenChange,
+      createOrder,
+      confirmPayment,
+      onDismissed,
+    ],
+  );
+
+  useEffect(() => {
+    if (
+      open &&
+      autoTriggerCheckout &&
+      !autoTriggeredRef.current &&
+      canManage &&
+      initialPlanKey &&
+      initialPlanKey !== "FREE" &&
+      initialPlanKey !== "ENTERPRISE"
+    ) {
+      autoTriggeredRef.current = true;
+      void onSubmit({
+        planKey: initialPlanKey,
+        seatCount: 1,
+        billingInterval: initialBillingInterval ?? "MONTHLY",
+      });
     }
-    setCheckout({ phase: "checkout", error: null });
-    try {
-      if (!(await loadRazorpayScript()) || !window.Razorpay)
-        throw new Error("Unable to load the payment gateway. Please retry.");
-      const order = await createOrder.mutateAsync({
-        planKey: values.planKey,
-        billingInterval: values.billingInterval,
-      });
-      setCheckout({
-        phase: "checkout",
-        error: null,
-        amount: formatMinorCurrency(order.amountMinor, order.currency),
-      });
-      const gateway = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amountMinor,
-        currency: order.currency,
-        name: "Workspace",
-        description: `${order.planName} (${values.billingInterval})`,
-        order_id: order.orderId,
-        handler: (receipt) =>
-          confirmPayment({
-            ...receipt,
-            razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
-          }),
-        modal: {
-          ondismiss: () =>
-            setCheckout((state) =>
-              state.phase === "checkout" ? { phase: "idle", error: null } : state,
-            ),
-        },
-      });
-      gateway.open();
-    } catch (error) {
-      setCheckout({ phase: "idle", error: getErrorMessage(error) });
-    }
-  };
+  }, [open, autoTriggerCheckout, canManage, initialPlanKey, initialBillingInterval, onSubmit]);
 
   return (
     <Dialog

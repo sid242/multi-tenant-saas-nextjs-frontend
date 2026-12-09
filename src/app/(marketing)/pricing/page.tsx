@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { Check, HelpCircle, Shield, Sparkles, Zap } from "lucide-react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -17,14 +18,24 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ROUTES } from "@/config/routes";
-import { usePublicPlans } from "@/features/plans";
+import { AUTH_ROUTES, ROUTES } from "@/config/routes";
+import { appendPlanHintParams, usePublicPlans, type BillingInterval } from "@/features/plans";
+import { getTenants } from "@/features/tenants/api";
 import { formatMinorCurrency } from "@/lib/format";
 
 /** Renders the pricing page component. */
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
   const { data: plans = [], isLoading, isError, refetch } = usePublicPlans();
+  const { data: userTenants } = useQuery({
+    queryKey: ["pricing", "user-tenants"],
+    queryFn: ({ signal }) => getTenants(signal),
+    retry: false,
+    staleTime: 60_000,
+    meta: { silent: true },
+  });
+  const activeWorkspace = userTenants?.[0];
+  const selectedInterval: BillingInterval = isAnnual ? "yearly" : "monthly";
 
   const filteredPlans = plans?.filter((p) => p?.isPublic !== false) ?? [];
 
@@ -241,15 +252,35 @@ export default function PricingPage() {
                 </div>
 
                 <CardFooter className="border-border/50 border-t pt-4">
-                  <Button
-                    asChild
-                    className="w-full text-xs font-medium"
-                    variant={isEnterprise ? "default" : "outline"}
-                  >
-                    <Link href={ROUTES.AUTH.REGISTER}>
-                      {effectiveMinor === 0 ? "Start for Free" : "Get Started"}
-                    </Link>
-                  </Button>
+                  {isEnterprise ? (
+                    <Button asChild className="w-full text-xs font-medium" variant="default">
+                      <a href="mailto:sales@example.com?subject=Enterprise%20Plan%20Inquiry">
+                        Contact Sales
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button asChild className="w-full text-xs font-medium" variant="outline">
+                      <Link
+                        href={
+                          activeWorkspace?.slug
+                            ? appendPlanHintParams(ROUTES.tenant(activeWorkspace.slug).BILLING, {
+                                planKey: plan.key,
+                                interval: selectedInterval,
+                              })
+                            : appendPlanHintParams(AUTH_ROUTES.REGISTER, {
+                                planKey: plan.key,
+                                interval: selectedInterval,
+                              })
+                        }
+                      >
+                        {activeWorkspace?.slug
+                          ? "Manage in Billing"
+                          : effectiveMinor === 0
+                            ? "Start for Free"
+                            : "Get Started"}
+                      </Link>
+                    </Button>
+                  )}
                 </CardFooter>
               </Card>
             );

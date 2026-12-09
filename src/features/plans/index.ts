@@ -1,4 +1,5 @@
 export * from "./schemas";
+export * from "./plan-hint";
 export { planKeys } from "./keys";
 export {
   publicPlansQueryOptions,
@@ -21,6 +22,7 @@ export { CancelSubscriptionDialog } from "./components/cancel-subscription-dialo
 export { CreatePlanDialog } from "./components/create-plan-dialog";
 export { EditPlanDialog } from "./components/edit-plan-dialog";
 export { TenantBillingCard } from "./components/tenant-billing-card";
+export { PendingUpgradeBanner } from "./components/pending-upgrade-banner";
 export { PlatformPlansTable } from "./components/platform-plans-table";
 export { PlanFormPage } from "./components/plan-form-page";
 export { AssignSubscriptionDialog } from "./components/assign-subscription-dialog";

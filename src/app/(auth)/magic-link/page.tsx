@@ -8,9 +8,15 @@ import { CheckCircle2Icon, Loader2Icon, SparklesIcon, XCircleIcon } from "lucide
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useVerifyMagicLink } from "@/features/identity/auth";
+import { readPlanHintFromSearchParams, readSessionPlanHint } from "@/features/plans/plan-hint";
+import { getTenants } from "@/features/tenants/api";
 import { getErrorMessage } from "@/lib/api/errors";
-import { safeNextPath } from "@/lib/auth/paths";
 import { resetAllStores } from "@/lib/stores/reset";
+import {
+  executePostLoginRouting,
+  routeAfterLogin,
+  type UserMembershipSummary,
+} from "@/lib/tenancy/after-login";
 
 function MagicLinkVerifyContent() {
   const searchParams = useSearchParams();
@@ -32,16 +38,36 @@ function MagicLinkVerifyContent() {
 
     async function executeVerification() {
       try {
-        await verifyMutation.mutateAsync({ token: token! });
+        const res = await verifyMutation.mutateAsync({ token: token! });
         if (!isMounted) return;
         resetAllStores();
-        // Give the user a brief visual celebration before entering workspace
+
+        let memberships: UserMembershipSummary[] = [];
+        try {
+          const tenants = await getTenants();
+          memberships = tenants.map((t) => ({
+            tenantId: t.id,
+            slug: t.slug,
+            name: t.name,
+            canonicalBase: t.canonicalBase ?? "",
+            status: "ACTIVE",
+          }));
+        } catch {
+          memberships = [];
+        }
+
+        const currentHost = typeof window !== "undefined" ? window.location.host : "";
+        const next = searchParams?.get?.("next");
+        const planHint = readPlanHintFromSearchParams(searchParams) ?? readSessionPlanHint();
+        const result = routeAfterLogin(memberships, currentHost, next, undefined, {
+          isPlatformStaff: Boolean(res?.user?.isPlatformStaff),
+          planHint,
+        });
+
         setTimeout(() => {
-          const next = searchParams?.get?.("next");
-          const destination = next ? safeNextPath(next, "/select-workspace") : "/select-workspace";
-          router.replace(destination);
-          router.refresh();
-        }, 1200);
+          if (!isMounted) return;
+          void executePostLoginRouting(result, router);
+        }, 800);
       } catch (err: unknown) {
         if (!isMounted) return;
         setErrorMessage(
