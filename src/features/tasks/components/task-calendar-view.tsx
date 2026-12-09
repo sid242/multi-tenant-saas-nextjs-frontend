@@ -578,7 +578,7 @@ function TaskCalendarViewInner({
         </aside>
 
         {/* Main FullCalendar Surface */}
-        <div className="task-fc-shell bg-card overflow-hidden rounded-xl border shadow-xs">
+        <div className="task-fc-shell bg-card rounded-xl border shadow-xs">
           <FullCalendar
             ref={calendarRef}
             plugins={[classicTheme, dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
@@ -589,7 +589,13 @@ function TaskCalendarViewInner({
             eventDisplay="block"
             editable={canUpdate}
             selectable={canCreate}
-            dayMaxEvents={3}
+            dayMaxEvents={2}
+            moreLinkClick="popover"
+            moreLinkContent={(arg) => (
+              <span className="bg-muted text-foreground hover:bg-accent inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold">
+                +{arg.num} more
+              </span>
+            )}
             events={events}
             datesSet={(arg) => {
               setCurrentTitle(arg.view.title);

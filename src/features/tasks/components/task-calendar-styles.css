@@ -28,8 +28,7 @@
 }
 
 /* Remove FullCalendar's outer default event chrome so our custom pill renders cleanly */
-.task-fc-shell a[class*="fc-"],
-.task-fc-shell div[class*="fc-"] {
+.task-fc-shell a[class*="fc-"] {
   --fc-classic-event: transparent;
   --fc-classic-event-contrast: inherit;
   max-width: 100%;
