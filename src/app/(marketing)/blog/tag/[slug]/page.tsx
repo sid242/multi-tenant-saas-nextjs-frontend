@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { BlogCards, getArchive } from "@/features/blog";
 
@@ -35,19 +38,27 @@ export default async function Page({
   if (!archive) notFound();
   if (archive.redirect) permanentRedirect(ROUTES.MARKETING.BLOG_TAG(archive.slug));
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-      <nav aria-label="Breadcrumb">
+    <SectionWrapper wrapperClassName="px-4 sm:px-6" containerClassName="py-16">
+      <Box as="nav" aria-label="Breadcrumb">
         <Link href={ROUTES.MARKETING.HOME}>Home</Link> /{" "}
         <Link href={ROUTES.MARKETING.BLOG}>Blog</Link> / {archive.name}
-      </nav>
-      <h1 className="mt-6 text-4xl font-bold text-balance">{archive.name}</h1>
-      {archive.description && <p className="text-muted-foreground mt-4">{archive.description}</p>}
+      </Box>
+      <Typography variant="h1" weight="bold" className="mt-6 text-4xl text-balance lg:text-4xl">
+        {archive.name}
+      </Typography>
+      {archive.description && (
+        <Typography variant="p" color="muted" className="mt-4">
+          {archive.description}
+        </Typography>
+      )}
       {archive.posts.length ? (
         <BlogCards posts={archive.posts} />
       ) : (
-        <p className="mt-8">No published articles in this archive yet.</p>
+        <Typography variant="p" className="mt-8">
+          No published articles in this archive yet.
+        </Typography>
       )}
-      <nav aria-label="Archive pages" className="mt-8 flex gap-5">
+      <Box as="nav" aria-label="Archive pages" className="mt-8 flex gap-5">
         {page > 1 && (
           <Link href={`${ROUTES.MARKETING.BLOG_TAG(archive.slug)}?page=${page - 1}`}>
             Previous page
@@ -59,7 +70,7 @@ export default async function Page({
             Next page
           </Link>
         )}
-      </nav>
-    </div>
+      </Box>
+    </SectionWrapper>
   );
 }

@@ -9,8 +9,12 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
+
 import { getPublicFaqs, type FaqLocale, type FaqSurface } from "../faq.server";
 
 const modules = [
@@ -41,51 +45,83 @@ const modules = [
 ];
 export function PlatformOverview() {
   return (
-    <section id="platform" className="border-border/80 bg-muted/40 scroll-mt-20 border-y">
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <p className="text-primary text-sm font-semibold uppercase">Platform overview</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-balance">
-          The foundations for organized work
-        </h2>
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {modules.map(({ icon: Icon, title, text, items }) => (
-            <article
-              key={title}
-              className="border-border/80 bg-card rounded-2xl border p-6 shadow-xs"
-            >
-              <Icon aria-hidden="true" className="text-primary size-6" />
-              <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-              <p className="text-muted-foreground my-3 text-sm leading-relaxed">{text}</p>
-              <ul className="space-y-2 text-sm">
-                {items.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <CheckCircle2 aria-hidden="true" className="text-primary size-4 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <a className="text-primary mt-5 inline-block text-sm underline" href="#showcase">
-                Explore the workspace experience
-              </a>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <SectionWrapper
+      id="platform"
+      wrapperClassName="border-border/80 bg-muted/40 scroll-mt-20 border-y px-4 sm:px-6"
+      containerClassName="py-20"
+    >
+      <Typography
+        variant="small"
+        weight="semibold"
+        color="primary"
+        as="p"
+        className="leading-normal uppercase"
+      >
+        Platform overview
+      </Typography>
+      <Typography
+        variant="h2"
+        weight="bold"
+        className="mt-3 max-w-2xl text-3xl tracking-tight text-balance lg:text-3xl"
+      >
+        The foundations for organized work
+      </Typography>
+      <Box className="mt-10 grid gap-4 md:grid-cols-2">
+        {modules.map(({ icon: Icon, title, text, items }) => (
+          <Box
+            as="article"
+            key={title}
+            className="border-border/80 bg-card rounded-2xl border p-6 shadow-xs"
+          >
+            <Icon aria-hidden="true" className="text-primary size-6" />
+            <Typography variant="h3" weight="semibold" className="mt-5 text-lg lg:text-lg">
+              {title}
+            </Typography>
+            <Typography variant="muted" as="p" className="my-3 leading-relaxed">
+              {text}
+            </Typography>
+            <ul className="space-y-2 text-sm">
+              {items.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <CheckCircle2 aria-hidden="true" className="text-primary size-4 shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <a className="text-primary mt-5 inline-block text-sm underline" href="#showcase">
+              Explore the workspace experience
+            </a>
+          </Box>
+        ))}
+      </Box>
+    </SectionWrapper>
   );
 }
 export function ProblemSolution() {
   return (
-    <section className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
-      <div>
-        <p className="text-primary text-sm font-semibold uppercase">
+    <SectionWrapper
+      wrapperClassName="px-4 sm:px-6"
+      containerClassName="grid gap-10 py-20 lg:grid-cols-2"
+    >
+      <Box>
+        <Typography
+          variant="small"
+          weight="semibold"
+          color="primary"
+          as="p"
+          className="leading-normal uppercase"
+        >
           Bring structure to administration
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight text-balance">
+        </Typography>
+        <Typography
+          variant="h2"
+          weight="bold"
+          className="mt-3 text-3xl tracking-tight text-balance lg:text-3xl"
+        >
           Make workspace responsibilities clear
-        </h2>
-      </div>
-      <div className="space-y-6">
+        </Typography>
+      </Box>
+      <Box className="space-y-6">
         {[
           {
             pain: "Scattered team access",
@@ -102,48 +138,62 @@ export function ProblemSolution() {
             answer: "Review administrative audit activity with the access granted to your role.",
           },
         ].map((item) => (
-          <div key={item.pain} className="border-border/80 border-b pb-5">
-            <h3 className="font-semibold">{item.pain}</h3>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{item.answer}</p>
-          </div>
+          <Box key={item.pain} className="border-border/80 border-b pb-5">
+            <Typography variant="h3" weight="semibold" className="text-base lg:text-base">
+              {item.pain}
+            </Typography>
+            <Typography variant="muted" as="p" className="mt-2 leading-relaxed">
+              {item.answer}
+            </Typography>
+          </Box>
         ))}
-      </div>
-    </section>
+      </Box>
+    </SectionWrapper>
   );
 }
 export function WorkflowSection() {
   return (
-    <section id="how-it-works" className="bg-muted/40 scroll-mt-20">
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-bold tracking-tight text-balance">
-          From workspace setup to daily work
-        </h2>
-        <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {[
-            "A platform operator sets up the workspace.",
-            "Administrators configure settings and invite the team.",
-            "Members sign in and use tools available to their role.",
-            "Administrators review settings and activity as work evolves.",
-          ].map((text, index) => (
-            <li key={text}>
-              <span className="bg-primary/10 text-primary mb-4 flex size-10 items-center justify-center rounded-full font-semibold">
-                {index + 1}
-              </span>
-              <p className="text-sm leading-relaxed">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <SectionWrapper
+      id="how-it-works"
+      wrapperClassName="bg-muted/40 scroll-mt-20 px-4 sm:px-6"
+      containerClassName="py-20"
+    >
+      <Typography
+        variant="h2"
+        weight="bold"
+        className="text-3xl tracking-tight text-balance lg:text-3xl"
+      >
+        From workspace setup to daily work
+      </Typography>
+      <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {[
+          "A platform operator sets up the workspace.",
+          "Administrators configure settings and invite the team.",
+          "Members sign in and use tools available to their role.",
+          "Administrators review settings and activity as work evolves.",
+        ].map((text, index) => (
+          <li key={text}>
+            <span className="bg-primary/10 text-primary mb-4 flex size-10 items-center justify-center rounded-full font-semibold">
+              {index + 1}
+            </span>
+            <p className="text-sm leading-relaxed">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </SectionWrapper>
   );
 }
 export function UseCasesSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-      <h2 className="text-3xl font-bold tracking-tight text-balance">
+    <SectionWrapper wrapperClassName="px-4 sm:px-6" containerClassName="py-20">
+      <Typography
+        variant="h2"
+        weight="bold"
+        className="text-3xl tracking-tight text-balance lg:text-3xl"
+      >
         A focused experience for each responsibility
-      </h2>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      </Typography>
+      <Box className="mt-8 grid gap-4 md:grid-cols-2">
         {[
           {
             title: "Platform operators",
@@ -162,60 +212,85 @@ export function UseCasesSection() {
             text: "Access their workspace and use the capabilities their organization enables.",
           },
         ].map((item) => (
-          <div key={item.title} className="border-border/80 rounded-2xl border p-6 shadow-xs">
-            <h3 className="font-semibold">{item.title}</h3>
-            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{item.text}</p>
-          </div>
+          <Box key={item.title} className="border-border/80 rounded-2xl border p-6 shadow-xs">
+            <Typography variant="h3" weight="semibold" className="text-base lg:text-base">
+              {item.title}
+            </Typography>
+            <Typography variant="muted" as="p" className="mt-3 leading-relaxed">
+              {item.text}
+            </Typography>
+          </Box>
         ))}
-      </div>
-    </section>
+      </Box>
+    </SectionWrapper>
   );
 }
 export function SecuritySection() {
   return (
-    <section className="border-border/80 bg-muted/40 border-y">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <ShieldCheck aria-hidden="true" className="text-primary size-12" />
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight text-balance">
-            Control access with defined boundaries
-          </h2>
-          <p className="text-muted-foreground mt-4 leading-relaxed">
-            Platform staff and workspace members use separate administrative access. Roles and
-            permissions determine which pages and actions are available, with backend authorization
-            enforcing those decisions.
-          </p>
-          <ul className="mt-5 space-y-3 text-sm">
-            <li>Workspace-scoped access to tenant data</li>
-            <li>Permission checks for administrative actions</li>
-            <li>Audit records for supported sensitive operations</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+    <SectionWrapper
+      wrapperClassName="border-border/80 bg-muted/40 border-y px-4 sm:px-6"
+      containerClassName="grid gap-8 py-20 lg:grid-cols-2"
+    >
+      <ShieldCheck aria-hidden="true" className="text-primary size-12" />
+      <Box>
+        <Typography
+          variant="h2"
+          weight="bold"
+          className="text-3xl tracking-tight text-balance lg:text-3xl"
+        >
+          Control access with defined boundaries
+        </Typography>
+        <Typography variant="p" color="muted" className="mt-4 leading-relaxed">
+          Platform staff and workspace members use separate administrative access. Roles and
+          permissions determine which pages and actions are available, with backend authorization
+          enforcing those decisions.
+        </Typography>
+        <ul className="mt-5 space-y-3 text-sm">
+          <li>Workspace-scoped access to tenant data</li>
+          <li>Permission checks for administrative actions</li>
+          <li>Audit records for supported sensitive operations</li>
+        </ul>
+      </Box>
+    </SectionWrapper>
   );
 }
 export function FeatureShowcase() {
   return (
-    <section id="showcase" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div>
-          <p className="text-primary text-sm font-semibold uppercase">Inside the workspace</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-balance">
+    <SectionWrapper
+      id="showcase"
+      wrapperClassName="scroll-mt-20 px-4 sm:px-6"
+      containerClassName="py-20"
+    >
+      <Box className="grid gap-8 lg:grid-cols-2">
+        <Box>
+          <Typography
+            variant="small"
+            weight="semibold"
+            color="primary"
+            as="p"
+            className="leading-normal uppercase"
+          >
+            Inside the workspace
+          </Typography>
+          <Typography
+            variant="h2"
+            weight="bold"
+            className="mt-3 text-3xl tracking-tight text-balance lg:text-3xl"
+          >
             People, settings and tools with a consistent structure
-          </h2>
-          <p className="text-muted-foreground mt-4 leading-relaxed">
+          </Typography>
+          <Typography variant="p" color="muted" className="mt-4 leading-relaxed">
             Navigate from team management to workspace configuration without losing the organization
             context. Features remain tied to the plan, enabled modules and permissions.
-          </p>
+          </Typography>
           <a
             href="#platform"
             className="text-primary mt-6 inline-flex items-center gap-2 text-sm underline"
           >
             Explore platform areas <ArrowRight aria-hidden="true" className="size-4" />
           </a>
-        </div>
-        <div
+        </Box>
+        <Box
           aria-label="Illustration of workspace navigation"
           className="border-border/80 bg-muted/50 grid gap-3 rounded-3xl border p-6"
         >
@@ -225,28 +300,30 @@ export function FeatureShowcase() {
             "Branding → Workspace identity",
             "Audit logs → Administrative activity",
           ].map((text) => (
-            <div
+            <Box
               key={text}
               className="border-border/80 bg-card rounded-xl border p-4 text-sm shadow-xs"
             >
               {text}
-            </div>
+            </Box>
           ))}
-        </div>
-      </div>
-      <div className="border-border/80 mt-16 grid gap-8 rounded-3xl border p-8 md:grid-cols-2">
-        <h2 className="text-2xl font-bold text-balance">Plans for your workspace</h2>
-        <div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+        </Box>
+      </Box>
+      <Box className="border-border/80 mt-16 grid gap-8 rounded-3xl border p-8 md:grid-cols-2">
+        <Typography variant="h2" weight="bold" className="text-2xl text-balance">
+          Plans for your workspace
+        </Typography>
+        <Box>
+          <Typography variant="muted" as="p" className="leading-relaxed">
             Explore the published plans to review available capacity and capabilities. Workspace
             provisioning is managed by platform staff.
-          </p>
+          </Typography>
           <Button asChild className="mt-5">
             <Link href={ROUTES.AUTH.PRICING}>View public plans</Link>
           </Button>
-        </div>
-      </div>
-    </section>
+        </Box>
+      </Box>
+    </SectionWrapper>
   );
 }
 const fallbackFaq = [
@@ -289,32 +366,36 @@ export async function FaqSection({
       : fallbackFaq.map((item) => ({ key: item.q, q: item.q, a: item.a }));
 
   return (
-    <section id="faq" className="border-border/80 bg-muted/40 scroll-mt-20 border-y">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <h2 className="text-3xl font-bold text-balance">Common questions</h2>
-        <div>
-          {items.map((item) => (
-            <details key={item.key} className="border-border/80 border-b py-5">
-              <summary className="cursor-pointer font-semibold">{item.q}</summary>
-              <div
-                className="text-muted-foreground prose prose-sm dark:prose-invert mt-3 max-w-none leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: item.a }}
-              />
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <SectionWrapper
+      id="faq"
+      wrapperClassName="border-border/80 bg-muted/40 scroll-mt-20 border-y px-4 sm:px-6"
+      containerClassName="grid gap-8 py-20 lg:grid-cols-2"
+    >
+      <Typography variant="h2" weight="bold" className="text-3xl text-balance lg:text-3xl">
+        Common questions
+      </Typography>
+      <Box>
+        {items.map((item) => (
+          <details key={item.key} className="border-border/80 border-b py-5">
+            <summary className="cursor-pointer font-semibold">{item.q}</summary>
+            <div
+              className="text-muted-foreground prose prose-sm dark:prose-invert mt-3 max-w-none leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: item.a }}
+            />
+          </details>
+        ))}
+      </Box>
+    </SectionWrapper>
   );
 }
 export function PlatformSections() {
   return (
     <>
-      <div className="text-muted-foreground mx-auto flex max-w-7xl flex-wrap justify-center gap-6 px-4 pb-12 text-sm">
+      <Box className="text-muted-foreground mx-auto flex max-w-7xl flex-wrap justify-center gap-6 px-4 pb-12 text-sm">
         <span>Role-based access</span>
         <span>Separate workspaces</span>
         <span>Central administration</span>
-      </div>
+      </Box>
       <PlatformOverview />
       <ProblemSolution />
       <WorkflowSection />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ListOrderedIcon } from "lucide-react";
 
 import { RichTextPreview } from "@/components/molecules/forms/rich-text-editor";
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +24,7 @@ export function BlogArticle({
   coverAlt,
   readingMinutes,
   preview,
+  className,
 }: {
   title: string;
   excerpt?: string | null;
@@ -34,6 +37,7 @@ export function BlogArticle({
   coverAlt?: string | null;
   readingMinutes?: number;
   preview?: boolean;
+  className?: string;
 }) {
   const preparedHtml = html
     ? preview
@@ -44,14 +48,25 @@ export function BlogArticle({
   const hasToc = toc.items.length > 0;
 
   return (
-    <article className={cn("mx-auto px-4 py-12 sm:px-6", hasToc ? "max-w-7xl" : "max-w-4xl")}>
-      <div className={cn(hasToc && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12")}>
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold tracking-tight text-balance">{title}</h1>
+    <Box
+      as="article"
+      className={cn("mx-auto px-4 py-12 sm:px-6", hasToc ? "max-w-7xl" : "max-w-4xl", className)}
+    >
+      <Box className={cn(hasToc && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12")}>
+        <Box className="min-w-0">
+          <Typography
+            variant="h1"
+            weight="bold"
+            className="text-4xl leading-tight tracking-tight text-balance lg:text-4xl"
+          >
+            {title}
+          </Typography>
           {excerpt && (
-            <p className="text-muted-foreground mt-5 text-lg leading-relaxed">{excerpt}</p>
+            <Typography variant="lead" as="p" className="mt-5 text-lg leading-relaxed">
+              {excerpt}
+            </Typography>
           )}
-          <p className="text-muted-foreground my-5 text-sm">
+          <Typography variant="muted" as="p" className="my-5">
             {author && authorSlug && !preview ? (
               <Link
                 href={ROUTES.MARKETING.BLOG_AUTHOR(authorSlug)}
@@ -80,7 +95,7 @@ export function BlogArticle({
                 {readingMinutes} min read
               </span>
             ) : null}
-          </p>
+          </Typography>
           {coverUrl && (
             <Image
               unoptimized
@@ -123,7 +138,7 @@ export function BlogArticle({
               )}
             </div>
           </BlogReadingTools>
-        </div>
+        </Box>
 
         {hasToc && (
           <aside className="hidden lg:sticky lg:top-24 lg:z-10 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
@@ -139,7 +154,7 @@ export function BlogArticle({
             </nav>
           </aside>
         )}
-      </div>
-    </article>
+      </Box>
+    </Box>
   );
 }

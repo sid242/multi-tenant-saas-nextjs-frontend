@@ -505,26 +505,22 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
       {/* Details Tabs */}
       <Tabs defaultValue="overview" className="min-w-0 space-y-4">
         <TabsList className="bg-muted/70 w-full rounded-xl p-1 sm:w-fit">
-          <TabsTrigger value="overview" className="gap-2 rounded-lg">
-            <Clock className="h-4 w-4 shrink-0" />
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="members" className="gap-2 rounded-lg">
-            <Users className="h-4 w-4 shrink-0" />
-            Members ({members.length})
-          </TabsTrigger>
-          <TabsTrigger value="roles" className="gap-2 rounded-lg">
-            <Shield className="h-4 w-4 shrink-0" />
-            Assigned Roles ({groupRoles.length})
-          </TabsTrigger>
-          <TabsTrigger value="permissions" className="gap-2 rounded-lg">
-            <Key className="h-4 w-4 shrink-0" />
-            Effective Permissions ({groupPermissionsData?.permissions?.length ?? 0})
-          </TabsTrigger>
-          <TabsTrigger value="policies" className="gap-2 rounded-lg">
-            <ShieldCheck className="h-4 w-4 shrink-0" />
-            Policies ({totalPoliciesCount})
-          </TabsTrigger>
+          {[
+            { value: "overview", label: "Overview", icon: Clock },
+            { value: "members", label: `Members (${members.length})`, icon: Users },
+            { value: "roles", label: `Assigned Roles (${groupRoles.length})`, icon: Shield },
+            {
+              value: "permissions",
+              label: `Effective Permissions (${groupPermissionsData?.permissions?.length ?? 0})`,
+              icon: Key,
+            },
+            { value: "policies", label: `Policies (${totalPoliciesCount})`, icon: ShieldCheck },
+          ].map(({ value, label, icon: Icon }) => (
+            <TabsTrigger key={value} value={value} className="gap-2 rounded-lg">
+              <Icon className="h-4 w-4 shrink-0" />
+              {label}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         {/* Tab 1: Overview */}

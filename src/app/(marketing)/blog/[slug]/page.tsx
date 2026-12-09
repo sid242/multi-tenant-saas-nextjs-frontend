@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
 import { BlogArticle } from "@/components/organisms/blog-article";
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { BlogCards, getPublicPost, ShareArticle } from "@/features/blog";
 import { getEnv } from "@/lib/server/env";
@@ -54,9 +57,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           "@type": "Person",
           name: post.author.displayName,
           url: new URL(ROUTES.MARKETING.BLOG_AUTHOR(post.author.slug), origin).href,
-          ...(post.author.avatarUrl
-            ? { image: new URL(post.author.avatarUrl, origin).href }
-            : {}),
+          ...(post.author.avatarUrl ? { image: new URL(post.author.avatarUrl, origin).href } : {}),
           ...(post.author.jobTitle ? { jobTitle: post.author.jobTitle } : {}),
           ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {}),
         }
@@ -68,7 +69,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     url: new URL(ROUTES.MARKETING.BLOG_POST(post.slug), origin).href,
   };
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <SectionWrapper wrapperClassName="px-4 sm:px-6" containerClassName="py-12">
       <Link
         href={ROUTES.MARKETING.BLOG}
         className="text-primary mb-4 inline-block text-sm underline underline-offset-4"
@@ -81,6 +82,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}
       />
       <BlogArticle
+        className="px-0 py-8 sm:px-0"
         title={post.title}
         excerpt={post.excerpt}
         paragraphs={post.body.paragraphs}
@@ -92,9 +94,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         coverAlt={post.coverAlt}
         readingMinutes={post.readingMinutes}
       />
-      <div className="mx-auto max-w-7xl px-4">
+      <Box className="mx-auto max-w-7xl">
         <ShareArticle url={new URL(ROUTES.MARKETING.BLOG_POST(post.slug), origin).href} />
-        <nav aria-label="Article categories and tags" className="flex flex-wrap gap-4">
+        <Box as="nav" aria-label="Article categories and tags" className="flex flex-wrap gap-4">
           {post.categories.map((term) => (
             <Link key={term.slug} href={ROUTES.MARKETING.BLOG_CATEGORY(term.slug)}>
               {term.name}
@@ -105,9 +107,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               #{term.name}
             </Link>
           ))}
-        </nav>
+        </Box>
         {post.author && (
-          <div className="bg-muted/30 my-8 flex items-start gap-4 rounded-2xl border p-5">
+          <Box className="bg-muted/30 my-8 flex items-start gap-4 rounded-2xl border p-5">
             {post.author.avatarUrl && (
               <Image
                 src={post.author.avatarUrl}
@@ -118,8 +120,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 className="size-14 shrink-0 rounded-full object-cover"
               />
             )}
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
+            <Box className="min-w-0 space-y-1">
+              <Box className="flex flex-wrap items-center gap-2">
                 <Link
                   href={ROUTES.MARKETING.BLOG_AUTHOR(post.author.slug)}
                   className="text-foreground font-semibold underline-offset-4 hover:underline"
@@ -127,22 +129,28 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   {post.author.displayName}
                 </Link>
                 {post.author.jobTitle && (
-                  <span className="text-muted-foreground text-xs">{post.author.jobTitle}</span>
+                  <Typography variant="help" as="span">
+                    {post.author.jobTitle}
+                  </Typography>
                 )}
-              </div>
+              </Box>
               {post.author.bio && (
-                <p className="text-muted-foreground text-sm">{post.author.bio}</p>
+                <Typography variant="muted" as="p">
+                  {post.author.bio}
+                </Typography>
               )}
-            </div>
-          </div>
+            </Box>
+          </Box>
         )}
         {post.related.length > 0 && (
-          <section className="my-12">
-            <h2 className="text-2xl font-bold">Related articles</h2>
+          <Box as="section" className="my-12">
+            <Typography variant="h2" weight="bold" className="text-2xl">
+              Related articles
+            </Typography>
             <BlogCards posts={post.related} />
-          </section>
+          </Box>
         )}
-      </div>
-    </div>
+      </Box>
+    </SectionWrapper>
   );
 }

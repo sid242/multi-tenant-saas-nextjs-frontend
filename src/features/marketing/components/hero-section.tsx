@@ -1,23 +1,43 @@
 import Link from "next/link";
 import { ArrowRight, LayoutDashboard, LockKeyhole, Users } from "lucide-react";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 
 export function HeroSection() {
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28">
-      <div className="space-y-6">
-        <p className="text-primary text-sm font-semibold tracking-wide uppercase">
+    <SectionWrapper
+      wrapperClassName="px-4 sm:px-6"
+      containerClassName="grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-16 lg:py-28"
+    >
+      <Box className="space-y-6">
+        <Typography
+          variant="small"
+          weight="semibold"
+          color="primary"
+          as="p"
+          className="leading-normal tracking-wide uppercase"
+        >
           A workspace platform for teams
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+        </Typography>
+        <Typography
+          variant="h1"
+          weight="bold"
+          className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl"
+        >
           Bring your teams and workspaces together
-        </h1>
-        <p className="text-muted-foreground max-w-xl text-lg leading-relaxed text-pretty">
+        </Typography>
+        <Typography
+          variant="p"
+          color="muted"
+          className="max-w-xl text-lg leading-relaxed text-pretty"
+        >
           Manage workspaces, people, access and everyday operations with a shared foundation for
           your organization.
-        </p>
+        </Typography>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href={ROUTES.AUTH.REGISTER}>
@@ -28,14 +48,14 @@ export function HeroSection() {
             <a href="#platform">Explore the platform</a>
           </Button>
         </div>
-        <p className="text-muted-foreground text-sm">
+        <Typography variant="muted" as="p">
           Already have a workspace?{" "}
           <Link href={ROUTES.AUTH.LOGIN} className="text-primary underline underline-offset-4">
             Sign in
           </Link>
-        </p>
-      </div>
-      <div
+        </Typography>
+      </Box>
+      <Box
         aria-label="Illustration of workspace management capabilities"
         className="bg-muted/50 border-border/80 rounded-4xl border p-5 shadow-xs sm:p-8"
       >
@@ -72,7 +92,7 @@ export function HeroSection() {
             </p>
           </div>
         </div>
-      </div>
-    </section>
+      </Box>
+    </SectionWrapper>
   );
 }

@@ -325,12 +325,18 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
           aria-label="Workspace inspector sections"
           className="h-auto flex-wrap justify-start"
         >
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="billing">Subscription & quotas</TabsTrigger>
-          <TabsTrigger value="modules">Modules & flags</TabsTrigger>
-          <TabsTrigger value="database">Database & RLS</TabsTrigger>
-          <TabsTrigger value="members">Audit & support</TabsTrigger>
-          <TabsTrigger value="branding">Branding</TabsTrigger>
+          {[
+            { value: "overview", label: "Overview" },
+            { value: "billing", label: "Subscription & quotas" },
+            { value: "modules", label: "Modules & flags" },
+            { value: "database", label: "Database & RLS" },
+            { value: "members", label: "Audit & support" },
+            { value: "branding", label: "Branding" },
+          ].map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value="overview">
           <div className="grid gap-6 lg:grid-cols-3">
