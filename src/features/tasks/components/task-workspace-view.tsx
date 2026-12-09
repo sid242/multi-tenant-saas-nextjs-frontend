@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangleIcon,
@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateOnly, formatDateTime, formatRelativeTime } from "@/lib/date";
-import { useDebouncedValue } from "@/lib/hooks";
+import { useDebouncedValue, useSearchQueryParams } from "@/lib/hooks";
 
 import type { TaskApi } from "../api";
 import {
@@ -65,7 +65,15 @@ interface TaskWorkspaceViewProps {
   canComment?: boolean;
 }
 
-export function TaskWorkspaceView({
+export function TaskWorkspaceView(props: TaskWorkspaceViewProps) {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <TaskWorkspaceViewInner {...props} />
+    </Suspense>
+  );
+}
+
+function TaskWorkspaceViewInner({
   taskApi,
   scopeId,
   calendarHref,
@@ -76,13 +84,24 @@ export function TaskWorkspaceView({
   canAssign = false,
   canComment = false,
 }: TaskWorkspaceViewProps) {
-  const [searchInput, setSearchInput] = useState("");
+  const { get, getBoolean, getNumber, setParams } = useSearchQueryParams();
+
+  const urlSearch = get("search") ?? "";
+  const statusFilter = get("status") ?? "ALL";
+  const priorityFilter = get("priority") ?? "ALL";
+  const overdueOnly = getBoolean("overdue", false) ?? false;
+  const dueTodayOnly = getBoolean("dueToday", false) ?? false;
+  const page = Math.max(1, getNumber("page", 1) ?? 1);
+
+  const [searchInput, setSearchInput] = useState(urlSearch);
   const debouncedSearch = useDebouncedValue(searchInput, 300);
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
-  const [overdueOnly, setOverdueOnly] = useState(false);
-  const [dueTodayOnly, setDueTodayOnly] = useState(false);
-  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    if (trimmed !== urlSearch) {
+      setParams({ search: trimmed || null, page: null });
+    }
+  }, [debouncedSearch, urlSearch, setParams]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
@@ -111,12 +130,13 @@ export function TaskWorkspaceView({
   const deleteMutation = useDeleteTask(taskApi, scopeId);
 
   const applyQuickFilter = (preset: "all" | "today" | "overdue" | "in_progress" | "completed") => {
-    setPage(1);
-    setOverdueOnly(preset === "overdue");
-    setDueTodayOnly(preset === "today");
-    setStatusFilter(
-      preset === "in_progress" ? "IN_PROGRESS" : preset === "completed" ? "COMPLETED" : "ALL",
-    );
+    setParams({
+      page: null,
+      overdue: preset === "overdue" ? true : null,
+      dueToday: preset === "today" ? true : null,
+      status:
+        preset === "in_progress" ? "IN_PROGRESS" : preset === "completed" ? "COMPLETED" : null,
+    });
   };
 
   const columns: DataTableColumn<TaskRecord>[] = [
@@ -355,7 +375,6 @@ export function TaskWorkspaceView({
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
-                setPage(1);
               }}
               className="pl-8"
             />
@@ -364,8 +383,7 @@ export function TaskWorkspaceView({
           <Select
             value={statusFilter}
             onValueChange={(val) => {
-              setStatusFilter(val);
-              setPage(1);
+              setParams({ status: val === "ALL" ? null : val, page: null });
             }}
           >
             <SelectTrigger className="w-36">
@@ -384,8 +402,7 @@ export function TaskWorkspaceView({
           <Select
             value={priorityFilter}
             onValueChange={(val) => {
-              setPriorityFilter(val);
-              setPage(1);
+              setParams({ priority: val === "ALL" ? null : val, page: null });
             }}
           >
             <SelectTrigger className="w-36">
@@ -464,7 +481,7 @@ export function TaskWorkspaceView({
                   totalPages: tasksQuery.data.meta.totalPages,
                   totalItems: tasksQuery.data.meta.total,
                   pageSize: tasksQuery.data.meta.limit,
-                  onPageChange: setPage,
+                  onPageChange: (nextPage) => setParams({ page: nextPage <= 1 ? null : nextPage }),
                 }
               : undefined
           }

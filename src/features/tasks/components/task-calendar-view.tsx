@@ -5,7 +5,7 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/classic/theme.css";
 import "./task-calendar-styles.css";
 
-import { useMemo, useRef, useState, type ComponentRef } from "react";
+import { Suspense, useMemo, useRef, useState, type ComponentRef } from "react";
 import Link from "next/link";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
@@ -30,6 +30,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
@@ -38,6 +39,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSearchQueryParams } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 import type { TaskApi } from "../api";
@@ -126,7 +129,15 @@ function getEventPillClasses(status: TaskStatus, isOverdue: boolean): string {
   }
 }
 
-export function TaskCalendarView({
+export function TaskCalendarView(props: TaskCalendarViewProps) {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <TaskCalendarViewInner {...props} />
+    </Suspense>
+  );
+}
+
+function TaskCalendarViewInner({
   taskApi,
   scopeId,
   listHref,
@@ -138,27 +149,47 @@ export function TaskCalendarView({
   canComment = false,
 }: TaskCalendarViewProps) {
   const calendarRef = useRef<ComponentRef<typeof FullCalendar> | null>(null);
+  const { get, setParams } = useSearchQueryParams();
+
+  const rawView = get("view") as CalendarViewType | null;
+  const currentView: CalendarViewType =
+    rawView && rawView in VIEW_LABELS ? rawView : "dayGridMonth";
+  const statusFilter = get("status") ?? "ALL";
+  const priorityFilter = get("priority") ?? "ALL";
+  const assigneeFilter = get("assigneeId") ?? "ALL";
+  const startDateFilter = get("startDate") ?? "";
+  const endDateFilter = get("endDate") ?? "";
 
   const [range, setRange] = useState(getInitialRange);
-  const [currentView, setCurrentView] = useState<CalendarViewType>("dayGridMonth");
   const [currentTitle, setCurrentTitle] = useState(() =>
     new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" }),
   );
-  const [miniMonth, setMiniMonth] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [priorityFilter, setPriorityFilter] = useState("ALL");
-  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
+  const [miniMonth, setMiniMonth] = useState(() =>
+    startDateFilter ? new Date(`${startDateFilter}T00:00:00`) : new Date(),
+  );
+  const [selectedDate, setSelectedDate] = useState<string | null>(startDateFilter || null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [defaultDate, setDefaultDate] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
 
+  const queryRange = useMemo(() => {
+    const start = startDateFilter
+      ? new Date(`${startDateFilter}T00:00:00.000Z`).toISOString()
+      : range.start;
+    const end = endDateFilter
+      ? new Date(`${endDateFilter}T23:59:59.999Z`).toISOString()
+      : range.end;
+    if (new Date(end).getTime() < new Date(start).getTime()) {
+      return range;
+    }
+    return { start, end };
+  }, [startDateFilter, endDateFilter, range]);
+
   const calendarQuery = useTaskCalendar(taskApi, scopeId, {
-    start: range.start,
-    end: range.end,
+    start: queryRange.start,
+    end: queryRange.end,
     status: statusFilter !== "ALL" ? statusFilter : undefined,
     priority: priorityFilter !== "ALL" ? priorityFilter : undefined,
     assigneeId: assigneeFilter !== "ALL" ? assigneeFilter : undefined,
@@ -168,16 +199,26 @@ export function TaskCalendarView({
 
   const events = useMemo(
     () =>
-      (calendarQuery.data?.events ?? []).map((ev) => ({
-        ...ev,
-        backgroundColor: "transparent",
-        borderColor: "transparent",
-      })),
-    [calendarQuery.data?.events],
+      (calendarQuery.data?.events ?? [])
+        .filter((ev) => {
+          const evDate = ev.start.slice(0, 10);
+          if (startDateFilter && evDate < startDateFilter) return false;
+          if (endDateFilter && evDate > endDateFilter) return false;
+          return true;
+        })
+        .map((ev) => ({
+          ...ev,
+          backgroundColor: "transparent",
+          borderColor: "transparent",
+        })),
+    [calendarQuery.data?.events, startDateFilter, endDateFilter],
   );
 
   const activeExtraFilters =
-    (priorityFilter !== "ALL" ? 1 : 0) + (assigneeFilter !== "ALL" ? 1 : 0);
+    (priorityFilter !== "ALL" ? 1 : 0) +
+    (assigneeFilter !== "ALL" ? 1 : 0) +
+    (startDateFilter ? 1 : 0) +
+    (endDateFilter ? 1 : 0);
 
   const todayNumber = String(new Date().getDate()).padStart(2, "0");
 
@@ -230,7 +271,7 @@ export function TaskCalendarView({
   };
 
   const handleViewChange = (view: CalendarViewType) => {
-    setCurrentView(view);
+    setParams({ view: view === "dayGridMonth" ? null : view });
     calendarRef.current?.getApi().changeView(view);
   };
 
@@ -255,7 +296,7 @@ export function TaskCalendarView({
                 {idx === 1 ? <span className="bg-border mx-1.5 h-4 w-px" /> : null}
                 <button
                   type="button"
-                  onClick={() => setStatusFilter(tab.value)}
+                  onClick={() => setParams({ status: tab.value === "ALL" ? null : tab.value })}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors",
                     active
@@ -332,9 +373,13 @@ export function TaskCalendarView({
                   <button
                     type="button"
                     onClick={() => {
-                      setStatusFilter("ALL");
-                      setPriorityFilter("ALL");
-                      setAssigneeFilter("ALL");
+                      setParams({
+                        status: null,
+                        priority: null,
+                        assigneeId: null,
+                        startDate: null,
+                        endDate: null,
+                      });
                     }}
                     className="text-primary text-xs hover:underline"
                   >
@@ -343,9 +388,43 @@ export function TaskCalendarView({
                 ) : null}
               </div>
 
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-muted-foreground text-[11px] font-medium">
+                    Start Date
+                  </label>
+                  <Input
+                    type="date"
+                    value={startDateFilter}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setParams({ startDate: next || null });
+                      if (next) {
+                        calendarRef.current?.getApi().gotoDate(next);
+                        setSelectedDate(next);
+                      }
+                    }}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-muted-foreground text-[11px] font-medium">End Date</label>
+                  <Input
+                    type="date"
+                    value={endDateFilter}
+                    min={startDateFilter || undefined}
+                    onChange={(e) => setParams({ endDate: e.target.value || null })}
+                    className="h-8 text-xs"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <label className="text-muted-foreground text-[11px] font-medium">Priority</label>
-                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                <Select
+                  value={priorityFilter}
+                  onValueChange={(val) => setParams({ priority: val === "ALL" ? null : val })}
+                >
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="All Priorities" />
                   </SelectTrigger>
@@ -365,7 +444,10 @@ export function TaskCalendarView({
               {assigneeOptions.length > 0 ? (
                 <div className="space-y-1.5">
                   <label className="text-muted-foreground text-[11px] font-medium">Assignee</label>
-                  <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
+                  <Select
+                    value={assigneeFilter}
+                    onValueChange={(val) => setParams({ assigneeId: val === "ALL" ? null : val })}
+                  >
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue placeholder="All Assignees" />
                     </SelectTrigger>
@@ -468,7 +550,8 @@ export function TaskCalendarView({
           <FullCalendar
             ref={calendarRef}
             plugins={[classicTheme, dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-            initialView="dayGridMonth"
+            initialView={currentView}
+            initialDate={startDateFilter || undefined}
             headerToolbar={false}
             height="auto"
             editable={canUpdate}
