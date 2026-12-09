@@ -91,7 +91,7 @@ if (process.argv.includes("--inventory")) {
   const baseline = new Map();
   for (const rawRow of readFileSync(baselinePath, "utf8").trimEnd().split(/\r?\n/)) {
     const row = rawRow.trim();
-    if (!row || row.startsWith("#") || row.startsWith("#")) continue;
+    if (!row || row.startsWith("#")) continue;
     const separator = row.lastIndexOf("\t");
     baseline.set(row.slice(0, separator), Number(row.slice(separator + 1)));
   }
