@@ -46,7 +46,7 @@ test("staff session can create, preview, publish, rename and delete an article",
       },
     ]);
     await page.goto(ROUTES.PLATFORM.BLOG_TAXONOMY);
-    await page.getByRole("link", { name: "Create category", exact: true }).click();
+    await page.getByRole("button", { name: "Create category", exact: true }).click();
     await page.getByLabel("Name", { exact: true }).fill("Browser category");
     await page.getByLabel("URL slug", { exact: true }).fill(`category-${account.id}`);
     await page.getByLabel("SEO title", { exact: true }).fill("Browser category SEO");
@@ -54,17 +54,21 @@ test("staff session can create, preview, publish, rename and delete an article",
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Browser category · Active", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tags", exact: true }).click();
+    await page.getByRole("button", { name: "Create tag", exact: true }).click();
     await page.getByLabel("Name", { exact: true }).fill("Browser tag");
     await page.getByLabel("URL slug", { exact: true }).fill(`tag-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Browser tag · Active", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Authors", exact: true }).click();
+    await page.getByRole("button", { name: "Create author", exact: true }).click();
     await page.getByLabel("Name", { exact: true }).fill("Browser author");
     await page.getByLabel("URL slug", { exact: true }).fill(`author-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Browser author · Active", { exact: true })).toBeVisible();
     await page.goto(ROUTES.PLATFORM.BLOG_MEDIA);
-    await page.getByLabel("Image file", { exact: true }).setInputFiles({
+    await page.getByRole("button", { name: "Upload image", exact: true }).click();
+    const mediaDrawer = page.getByRole("dialog");
+    await mediaDrawer.getByLabel("Image file", { exact: true }).setInputFiles({
       name: "fixture.png",
       mimeType: "image/png",
       buffer: Buffer.from(
@@ -72,13 +76,13 @@ test("staff session can create, preview, publish, rename and delete an article",
         "base64",
       ),
     });
-    await page
+    await mediaDrawer
       .getByLabel("Image description (alt text)", { exact: true })
       .fill("Verified test image");
     const confirmation = page.waitForResponse(
       (r) => r.url().includes("/platform/blog/media/") && r.url().endsWith("/confirm"),
     );
-    await page.getByRole("button", { name: "Upload image", exact: true }).click();
+    await mediaDrawer.getByRole("button", { name: "Upload image", exact: true }).click();
     const confirmed = await confirmation;
     expect(confirmed.status()).toBe(200);
     const imageId = z.object({ data: z.object({ id: z.string() }) }).parse(await confirmed.json())
@@ -222,14 +226,14 @@ test("staff session can create, preview, publish, rename and delete an article",
     const categoryRow = page
       .locator("div.rounded-xl")
       .filter({ hasText: "Browser category · Active" });
-    await categoryRow.getByRole("link", { name: "Edit", exact: true }).click();
+    await categoryRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("URL slug", { exact: true }).fill(`category-${account.id}-new`);
     const categorySaved = page.waitForResponse(
       (r) => r.request().method() === "PATCH" && r.url().includes("/platform/blog/categories/"),
     );
     await page.getByRole("button", { name: "Save", exact: true }).click();
     expect((await categorySaved).status()).toBe(200);
-    await expect(page).toHaveURL(/taxonomy$/);
+    await expect(page.getByRole("dialog")).toBeHidden();
     const categoryRedirect = await page.request.get(
       ROUTES.MARKETING.BLOG_CATEGORY(`category-${account.id}`),
       { maxRedirects: 0 },

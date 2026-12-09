@@ -4,12 +4,21 @@ import { useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ImageIcon, ImagePlusIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { EmptyState } from "@/components/molecules/empty-state";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { FormFileInput, isSupportedBlogImage } from "@/components/molecules/forms/file-input";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -23,6 +32,7 @@ const schema = z.object({
   ),
   alt: z.string().trim().min(1).max(300),
 });
+
 export function MediaManager() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_MEDIA}>
@@ -30,8 +40,10 @@ export function MediaManager() {
     </PlatformPermissionGate>
   );
 }
+
 function MediaContent() {
   const [pagination, setPagination] = useState({ page: 1 });
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const client = useQueryClient();
   const query = useQuery({
     queryKey: ["blog-admin", "media", pagination.page],
@@ -41,39 +53,50 @@ function MediaContent() {
     resolver: zodResolver(schema),
     defaultValues: { alt: "" },
   });
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    methods.reset({ alt: "" });
+  };
+
   const mutation = useMutation({
     mutationFn: ({ file, alt }: z.infer<typeof schema>) => uploadMedia(file, alt),
     onSuccess: async () => {
-      methods.reset();
       await client.invalidateQueries({ queryKey: ["blog-admin", "media"] });
+      closeDrawer();
     },
   });
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Blog media</h1>
-      <FormWrapper
-        methods={methods}
-        onSubmit={(input) => mutation.mutate(input)}
-        className="grid max-w-xl gap-4 rounded-2xl border p-6"
-      >
-        <FormFileInput name="file" label="Image file" disabled={mutation.isPending} />
-        <ControlledInput
-          name="alt"
-          label="Image description (alt text)"
-          disabled={mutation.isPending}
-        />
-        <p className="text-muted-foreground text-sm">
-          PNG or JPEG, up to 5 MB. Uploaded images are verified before use.
-        </p>
-        <Button disabled={mutation.isPending} type="submit">
-          {mutation.isPending ? "Uploading…" : "Upload image"}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Blog media</h1>
+          <p className="text-muted-foreground text-sm">
+            Upload and manage verified images for articles and author avatars.
+          </p>
+        </div>
+        <Button type="button" onClick={() => setDrawerOpen(true)} className="gap-1.5">
+          <ImagePlusIcon className="size-4" />
+          Upload image
         </Button>
-        {mutation.isError && <p role="alert">{getErrorMessage(mutation.error)}</p>}
-      </FormWrapper>
+      </div>
+
       {query.isPending ? (
         <p role="status">Loading media…</p>
       ) : query.isError ? (
         <p role="alert">{getErrorMessage(query.error)}</p>
+      ) : (query.data ?? []).length === 0 ? (
+        <EmptyState
+          icon={<ImageIcon />}
+          title="No media uploaded yet"
+          description="Upload PNG or JPEG images to use in blog posts and author avatars."
+          action={
+            <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
+              Upload first image
+            </Button>
+          }
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {query.data?.map((media) => (
@@ -98,6 +121,7 @@ function MediaContent() {
           ))}
         </div>
       )}
+
       <nav aria-label="Media pages" className="flex gap-3">
         <Button
           variant="outline"
@@ -115,6 +139,53 @@ function MediaContent() {
           Next
         </Button>
       </nav>
+
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={(open) => {
+          if (!open) closeDrawer();
+          else setDrawerOpen(true);
+        }}
+      >
+        <SheetContent side="right" className="w-full overflow-y-auto p-6 sm:max-w-lg">
+          <SheetHeader className="p-0">
+            <SheetTitle>Upload blog image</SheetTitle>
+            <SheetDescription>
+              PNG or JPEG, up to 5 MB. Uploaded images are verified before use.
+            </SheetDescription>
+          </SheetHeader>
+          <FormWrapper
+            methods={methods}
+            onSubmit={(input) => mutation.mutate(input)}
+            className="mt-4 space-y-4"
+          >
+            <FormFileInput name="file" label="Image file" disabled={mutation.isPending} />
+            <ControlledInput
+              name="alt"
+              label="Image description (alt text)"
+              disabled={mutation.isPending}
+            />
+            {mutation.isError && (
+              <p role="alert" className="text-destructive text-sm">
+                {getErrorMessage(mutation.error)}
+              </p>
+            )}
+            <div className="flex gap-2 pt-2">
+              <Button disabled={mutation.isPending} type="submit">
+                {mutation.isPending ? "Uploading…" : "Upload image"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending}
+                onClick={closeDrawer}
+              >
+                Cancel
+              </Button>
+            </div>
+          </FormWrapper>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
