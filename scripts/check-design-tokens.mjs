@@ -89,8 +89,9 @@ if (process.argv.includes("--inventory")) {
   }
 } else {
   const baseline = new Map();
-  for (const row of readFileSync(baselinePath, "utf8").trimEnd().split(/\r?\n/)) {
-    if (!row) continue;
+  for (const rawRow of readFileSync(baselinePath, "utf8").trimEnd().split(/\r?\n/)) {
+    const row = rawRow.trim();
+    if (!row || row.startsWith("#")) continue;
     const separator = row.lastIndexOf("\t");
     baseline.set(row.slice(0, separator), Number(row.slice(separator + 1)));
   }
