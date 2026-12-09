@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { BlogCards, getAuthorArchive } from "@/features/blog";
 
@@ -42,13 +45,13 @@ export default async function BlogAuthorPage({
     : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-      <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
+    <SectionWrapper wrapperClassName="px-4 sm:px-6" containerClassName="py-16">
+      <Box as="nav" aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         <Link href={ROUTES.MARKETING.HOME}>Home</Link> /{" "}
         <Link href={ROUTES.MARKETING.BLOG}>Blog</Link> / {author.displayName}
-      </nav>
+      </Box>
 
-      <header className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center">
+      <Box as="header" className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center">
         {author.avatarUrl && (
           <Image
             src={author.avatarUrl}
@@ -59,14 +62,22 @@ export default async function BlogAuthorPage({
             className="size-22 shrink-0 rounded-full object-cover"
           />
         )}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-bold text-balance">{author.displayName}</h1>
+        <Box className="space-y-2">
+          <Typography variant="h1" weight="bold" className="text-4xl text-balance lg:text-4xl">
+            {author.displayName}
+          </Typography>
           {author.jobTitle && (
-            <p className="text-muted-foreground text-base font-medium">{author.jobTitle}</p>
+            <Typography variant="p" weight="medium" color="muted" className="text-base">
+              {author.jobTitle}
+            </Typography>
           )}
-          {author.bio && <p className="text-muted-foreground max-w-2xl">{author.bio}</p>}
+          {author.bio && (
+            <Typography variant="p" color="muted" className="max-w-2xl">
+              {author.bio}
+            </Typography>
+          )}
           {links.length > 0 && (
-            <div className="flex flex-wrap gap-4 pt-1 text-sm">
+            <Box className="flex flex-wrap gap-4 pt-1 text-sm">
               {links.map(([label, href]) => (
                 <a
                   key={label}
@@ -78,20 +89,22 @@ export default async function BlogAuthorPage({
                   {label}
                 </a>
               ))}
-            </div>
+            </Box>
           )}
-        </div>
-      </header>
+        </Box>
+      </Box>
 
-      <div className="mt-10">
+      <Box className="mt-10">
         {author.posts.length ? (
           <BlogCards posts={author.posts} />
         ) : (
-          <p className="mt-8">No published articles by this author yet.</p>
+          <Typography variant="p" className="mt-8">
+            No published articles by this author yet.
+          </Typography>
         )}
-      </div>
+      </Box>
 
-      <nav aria-label="Author pages" className="mt-8 flex gap-5">
+      <Box as="nav" aria-label="Author pages" className="mt-8 flex gap-5">
         {page > 1 && (
           <Link href={`${ROUTES.MARKETING.BLOG_AUTHOR(author.slug)}?page=${page - 1}`}>
             Previous page
@@ -103,7 +116,7 @@ export default async function BlogAuthorPage({
             Next page
           </Link>
         )}
-      </nav>
-    </div>
+      </Box>
+    </SectionWrapper>
   );
 }

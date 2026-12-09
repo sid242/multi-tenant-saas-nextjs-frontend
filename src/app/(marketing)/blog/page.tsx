@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { BlogCards, BlogSearch, getCategories, getPublicPosts } from "@/features/blog";
 
@@ -35,29 +38,33 @@ export default async function BlogPage({
   const pageHref = (value: number) =>
     `${ROUTES.MARKETING.BLOG}?${new URLSearchParams({ page: String(value), search })}`;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-      <h1 className="text-4xl font-bold tracking-tight">Insights</h1>
-      <p className="text-muted-foreground mt-3">
+    <SectionWrapper wrapperClassName="px-4 sm:px-6" containerClassName="py-20">
+      <Typography variant="h1" weight="bold" className="text-4xl tracking-tight lg:text-4xl">
+        Insights
+      </Typography>
+      <Typography variant="p" color="muted" className="mt-3">
         Articles and updates for teams managing their workspaces.
-      </p>
+      </Typography>
       <BlogSearch search={search} />
-      <nav aria-label="Blog categories" className="flex flex-wrap gap-4">
+      <Box as="nav" aria-label="Blog categories" className="flex flex-wrap gap-4">
         {categories.map((term) => (
           <Link key={term.slug} href={ROUTES.MARKETING.BLOG_CATEGORY(term.slug)}>
             {term.name}
           </Link>
         ))}
-      </nav>
+      </Box>
       {posts.length ? (
         <BlogCards posts={posts} />
       ) : (
-        <p className="text-muted-foreground my-8">No articles found.</p>
+        <Typography variant="p" color="muted" className="my-8">
+          No articles found.
+        </Typography>
       )}
-      <nav aria-label="Article pages" className="mt-8 flex gap-5 text-sm">
+      <Box as="nav" aria-label="Article pages" className="mt-8 flex gap-5 text-sm">
         {page > 1 && <Link href={pageHref(page - 1)}>Previous page</Link>}
         <span>Page {page}</span>
         {posts.length === 12 && <Link href={pageHref(page + 1)}>Next page</Link>}
-      </nav>
-    </div>
+      </Box>
+    </SectionWrapper>
   );
 }

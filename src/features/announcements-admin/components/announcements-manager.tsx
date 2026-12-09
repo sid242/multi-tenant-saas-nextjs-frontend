@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { HistoryIcon, MegaphoneIcon, Trash2Icon } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { HistoryIcon, MegaphoneIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -19,7 +19,14 @@ import {
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { announcementKeys } from "@/features/announcements/queries";
@@ -36,6 +43,11 @@ import {
   announcementsAdminKeys,
   type AdminAnnouncement,
 } from "../queries";
+
+const ANNOUNCEMENT_TABS = [
+  { value: "announcements", label: "Banners & Notices", icon: MegaphoneIcon },
+  { value: "changelog", label: "Product Changelog", icon: HistoryIcon },
+] as const;
 
 const announcementFormSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
@@ -89,14 +101,12 @@ export function AnnouncementsManager() {
           className="space-y-4"
         >
           <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="announcements" className="gap-1.5">
-              <MegaphoneIcon className="size-3.5" />
-              Banners &amp; Notices
-            </TabsTrigger>
-            <TabsTrigger value="changelog" className="gap-1.5">
-              <HistoryIcon className="size-3.5" />
-              Product Changelog
-            </TabsTrigger>
+            {ANNOUNCEMENT_TABS.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value} className="gap-1.5">
+                <Icon className="size-3.5" />
+                {label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           <TabsContent value="announcements">
@@ -113,6 +123,7 @@ export function AnnouncementsManager() {
 
 function AnnouncementsTab({ canManage }: { canManage: boolean }) {
   const client = useQueryClient();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<AdminAnnouncement | null>(null);
   const query = useAppQuery(adminAnnouncementsQueryOptions());
 
@@ -134,7 +145,36 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
     defaultValues: emptyDefaults,
   });
 
-  const selectedAudience = methods.watch("audience");
+  const selectedAudience = useWatch({ control: methods.control, name: "audience" });
+
+  const openCreateDrawer = () => {
+    setEditing(null);
+    methods.reset(emptyDefaults);
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (item: AdminAnnouncement) => {
+    setEditing(item);
+    methods.reset({
+      title: item.title,
+      body: item.body,
+      severity: item.severity,
+      audience: item.audience,
+      audienceFilterText: item.audienceFilter?.join(", ") ?? "",
+      status: item.status,
+      dismissible: item.dismissible,
+      link: item.link ?? "",
+      startsAt: toDateTimeLocal(item.startsAt),
+      endsAt: toDateTimeLocal(item.endsAt),
+    });
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    setEditing(null);
+    methods.reset(emptyDefaults);
+  };
 
   const saveMutation = useAppMutation({
     mutationFn: (values: AnnouncementFormValues) => {
@@ -147,8 +187,7 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
         body: values.body,
         severity: values.severity,
         audience: values.audience,
-        audienceFilter:
-          values.audience !== "ALL" && filterList.length > 0 ? filterList : undefined,
+        audienceFilter: values.audience !== "ALL" && filterList.length > 0 ? filterList : undefined,
         status: values.status,
         dismissible: values.dismissible,
         link: values.link?.trim() || undefined,
@@ -165,14 +204,14 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
         client.invalidateQueries({ queryKey: announcementKeys.all }),
       ]);
       toast.success(editing ? "Announcement updated." : "Announcement created.");
-      setEditing(null);
-      methods.reset(emptyDefaults);
+      closeDrawer();
     },
   });
 
   const deleteMutation = useAppMutation({
     mutationFn: (id: string) => api.delete(`/announcements/platform/${id}`),
-    onSuccess: async () => {
+    onSuccess: async (_data, deletedId) => {
+      if (editing?.id === deletedId) closeDrawer();
       await Promise.all([
         client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
         client.invalidateQueries({ queryKey: announcementKeys.all }),
@@ -182,8 +221,20 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
   });
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-12">
-      <div className="space-y-3 lg:col-span-7">
+    <div className="space-y-4">
+      {canManage && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-muted-foreground text-sm">
+            Live announcements appear at the top of matching workspace screens.
+          </p>
+          <Button type="button" onClick={openCreateDrawer} className="gap-1.5">
+            <PlusIcon className="size-4" />
+            New announcement
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-3">
         {query.isPending ? (
           <p role="status" className="text-muted-foreground text-sm">
             Loading announcements…
@@ -197,6 +248,13 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
             icon={<MegaphoneIcon />}
             title="No announcements yet"
             description="Create a banner to notify workspaces of releases, maintenance, or incidents."
+            action={
+              canManage ? (
+                <Button type="button" size="sm" onClick={openCreateDrawer}>
+                  New announcement
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           (query.data ?? []).map((item) => (
@@ -236,21 +294,7 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => {
-                        setEditing(item);
-                        methods.reset({
-                          title: item.title,
-                          body: item.body,
-                          severity: item.severity,
-                          audience: item.audience,
-                          audienceFilterText: item.audienceFilter?.join(", ") ?? "",
-                          status: item.status,
-                          dismissible: item.dismissible,
-                          link: item.link ?? "",
-                          startsAt: toDateTimeLocal(item.startsAt),
-                          endsAt: toDateTimeLocal(item.endsAt),
-                        });
-                      }}
+                      onClick={() => openEditDrawer(item)}
                     >
                       Edit
                     </Button>
@@ -274,18 +318,24 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
       </div>
 
       {canManage && (
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>{editing ? "Edit announcement" : "New announcement"}</CardTitle>
-            <CardDescription>
-              Live announcements appear at the top of matching workspace screens.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Sheet
+          open={drawerOpen}
+          onOpenChange={(open) => {
+            if (!open) closeDrawer();
+            else setDrawerOpen(true);
+          }}
+        >
+          <SheetContent side="right" className="w-full overflow-y-auto p-6 sm:max-w-lg">
+            <SheetHeader className="p-0">
+              <SheetTitle>{editing ? "Edit announcement" : "New announcement"}</SheetTitle>
+              <SheetDescription>
+                Live announcements appear at the top of matching workspace screens.
+              </SheetDescription>
+            </SheetHeader>
             <FormWrapper
               methods={methods}
               onSubmit={(values) => saveMutation.mutate(values)}
-              className="space-y-4"
+              className="mt-4 space-y-4"
             >
               <ControlledInput name="title" label="Title" required />
               <ControlledTextarea name="body" label="Message" required />
@@ -344,11 +394,15 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
                 placeholder="https://status.example.com"
               />
               <div className="grid gap-3 sm:grid-cols-2">
-                <ControlledInput name="startsAt" label="Starts at (optional)" type="datetime-local" />
+                <ControlledInput
+                  name="startsAt"
+                  label="Starts at (optional)"
+                  type="datetime-local"
+                />
                 <ControlledInput name="endsAt" label="Ends at (optional)" type="datetime-local" />
               </div>
               <ControlledSwitch name="dismissible" label="Allow users to dismiss" />
-              <div className="flex gap-2">
+              <div className="flex gap-2 pt-2">
                 <Button type="submit" disabled={saveMutation.isPending}>
                   {saveMutation.isPending
                     ? "Saving…"
@@ -356,22 +410,18 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
                       ? "Save changes"
                       : "Create announcement"}
                 </Button>
-                {editing && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setEditing(null);
-                      methods.reset(emptyDefaults);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saveMutation.isPending}
+                  onClick={closeDrawer}
+                >
+                  Cancel
+                </Button>
               </div>
             </FormWrapper>
-          </CardContent>
-        </Card>
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );
@@ -379,6 +429,7 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
 
 function ChangelogTab({ canManage }: { canManage: boolean }) {
   const client = useQueryClient();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<ChangelogEntry | null>(null);
   const query = useAppQuery(adminChangelogQueryOptions(1));
 
@@ -393,6 +444,29 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
     resolver: zodResolver(changelogFormSchema),
     defaultValues: emptyDefaults,
   });
+
+  const openCreateDrawer = () => {
+    setEditing(null);
+    methods.reset(emptyDefaults);
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (entry: ChangelogEntry) => {
+    setEditing(entry);
+    methods.reset({
+      version: entry.version,
+      title: entry.title,
+      body: entry.body,
+      tagsText: entry.tags?.join(", ") ?? "",
+    });
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    setEditing(null);
+    methods.reset(emptyDefaults);
+  };
 
   const saveMutation = useAppMutation({
     mutationFn: (values: ChangelogFormValues) => {
@@ -416,14 +490,14 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
         client.invalidateQueries({ queryKey: announcementKeys.all }),
       ]);
       toast.success(editing ? "Changelog entry updated." : "Changelog entry published.");
-      setEditing(null);
-      methods.reset(emptyDefaults);
+      closeDrawer();
     },
   });
 
   const deleteMutation = useAppMutation({
     mutationFn: (id: string) => api.delete(`/announcements/platform/changelog/${id}`),
-    onSuccess: async () => {
+    onSuccess: async (_data, deletedId) => {
+      if (editing?.id === deletedId) closeDrawer();
       await Promise.all([
         client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
         client.invalidateQueries({ queryKey: announcementKeys.all }),
@@ -435,8 +509,20 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
   const entries = query.data?.items ?? [];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-12">
-      <div className="space-y-3 lg:col-span-7">
+    <div className="space-y-4">
+      {canManage && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-muted-foreground text-sm">
+            Entries appear in the What&apos;s New changelog drawer for users.
+          </p>
+          <Button type="button" onClick={openCreateDrawer} className="gap-1.5">
+            <PlusIcon className="size-4" />
+            Publish release
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-3">
         {query.isPending ? (
           <p role="status" className="text-muted-foreground text-sm">
             Loading changelog…
@@ -450,6 +536,13 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
             icon={<HistoryIcon />}
             title="No changelog entries yet"
             description="Publish release notes so workspace users can see what's new."
+            action={
+              canManage ? (
+                <Button type="button" size="sm" onClick={openCreateDrawer}>
+                  Publish release
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           entries.map((entry) => (
@@ -480,15 +573,7 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => {
-                        setEditing(entry);
-                        methods.reset({
-                          version: entry.version,
-                          title: entry.title,
-                          body: entry.body,
-                          tagsText: entry.tags?.join(", ") ?? "",
-                        });
-                      }}
+                      onClick={() => openEditDrawer(entry)}
                     >
                       Edit
                     </Button>
@@ -512,25 +597,26 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
       </div>
 
       {canManage && (
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>{editing ? "Edit release" : "Publish release"}</CardTitle>
-            <CardDescription>
-              Entries appear in the What&apos;s New changelog drawer for users.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Sheet
+          open={drawerOpen}
+          onOpenChange={(open) => {
+            if (!open) closeDrawer();
+            else setDrawerOpen(true);
+          }}
+        >
+          <SheetContent side="right" className="w-full overflow-y-auto p-6 sm:max-w-lg">
+            <SheetHeader className="p-0">
+              <SheetTitle>{editing ? "Edit release" : "Publish release"}</SheetTitle>
+              <SheetDescription>
+                Entries appear in the What&apos;s New changelog drawer for users.
+              </SheetDescription>
+            </SheetHeader>
             <FormWrapper
               methods={methods}
               onSubmit={(values) => saveMutation.mutate(values)}
-              className="space-y-4"
+              className="mt-4 space-y-4"
             >
-              <ControlledInput
-                name="version"
-                label="Version"
-                placeholder="v2.4.0"
-                required
-              />
+              <ControlledInput name="version" label="Version" placeholder="v2.4.0" required />
               <ControlledInput name="title" label="Release title" required />
               <ControlledTextarea name="body" label="Release notes" required />
               <ControlledInput
@@ -538,30 +624,22 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
                 label="Tags (comma-separated)"
                 placeholder="feature, security, performance"
               />
-              <div className="flex gap-2">
+              <div className="flex gap-2 pt-2">
                 <Button type="submit" disabled={saveMutation.isPending}>
-                  {saveMutation.isPending
-                    ? "Saving…"
-                    : editing
-                      ? "Save changes"
-                      : "Publish entry"}
+                  {saveMutation.isPending ? "Saving…" : editing ? "Save changes" : "Publish entry"}
                 </Button>
-                {editing && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setEditing(null);
-                      methods.reset(emptyDefaults);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saveMutation.isPending}
+                  onClick={closeDrawer}
+                >
+                  Cancel
+                </Button>
               </div>
             </FormWrapper>
-          </CardContent>
-        </Card>
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );

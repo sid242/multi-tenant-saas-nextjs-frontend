@@ -21,6 +21,12 @@ import { computeTenantThemeTokens, tenantFontStack } from "../../theme";
 import { TenantLogo } from "../tenant-logo";
 import type { BrandingFormValues } from "./branding-form.schema";
 
+const PREVIEW_SCREENS = [
+  { value: "app", label: "App" },
+  { value: "auth", label: "Sign-in" },
+  { value: "email", label: "Email" },
+] as const;
+
 export function BrandingPreview() {
   const form = useFormContext<BrandingFormValues>();
   const branding = { ...form.getValues(), ...useWatch({ control: form.control }) };
@@ -220,9 +226,11 @@ export function BrandingPreview() {
             </div>
           </div>
           <TabsList aria-label="Branding preview screen" className="grid w-full grid-cols-3">
-            <TabsTrigger value="app">App</TabsTrigger>
-            <TabsTrigger value="auth">Sign-in</TabsTrigger>
-            <TabsTrigger value="email">Email</TabsTrigger>
+            {PREVIEW_SCREENS.map((item) => (
+              <TabsTrigger key={item.value} value={item.value}>
+                {item.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </CardHeader>
         <CardContent>
@@ -255,10 +263,15 @@ export function BrandingPreview() {
                 </Button>
               </div>
             </div>
-            <TabsList aria-label="Expanded branding preview screen" className="grid w-full grid-cols-3">
-              <TabsTrigger value="app">App</TabsTrigger>
-              <TabsTrigger value="auth">Sign-in</TabsTrigger>
-              <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsList
+              aria-label="Expanded branding preview screen"
+              className="grid w-full grid-cols-3"
+            >
+              {PREVIEW_SCREENS.map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
           </DialogHeader>
           {renderCanvas(true)}

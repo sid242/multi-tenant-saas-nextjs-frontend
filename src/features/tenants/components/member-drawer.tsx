@@ -140,18 +140,16 @@ export function MemberDrawer({
 
         <Tabs defaultValue="profile" className="w-full">
           <TabsList className="grid h-auto min-h-9 w-full grid-cols-4">
-            <TabsTrigger value="profile" className="px-2 text-xs">
-              Profile
-            </TabsTrigger>
-            <TabsTrigger value="roles" className="px-2 text-xs">
-              Roles & expiry
-            </TabsTrigger>
-            <TabsTrigger value="actions" className="px-2 text-xs">
-              Security & addresses
-            </TabsTrigger>
-            <TabsTrigger value="scopes" className="px-2 text-xs">
-              Data scopes
-            </TabsTrigger>
+            {[
+              { value: "profile", label: "Profile" },
+              { value: "roles", label: "Roles & expiry" },
+              { value: "actions", label: "Security & addresses" },
+              { value: "scopes", label: "Data scopes" },
+            ].map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value} className="px-2 text-xs">
+                {tab.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {/* Tab 1: Profile & HR Fields */}

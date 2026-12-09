@@ -1,3 +1,18 @@
+# Design-token baseline exceptions.
+# Format: <relative-file>\t<rule>\t<token>\t<allowed-count>
+
+# Auth split-screen photo cover scrim and white-over-image typography (rendered only when coverUrl is set)
+src/app/(auth)/layout.tsx	literal color	bg-slate-950	1
+src/app/(auth)/layout.tsx	literal color	bg-white/10	1
+src/app/(auth)/layout.tsx	literal color	border-white/30	1
+src/app/(auth)/layout.tsx	literal color	from-black/85	1
+src/app/(auth)/layout.tsx	literal color	text-white	1
+src/app/(auth)/layout.tsx	literal color	text-white/80	1
+src/app/(auth)/layout.tsx	literal color	text-white/85	1
+src/app/(auth)/layout.tsx	literal color	to-black/35	1
+src/app/(auth)/layout.tsx	literal color	via-black/50	1
+
+# Root viewport themeColor meta tags (light/dark)
 # Documented narrow exceptions for `scripts/check-design-tokens.mjs`.
 # Keep this list strictly scoped to literal colors that cannot be replaced with semantic theme tokens.
 
@@ -18,6 +33,21 @@ src/features/platform/components/platform-account-view.tsx	literal color	#000000
 src/features/platform/components/platform-account-view.tsx	literal color	#ffffff	1
 src/features/platform/components/platform-two-factor-dialog.tsx	literal color	#000000	1
 src/features/platform/components/platform-two-factor-dialog.tsx	literal color	#ffffff	1
+
+# Light/dark logo preview surfaces (must stay true white / true dark regardless of user theme)
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-white	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	text-slate-400	2
+
+# Live branding preview photo cover scrim and white-over-image typography
+src/features/tenants/components/branding/branding-preview.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	from-black/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	to-black/35	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	via-black/50	1
+
+# Tenant branding schema defaults and curated theme preset palettes
 
 # Visual asset preview surfaces (light logos need a white surface; dark logos/covers need a dark surface)
 src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-slate-950	1

@@ -132,24 +132,35 @@ export function OrgManagementView() {
       />
       <Tabs defaultValue="departments" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="departments" className="gap-2">
-            <Building2Icon className="h-4 w-4" />
-            Departments ({departments.length})
-          </TabsTrigger>
-          <TabsTrigger value="shifts" className="gap-2">
-            <ClockIcon className="h-4 w-4" />
-            Shifts ({shifts.length})
-          </TabsTrigger>
-          <TabsTrigger value="scopes" className="gap-2">
-            <ShieldCheckIcon className="h-4 w-4" />
-            Member Scopes
-          </TabsTrigger>
-          <TabsTrigger value="geo" className="gap-2">
-            Workspace Geo Access
-          </TabsTrigger>
-          <Can do={TENANT_PERMISSIONS.HIERARCHY_READ}>
-            <TabsTrigger value="assignments">Record assignments</TabsTrigger>
-          </Can>
+          {[
+            {
+              value: "departments",
+              label: `Departments (${departments.length})`,
+              icon: Building2Icon,
+            },
+            { value: "shifts", label: `Shifts (${shifts.length})`, icon: ClockIcon },
+            { value: "scopes", label: "Member Scopes", icon: ShieldCheckIcon },
+            { value: "geo", label: "Workspace Geo Access" },
+            {
+              value: "assignments",
+              label: "Record assignments",
+              permission: TENANT_PERMISSIONS.HIERARCHY_READ,
+            },
+          ].map(({ value, label, icon: Icon, permission }) => {
+            const trigger = (
+              <TabsTrigger key={value} value={value} className={Icon ? "gap-2" : undefined}>
+                {Icon && <Icon className="h-4 w-4" />}
+                {label}
+              </TabsTrigger>
+            );
+            return permission ? (
+              <Can key={value} do={permission}>
+                {trigger}
+              </Can>
+            ) : (
+              trigger
+            );
+          })}
         </TabsList>
 
         <TabsContent value="departments" className="space-y-4">

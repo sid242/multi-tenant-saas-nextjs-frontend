@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { GripVerticalIcon, Trash2Icon } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -12,7 +12,14 @@ import { useConfirmation } from "@/components/molecules/confirmation";
 import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
@@ -31,6 +38,11 @@ import {
 } from "../queries";
 
 const SURFACES = FAQ_SURFACES;
+
+const FAQ_LOCALE_TABS = [
+  { value: "en", label: "English (Required)" },
+  { value: "hi", label: "Hindi (Optional)" },
+] as const;
 
 const faqFormSchema = z.object({
   groupId: z.string().nullable().optional(),
@@ -52,6 +64,7 @@ export function FaqManager() {
   const canPublish = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_PUBLISH);
 
   const [surfaceFilter, setSurfaceFilter] = useState<FaqSurface | "all">("all");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<AdminFaq | null>(null);
   const [localeTab, setLocaleTab] = useState<"en" | "hi">("en");
   const [dragState, setDragState] = useState<{
@@ -74,7 +87,7 @@ export function FaqManager() {
     },
   });
 
-  const selectedSurfaces = methods.watch("surfaces");
+  const selectedSurfaces = useWatch({ control: methods.control, name: "surfaces" }) ?? [];
 
   const resetForm = () => {
     setEditing(null);
@@ -87,6 +100,30 @@ export function FaqManager() {
       hiQuestion: "",
       hiAnswer: "",
     });
+  };
+
+  const openCreateDrawer = () => {
+    resetForm();
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (item: AdminFaq) => {
+    setEditing(item);
+    setLocaleTab("en");
+    methods.reset({
+      groupId: item.groupId,
+      surfaces: item.surfaces.length ? item.surfaces : ["home"],
+      enQuestion: item.translations.en?.question ?? "",
+      enAnswer: item.translations.en?.answer ?? "",
+      hiQuestion: item.translations.hi?.question ?? "",
+      hiAnswer: item.translations.hi?.answer ?? "",
+    });
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    resetForm();
   };
 
   const saveMutation = useAppMutation({
@@ -108,7 +145,7 @@ export function FaqManager() {
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: faqKeys.all });
       toast.success(editing ? "FAQ updated." : "FAQ draft created.");
-      resetForm();
+      closeDrawer();
     },
   });
 
@@ -139,7 +176,7 @@ export function FaqManager() {
   const deleteMutation = useAppMutation({
     mutationFn: (id: string) => api.delete(`/platform/faqs/${id}`),
     onSuccess: async (_data, deletedId) => {
-      if (editing?.id === deletedId) resetForm();
+      if (editing?.id === deletedId) closeDrawer();
       await client.invalidateQueries({ queryKey: faqKeys.all });
       toast.success("FAQ deleted.");
     },
@@ -185,7 +222,7 @@ export function FaqManager() {
               Manage English and Hindi FAQs across marketing and help pages.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(["all", ...SURFACES] as const).map((surface) => (
               <Button
                 key={surface}
@@ -198,101 +235,106 @@ export function FaqManager() {
                 {surface}
               </Button>
             ))}
+            {canCreate && (
+              <Button type="button" size="sm" onClick={openCreateDrawer} className="gap-1.5">
+                <PlusIcon className="size-4" />
+                Add FAQ
+              </Button>
+            )}
           </div>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-7">
-            {faqsQuery.isPending ? (
-              <p role="status" className="text-muted-foreground text-sm">
-                Loading FAQs…
-              </p>
-            ) : faqsQuery.isError ? (
-              <p role="alert" className="text-destructive text-sm">
-                {getErrorMessage(faqsQuery.error)}
-              </p>
-            ) : (faqsQuery.data ?? []).length === 0 ? (
-              <Card>
-                <CardContent className="text-muted-foreground py-8 text-center text-sm">
-                  No FAQs found for this filter.
-                </CardContent>
-              </Card>
-            ) : (
-              (faqsQuery.data ?? []).map((item) => {
-                const isDragging = dragState.draggedId === item.id;
-                const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
-                return (
-                  <Card
-                    key={item.id}
-                    draggable={canDragReorder}
-                    onDragStart={(event) => {
-                      if (!canDragReorder) return;
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", item.id);
-                      setDragState({ draggedId: item.id, overId: null });
-                    }}
-                    onDragOver={(event) => {
-                      if (!canDragReorder || !dragState.draggedId) return;
-                      event.preventDefault();
-                      event.dataTransfer.dropEffect = "move";
-                      if (dragState.overId !== item.id) {
-                        setDragState((prev) => ({ ...prev, overId: item.id }));
-                      }
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      handleDropReorder(item.id);
-                    }}
-                    onDragEnd={() => setDragState({ draggedId: null, overId: null })}
-                    className={cn(
-                      "transition-all",
-                      isDragging && "opacity-50",
-                      isDragOver && "border-primary ring-primary/40 ring-2",
-                    )}
-                  >
-                    <CardContent className="space-y-3 pt-5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        {canUpdate && surfaceFilter === "all" && (
-                          <span
-                            title="Drag to reorder"
-                            aria-label="Drag to reorder"
-                            className="text-muted-foreground hover:text-foreground mt-0.5 cursor-grab active:cursor-grabbing"
-                          >
-                            <GripVerticalIcon className="size-4" />
-                          </span>
-                        )}
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <StatusBadge
-                              tone={
-                                item.status === "published"
-                                  ? "success"
-                                  : item.status === "archived"
-                                    ? "neutral"
-                                    : "warning"
-                              }
-                              label={item.status}
-                            />
-                            {item.surfaces.map((s) => (
-                              <span
-                                key={s}
-                                className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                            {item.translations.hi?.question && (
-                              <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
-                                HI
-                              </span>
-                            )}
-                          </div>
-                          <p className="font-semibold">{item.translations.en?.question}</p>
-                          <p className="text-muted-foreground line-clamp-2 text-xs">
-                            {item.translations.en?.answer}
-                          </p>
+        <div className="space-y-3">
+          {faqsQuery.isPending ? (
+            <p role="status" className="text-muted-foreground text-sm">
+              Loading FAQs…
+            </p>
+          ) : faqsQuery.isError ? (
+            <p role="alert" className="text-destructive text-sm">
+              {getErrorMessage(faqsQuery.error)}
+            </p>
+          ) : (faqsQuery.data ?? []).length === 0 ? (
+            <Card>
+              <CardContent className="text-muted-foreground py-8 text-center text-sm">
+                No FAQs found for this filter.
+              </CardContent>
+            </Card>
+          ) : (
+            (faqsQuery.data ?? []).map((item) => {
+              const isDragging = dragState.draggedId === item.id;
+              const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
+              return (
+                <Card
+                  key={item.id}
+                  draggable={canDragReorder}
+                  onDragStart={(event) => {
+                    if (!canDragReorder) return;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", item.id);
+                    setDragState({ draggedId: item.id, overId: null });
+                  }}
+                  onDragOver={(event) => {
+                    if (!canDragReorder || !dragState.draggedId) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "move";
+                    if (dragState.overId !== item.id) {
+                      setDragState((prev) => ({ ...prev, overId: item.id }));
+                    }
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    handleDropReorder(item.id);
+                  }}
+                  onDragEnd={() => setDragState({ draggedId: null, overId: null })}
+                  className={cn(
+                    "transition-all",
+                    isDragging && "opacity-50",
+                    isDragOver && "border-primary ring-primary/40 ring-2",
+                  )}
+                >
+                  <CardContent className="space-y-3 pt-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      {canUpdate && surfaceFilter === "all" && (
+                        <span
+                          title="Drag to reorder"
+                          aria-label="Drag to reorder"
+                          className="text-muted-foreground hover:text-foreground mt-0.5 cursor-grab active:cursor-grabbing"
+                        >
+                          <GripVerticalIcon className="size-4" />
+                        </span>
+                      )}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge
+                            tone={
+                              item.status === "published"
+                                ? "success"
+                                : item.status === "archived"
+                                  ? "neutral"
+                                  : "warning"
+                            }
+                            label={item.status}
+                          />
+                          {item.surfaces.map((s) => (
+                            <span
+                              key={s}
+                              className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                          {item.translations.hi?.question && (
+                            <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
+                              HI
+                            </span>
+                          )}
                         </div>
+                        <p className="font-semibold">{item.translations.en?.question}</p>
+                        <p className="text-muted-foreground line-clamp-2 text-xs">
+                          {item.translations.en?.answer}
+                        </p>
                       </div>
+                    </div>
 
                     <div className="flex flex-wrap gap-2">
                       {canUpdate && (
@@ -300,18 +342,7 @@ export function FaqManager() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => {
-                            setEditing(item);
-                            setLocaleTab("en");
-                            methods.reset({
-                              groupId: item.groupId,
-                              surfaces: item.surfaces.length ? item.surfaces : ["home"],
-                              enQuestion: item.translations.en?.question ?? "",
-                              enAnswer: item.translations.en?.answer ?? "",
-                              hiQuestion: item.translations.hi?.question ?? "",
-                              hiAnswer: item.translations.hi?.answer ?? "",
-                            });
-                          }}
+                          onClick={() => openEditDrawer(item)}
                         >
                           Edit
                         </Button>
@@ -390,80 +421,87 @@ export function FaqManager() {
                     </div>
                   </CardContent>
                 </Card>
-                );
-              })
-            )}
-          </div>
-
-          {(canCreate || (editing && canUpdate)) && (
-            <Card className="lg:col-span-5">
-              <CardHeader>
-                <CardTitle>{editing ? "Edit FAQ" : "Add FAQ"}</CardTitle>
-                <CardDescription>
-                  English is required. Hindi falls back to English when left blank.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <FormWrapper
-                  methods={methods}
-                  onSubmit={(values) => saveMutation.mutate(values)}
-                  className="space-y-4"
-                >
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium">Show on pages</p>
-                    <div className="flex flex-wrap gap-2">
-                      {SURFACES.map((surface) => (
-                        <Button
-                          key={surface}
-                          type="button"
-                          size="sm"
-                          variant={selectedSurfaces.includes(surface) ? "default" : "outline"}
-                          onClick={() => toggleSurface(surface)}
-                          className="capitalize"
-                        >
-                          {surface}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Tabs
-                    value={localeTab}
-                    onValueChange={(value) => setLocaleTab(value as "en" | "hi")}
-                  >
-                    <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="en">English (Required)</TabsTrigger>
-                      <TabsTrigger value="hi">Hindi (Optional)</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="en" className="space-y-3 pt-3">
-                      <ControlledInput name="enQuestion" label="Question (EN)" required />
-                      <ControlledTextarea name="enAnswer" label="Answer (EN)" required />
-                    </TabsContent>
-                    <TabsContent value="hi" className="space-y-3 pt-3">
-                      <ControlledInput name="hiQuestion" label="Question (HI)" />
-                      <ControlledTextarea name="hiAnswer" label="Answer (HI)" />
-                    </TabsContent>
-                  </Tabs>
-
-                  <div className="flex gap-2">
-                    <Button type="submit" disabled={saveMutation.isPending}>
-                      {saveMutation.isPending
-                        ? "Saving…"
-                        : editing
-                          ? "Save changes"
-                          : "Create draft"}
-                    </Button>
-                    {editing && (
-                      <Button type="button" variant="outline" onClick={resetForm}>
-                        Cancel
-                      </Button>
-                    )}
-                  </div>
-                </FormWrapper>
-              </CardContent>
-            </Card>
+              );
+            })
           )}
         </div>
+
+        {(canCreate || (editing && canUpdate)) && (
+          <Sheet
+            open={drawerOpen}
+            onOpenChange={(open) => {
+              if (!open) closeDrawer();
+              else setDrawerOpen(true);
+            }}
+          >
+            <SheetContent side="right" className="w-full overflow-y-auto p-6 sm:max-w-lg">
+              <SheetHeader className="p-0">
+                <SheetTitle>{editing ? "Edit FAQ" : "Add FAQ"}</SheetTitle>
+                <SheetDescription>
+                  English is required. Hindi falls back to English when left blank.
+                </SheetDescription>
+              </SheetHeader>
+              <FormWrapper
+                methods={methods}
+                onSubmit={(values) => saveMutation.mutate(values)}
+                className="mt-4 space-y-4"
+              >
+                <div className="space-y-2">
+                  <p className="text-xs font-medium">Show on pages</p>
+                  <div className="flex flex-wrap gap-2">
+                    {SURFACES.map((surface) => (
+                      <Button
+                        key={surface}
+                        type="button"
+                        size="sm"
+                        variant={selectedSurfaces.includes(surface) ? "default" : "outline"}
+                        onClick={() => toggleSurface(surface)}
+                        className="capitalize"
+                      >
+                        {surface}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <Tabs
+                  value={localeTab}
+                  onValueChange={(value) => setLocaleTab(value as "en" | "hi")}
+                >
+                  <TabsList className="grid w-full grid-cols-2">
+                    {FAQ_LOCALE_TABS.map((tab) => (
+                      <TabsTrigger key={tab.value} value={tab.value}>
+                        {tab.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                  <TabsContent value="en" className="space-y-3 pt-3">
+                    <ControlledInput name="enQuestion" label="Question (EN)" required />
+                    <ControlledTextarea name="enAnswer" label="Answer (EN)" required />
+                  </TabsContent>
+                  <TabsContent value="hi" className="space-y-3 pt-3">
+                    <ControlledInput name="hiQuestion" label="Question (HI)" />
+                    <ControlledTextarea name="hiAnswer" label="Answer (HI)" />
+                  </TabsContent>
+                </Tabs>
+
+                <div className="flex gap-2 pt-2">
+                  <Button type="submit" disabled={saveMutation.isPending}>
+                    {saveMutation.isPending ? "Saving…" : editing ? "Save changes" : "Create draft"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={saveMutation.isPending}
+                    onClick={closeDrawer}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </FormWrapper>
+            </SheetContent>
+          </Sheet>
+        )}
       </div>
     </PlatformPermissionGate>
   );

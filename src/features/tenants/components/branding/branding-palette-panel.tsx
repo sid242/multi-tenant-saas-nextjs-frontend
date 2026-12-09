@@ -165,7 +165,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
           <ColorField
             name="secondaryColor"
             label="Secondary color (optional)"
-            fallback="#64748b"
+            fallback={tokens.secondary}
             disabled={disabled}
           />
         </div>
@@ -206,7 +206,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
               <ColorField
                 name="secondaryDarkColor"
                 label="Secondary dark override"
-                fallback="#94a3b8"
+                fallback={tokens.darkSecondary}
                 disabled={disabled}
               />
             </div>

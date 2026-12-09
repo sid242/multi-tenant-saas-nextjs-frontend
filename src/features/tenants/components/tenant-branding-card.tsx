@@ -12,7 +12,7 @@ import { FormWrapper } from "@/components/molecules/forms";
 import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -118,20 +118,38 @@ function BrandingStudio({
           className="space-y-4"
         >
           <TabsList className="grid w-full grid-cols-3 rounded-xl">
-            <TabsTrigger value="theme" className="gap-1.5 rounded-lg text-xs sm:text-sm">
-              <PaletteIcon className="size-3.5 shrink-0" />
-              <span>Colors &amp; Theme</span>
-              {hasThemeErrors && <span className="bg-destructive size-1.5 rounded-full" />}
-            </TabsTrigger>
-            <TabsTrigger value="identity" className="gap-1.5 rounded-lg text-xs sm:text-sm">
-              <SparklesIcon className="size-3.5 shrink-0" />
-              <span>Identity &amp; Sign-in</span>
-              {hasIdentityErrors && <span className="bg-destructive size-1.5 rounded-full" />}
-            </TabsTrigger>
-            <TabsTrigger value="assets" className="gap-1.5 rounded-lg text-xs sm:text-sm">
-              <ImageIcon className="size-3.5 shrink-0" />
-              <span>Brand Assets</span>
-            </TabsTrigger>
+            {(
+              [
+                {
+                  value: "theme",
+                  label: "Colors & Theme",
+                  icon: PaletteIcon,
+                  hasErrors: hasThemeErrors,
+                },
+                {
+                  value: "identity",
+                  label: "Identity & Sign-in",
+                  icon: SparklesIcon,
+                  hasErrors: hasIdentityErrors,
+                },
+                {
+                  value: "assets",
+                  label: "Brand Assets",
+                  icon: ImageIcon,
+                  hasErrors: false,
+                },
+              ] as const
+            ).map(({ value, label, icon: Icon, hasErrors }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="gap-1.5 rounded-lg text-xs sm:text-sm"
+              >
+                <Icon className="size-3.5 shrink-0" />
+                <span>{label}</span>
+                {hasErrors && <span className="bg-destructive size-1.5 rounded-full" />}
+              </TabsTrigger>
+            ))}
           </TabsList>
           <TabsContent value="theme" forceMount className="data-[state=inactive]:hidden">
             <BrandingPalettePanel disabled={disabled} />
@@ -144,6 +162,15 @@ function BrandingStudio({
             <BrandingIdentityPanel disabled={disabled} />
           </TabsContent>
           <TabsContent value="assets" forceMount className="data-[state=inactive]:hidden">
+            <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
+          </TabsContent>
+          <TabsContent value="theme" forceMount>
+            <BrandingPalettePanel disabled={disabled} />
+          </TabsContent>
+          <TabsContent value="identity" forceMount className="space-y-6">
+            <BrandingIdentityPanel disabled={disabled} />
+          </TabsContent>
+          <TabsContent value="assets" forceMount>
             <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
           </TabsContent>
         </Tabs>

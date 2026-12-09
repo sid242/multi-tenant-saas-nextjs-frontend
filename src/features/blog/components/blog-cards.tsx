@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { Box } from "@/components/ui/box";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 
 import type { PublicPostSummary } from "../schemas";
 
 export function BlogCards({ posts }: { posts: PublicPostSummary[] }) {
   return (
-    <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <Box className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       {posts?.map((post) => (
-        <article
+        <Box
+          as="article"
           key={post.slug}
           className="bg-card border-border/80 overflow-hidden rounded-2xl border shadow-xs"
         >
@@ -23,7 +26,7 @@ export function BlogCards({ posts }: { posts: PublicPostSummary[] }) {
               className="aspect-video w-full object-cover"
             />
           )}
-          <div className="space-y-3 p-6">
+          <Box className="space-y-3 p-6">
             {post.categories?.map((term) => (
               <Link
                 key={term.slug}
@@ -33,16 +36,22 @@ export function BlogCards({ posts }: { posts: PublicPostSummary[] }) {
                 {term.name}
               </Link>
             ))}
-            {post.featured && <p className="text-primary text-xs font-semibold">Featured</p>}
-            <h2 className="text-lg font-semibold">
+            {post.featured && (
+              <Typography variant="help" weight="semibold" color="primary" as="p">
+                Featured
+              </Typography>
+            )}
+            <Typography variant="h2" weight="semibold" className="text-lg lg:text-lg">
               <Link className="hover:underline" href={ROUTES.MARKETING.BLOG_POST(post.slug)}>
                 {post.title}
               </Link>
-            </h2>
+            </Typography>
             {post.excerpt && (
-              <p className="text-muted-foreground text-sm leading-relaxed">{post.excerpt}</p>
+              <Typography variant="muted" as="p" className="leading-relaxed">
+                {post.excerpt}
+              </Typography>
             )}
-            <p className="text-muted-foreground text-xs">
+            <Typography variant="help" as="p">
               {post.author?.displayName}
               {post.publishedAt && (
                 <>
@@ -59,10 +68,10 @@ export function BlogCards({ posts }: { posts: PublicPostSummary[] }) {
                 </>
               )}
               {post.readingMinutes && <> · {post.readingMinutes} min read</>}
-            </p>
-          </div>
-        </article>
+            </Typography>
+          </Box>
+        </Box>
       ))}
-    </div>
+    </Box>
   );
 }

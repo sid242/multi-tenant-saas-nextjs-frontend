@@ -97,9 +97,15 @@ export function NotificationInbox({ scope = "tenant" }: { scope?: PushScope }) {
         }}
       >
         <TabsList aria-label="Notification filters">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="unread">Unread</TabsTrigger>
-          <TabsTrigger value="archived">Archived</TabsTrigger>
+          {[
+            { value: "all", label: "All" },
+            { value: "unread", label: "Unread" },
+            { value: "archived", label: "Archived" },
+          ].map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value={filter}>
           <Input
