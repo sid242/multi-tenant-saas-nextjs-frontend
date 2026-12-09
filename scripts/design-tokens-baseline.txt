@@ -13,14 +13,20 @@ src/app/(auth)/layout.tsx	literal color	to-black/35	1
 src/app/(auth)/layout.tsx	literal color	via-black/50	1
 
 # Root viewport themeColor meta tags (light/dark)
+# Documented narrow exceptions for `scripts/check-design-tokens.mjs`.
+# Keep this list strictly scoped to literal colors that cannot be replaced with semantic theme tokens.
+
+# Root viewport theme-color meta tags (browser chrome expects explicit hex values)
 src/app/layout.tsx	literal color	#0a0a0a	1
 src/app/layout.tsx	literal color	#ffffff	1
 
-# Rich-text editor HTML <input type="color"> fallback hex values
+# HTML <input type="color"> requires #rrggbb hex values for defaults and fallbacks
 src/components/molecules/forms/rich-text-editor/rich-text-editor.tsx	literal color	#000000	1
 src/components/molecules/forms/rich-text-editor/rich-text-editor.tsx	literal color	#ffffff	1
+src/features/tenants/components/branding/branding-palette-panel.tsx	literal color	#64748b	1
+src/features/tenants/components/branding/branding-palette-panel.tsx	literal color	#94a3b8	1
 
-# 2FA QR code generator foreground/background hex values
+# QR code SVG/canvas generation requires high-contrast black/white module hex values
 src/features/identity/auth/components/two-factor-setup-dialog.tsx	literal color	#000000	1
 src/features/identity/auth/components/two-factor-setup-dialog.tsx	literal color	#ffffff	1
 src/features/platform/components/platform-account-view.tsx	literal color	#000000	1
@@ -42,6 +48,30 @@ src/features/tenants/components/branding/branding-preview.tsx	literal color	to-b
 src/features/tenants/components/branding/branding-preview.tsx	literal color	via-black/50	1
 
 # Tenant branding schema defaults and curated theme preset palettes
+
+# Visual asset preview surfaces (light logos need a white surface; dark logos/covers need a dark surface)
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-white	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	text-slate-400	2
+
+# Split-screen photographic cover backdrop, gradient scrim, and overlay text (invariant across light/dark app themes)
+src/app/(auth)/layout.tsx	literal color	bg-slate-950	1
+src/app/(auth)/layout.tsx	literal color	bg-white/10	1
+src/app/(auth)/layout.tsx	literal color	border-white/30	1
+src/app/(auth)/layout.tsx	literal color	from-black/85	1
+src/app/(auth)/layout.tsx	literal color	text-white	1
+src/app/(auth)/layout.tsx	literal color	text-white/80	1
+src/app/(auth)/layout.tsx	literal color	text-white/85	1
+src/app/(auth)/layout.tsx	literal color	to-black/35	1
+src/app/(auth)/layout.tsx	literal color	via-black/50	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	from-black/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	to-black/35	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	via-black/50	1
+
+# Tenant branding schema placeholder colors and curated palette preset hex definitions
 src/features/tenants/schemas.ts	literal color	#0ea5e9	1
 src/features/tenants/schemas.ts	literal color	#38bdf8	1
 src/features/tenants/theme.ts	literal color	#000000	1
