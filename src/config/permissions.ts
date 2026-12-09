@@ -136,6 +136,15 @@ export const TENANT_PERMISSIONS = {
   WHATSAPP_CAMPAIGN_WRITE: "whatsapp:campaign:write",
   WHATSAPP_CAMPAIGN_MANAGE: "whatsapp:campaign:manage",
   WHATSAPP_USAGE_READ: "whatsapp:usage:read",
+
+  // Tasks & Calendar (same 7 keys across tenant and platform)
+  TASKS_READ: "tasks:read",
+  TASKS_CREATE: "tasks:create",
+  TASKS_UPDATE: "tasks:update",
+  TASKS_DELETE: "tasks:delete",
+  TASKS_ASSIGN: "tasks:assign",
+  TASKS_COMMENT: "tasks:comment",
+  TASKS_MANAGE: "tasks:manage",
 } as const;
 
 export type TenantPermissionKey = (typeof TENANT_PERMISSIONS)[keyof typeof TENANT_PERMISSIONS];
@@ -225,6 +234,15 @@ export const PLATFORM_PERMISSION_KEYS = {
 
   // Geo Reference Data
   GEO_READ: "geo:read",
+
+  // Platform Task Management & Calendar (same 7 keys in separate catalogue)
+  TASKS_READ: "tasks:read",
+  TASKS_CREATE: "tasks:create",
+  TASKS_UPDATE: "tasks:update",
+  TASKS_DELETE: "tasks:delete",
+  TASKS_ASSIGN: "tasks:assign",
+  TASKS_COMMENT: "tasks:comment",
+  TASKS_MANAGE: "tasks:manage",
 } as const;
 
 export type PlatformPermissionKey =

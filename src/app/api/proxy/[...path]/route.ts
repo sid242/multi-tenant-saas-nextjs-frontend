@@ -29,6 +29,7 @@ const MAX_BODY_BYTES = 1_000_000; // matches the backend's 1mb JSON limit; uploa
 const RESOURCE_PREFIXES = new Set([
   "users",
   "files",
+  "tasks",
   "tenants",
   "groups",
   "org",

@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentType, type SVGProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3Icon,
   Building2Icon,
+  CalendarDaysIcon,
   ChevronDownIcon,
   CircleIcon,
   FileLockIcon,
@@ -13,6 +14,7 @@ import {
   KeyRoundIcon,
   LayoutDashboardIcon,
   LifeBuoyIcon,
+  ListChecksIcon,
   MailIcon,
   MessageCircleIcon,
   MessageSquareIcon,
@@ -26,9 +28,6 @@ import {
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
-
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 import {
   DropdownMenu,
@@ -39,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import {
   navSections as defaultNavSections,
   type NavIcon,
@@ -71,6 +71,8 @@ const ICONS: Record<NavIcon, LucideIcon | ComponentType<SVGProps<SVGSVGElement>>
   target: TargetIcon,
   "users-round": UsersRoundIcon,
   whatsapp: WhatsAppIcon,
+  "list-checks": ListChecksIcon,
+  "calendar-days": CalendarDaysIcon,
 };
 
 function isPathActive(href: string | undefined, pathname: string): boolean {

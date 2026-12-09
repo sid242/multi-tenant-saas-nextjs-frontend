@@ -21,7 +21,9 @@ export type NavIcon =
   | "network"
   | "target"
   | "users-round"
-  | "whatsapp";
+  | "whatsapp"
+  | "list-checks"
+  | "calendar-days";
 
 export interface NavItem {
   title: string;
@@ -48,6 +50,18 @@ export const navSections: NavSection[] = [
         title: "Dashboard",
         href: "/dashboard",
         icon: "layout-dashboard",
+      },
+      {
+        title: "Tasks",
+        href: "/tasks",
+        icon: "list-checks",
+        permission: TENANT_PERMISSIONS.TASKS_READ,
+      },
+      {
+        title: "Calendar",
+        href: "/calendar",
+        icon: "calendar-days",
+        permission: TENANT_PERMISSIONS.TASKS_READ,
       },
       {
         title: "Analytics & Reports",

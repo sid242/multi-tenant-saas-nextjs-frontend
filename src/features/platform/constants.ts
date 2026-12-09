@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarDays,
   Database,
   FileText,
   FolderTree,
@@ -9,6 +10,7 @@ import {
   Layers,
   LayoutDashboard,
   LifeBuoy,
+  ListChecks,
   MapPin,
   Megaphone,
   MessageSquare,
@@ -61,6 +63,20 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         description: "Internal operator channels & direct messages",
         icon: MessageSquare,
         permission: PLATFORM_PERMISSION_KEYS.CHAT_READ,
+      },
+      {
+        href: PLATFORM_ROUTES.TASKS,
+        label: "Tasks",
+        description: "Track and assign internal platform tasks",
+        icon: ListChecks,
+        permission: PLATFORM_PERMISSION_KEYS.TASKS_READ,
+      },
+      {
+        href: PLATFORM_ROUTES.CALENDAR,
+        label: "Calendar",
+        description: "Schedule and track platform task deadlines",
+        icon: CalendarDays,
+        permission: PLATFORM_PERMISSION_KEYS.TASKS_READ,
       },
       {
         href: PLATFORM_ROUTES.DATABASE_OPERATIONS,

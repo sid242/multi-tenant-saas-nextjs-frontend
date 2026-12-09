@@ -63,6 +63,8 @@ export const PLATFORM_ROUTES = {
   SUPPORT_SESSIONS: "/platform/support-sessions",
   SUPPORT_SESSION_NEW: "/platform/support-sessions/new",
   CHAT: "/platform/chat",
+  TASKS: "/platform/tasks",
+  CALENDAR: "/platform/calendar",
   ACCOUNT: "/platform/account",
   SETTINGS_NOTIFICATIONS: "/platform/settings/notifications",
 } as const;
@@ -74,6 +76,8 @@ export const PLATFORM_ROUTES = {
  */
 export const TENANT_PATHS = {
   DASHBOARD: "/dashboard",
+  TASKS: "/tasks",
+  CALENDAR: "/calendar",
   LEADS: "/leads",
   LEAD_NEW: "/leads/new",
   LEAD_EDIT: (id: string) => `/leads/${id}/edit` as const,
@@ -150,6 +154,8 @@ export const ROUTES = {
       REGISTER: `${base}${AUTH_ROUTES.REGISTER}` as const,
       FORGOT_PASSWORD: `${base}${AUTH_ROUTES.FORGOT_PASSWORD}` as const,
       DASHBOARD: `${base}${TENANT_PATHS.DASHBOARD}` as const,
+      TASKS: `${base}${TENANT_PATHS.TASKS}` as const,
+      CALENDAR: `${base}${TENANT_PATHS.CALENDAR}` as const,
       LEADS: `${base}${TENANT_PATHS.LEADS}` as const,
       LEAD_NEW: `${base}${TENANT_PATHS.LEAD_NEW}` as const,
       LEAD_EDIT: (id: string) => `${base}${TENANT_PATHS.LEAD_EDIT(id)}` as const,
