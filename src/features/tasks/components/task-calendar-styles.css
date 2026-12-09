@@ -1,63 +1,28 @@
-.task-fc-shell .fc {
-  --fc-border-color: var(--border);
-  --fc-page-bg-color: transparent;
-  --fc-neutral-bg-color: var(--muted);
-  --fc-list-event-hover-bg-color: var(--accent);
-  --fc-today-bg-color: transparent;
-  font-family: inherit;
+.task-fc-shell {
+  --fc-classic-background: var(--card);
+  --fc-classic-faint: color-mix(in oklab, var(--muted) 55%, transparent);
+  --fc-classic-muted: var(--muted);
+  --fc-classic-strong: var(--border);
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-faint-foreground: var(--muted-foreground);
+  --fc-classic-muted-foreground: var(--muted-foreground);
+  --fc-classic-border: var(--border);
+  --fc-classic-primary: var(--primary);
+  --fc-classic-primary-foreground: var(--primary-foreground);
+  --fc-classic-today: transparent;
+  --fc-classic-highlight: color-mix(in oklab, var(--primary) 12%, transparent);
 }
 
-.task-fc-shell .fc-theme-standard td,
-.task-fc-shell .fc-theme-standard th {
-  border-color: var(--border);
-}
-
-.task-fc-shell .fc-col-header-cell {
+/* Style weekday headers (centered, subtle muted background, Sunday in destructive red) */
+.task-fc-shell table thead th {
   background-color: color-mix(in oklab, var(--muted) 65%, transparent);
-  padding: 0.45rem 0;
+  text-align: center;
   font-size: 0.75rem;
   font-weight: 600;
+  padding-block: 0.45rem;
 }
 
-.task-fc-shell .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion {
+.task-fc-shell table thead th:first-child a,
+.task-fc-shell table thead th:first-child span {
   color: var(--destructive);
-}
-
-.task-fc-shell .fc-daygrid-day-top {
-  flex-direction: row;
-  padding: 0.35rem 0.45rem 0.15rem;
-}
-
-.task-fc-shell .fc-daygrid-day-number {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0;
-}
-
-.task-fc-shell .fc-day-other .fc-daygrid-day-number {
-  color: var(--muted-foreground);
-  opacity: 0.55;
-}
-
-.task-fc-shell .fc-daygrid-day-frame {
-  min-height: 6.5rem;
-}
-
-.task-fc-shell .fc-daygrid-event {
-  border-radius: 0.375rem;
-  border-width: 1px;
-  margin-top: 0.15rem;
-  padding: 0;
-  background: transparent;
-}
-
-.task-fc-shell .fc-daygrid-event:hover {
-  filter: brightness(1.05);
-}
-
-.task-fc-shell .fc-daygrid-more-link {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--primary);
-  padding-left: 0.35rem;
 }

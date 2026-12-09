@@ -2,6 +2,7 @@
 
 import "temporal-polyfill/global";
 import "@fullcalendar/react/skeleton.css";
+import "@fullcalendar/react/themes/classic/theme.css";
 import "./task-calendar-styles.css";
 
 import { useMemo, useRef, useState, type ComponentRef } from "react";
@@ -10,6 +11,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import interactionPlugin from "@fullcalendar/react/interaction";
 import listPlugin from "@fullcalendar/react/list";
+import classicTheme from "@fullcalendar/react/themes/classic";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 import {
   AlertTriangleIcon,
@@ -465,7 +467,7 @@ export function TaskCalendarView({
         <div className="task-fc-shell bg-card overflow-hidden rounded-xl border shadow-xs">
           <FullCalendar
             ref={calendarRef}
-            plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+            plugins={[classicTheme, dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
             initialView="dayGridMonth"
             headerToolbar={false}
             height="auto"
