@@ -107,7 +107,7 @@
     "@types/react-dom": "^19.2.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "env-cmd": "^11.0.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
