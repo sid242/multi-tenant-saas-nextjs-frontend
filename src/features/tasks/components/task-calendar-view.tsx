@@ -104,6 +104,19 @@ function subtractOneDayFromIsoDate(dateStr: string): string {
   return dt.toISOString().slice(0, 10);
 }
 
+function addDaysToIsoDate(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.slice(0, 10).split("-").map(Number);
+  const dt = new Date(Date.UTC(y!, m! - 1, d! + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffIsoDays(startStr: string, endExclusiveStr: string): number {
+  const startMs = Date.parse(`${startStr.slice(0, 10)}T00:00:00Z`);
+  const endMs = Date.parse(`${endExclusiveStr.slice(0, 10)}T00:00:00Z`);
+  const days = Math.round((endMs - startMs) / 86_400_000);
+  return Math.max(1, days);
+}
+
 function getInitialRange() {
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -207,11 +220,21 @@ function TaskCalendarViewInner({
           if (endDateFilter && evStart > endDateFilter) return false;
           return true;
         })
-        .map((ev) => ({
-          ...ev,
-          backgroundColor: "transparent",
-          borderColor: "transparent",
-        })),
+        .map((ev) => {
+          const spanDays = ev.allDay && ev.end ? diffIsoDays(ev.start, ev.end) : 1;
+          return {
+            ...ev,
+            // Render all-day tasks inside their start-date cell only (no multi-column bar spanning)
+            end: ev.allDay ? undefined : ev.end,
+            backgroundColor: "transparent",
+            borderColor: "transparent",
+            extendedProps: {
+              ...ev.extendedProps,
+              spanDays,
+              originalEnd: ev.end,
+            },
+          };
+        }),
     [calendarQuery.data?.events, startDateFilter, endDateFilter],
   );
 
@@ -244,11 +267,10 @@ function TaskCalendarViewInner({
     try {
       if (info.event.allDay) {
         const startDate = info.event.startStr.slice(0, 10);
-        // FullCalendar all-day end is exclusive: subtract 1 day for inclusive dueDate
-        const inclusiveEnd = info.event.endStr
+        const spanDays = Number(info.event.extendedProps.spanDays ?? 1);
+        const dueDate = info.event.endStr
           ? subtractOneDayFromIsoDate(info.event.endStr)
-          : startDate;
-        const dueDate = inclusiveEnd >= startDate ? inclusiveEnd : startDate;
+          : addDaysToIsoDate(startDate, Math.max(0, spanDays - 1));
 
         await scheduleMutation.mutateAsync({
           taskId: info.event.id,
@@ -606,11 +628,11 @@ function TaskCalendarViewInner({
                 <div
                   title={`${arg.event.title}${statusMeta ? ` (${statusMeta.label})` : ""}`}
                   className={cn(
-                    "flex w-full items-center justify-between gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
+                    "flex w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-md border px-2 py-1 text-xs font-medium",
                     getEventPillClasses(ext.status, Boolean(ext.isOverdue)),
                   )}
                 >
-                  <span className="truncate">{arg.event.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{arg.event.title}</span>
                   <SquarePenIcon className="size-3 shrink-0 opacity-80" />
                 </div>
               );

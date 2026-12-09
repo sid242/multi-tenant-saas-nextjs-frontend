@@ -32,4 +32,6 @@
 .task-fc-shell div[class*="fc-"] {
   --fc-classic-event: transparent;
   --fc-classic-event-contrast: inherit;
+  max-width: 100%;
+  overflow: hidden;
 }
