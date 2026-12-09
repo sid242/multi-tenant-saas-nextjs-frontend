@@ -149,7 +149,7 @@ export function TaskDetailSheet({
           </div>
         ) : (
           <>
-            <SheetHeader className="border-b pb-4">
+            <SheetHeader className="border-b px-6 pt-6 pb-5">
               <div className="flex flex-wrap items-center gap-2 pr-8">
                 <TaskStatusBadge status={task.status} />
                 <TaskPriorityBadge priority={task.priority} />
@@ -232,7 +232,7 @@ export function TaskDetailSheet({
               </div>
             </SheetHeader>
 
-            <div className="space-y-5 py-5">
+            <div className="space-y-6 px-6 py-6">
               {/* Description */}
               <div className="space-y-1.5">
                 <h4 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">

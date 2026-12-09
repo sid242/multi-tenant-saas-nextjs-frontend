@@ -201,9 +201,10 @@ function TaskCalendarViewInner({
     () =>
       (calendarQuery.data?.events ?? [])
         .filter((ev) => {
-          const evDate = ev.start.slice(0, 10);
-          if (startDateFilter && evDate < startDateFilter) return false;
-          if (endDateFilter && evDate > endDateFilter) return false;
+          const evStart = ev.start.slice(0, 10);
+          const evEnd = ev.allDay && ev.end ? subtractOneDayFromIsoDate(ev.end) : evStart;
+          if (startDateFilter && evEnd < startDateFilter) return false;
+          if (endDateFilter && evStart > endDateFilter) return false;
           return true;
         })
         .map((ev) => ({
@@ -502,6 +503,15 @@ function TaskCalendarViewInner({
         </div>
       </div>
 
+      {calendarQuery.isError ? (
+        <Alert variant="destructive">
+          <AlertTriangleIcon className="size-4" />
+          <AlertDescription className="text-xs">
+            Unable to load calendar tasks. Please refresh or check your permissions.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {calendarQuery.data?.truncated ? (
         <Alert>
           <AlertTriangleIcon className="size-4" />
@@ -554,6 +564,7 @@ function TaskCalendarViewInner({
             initialDate={startDateFilter || undefined}
             headerToolbar={false}
             height="auto"
+            eventDisplay="block"
             editable={canUpdate}
             selectable={canCreate}
             dayMaxEvents={3}

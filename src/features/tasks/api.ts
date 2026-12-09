@@ -132,7 +132,7 @@ export function createTaskApi(scope: "tenant" | "platform", basePath: string): T
       const res = await http.get<{
         data: TaskRecord[];
         meta?: TaskListResponse["meta"];
-      }>(`${basePath}${qs ? `?${qs}` : ""}`, { signal });
+      }>(`${basePath}${qs}`, { signal });
       const items = Array.isArray(res.data?.data) ? res.data.data : [];
       return {
         items,
@@ -147,7 +147,7 @@ export function createTaskApi(scope: "tenant" | "platform", basePath: string): T
     getSummary: (signal) => api.get<TaskSummary>(`${basePath}/summary`, { signal }),
     getCalendar: (params, signal) => {
       const qs = buildQueryString(params);
-      return api.get<TaskCalendarResponse>(`${basePath}/calendar?${qs}`, { signal });
+      return api.get<TaskCalendarResponse>(`${basePath}/calendar${qs}`, { signal });
     },
     getTask: (taskId, signal) => api.get<TaskRecord>(`${basePath}/${taskId}`, { signal }),
     createTask: (input) => api.post<TaskRecord>(basePath, input),
