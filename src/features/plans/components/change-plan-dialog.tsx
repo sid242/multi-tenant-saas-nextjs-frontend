@@ -75,6 +75,7 @@ export function ChangePlanDialog({
   onDismissed?: () => void;
 }) {
   const [checkout, setCheckout] = useState<CheckoutState>({ phase: "idle", error: null });
+  const [gatewayOpen, setGatewayOpen] = useState(false);
   const autoTriggeredRef = useRef(false);
   const queryClient = useQueryClient();
   const { data: context } = useTenantContext();
@@ -234,16 +235,19 @@ export function ChangePlanDialog({
             description: `${order.planName} (${values.billingInterval})`,
             order_id: order.orderId,
             prefill,
-            handler: (receipt) =>
-              confirmPayment(
+            handler: (receipt) => {
+              setGatewayOpen(false);
+              return confirmPayment(
                 {
                   ...receipt,
                   razorpay_order_id: receipt?.razorpay_order_id ?? order.orderId,
                 },
                 "order",
-              ),
+              );
+            },
             modal: {
               ondismiss: () => {
+                setGatewayOpen(false);
                 setCheckout((state) =>
                   state.phase === "checkout" ? { phase: "idle", error: null } : state,
                 );
@@ -260,6 +264,7 @@ export function ChangePlanDialog({
                 "Payment failed at Razorpay. Please try again.",
             });
           });
+          setGatewayOpen(true);
           gateway.open();
         } else {
           const sub = await createSubscription.mutateAsync({
@@ -276,22 +281,23 @@ export function ChangePlanDialog({
           });
           const gateway = new window.Razorpay({
             key: sub.keyId,
-            amount: sub.amountMinor,
-            currency: sub.currency,
             name: context?.tenant?.name || "Workspace",
             description: `${sub.planName} (${values.billingInterval})`,
             subscription_id: sub.subscriptionId,
             prefill,
-            handler: (receipt) =>
-              confirmPayment(
+            handler: (receipt) => {
+              setGatewayOpen(false);
+              return confirmPayment(
                 {
                   ...receipt,
                   razorpay_subscription_id: receipt?.razorpay_subscription_id ?? sub.subscriptionId,
                 },
                 "subscription",
-              ),
+              );
+            },
             modal: {
               ondismiss: () => {
+                setGatewayOpen(false);
                 setCheckout((state) =>
                   state.phase === "checkout" ? { phase: "idle", error: null } : state,
                 );
@@ -308,9 +314,11 @@ export function ChangePlanDialog({
                 "Subscription payment failed at Razorpay. Please try again.",
             });
           });
+          setGatewayOpen(true);
           gateway.open();
         }
       } catch (error) {
+        setGatewayOpen(false);
         setCheckout({ phase: "idle", error: getErrorMessage(error) });
       }
     },
@@ -352,8 +360,10 @@ export function ChangePlanDialog({
   }, [open, autoTriggerCheckout, canManage, initialPlanKey, initialBillingInterval, onSubmit]);
 
   return (
+    // Temporarily close the Radix Dialog while Razorpay's external iframe modal is open,
+    // otherwise Radix's focus trap and body pointer-events lock block all input inside Razorpay.
     <Dialog
-      open={open}
+      open={open && !gatewayOpen}
       onOpenChange={(value) => {
         if (!busy) {
           onOpenChange(value);

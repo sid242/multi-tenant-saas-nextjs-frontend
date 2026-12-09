@@ -100,7 +100,7 @@ export const requestMagicLink = (values: RequestMagicLinkValues) =>
  * Verifies magic link.
  */
 export const verifyMagicLink = (values: VerifyMagicLinkValues) =>
-  authApi.post<{ user: User }>("/magic-link/verify", values);
+  authApi.post<LoginResult>("/magic-link/verify", values);
 
 export interface InvitationPreview {
   email: string;

@@ -7,8 +7,8 @@ export interface RazorpayPaymentSuccessResponse {
 
 export interface RazorpayOptions {
   key: string;
-  amount: number;
-  currency: string;
+  amount?: number;
+  currency?: string;
   name: string;
   description?: string;
   order_id?: string;

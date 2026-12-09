@@ -206,6 +206,7 @@ export function useRequestMagicLink() {
 export function useVerifyMagicLink() {
   return useMutation({
     mutationFn: (values: VerifyMagicLinkValues) => verifyMagicLink(values),
+    meta: { silent: true },
   });
 }
 

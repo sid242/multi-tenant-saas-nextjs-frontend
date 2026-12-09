@@ -7,7 +7,7 @@ import { CheckCircle2Icon, Loader2Icon, SparklesIcon, XCircleIcon } from "lucide
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useVerifyMagicLink } from "@/features/identity/auth";
+import { TwoFactorChallengeForm, useVerifyMagicLink } from "@/features/identity/auth";
 import { readPlanHintFromSearchParams, readSessionPlanHint } from "@/features/plans/plan-hint";
 import { getTenants } from "@/features/tenants/api";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -24,43 +24,71 @@ function MagicLinkVerifyContent() {
   const token = searchParams.get("token");
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const verifyMutation = useVerifyMagicLink();
   const verifyMutateAsync = verifyMutation.mutateAsync;
   const attemptedTokenRef = useRef<string | null>(null);
+  // Track true component lifetime across React Strict Mode remounts so the single-use
+  // verification effect neither fires twice nor drops its async result/redirect.
+  const mountedRef = useRef(true);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextParam = searchParams?.get?.("next");
   const planHintParam = readPlanHintFromSearchParams(searchParams);
 
   const missingTokenError = !token
     ? "No magic link token found. Please request a new sign-in link."
     : null;
-  const activeError = errorMessage || missingTokenError;
+  const mutationError = verifyMutation.isError
+    ? getErrorMessage(verifyMutation.error) || "Failed to verify magic link. It may have expired."
+    : null;
+  const activeError = errorMessage || missingTokenError || mutationError;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!token) return;
     if (attemptedTokenRef.current === token) return;
     attemptedTokenRef.current = token;
 
-    let isMounted = true;
-
     async function executeVerification() {
       try {
         const res = await verifyMutateAsync({ token: token! });
-        if (!isMounted) return;
+        if (!mountedRef.current) return;
+
+        if (res?.twoFactorRequired && res?.challengeToken) {
+          setChallengeToken(res.challengeToken);
+          return;
+        }
+
         resetAllStores();
 
-        let memberships: UserMembershipSummary[] = [];
-        try {
-          const tenants = await getTenants();
-          memberships = tenants.map((t) => ({
-            tenantId: t.id,
-            slug: t.slug,
-            name: t.name,
-            canonicalBase: t.canonicalBase ?? "",
-            status: "ACTIVE",
-          }));
-        } catch {
-          memberships = [];
+        let memberships: UserMembershipSummary[] = Array.isArray(res?.memberships)
+          ? res.memberships
+          : [];
+        if (!Array.isArray(res?.memberships)) {
+          try {
+            const tenants = await getTenants();
+            memberships = tenants.map((t) => ({
+              tenantId: t.id,
+              slug: t.slug,
+              name: t.name,
+              canonicalBase: t.canonicalBase ?? "",
+              status: "ACTIVE",
+            }));
+          } catch {
+            memberships = [];
+          }
         }
+        if (!mountedRef.current) return;
 
         const currentHost = typeof window !== "undefined" ? window.location.host : "";
         const planHint = planHintParam ?? readSessionPlanHint();
@@ -69,12 +97,17 @@ function MagicLinkVerifyContent() {
           planHint,
         });
 
-        setTimeout(() => {
-          if (!isMounted) return;
-          void executePostLoginRouting(result, router);
+        redirectTimerRef.current = setTimeout(() => {
+          if (!mountedRef.current) return;
+          void executePostLoginRouting(result, router).catch((err: unknown) => {
+            if (!mountedRef.current) return;
+            setErrorMessage(
+              getErrorMessage(err) || "Signed in, but failed to navigate to your workspace.",
+            );
+          });
         }, 800);
       } catch (err: unknown) {
-        if (!isMounted) return;
+        if (!mountedRef.current) return;
         setErrorMessage(
           getErrorMessage(err) || "Failed to verify magic link. It may have expired.",
         );
@@ -82,11 +115,25 @@ function MagicLinkVerifyContent() {
     }
 
     void executeVerification();
-
-    return () => {
-      isMounted = false;
-    };
   }, [token, verifyMutateAsync, router, nextParam, planHintParam]);
+
+  if (challengeToken) {
+    return (
+      <Card className="border-border/60 mx-auto w-full max-w-md shadow-lg transition-all">
+        <CardHeader className="text-center">
+          <CardTitle className="text-xl font-bold">Two-Factor Verification</CardTitle>
+          <CardDescription>Complete your second factor to finish signing in.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TwoFactorChallengeForm
+            challengeToken={challengeToken}
+            next={nextParam ?? undefined}
+            onCancel={() => router.replace("/login")}
+          />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-border/60 mx-auto w-full max-w-md shadow-lg transition-all">
