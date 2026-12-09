@@ -55,7 +55,7 @@ function ColorField({
       >
         <span
           aria-hidden
-          className="size-6 rounded-md border border-black/10"
+          className="border-foreground/15 size-6 rounded-md border"
           style={{ backgroundColor: currentValue?.trim() ? pickerValue : "transparent" }}
         />
         <input
@@ -73,12 +73,7 @@ function ColorField({
         />
       </label>
       <div className="min-w-0 flex-1">
-        <ControlledInput
-          name={name}
-          label={label}
-          placeholder={fallback}
-          disabled={disabled}
-        />
+        <ControlledInput name={name} label={label} placeholder={fallback} disabled={disabled} />
       </div>
     </div>
   );
@@ -89,8 +84,8 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
   const values = useWatch({ control: form.control });
   const hasDarkOverrides = Boolean(
     values.primaryDarkColor?.trim() ||
-      values.accentDarkColor?.trim() ||
-      values.secondaryDarkColor?.trim(),
+    values.accentDarkColor?.trim() ||
+    values.secondaryDarkColor?.trim(),
   );
   const [showDarkOverrides, setShowDarkOverrides] = useState(hasDarkOverrides);
   const tokens = computeTenantThemeTokens(values);
@@ -144,7 +139,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
                 >
                   <span
                     aria-hidden
-                    className="size-3 rounded-full border border-black/10"
+                    className="border-foreground/15 size-3 rounded-full border"
                     style={{ backgroundColor: preset.primaryColor }}
                   />
                   {preset.name}
@@ -170,7 +165,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
           <ColorField
             name="secondaryColor"
             label="Secondary color (optional)"
-            fallback="#64748b"
+            fallback={tokens.secondary}
             disabled={disabled}
           />
         </div>
@@ -211,7 +206,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
               <ColorField
                 name="secondaryDarkColor"
                 label="Secondary dark override"
-                fallback="#94a3b8"
+                fallback={tokens.darkSecondary}
                 disabled={disabled}
               />
             </div>
@@ -219,9 +214,7 @@ export function BrandingPalettePanel({ disabled }: { disabled: boolean }) {
         </div>
 
         <div className="space-y-2">
-          <p className="text-muted-foreground text-xs font-medium">
-            WCAG AA text contrast check
-          </p>
+          <p className="text-muted-foreground text-xs font-medium">WCAG AA text contrast check</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {contrasts.map((item) => {
               const ratio = getContrastRatio(item.color, item.foreground);

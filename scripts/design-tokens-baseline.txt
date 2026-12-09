@@ -1,52 +1,158 @@
+# Design-token baseline exceptions.
+# Format: <relative-file>\t<rule>\t<token>\t<allowed-count>
+
+# Auth split-screen photo cover scrim and white-over-image typography (rendered only when coverUrl is set)
+src/app/(auth)/layout.tsx	literal color	bg-slate-950	1
+src/app/(auth)/layout.tsx	literal color	bg-white/10	1
+src/app/(auth)/layout.tsx	literal color	border-white/30	1
+src/app/(auth)/layout.tsx	literal color	from-black/85	1
+src/app/(auth)/layout.tsx	literal color	text-white	1
+src/app/(auth)/layout.tsx	literal color	text-white/80	1
+src/app/(auth)/layout.tsx	literal color	text-white/85	1
+src/app/(auth)/layout.tsx	literal color	to-black/35	1
+src/app/(auth)/layout.tsx	literal color	via-black/50	1
+
+# Root viewport themeColor meta tags (light/dark)
 src/app/layout.tsx	literal color	#0a0a0a	1
 src/app/layout.tsx	literal color	#ffffff	1
-src/components/organisms/rich-text-editor/rich-text-editor.tsx	literal color	#000000	1
-src/components/organisms/rich-text-editor/rich-text-editor.tsx	literal color	#ffffff	1
+
+# Rich-text editor HTML <input type="color"> fallback hex values
+src/components/molecules/forms/rich-text-editor/rich-text-editor.tsx	literal color	#000000	1
+src/components/molecules/forms/rich-text-editor/rich-text-editor.tsx	literal color	#ffffff	1
+
+# 2FA QR code generator foreground/background hex values
 src/features/identity/auth/components/two-factor-setup-dialog.tsx	literal color	#000000	1
 src/features/identity/auth/components/two-factor-setup-dialog.tsx	literal color	#ffffff	1
 src/features/platform/components/platform-account-view.tsx	literal color	#000000	1
 src/features/platform/components/platform-account-view.tsx	literal color	#ffffff	1
 src/features/platform/components/platform-two-factor-dialog.tsx	literal color	#000000	1
 src/features/platform/components/platform-two-factor-dialog.tsx	literal color	#ffffff	1
+
+# Light/dark logo preview surfaces (must stay true white / true dark regardless of user theme)
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	bg-white	1
+src/features/tenants/components/branding/branding-assets-panel.tsx	literal color	text-slate-400	2
+
+# Live branding preview photo cover scrim and white-over-image typography
+src/features/tenants/components/branding/branding-preview.tsx	literal color	bg-slate-950	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	from-black/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	text-white/85	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	to-black/35	1
+src/features/tenants/components/branding/branding-preview.tsx	literal color	via-black/50	1
+
+# Tenant branding schema defaults and curated theme preset palettes
 src/features/tenants/schemas.ts	literal color	#0ea5e9	1
 src/features/tenants/schemas.ts	literal color	#38bdf8	1
 src/features/tenants/theme.ts	literal color	#000000	1
+src/features/tenants/theme.ts	literal color	#009A9A	1
+src/features/tenants/theme.ts	literal color	#0177CC	1
+src/features/tenants/theme.ts	literal color	#033633	1
+src/features/tenants/theme.ts	literal color	#05343D	1
+src/features/tenants/theme.ts	literal color	#05837E	1
 src/features/tenants/theme.ts	literal color	#059669	1
 src/features/tenants/theme.ts	literal color	#064E3B	1
+src/features/tenants/theme.ts	literal color	#067F94	1
 src/features/tenants/theme.ts	literal color	#06B6D4	2
+src/features/tenants/theme.ts	literal color	#079A94	1
+src/features/tenants/theme.ts	literal color	#07A4A4	1
 src/features/tenants/theme.ts	literal color	#09090b	1
+src/features/tenants/theme.ts	literal color	#0A96AF	1
 src/features/tenants/theme.ts	literal color	#10B981	2
 src/features/tenants/theme.ts	literal color	#18181b	1
+src/features/tenants/theme.ts	literal color	#188CEB	1
+src/features/tenants/theme.ts	literal color	#192F46	1
+src/features/tenants/theme.ts	literal color	#1A3520	1
 src/features/tenants/theme.ts	literal color	#1E293B	2
 src/features/tenants/theme.ts	literal color	#1E3A8A	1
 src/features/tenants/theme.ts	literal color	#22D3EE	1
+src/features/tenants/theme.ts	literal color	#258343	1
 src/features/tenants/theme.ts	literal color	#27272a	1
+src/features/tenants/theme.ts	literal color	#2A2E36	1
+src/features/tenants/theme.ts	literal color	#2E3010	1
+src/features/tenants/theme.ts	literal color	#2F8ADC	1
 src/features/tenants/theme.ts	literal color	#312E81	1
 src/features/tenants/theme.ts	literal color	#334155	1
 src/features/tenants/theme.ts	literal color	#34D399	1
+src/features/tenants/theme.ts	literal color	#39253D	1
 src/features/tenants/theme.ts	literal color	#3B82F6	2
+src/features/tenants/theme.ts	literal color	#3E96EA	1
+src/features/tenants/theme.ts	literal color	#41232F	1
+src/features/tenants/theme.ts	literal color	#412714	1
+src/features/tenants/theme.ts	literal color	#414856	1
+src/features/tenants/theme.ts	literal color	#422518	1
+src/features/tenants/theme.ts	literal color	#429C5A	1
+src/features/tenants/theme.ts	literal color	#43232A	1
+src/features/tenants/theme.ts	literal color	#442322	1
 src/features/tenants/theme.ts	literal color	#4C1D95	1
 src/features/tenants/theme.ts	literal color	#4F46E5	2
+src/features/tenants/theme.ts	literal color	#537FEB	1
+src/features/tenants/theme.ts	literal color	#5E8CF9	1
 src/features/tenants/theme.ts	literal color	#60A5FA	1
 src/features/tenants/theme.ts	literal color	#6366F1	1
 src/features/tenants/theme.ts	literal color	#64748B	1
 src/features/tenants/theme.ts	literal color	#71717a	2
+src/features/tenants/theme.ts	literal color	#737734	1
 src/features/tenants/theme.ts	literal color	#78350F	1
 src/features/tenants/theme.ts	literal color	#7C3AED	1
+src/features/tenants/theme.ts	literal color	#7C9205	1
+src/features/tenants/theme.ts	literal color	#828999	1
+src/features/tenants/theme.ts	literal color	#849B11	1
+src/features/tenants/theme.ts	literal color	#8A8F4C	1
 src/features/tenants/theme.ts	literal color	#8B5CF6	1
 src/features/tenants/theme.ts	literal color	#94A3B8	1
+src/features/tenants/theme.ts	literal color	#976949	1
+src/features/tenants/theme.ts	literal color	#9769DC	1
+src/features/tenants/theme.ts	literal color	#9E8406	1
+src/features/tenants/theme.ts	literal color	#A376E9	1
+src/features/tenants/theme.ts	literal color	#A94BBE	1
+src/features/tenants/theme.ts	literal color	#A97F05	1
+src/features/tenants/theme.ts	literal color	#AC9008	1
+src/features/tenants/theme.ts	literal color	#B08060	1
+src/features/tenants/theme.ts	literal color	#B37903	1
+src/features/tenants/theme.ts	literal color	#B88A06	1
 src/features/tenants/theme.ts	literal color	#C026D3	1
+src/features/tenants/theme.ts	literal color	#C05008	1
+src/features/tenants/theme.ts	literal color	#C3457F	1
+src/features/tenants/theme.ts	literal color	#C364D9	1
+src/features/tenants/theme.ts	literal color	#C38406	1
+src/features/tenants/theme.ts	literal color	#C66846	1
 src/features/tenants/theme.ts	literal color	#CBD5E1	1
+src/features/tenants/theme.ts	literal color	#CF386B	1
+src/features/tenants/theme.ts	literal color	#D16022	1
 src/features/tenants/theme.ts	literal color	#D1FAE5	1
+src/features/tenants/theme.ts	literal color	#D47452	1
+src/features/tenants/theme.ts	literal color	#D55948	1
+src/features/tenants/theme.ts	literal color	#D73240	1
 src/features/tenants/theme.ts	literal color	#D946EF	1
 src/features/tenants/theme.ts	literal color	#D97706	1
+src/features/tenants/theme.ts	literal color	#DB479A	1
+src/features/tenants/theme.ts	literal color	#DB5B94	1
 src/features/tenants/theme.ts	literal color	#DBEAFE	1
+src/features/tenants/theme.ts	literal color	#DC692E	1
+src/features/tenants/theme.ts	literal color	#DF6C32	1
 src/features/tenants/theme.ts	literal color	#E0E7FF	1
+src/features/tenants/theme.ts	literal color	#E2F6FB	1
+src/features/tenants/theme.ts	literal color	#E2F7F5	1
+src/features/tenants/theme.ts	literal color	#E36654	1
+src/features/tenants/theme.ts	literal color	#E652A3	1
+src/features/tenants/theme.ts	literal color	#E8F6EA	1
+src/features/tenants/theme.ts	literal color	#E9F3FE	1
+src/features/tenants/theme.ts	literal color	#EC5482	1
 src/features/tenants/theme.ts	literal color	#EDE9FE	1
+src/features/tenants/theme.ts	literal color	#EFF2F7	1
 src/features/tenants/theme.ts	literal color	#F1F5F9	1
+src/features/tenants/theme.ts	literal color	#F2F4E3	1
+src/features/tenants/theme.ts	literal color	#F45058	1
 src/features/tenants/theme.ts	literal color	#F59E0B	2
+src/features/tenants/theme.ts	literal color	#F9EDFB	1
 src/features/tenants/theme.ts	literal color	#FBBF24	1
+src/features/tenants/theme.ts	literal color	#FEEDEC	1
+src/features/tenants/theme.ts	literal color	#FEEEE4	1
+src/features/tenants/theme.ts	literal color	#FEEEE7	1
 src/features/tenants/theme.ts	literal color	#FEF3C7	1
+src/features/tenants/theme.ts	literal color	#FFECF2	1
+src/features/tenants/theme.ts	literal color	#FFEDF0	1
 src/features/tenants/theme.ts	literal color	#a1a1aa	2
 src/features/tenants/theme.ts	literal color	#f4f4f5	1
 src/features/tenants/theme.ts	literal color	#ffffff	1

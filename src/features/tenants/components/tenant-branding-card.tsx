@@ -12,11 +12,10 @@ import { FormWrapper } from "@/components/molecules/forms";
 import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
-import { cn } from "@/lib/utils";
 
 import { useActiveTenant, useTenantBranding, useUpdateTenantBranding } from "../queries";
 import type { TenantBranding } from "../schemas";
@@ -49,21 +48,21 @@ function BrandingStudio({
   const errors = form.formState.errors;
   const hasThemeErrors = Boolean(
     errors.primaryColor ||
-      errors.accentColor ||
-      errors.secondaryColor ||
-      errors.primaryDarkColor ||
-      errors.accentDarkColor ||
-      errors.secondaryDarkColor,
+    errors.accentColor ||
+    errors.secondaryColor ||
+    errors.primaryDarkColor ||
+    errors.accentDarkColor ||
+    errors.secondaryDarkColor,
   );
   const hasIdentityErrors = Boolean(
     errors.companyName ||
-      errors.supportEmail ||
-      errors.fontFamily ||
-      errors.sidebarTheme ||
-      errors.borderRadius ||
-      errors.authLayout ||
-      errors.authHeadline ||
-      errors.authSubtitle,
+    errors.supportEmail ||
+    errors.fontFamily ||
+    errors.sidebarTheme ||
+    errors.borderRadius ||
+    errors.authLayout ||
+    errors.authHeadline ||
+    errors.authSubtitle,
   );
   async function save(values: BrandingFormValues) {
     if (!canSave || mutation.isPending) return;
@@ -134,17 +133,16 @@ function BrandingStudio({
               <span>Brand Assets</span>
             </TabsTrigger>
           </TabsList>
+          <TabsContent value="theme" forceMount>
+            <BrandingPalettePanel disabled={disabled} />
+          </TabsContent>
+          <TabsContent value="identity" forceMount className="space-y-6">
+            <BrandingIdentityPanel disabled={disabled} />
+          </TabsContent>
+          <TabsContent value="assets" forceMount>
+            <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
+          </TabsContent>
         </Tabs>
-
-        <div className={cn(section !== "theme" && "hidden")}>
-          <BrandingPalettePanel disabled={disabled} />
-        </div>
-        <div className={cn("space-y-6", section !== "identity" && "hidden")}>
-          <BrandingIdentityPanel disabled={disabled} />
-        </div>
-        <div className={cn(section !== "assets" && "hidden")}>
-          <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
-        </div>
       </ResourceFormLayout>
     </FormWrapper>
   );
