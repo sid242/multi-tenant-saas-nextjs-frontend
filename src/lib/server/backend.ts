@@ -33,12 +33,22 @@ export async function backendFetch(path: string, init: BackendInit = {}): Promis
 
   const useNextCache = next?.revalidate !== undefined || Boolean(next?.tags?.length);
 
-  return fetch(backendUrl(path, search), {
-    ...rest,
-    headers: requestHeaders,
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-    ...(next ? { next } : {}),
-    ...(cache !== undefined ? { cache } : useNextCache ? {} : { cache: "no-store" }),
-    signal: rest.signal ?? AbortSignal.timeout(15_000),
-  });
+  try {
+    return await fetch(backendUrl(path, search), {
+      ...rest,
+      headers: requestHeaders,
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+      ...(next ? { next } : {}),
+      ...(cache !== undefined ? { cache } : useNextCache ? {} : { cache: "no-store" }),
+      signal: rest.signal ?? AbortSignal.timeout(15_000),
+    });
+  } catch (err) {
+    // Convert read-only DOMException (e.g. AbortSignal.timeout TimeoutError) into a standard Error
+    // so Next.js dev error serialization never throws "Cannot set property message".
+    if (err instanceof Error && Object.getOwnPropertyDescriptor(err, "message")?.writable) {
+      throw err;
+    }
+    const message = err instanceof Error ? err.message : "Backend request failed";
+    throw new Error(message, { cause: err });
+  }
 }
