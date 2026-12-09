@@ -26,3 +26,10 @@
 .task-fc-shell table thead th:first-child span {
   color: var(--destructive);
 }
+
+/* Remove FullCalendar's outer default event chrome so our custom pill renders cleanly */
+.task-fc-shell a[class*="fc-"],
+.task-fc-shell div[class*="fc-"] {
+  --fc-classic-event: transparent;
+  --fc-classic-event-contrast: inherit;
+}

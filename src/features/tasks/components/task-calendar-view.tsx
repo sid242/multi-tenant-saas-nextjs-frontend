@@ -125,7 +125,7 @@ function getEventPillClasses(status: TaskStatus, isOverdue: boolean): string {
     case "CANCELLED":
       return "border-border bg-muted text-muted-foreground line-through";
     default:
-      return "border-primary/40 bg-primary/15 text-primary";
+      return "border-info/40 bg-info/15 text-info";
   }
 }
 
@@ -524,7 +524,7 @@ function TaskCalendarViewInner({
       {/* Two-Column Calendar Layout */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16.5rem_1fr]">
         {/* Left Sidebar: Mini Calendar + Status Indicators */}
-        <aside className="bg-card hidden h-fit flex-col gap-5 rounded-xl border p-4 shadow-xs lg:flex">
+        <aside className="bg-card hidden h-fit flex-col gap-4 rounded-xl border p-4 shadow-xs lg:flex">
           <TaskMiniCalendar
             monthDate={miniMonth}
             selectedDate={selectedDate}
@@ -535,9 +535,9 @@ function TaskCalendarViewInner({
             }}
           />
 
-          <div className="border-t pt-4">
-            <h3 className="mb-3 text-xs font-semibold">Status Indicators</h3>
-            <div className="space-y-2.5 text-xs">
+          <div className="border-t pt-3">
+            <h3 className="mb-2.5 text-xs font-semibold">Status Indicators</h3>
+            <div className="space-y-1.5 text-xs">
               {STATUS_LEGEND.map((item) => (
                 <div key={item.label} className="flex items-center gap-2.5">
                   <span className={cn("size-2.5 shrink-0 rounded-full", item.dotClass)} />
@@ -546,7 +546,7 @@ function TaskCalendarViewInner({
               ))}
             </div>
 
-            <div className="mt-4 flex items-center gap-2.5 border-t pt-3 text-xs">
+            <div className="mt-3 flex items-center gap-2.5 border-t pt-2.5 text-xs">
               <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full text-[11px] font-semibold">
                 {todayNumber}
               </span>
