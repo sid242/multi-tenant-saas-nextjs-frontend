@@ -3,6 +3,7 @@ import {
   Database,
   FileText,
   FolderTree,
+  Headset,
   HelpCircle,
   Image,
   Layers,
@@ -161,6 +162,16 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         description: "Dynamic PBAC attribute policies for operators",
         icon: Shield,
         permission: PLATFORM_PERMISSION_KEYS.ROLES_READ,
+      },
+      {
+        href: PLATFORM_ROUTES.SUPPORT,
+        label: "Support & Feedback",
+        description: "Incoming customer support tickets & in-app user feedback",
+        icon: Headset,
+        permission: [
+          PLATFORM_PERMISSION_KEYS.SUPPORT_TICKETS_READ,
+          PLATFORM_PERMISSION_KEYS.FEEDBACK_READ,
+        ],
       },
       {
         href: PLATFORM_ROUTES.SUPPORT_SESSIONS,

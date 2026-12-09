@@ -58,6 +58,7 @@ export const PLATFORM_ROUTES = {
   USERS: "/platform/users",
   GEO: "/platform/geo",
   AUDIT_LOGS: "/platform/audit-logs",
+  SUPPORT: "/platform/support",
   SUPPORT_SESSIONS: "/platform/support-sessions",
   SUPPORT_SESSION_NEW: "/platform/support-sessions/new",
   CHAT: "/platform/chat",

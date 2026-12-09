@@ -25,6 +25,7 @@ const ROUTE_LABELS: Record<string, string> = {
   staff: "Platform Staff",
   profile: "Profile",
   security: "Security",
+  support: "Support & Feedback",
   "support-sessions": "Support Sessions",
   workspace: "Workspace Settings",
   url: "Custom Domain & URL",
