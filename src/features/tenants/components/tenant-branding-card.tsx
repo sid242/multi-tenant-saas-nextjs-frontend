@@ -12,7 +12,7 @@ import { FormWrapper } from "@/components/molecules/forms";
 import { ResourceFormLayout } from "@/components/organisms/resource-form-layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -162,15 +162,6 @@ function BrandingStudio({
             <BrandingIdentityPanel disabled={disabled} />
           </TabsContent>
           <TabsContent value="assets" forceMount className="data-[state=inactive]:hidden">
-            <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
-          </TabsContent>
-          <TabsContent value="theme" forceMount>
-            <BrandingPalettePanel disabled={disabled} />
-          </TabsContent>
-          <TabsContent value="identity" forceMount className="space-y-6">
-            <BrandingIdentityPanel disabled={disabled} />
-          </TabsContent>
-          <TabsContent value="assets" forceMount>
             <BrandingAssetsPanel tenantId={tenantId} disabled={disabled} />
           </TabsContent>
         </Tabs>
