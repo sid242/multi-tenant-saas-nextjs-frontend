@@ -34,14 +34,3 @@
   max-width: 100%;
   overflow: hidden;
 }
-
-/* Make FullCalendar v7 +more popover opaque with clean elevation */
-.task-fc-shell .fc-Tu {
-  background-color: var(--popover, var(--card)) !important;
-  color: var(--popover-foreground, var(--foreground)) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 0.5rem !important;
-  padding: 0.35rem !important;
-  box-shadow: 0 12px 28px -4px rgb(0 0 0 / 0.45) !important;
-  z-index: 50 !important;
-}

@@ -30,6 +30,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -186,6 +187,10 @@ function TaskCalendarViewInner({
   const [defaultDate, setDefaultDate] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [dayTasksModal, setDayTasksModal] = useState<{
+    dateLabel: string;
+    tasks: Array<{ id: string; title: string; status: TaskStatus; isOverdue: boolean }>;
+  } | null>(null);
 
   const queryRange = useMemo(() => {
     const start = startDateFilter
@@ -590,7 +595,27 @@ function TaskCalendarViewInner({
             editable={canUpdate}
             selectable={canCreate}
             dayMaxEvents={2}
-            moreLinkClick="popover"
+            moreLinkClick={(arg) => {
+              const dateLabel = arg.date.toLocaleDateString(undefined, {
+                weekday: "long",
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              });
+              setDayTasksModal({
+                dateLabel,
+                tasks: arg.allSegs.map((seg) => {
+                  const ext = seg.event.extendedProps as TaskCalendarEvent["extendedProps"];
+                  return {
+                    id: seg.event.id,
+                    title: seg.event.title,
+                    status: ext.status,
+                    isOverdue: Boolean(ext.isOverdue),
+                  };
+                }),
+              });
+              return "none";
+            }}
             moreLinkContent={(arg) => (
               <span className="bg-muted text-foreground hover:bg-accent inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold">
                 +{arg.num} more
@@ -677,6 +702,38 @@ function TaskCalendarViewInner({
         canAssign={canAssign}
         canComment={canComment}
       />
+
+      <Dialog
+        open={Boolean(dayTasksModal)}
+        onOpenChange={(open) => {
+          if (!open) setDayTasksModal(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{dayTasksModal?.dateLabel}</DialogTitle>
+          </DialogHeader>
+          <div className="max-h-80 space-y-2 overflow-y-auto pt-1">
+            {dayTasksModal?.tasks.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setDayTasksModal(null);
+                  setDetailTaskId(t.id);
+                }}
+                className={cn(
+                  "flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-xs font-medium transition-opacity hover:opacity-90",
+                  getEventPillClasses(t.status, t.isOverdue),
+                )}
+              >
+                <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                <SquarePenIcon className="size-3.5 shrink-0 opacity-80" />
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
