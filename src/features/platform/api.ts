@@ -229,6 +229,26 @@ export async function updatePlatformUserStatus(
   return api.patch<PlatformUser>(`/platform/users/${userId}/status`, { status });
 }
 
+export interface PlatformUserActivationLinkResult {
+  userId: string;
+  email: string;
+  magicLinkUrl: string;
+  expiresInMinutes: number;
+  emailQueued: boolean;
+}
+
+/**
+ * Generates a single-use magic activation link for an individual user.
+ */
+export async function generatePlatformUserActivationLink(
+  userId: string,
+  sendEmail = false,
+): Promise<PlatformUserActivationLinkResult> {
+  return api.post<PlatformUserActivationLinkResult>(`/platform/users/${userId}/activation-link`, {
+    sendEmail,
+  });
+}
+
 /**
  * Handles activate staff member.
  */

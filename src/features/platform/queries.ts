@@ -28,6 +28,7 @@ import {
   enableStaffEnrollment,
   endSupportSession,
   executeTenantDatabaseOperation,
+  generatePlatformUserActivationLink,
   getPlatformAuditLogs,
   getPlatformGeoChildren,
   getPlatformGeoCountries,
@@ -300,6 +301,14 @@ export function useUpdatePlatformUserStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: platformKeys.users() });
     },
+  });
+}
+
+/** React hook for generate platform user activation link. */
+export function useGeneratePlatformUserActivationLink() {
+  return useMutation({
+    mutationFn: ({ userId, sendEmail = false }: { userId: string; sendEmail?: boolean }) =>
+      generatePlatformUserActivationLink(userId, sendEmail),
   });
 }
 

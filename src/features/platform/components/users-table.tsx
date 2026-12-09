@@ -2,8 +2,11 @@
 
 import { useMemo, useState, type ChangeEvent } from "react";
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
+  Link2,
   MoreVertical,
   Search,
   ShieldAlert,
@@ -11,6 +14,7 @@ import {
   Users,
   UserX,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
@@ -52,18 +56,27 @@ import {
 } from "@/lib/hooks";
 
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
-import { usePlatformMe, usePlatformUsers, useUpdatePlatformUserStatus } from "../queries";
-import type { PlatformUser } from "../schemas";
 import {
-  USER_COLUMN_LABELS,
-  USER_COLUMNS,
-  type UserColumnId,
-} from "./users-table.columns";
+  useGeneratePlatformUserActivationLink,
+  usePlatformMe,
+  usePlatformUsers,
+  useUpdatePlatformUserStatus,
+} from "../queries";
+import type { PlatformUser } from "../schemas";
+import { USER_COLUMN_LABELS, USER_COLUMNS, type UserColumnId } from "./users-table.columns";
 
 interface StatusModalState {
   isOpen: boolean;
   user: PlatformUser | null;
   targetStatus: "ACTIVE" | "SUSPENDED" | null;
+}
+
+interface ActivationLinkModalState {
+  isOpen: boolean;
+  user: PlatformUser | null;
+  magicLinkUrl: string | null;
+  expiresInMinutes: number;
+  copied: boolean;
 }
 
 /** Renders the platform users table component. */
@@ -109,6 +122,50 @@ export function PlatformUsersTable() {
     user: null,
     targetStatus: null,
   });
+  const [activationModal, setActivationModal] = useState<ActivationLinkModalState>({
+    isOpen: false,
+    user: null,
+    magicLinkUrl: null,
+    expiresInMinutes: 15,
+    copied: false,
+  });
+  const generateActivationLinkMutation = useGeneratePlatformUserActivationLink();
+
+  const handleOpenActivationLink = async (user: PlatformUser) => {
+    setActivationModal({
+      isOpen: true,
+      user,
+      magicLinkUrl: null,
+      expiresInMinutes: 15,
+      copied: false,
+    });
+    try {
+      const res = await generateActivationLinkMutation.mutateAsync({
+        userId: String(user.id),
+        sendEmail: false,
+      });
+      setActivationModal({
+        isOpen: true,
+        user,
+        magicLinkUrl: res.magicLinkUrl,
+        expiresInMinutes: res.expiresInMinutes,
+        copied: false,
+      });
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  const handleCopyActivationLink = async () => {
+    if (!activationModal.magicLinkUrl) return;
+    try {
+      await navigator.clipboard.writeText(activationModal.magicLinkUrl);
+      setActivationModal((prev) => ({ ...prev, copied: true }));
+      toast.success("Activation magic link copied to clipboard");
+    } catch {
+      toast.error("Failed to copy link");
+    }
+  };
 
   const tableColumns = useTableColumns<UserColumnId>({
     columns: USER_COLUMNS,
@@ -228,9 +285,16 @@ export function PlatformUsersTable() {
                   <MoreVertical className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="text-xs">User Actions</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+
+                {!isSuspended && user.status !== "DEACTIVATED" && (
+                  <DropdownMenuItem onClick={() => void handleOpenActivationLink(user)}>
+                    <Link2 className="mr-2 size-4" />
+                    Generate Activation Link
+                  </DropdownMenuItem>
+                )}
 
                 <DropdownMenuItem
                   className={isSuspended ? "text-success" : "text-destructive"}
@@ -414,6 +478,93 @@ export function PlatformUsersTable() {
                 : statusModal.targetStatus === "SUSPENDED"
                   ? "Suspend Account"
                   : "Reactivate Account"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Activation Magic Link Modal */}
+      <Dialog
+        open={activationModal.isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActivationModal({
+              isOpen: false,
+              user: null,
+              magicLinkUrl: null,
+              expiresInMinutes: 15,
+              copied: false,
+            });
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Link2 className="text-primary size-5" />
+              User Activation Magic Link
+            </DialogTitle>
+            <DialogDescription>
+              Share this single-use link directly with{" "}
+              <strong>{activationModal.user?.email}</strong> if automated email delivery failed.
+              Opening it activates/verifies their account and signs them in (expires in{" "}
+              {activationModal.expiresInMinutes} minutes).
+            </DialogDescription>
+          </DialogHeader>
+
+          {generateActivationLinkMutation.isPending ? (
+            <p className="text-muted-foreground py-4 text-sm">Generating magic activation link…</p>
+          ) : generateActivationLinkMutation.isError ? (
+            <Alert variant="destructive">
+              <ShieldAlert className="size-4" />
+              <AlertDescription>
+                {getErrorMessage(generateActivationLinkMutation.error)}
+              </AlertDescription>
+            </Alert>
+          ) : activationModal.magicLinkUrl ? (
+            <div className="flex items-center gap-2">
+              <Input
+                readOnly
+                value={activationModal.magicLinkUrl}
+                className="font-mono text-xs"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleCopyActivationLink()}
+              >
+                {activationModal.copied ? (
+                  <>
+                    <Check className="mr-1.5 size-4" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1.5 size-4" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+          ) : null}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                setActivationModal({
+                  isOpen: false,
+                  user: null,
+                  magicLinkUrl: null,
+                  expiresInMinutes: 15,
+                  copied: false,
+                })
+              }
+            >
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>

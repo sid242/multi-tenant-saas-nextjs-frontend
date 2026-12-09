@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2Icon, Loader2Icon, SparklesIcon, XCircleIcon } from "lucide-react";
@@ -25,6 +25,10 @@ function MagicLinkVerifyContent() {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const verifyMutation = useVerifyMagicLink();
+  const verifyMutateAsync = verifyMutation.mutateAsync;
+  const attemptedTokenRef = useRef<string | null>(null);
+  const nextParam = searchParams?.get?.("next");
+  const planHintParam = readPlanHintFromSearchParams(searchParams);
 
   const missingTokenError = !token
     ? "No magic link token found. Please request a new sign-in link."
@@ -33,12 +37,14 @@ function MagicLinkVerifyContent() {
 
   useEffect(() => {
     if (!token) return;
+    if (attemptedTokenRef.current === token) return;
+    attemptedTokenRef.current = token;
 
     let isMounted = true;
 
     async function executeVerification() {
       try {
-        const res = await verifyMutation.mutateAsync({ token: token! });
+        const res = await verifyMutateAsync({ token: token! });
         if (!isMounted) return;
         resetAllStores();
 
@@ -57,9 +63,8 @@ function MagicLinkVerifyContent() {
         }
 
         const currentHost = typeof window !== "undefined" ? window.location.host : "";
-        const next = searchParams?.get?.("next");
-        const planHint = readPlanHintFromSearchParams(searchParams) ?? readSessionPlanHint();
-        const result = routeAfterLogin(memberships, currentHost, next, undefined, {
+        const planHint = planHintParam ?? readSessionPlanHint();
+        const result = routeAfterLogin(memberships, currentHost, nextParam, undefined, {
           isPlatformStaff: Boolean(res?.user?.isPlatformStaff),
           planHint,
         });
@@ -81,7 +86,7 @@ function MagicLinkVerifyContent() {
     return () => {
       isMounted = false;
     };
-  }, [token, verifyMutation, router]);
+  }, [token, verifyMutateAsync, router, nextParam, planHintParam]);
 
   return (
     <Card className="border-border/60 mx-auto w-full max-w-md shadow-lg transition-all">
