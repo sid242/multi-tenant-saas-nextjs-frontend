@@ -74,7 +74,7 @@ export function WhatsAppTemplateFormPage({ templateId }: { templateId?: string }
 function TemplateEditor({ template }: { template?: WhatsAppTemplate | null }) {
   const router = useRouter();
   const href = useTenantHref();
-  const back = `${href(ROUTES.TENANT_PATHS.SETTINGS_WHATSAPP)}?tab=templates`;
+  const back = href(ROUTES.TENANT_PATHS.WHATSAPP_TAB("templates"));
   const create = useCreateTemplateMutation();
   const update = useUpdateTemplateMutation();
   const header = template?.components?.find((item) => item.type === "HEADER");

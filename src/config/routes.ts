@@ -116,6 +116,7 @@ export const TENANT_PATHS = {
   SETTINGS_WHATSAPP: "/settings/whatsapp",
   SETTINGS_INTEGRATIONS_WHATSAPP: "/settings/integrations/whatsapp",
   WHATSAPP: "/whatsapp",
+  WHATSAPP_TAB: (tab: string) => `/whatsapp/${encodeURIComponent(tab)}` as const,
   WHATSAPP_TEMPLATE_NEW: "/whatsapp/templates/new",
   WHATSAPP_TEMPLATE_EDIT: (id: string) =>
     `/whatsapp/templates/${encodeURIComponent(id)}/edit` as const,
