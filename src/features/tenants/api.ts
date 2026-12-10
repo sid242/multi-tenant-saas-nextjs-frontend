@@ -1,7 +1,7 @@
 "use client";
 
+import { uploadToS3 } from "@/features/files/upload";
 import { api } from "@/lib/api/http";
-import { resolveStorageUrl } from "@/lib/storage";
 
 import type {
   AddMemberInput,
@@ -270,34 +270,7 @@ export async function uploadBrandingAsset(
   fields: Record<string, string>,
   file: File,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const form = new FormData();
-    for (const [key, value] of Object.entries(fields)) {
-      form.append(key, value);
-    }
-    form.append("file", file); // AWS S3 requires file to be the last field
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", resolveStorageUrl(uploadUrl));
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve();
-      } else {
-        let errorMsg = `Upload failed (HTTP ${xhr.status})`;
-        try {
-          const match = xhr.responseText.match(/<Message>(.*?)<\/Message>/);
-          if (match?.[1]) {
-            errorMsg = `Storage upload rejected: ${match[1]}`;
-          }
-        } catch {
-          // fallback to status code
-        }
-        reject(new Error(errorMsg));
-      }
-    };
-    xhr.onerror = () => reject(new Error("Network error during asset upload to storage"));
-    xhr.send(form);
-  });
+  await uploadToS3({ url: uploadUrl, fields }, file);
 }
 
 /**

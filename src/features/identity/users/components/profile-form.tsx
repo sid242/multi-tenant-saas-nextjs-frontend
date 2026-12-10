@@ -17,6 +17,7 @@ import {
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { uploadToS3Fetch } from "@/features/files/upload";
 import { api } from "@/lib/api/http";
 import type { User } from "@/lib/api/types";
 import { useTranslation, type SupportedLocale } from "@/lib/i18n";
@@ -120,16 +121,8 @@ export function ProfileForm({ user }: { user?: User }) {
         filename: file.name,
       });
 
-      // 2. Direct upload to S3 via FormData
-      const formData = new FormData();
-      Object.entries(presignRes.upload.fields).forEach(([k, v]) => formData.append(k, v));
-      formData.append("file", file);
-
-      const targetUploadUrl = resolveStorageUrl(presignRes.upload.url);
-      const s3Res = await fetch(targetUploadUrl, {
-        method: "POST",
-        body: formData,
-      });
+      // 2. Direct upload to S3 (Presigned POST or PUT)
+      const s3Res = await uploadToS3Fetch(presignRes.upload, file);
 
       if (!s3Res.ok && s3Res.status !== 204) {
         throw new Error("Failed to upload avatar to storage");

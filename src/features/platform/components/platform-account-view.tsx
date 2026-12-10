@@ -31,6 +31,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { uploadToS3Fetch } from "@/features/files/upload";
 import { PushSettingsCard } from "@/features/notifications";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
@@ -175,16 +176,8 @@ function ProfileSection() {
         filename: file.name,
       });
 
-      // 2. Direct upload to S3 via FormData
-      const formData = new FormData();
-      Object.entries(presignRes.upload.fields).forEach(([k, v]) => formData.append(k, v));
-      formData.append("file", file);
-
-      const targetUploadUrl = resolveStorageUrl(presignRes.upload.url);
-      const s3Res = await fetch(targetUploadUrl, {
-        method: "POST",
-        body: formData,
-      });
+      // 2. Direct upload to S3 (Presigned POST or PUT)
+      const s3Res = await uploadToS3Fetch(presignRes.upload, file);
 
       if (!s3Res.ok && s3Res.status !== 204) {
         throw new Error("Failed to upload avatar to storage");

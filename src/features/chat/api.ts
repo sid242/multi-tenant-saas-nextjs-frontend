@@ -1,3 +1,4 @@
+import { uploadToS3 } from "@/features/files/upload";
 import { api } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
@@ -152,42 +153,17 @@ export function createChatApi(scope: ChatScope) {
 /**
  * Uploads chat attachment to s3.
  */
-export function uploadChatAttachmentToS3(
+export async function uploadChatAttachmentToS3(
   presigned: PresignedChatAttachment,
   file: File,
   onProgress?: (percent: number) => void,
 ): Promise<ChatAttachment> {
-  return new Promise((resolve, reject) => {
-    const formData = new FormData();
-    Object.entries(presigned.fields).forEach(([k, v]) => formData.append(k, v));
-    formData.append("file", file);
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", presigned.uploadUrl);
-
-    if (onProgress) {
-      xhr.upload.onprogress = (ev) => {
-        if (ev.lengthComputable) {
-          onProgress(Math.round((ev.loaded / ev.total) * 100));
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve({
-          id: presigned.id,
-          key: presigned.key,
-          filename: presigned.filename,
-          mimeType: presigned.mimeType,
-          sizeBytes: presigned.sizeBytes,
-        });
-      } else {
-        reject(new Error(`Upload failed (${xhr.status})`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error("Network error during upload"));
-    xhr.send(formData);
-  });
+  await uploadToS3({ url: presigned.uploadUrl, fields: presigned.fields }, file, onProgress);
+  return {
+    id: presigned.id,
+    key: presigned.key,
+    filename: presigned.filename,
+    mimeType: presigned.mimeType,
+    sizeBytes: presigned.sizeBytes,
+  };
 }

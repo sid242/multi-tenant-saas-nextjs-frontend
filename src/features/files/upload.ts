@@ -2,7 +2,8 @@ import type { PresignedPost } from "@/lib/api/types";
 import { resolveStorageUrl } from "@/lib/storage";
 
 /**
- * Upload straight from the browser to S3 with the presigned POST (files never pass through our servers).
+ * Upload straight from the browser to S3 with either a presigned POST (fields non-empty)
+ * or a presigned PUT (fields empty, e.g. Backblaze B2 / Cloudflare R2).
  * XMLHttpRequest is used because fetch() can't report upload progress.
  */
 export function uploadToS3(
@@ -12,13 +13,14 @@ export function uploadToS3(
   signal?: AbortSignal,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const form = new FormData();
-    for (const [key, value] of Object.entries(post.fields)) form.append(key, value);
-    form.append("file", file); // S3 requires the file to be the LAST field
-
+    const fieldEntries = Object.entries(post.fields);
+    const isPresignedPut = fieldEntries.length === 0;
     const targetUrl = resolveStorageUrl(post.url);
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", targetUrl);
+    xhr.open(isPresignedPut ? "PUT" : "POST", targetUrl);
+    if (isPresignedPut) {
+      xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    }
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
     };
@@ -42,6 +44,33 @@ export function uploadToS3(
     xhr.onerror = () => reject(new Error("Network error during upload"));
     xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
     signal?.addEventListener("abort", () => xhr.abort(), { once: true });
-    xhr.send(form);
+
+    if (isPresignedPut) {
+      xhr.send(file);
+    } else {
+      const form = new FormData();
+      for (const [key, value] of fieldEntries) form.append(key, value);
+      form.append("file", file); // S3 requires the file to be the LAST field
+      xhr.send(form);
+    }
   });
+}
+
+/**
+ * Fetch-based S3 upload helper supporting both presigned POST and presigned PUT.
+ */
+export function uploadToS3Fetch(post: PresignedPost, file: File): Promise<Response> {
+  const fieldEntries = Object.entries(post.fields);
+  const targetUrl = resolveStorageUrl(post.url);
+  if (fieldEntries.length === 0) {
+    return fetch(targetUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type || "application/octet-stream" },
+      body: file,
+    });
+  }
+  const form = new FormData();
+  for (const [key, value] of fieldEntries) form.append(key, value);
+  form.append("file", file);
+  return fetch(targetUrl, { method: "POST", body: form });
 }

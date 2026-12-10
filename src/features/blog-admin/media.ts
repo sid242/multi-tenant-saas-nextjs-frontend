@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { uploadToS3Fetch } from "@/features/files/upload";
 import { api } from "@/lib/api/http";
 
 export const mediaSchema = z.object({
@@ -42,10 +43,7 @@ export async function uploadMedia(file: File, alt: string) {
         alt,
       }),
     );
-  const form = new FormData();
-  for (const [key, value] of Object.entries(result.upload.fields)) form.append(key, value);
-  form.append("file", file);
-  const response = await fetch(result.upload.url, { method: "POST", body: form });
+  const response = await uploadToS3Fetch(result.upload, file);
   if (!response.ok) throw new Error("Image upload failed");
   await api.post(`/platform/blog/media/${result.id}/confirm`, {});
   return result.id;
