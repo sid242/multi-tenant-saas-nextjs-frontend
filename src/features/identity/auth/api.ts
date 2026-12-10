@@ -143,7 +143,10 @@ export const forgotPassword = (values: ForgotPasswordValues) =>
  * Resets password.
  */
 export const resetPassword = (values: ResetPasswordValues) =>
-  authApi.post<{ message: string }>("/reset-password", values);
+  authApi.post<{ message: string }>("/reset-password", {
+    token: values.token,
+    password: values.newPassword,
+  });
 
 /**
  * Handles change password.
