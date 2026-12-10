@@ -38,7 +38,8 @@ const allowedDevOrigins = getAllowedDevOrigins();
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle => tiny Docker image (see Dockerfile).
-  output: "standalone",
+  // Vercel manages Next.js build output natively and sets VERCEL=1.
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
   // Preserve the listener origin (including 127.0.0.1) for internal tenant rewrites.
   skipProxyUrlNormalize: true,
   poweredByHeader: false,
