@@ -75,7 +75,7 @@ export function BrandingAssetsPanel({
       await uploadBrandingAsset(result.uploadUrl, result.fields, file);
       const asset = assets.find((item) => item.type === type);
       if (asset)
-        form.setValue(asset.field, result.publicUrl, { shouldDirty: true, shouldValidate: true });
+        form.setValue(asset.field, result.key, { shouldDirty: true, shouldValidate: true });
       toast.success("Asset uploaded. Save branding to apply it.");
     } catch (error) {
       toast.error(getErrorMessage(error));

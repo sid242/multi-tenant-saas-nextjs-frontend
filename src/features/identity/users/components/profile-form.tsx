@@ -128,8 +128,8 @@ export function ProfileForm({ user }: { user?: User }) {
         throw new Error("Failed to upload avatar to storage");
       }
 
-      // 3. Update profile with new avatar URL
-      const newAvatarUrl = presignRes.publicUrl;
+      // 3. Update profile with new avatar storage key
+      const newAvatarUrl = presignRes.fileKey;
       methods.setValue("avatarUrl", newAvatarUrl, { shouldDirty: true });
       await updateProfileMutation.mutateAsync({
         ...methods.getValues(),

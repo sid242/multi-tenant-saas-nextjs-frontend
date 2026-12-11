@@ -132,17 +132,52 @@ export const clientCookie = {
   },
 };
 
+const SAFE_AVATAR_KEY_RE = /^avatars\/[a-zA-Z0-9._/-]+$/;
+const SAFE_BRANDING_KEY_RE = /^tenants\/[a-zA-Z0-9-]+\/branding\/[a-zA-Z0-9._-]+$/;
+
+function isSafePublicAssetKey(key: string): boolean {
+  if (!key || key.includes("..") || key.includes("\\") || key.startsWith("/")) return false;
+  return SAFE_AVATAR_KEY_RE.test(key) || SAFE_BRANDING_KEY_RE.test(key);
+}
+
+function extractPublicAssetKey(url: string): string | null {
+  const trimmed = url.trim();
+  if (isSafePublicAssetKey(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    const path = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
+    const avatarsIdx = path.indexOf("avatars/");
+    if (avatarsIdx !== -1) {
+      const candidate = path.slice(avatarsIdx);
+      if (isSafePublicAssetKey(candidate)) return candidate;
+    }
+    const tenantsIdx = path.indexOf("tenants/");
+    if (tenantsIdx !== -1) {
+      const candidate = path.slice(tenantsIdx);
+      if (isSafePublicAssetKey(candidate)) return candidate;
+    }
+  } catch {
+    /* not a URL */
+  }
+  return null;
+}
+
 /**
- * In local development, storage presigned and public URLs point to MinIO (e.g. http://localhost:9000/app-uploads-local/...).
- * When testing on a mobile device or another machine on the LAN (e.g. browsing from http://192.168.1.x:3001),
- * subdomain multi-tenancy (e.g. acme-realty.localhost:3001), or dev tunnels, local storage requests are routed
- * through the same-origin `/api/storage` gateway to guarantee zero CORS, mixed-content, or port-forwarding issues.
+ * Resolves stored asset keys (`avatars/...`, `tenants/.../branding/...`) and legacy S3/MinIO
+ * URLs to same-origin `/api/assets` or `/api/storage` proxy URLs so private buckets work
+ * seamlessly across all environments without CORS or CSP issues.
  */
 export function resolveStorageUrl(url?: string | null): string {
   if (!url) return "";
-  if (process.env.NODE_ENV === "production") return url;
-  if (url.startsWith("/api/storage/")) return url;
+  if (url.startsWith("/api/storage/") || url.startsWith("/api/assets")) return url;
   if (url.startsWith("data:") || url.startsWith("blob:")) return url;
+
+  const assetKey = extractPublicAssetKey(url);
+  if (assetKey) {
+    return `/api/assets?key=${encodeURIComponent(assetKey)}`;
+  }
+
+  if (process.env.NODE_ENV === "production") return url;
 
   if (url.startsWith("/app-uploads-local/")) {
     return `/api/storage${url}`;

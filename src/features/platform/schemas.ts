@@ -242,9 +242,20 @@ export type PlatformLoginInput = z.infer<typeof platformLoginSchema>;
 export const platformVerificationSchema = z.object({ code: verificationCodeSchema });
 export type PlatformVerificationInput = z.infer<typeof platformVerificationSchema>;
 
+const assetPathOrUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) =>
+      /^(?:avatars\/[a-zA-Z0-9._/-]+|tenants\/[a-zA-Z0-9-]+\/branding\/[a-zA-Z0-9._-]+)$/.test(
+        val,
+      ) || /^https?:\/\/.+/.test(val),
+    "Must be a valid storage path or URL",
+  );
+
 export const updatePlatformProfileSchema = z.object({
   displayName: z.string().trim().min(2, "Name must be at least 2 characters").max(100).optional(),
-  avatarUrl: z.string().url("Must be a valid URL").nullable().optional().or(z.literal("")),
+  avatarUrl: assetPathOrUrlSchema.nullable().optional().or(z.literal("")),
   department: z.string().trim().max(100).nullable().optional(),
   jobTitle: z.string().trim().max(100).nullable().optional(),
 });
@@ -386,8 +397,8 @@ export const provisionTenantSchema = z.object({
   branding: z
     .object({
       displayName: z.string().trim().max(100).optional(),
-      logoUrl: z.string().trim().url().optional().or(z.literal("")),
-      faviconUrl: z.string().trim().url().optional().or(z.literal("")),
+      logoUrl: assetPathOrUrlSchema.optional().or(z.literal("")),
+      faviconUrl: assetPathOrUrlSchema.optional().or(z.literal("")),
       primaryColor: z.string().trim().optional(),
       secondaryColor: z.string().trim().optional(),
     })
