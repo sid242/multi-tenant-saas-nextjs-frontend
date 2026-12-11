@@ -30,19 +30,9 @@ import { hasPlatformPermission, usePlatformMe } from "@/features/platform";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
 
+import { PAYMENT_STATUS_META } from "../billing.constants";
 import { useIssuePlatformRefund, usePlatformPayments } from "../queries";
 import type { Payment } from "../schemas";
-
-const statuses = {
-  PAID: { label: "Paid", tone: "success" },
-  CAPTURED: { label: "Captured", tone: "success" },
-  AUTHORIZED: { label: "Authorized", tone: "info" },
-  CREATED: { label: "Pending", tone: "warning" },
-  PENDING: { label: "Pending", tone: "warning" },
-  FAILED: { label: "Failed", tone: "destructive" },
-  REFUNDED: { label: "Refunded", tone: "neutral" },
-  PARTIALLY_REFUNDED: { label: "Partially Refunded", tone: "neutral" },
-} as const;
 
 const refundFormSchema = z.object({
   amountMajor: z.string().trim().min(1, "Amount is required"),
@@ -231,7 +221,7 @@ export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
       id: "status",
       heading: "Status",
       cell: (payment) => {
-        const status = statuses[payment.status as keyof typeof statuses] ?? {
+        const status = PAYMENT_STATUS_META[payment.status as keyof typeof PAYMENT_STATUS_META] ?? {
           label: payment.status ?? "Pending",
           tone: "neutral" as const,
         };

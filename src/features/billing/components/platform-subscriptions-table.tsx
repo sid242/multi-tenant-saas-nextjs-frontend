@@ -14,13 +14,7 @@ import { usePlatformSubscriptions, type PlatformSubscriptionItem } from "@/featu
 import { ApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 
-const subStatuses = {
-  ACTIVE: { label: "Active", tone: "success" },
-  TRIALING: { label: "Trialing", tone: "info" },
-  PAST_DUE: { label: "Past Due", tone: "warning" },
-  CANCELED: { label: "Canceled", tone: "destructive" },
-  EXPIRED: { label: "Expired", tone: "neutral" },
-} as const;
+import { SUBSCRIPTION_STATUS_META } from "../billing.constants";
 
 const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
   {
@@ -53,7 +47,9 @@ const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
     id: "status",
     heading: "Status",
     cell: (item) => {
-      const meta = subStatuses[item.subscription.status as keyof typeof subStatuses] ?? {
+      const meta = SUBSCRIPTION_STATUS_META[
+        item.subscription.status as keyof typeof SUBSCRIPTION_STATUS_META
+      ] ?? {
         label: item.subscription.status,
         tone: "neutral" as const,
       };

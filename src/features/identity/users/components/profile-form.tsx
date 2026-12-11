@@ -25,32 +25,15 @@ import { resolveStorageUrl } from "@/lib/storage";
 
 import { useUpdateProfile } from "../queries";
 import { profileSchema, type ProfileValues } from "../schemas";
+import {
+  DATE_FORMAT_OPTIONS,
+  DEFAULT_USER_DATE_FORMAT,
+  DEFAULT_USER_LOCALE,
+  DEFAULT_USER_TIMEZONE,
+  LOCALE_OPTIONS,
+  TIMEZONE_OPTIONS,
+} from "../users.constants";
 import { EmailChangeDialog } from "./email-change-dialog";
-
-const TIMEZONE_OPTIONS = [
-  { label: "UTC (Coordinated Universal Time)", value: "UTC" },
-  { label: "Asia/Kolkata (IST, +05:30)", value: "Asia/Kolkata" },
-  { label: "Asia/Dubai (GST, +04:00)", value: "Asia/Dubai" },
-  { label: "Asia/Singapore (SGT, +08:00)", value: "Asia/Singapore" },
-  { label: "America/New_York (EST/EDT)", value: "America/New_York" },
-  { label: "America/Los_Angeles (PST/PDT)", value: "America/Los_Angeles" },
-  { label: "America/Chicago (CST/CDT)", value: "America/Chicago" },
-  { label: "Europe/London (GMT/BST)", value: "Europe/London" },
-  { label: "Europe/Paris (CET/CEST)", value: "Europe/Paris" },
-  { label: "Europe/Berlin (CET/CEST)", value: "Europe/Berlin" },
-  { label: "Australia/Sydney (AEST/AEDT)", value: "Australia/Sydney" },
-];
-
-const LOCALE_OPTIONS = [
-  { label: "English (US)", value: "en" },
-  { label: "हिन्दी (Hindi)", value: "hi" },
-];
-
-const DATE_FORMAT_OPTIONS = [
-  { label: "YYYY-MM-DD (2026-11-20)", value: "YYYY-MM-DD" },
-  { label: "DD/MM/YYYY (20/11/2026)", value: "DD/MM/YYYY" },
-  { label: "MM/DD/YYYY (11/20/2026)", value: "MM/DD/YYYY" },
-];
 
 /** Renders the profile form component. */
 export function ProfileForm({ user }: { user?: User }) {
@@ -69,9 +52,9 @@ export function ProfileForm({ user }: { user?: User }) {
       firstName: user?.firstName ?? "",
       lastName: user?.lastName ?? "",
       avatarUrl: user?.avatarUrl ?? null,
-      locale: user?.locale ?? "en",
-      timezone: user?.timezone ?? "UTC",
-      dateFormat: user?.dateFormat ?? "YYYY-MM-DD",
+      locale: user?.locale ?? DEFAULT_USER_LOCALE,
+      timezone: user?.timezone ?? DEFAULT_USER_TIMEZONE,
+      dateFormat: user?.dateFormat ?? DEFAULT_USER_DATE_FORMAT,
       phoneNumber: user?.phoneNumber ?? "",
     },
     mode: "onChange",
@@ -83,9 +66,9 @@ export function ProfileForm({ user }: { user?: User }) {
         firstName: updated?.firstName ?? "",
         lastName: updated?.lastName ?? "",
         avatarUrl: updated?.avatarUrl ?? null,
-        locale: updated?.locale ?? "en",
-        timezone: updated?.timezone ?? "UTC",
-        dateFormat: updated?.dateFormat ?? "YYYY-MM-DD",
+        locale: updated?.locale ?? DEFAULT_USER_LOCALE,
+        timezone: updated?.timezone ?? DEFAULT_USER_TIMEZONE,
+        dateFormat: updated?.dateFormat ?? DEFAULT_USER_DATE_FORMAT,
         phoneNumber: updated?.phoneNumber ?? "",
       });
       if (updated?.locale) {

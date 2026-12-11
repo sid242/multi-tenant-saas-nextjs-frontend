@@ -18,6 +18,7 @@ import {
   FormWrapper,
 } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate, usePlatformMe } from "@/features/platform";
@@ -129,7 +130,33 @@ function Editor({ postId }: { postId?: string }) {
       router.replace(ROUTES.PLATFORM.BLOG);
     },
   });
-  if (postId && query.isPending) return <p role="status">Loading post…</p>;
+  if (postId && query.isPending) {
+    return (
+      <div role="status" aria-label="Loading post" className="mx-auto max-w-4xl space-y-6">
+        <span className="sr-only">Loading post…</span>
+        <Skeleton className="h-9 w-32 rounded-md" />
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+        </div>
+        <div className="bg-card border-border/80 grid gap-5 rounded-2xl border p-6 shadow-xs">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+        <div className="bg-card border-border/80 grid gap-5 rounded-2xl border p-6 shadow-xs">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+        <Skeleton className="h-10 w-32 rounded-md" />
+      </div>
+    );
+  }
   if (postId && query.isError) return <p role="alert">{getErrorMessage(query.error)}</p>;
   return (
     <div className="mx-auto max-w-4xl space-y-6">

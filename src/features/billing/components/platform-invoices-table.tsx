@@ -12,16 +12,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
 
+import { INVOICE_STATUS_META } from "../billing.constants";
 import { usePlatformInvoices } from "../queries";
 import type { Invoice } from "../schemas";
-
-const invoiceStatuses = {
-  PAID: { label: "Paid", tone: "success" },
-  OPEN: { label: "Open", tone: "warning" },
-  DRAFT: { label: "Draft", tone: "neutral" },
-  VOID: { label: "Void", tone: "destructive" },
-  UNCOLLECTABLE: { label: "Uncollectable", tone: "destructive" },
-} as const;
 
 /** Renders the platform invoices table component. */
 export function PlatformInvoicesTable({ tenantId }: { tenantId?: string }) {
@@ -83,7 +76,7 @@ export function PlatformInvoicesTable({ tenantId }: { tenantId?: string }) {
       id: "status",
       heading: "Status",
       cell: (inv) => {
-        const meta = invoiceStatuses[inv.status as keyof typeof invoiceStatuses] ?? {
+        const meta = INVOICE_STATUS_META[inv.status as keyof typeof INVOICE_STATUS_META] ?? {
           label: inv.status,
           tone: "neutral" as const,
         };
