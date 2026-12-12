@@ -4,18 +4,35 @@ Welcome agent! This file defines the core architecture, operational constraints,
 
 ---
 
+## 0. Codex execution and context discipline
+
+- Start with the requested outcome and acceptance criteria. Use a short plan for nontrivial work; keep one feature or phase per session. Do not turn a fix into an audit or redesign.
+- Use one agent by default. Delegate only when explicitly authorized; at most two concurrent subagents, no recursive delegation, disjoint scopes, concise file/line findings, and stop completed or stuck agents.
+- Inspect git status/diff before editing; preserve user changes. Search narrowly with rg and read only relevant ranges, neighboring implementations, and applicable rules/skills. Do not dump the repository, lockfiles, generated artifacts, dependencies, migration snapshots, logs or secret files. Inspect large files only when directly relevant; never print secrets.
+- Load only the applicable skill body and relevant rule sections. Do not preload every skill, plan, or standard. Existing engineering/security requirements remain mandatory. Use installed tool versions and package scripts as the source of truth.
+- Keep tool output bounded: prefer summaries, first relevant errors and last 40–60 lines; aim for at most 2,000–3,000 tokens per tool result. Store long logs outside the repository, preserve exit codes, and inspect additional excerpts only if needed.
+- Do not repeat an unchanged failing command. After the initial failure allow at most two evidence-driven retries for the same operation. After three distinct unsuccessful approaches stop and report the blocker. Avoid indefinite polling, watch processes and unbounded commands.
+- Test the smallest affected surface first. Run required full gates once at the final meaningful checkpoint, not after every edit. Rerun only failed or affected checks after a fix and complete any remaining required gates. Never silence tests, weaken authorization, or fix unrelated failures to obtain a green result.
+- If context grows or work spans phases, produce a short handoff: goal, decisions, changed files, validation, blockers and next step. Recommend a fresh session or compaction. Do not create tracking files unless requested. Stop when acceptance criteria are met.
+- No dependency upgrades, broad autofixes, destructive database commands, production operations, unrelated refactors, commits or pushes unless authorized. Use existing local tooling; no unnecessary MCP servers or web lookups.
+- Finish with changes, files, actual validation outcomes and remaining blockers. Do not dump code or repeat logs. These are behavioral limits, not hard CLI token or spend caps.
+
+---
+
 ## 1. Tech Stack Overview
 
-- **Framework**: Next.js 16 (App Router with Turbopack, standalone output)
-- **Language**: TypeScript (strict mode, `noUncheckedIndexedAccess`, ES2017+)
-- **Styling**: Tailwind CSS v4 with OKLCH theme variables and inline `@theme`
+See `package.json` for exact installed dependency and tooling versions.
+
+- **Framework**: Next.js (App Router with Turbopack, standalone output)
+- **Language**: TypeScript (strict mode, `noUncheckedIndexedAccess`)
+- **Styling**: Tailwind CSS with OKLCH theme variables and inline `@theme`
 - **UI Components**: Radix UI primitives + shadcn/ui design tokens
-- **Data Fetching**: TanStack Query v5 + Axios (client) / `backendFetch` (server)
-- **Client State**: Zustand v5 (UI state only)
-- **Forms & Validation**: React Hook Form + Zod v4
-- **Realtime**: Socket.IO client v4
-- **Testing**: Vitest v3
-- **Tooling**: ESLint v9 (flat config), Prettier v3, Husky v9, lint-staged v17, Commitlint v21
+- **Data Fetching**: TanStack Query + Axios (client) / `backendFetch` (server)
+- **Client State**: Zustand (UI state only)
+- **Forms & Validation**: React Hook Form + Zod
+- **Realtime**: Socket.IO client
+- **Testing**: Vitest & Playwright
+- **Tooling**: ESLint (flat config), Prettier, Husky, lint-staged, Commitlint
 
 ---
 
@@ -66,35 +83,19 @@ src/features/<feature-name>/
 
 ### Data Layer Rules:
 
-- **`api.ts`**: Pure functions, no React dependencies. Example:
-  ```typescript
-  export async function getFiles(signal?: AbortSignal): Promise<FileRecord[]> {
-    return api.get<FileRecord[]>("/files", { signal });
-  }
-  ```
-- **`keys.ts`**: Plain JavaScript objects or functions without React context:
-  ```typescript
-  export const fileKeys = {
-    all: ["files"] as const,
-    list: () => [...fileKeys.all, "list"] as const,
-    detail: (id: string) => [...fileKeys.all, "detail", id] as const,
-  };
-  ```
-- **`queries.ts`**: Export reusable `queryOptions` so Server Components can prefetch and client components can consume:
-  ```typescript
-  export const filesQueryOptions = () =>
-    queryOptions({
-      queryKey: fileKeys.list(),
-      queryFn: ({ signal }) => getFiles(signal),
-    });
-  ```
+See `scaffold-feature` for full templates. Every feature data layer must preserve:
+
+- **`api.ts`**: Pure typed async API functions with `AbortSignal` support and no React dependencies.
+- **`keys.ts`**: Framework-independent TanStack Query key factories, scoped to the active tenant/user where appropriate.
+- **`queries.ts`**: Reusable `queryOptions()` factories (usable by both server prefetch and client hooks) and custom `useQuery` / `useMutation` hooks.
+- **Server/Client Boundaries**: Keep server prefetching in `server.ts` (`server-only`) and client HTTP calls in `api.ts` (`client-only`).
 
 ---
 
 ## 4. Coding Conventions & Best Practices
 
 - **Formatting**:
-  - Run `npm run format` after any edits.
+  - Format only explicitly changed files using the installed Prettier (`npx prettier --write <files>`); do not run whole-repository `npm run format` or `npm run lint:fix` for a scoped change.
   - Double quotes (`"`), semicolons (`;`), 2 spaces indent, trailing commas (`"all"`), max print width 100.
 - **Naming Conventions**:
   - Files & directories: `kebab-case.ts`, `kebab-case.tsx`
@@ -168,21 +169,11 @@ src/features/<feature-name>/
 
 ---
 
-## 5. Verification Commands
+## 5. Verification commands
 
-Always run the full verification check before finalizing changes:
+Start with affected-file checks and targeted Vitest tests. For application changes run the required final verification once at the meaningful checkpoint: `npm run check` (typecheck, lint, design-token check and Vitest), separate formatting checks on changed files, `npm run lint:hrefs` for route work, and `npm run build` for major or build-affecting changes. Use `npm run preflight` for check + build when appropriate. Run affected Playwright specs for changed browser/security flows. Inspect `package.json` for current commands.
 
-```bash
-# One-stop verification (formatting, types, lint, tests)
-npm run check
-
-# Individual checks if needed:
-npm run format:check   # Prettier verification
-npm run typecheck      # tsc --noEmit
-npm run lint           # ESLint flat config
-npm run test           # Vitest unit test suite
-npm run build          # Standalone production Turbopack build
-```
+For instruction/skill-only edits, review Markdown, frontmatter, paths and the scoped diff; no application build is needed. See `run-verification` for the detailed workflow.
 
 ---
 
@@ -213,6 +204,23 @@ Key rules:
 - **RSC default**: Default to React Server Components; keep client boundaries low and narrow.
 - **State segregation**: Server data stays in TanStack Query; Zustand is only for client-owned UI state.
 - **Defensive null handling**: Use `??` to preserve legitimate `0` and empty strings.
+
+---
+
+## 8. Repository Skills
+
+Load the relevant skill body only when the task matches:
+
+| Skill                              | Use for                                         |
+| ---------------------------------- | ----------------------------------------------- |
+| `design-system`                    | BrixUI, Tailwind and UI patterns                |
+| `scaffold-feature`                 | New feature slices                              |
+| `scaffold-bff-route`               | Next.js BFF routes                              |
+| `verify-platform-and-tenant-flows` | Cross-repository authentication and integration |
+| `run-verification`                 | Tests, lint, build and final gates              |
+| `bounded-debugging`                | Focused failure investigation                   |
+| `tenant-session-and-cache-review`  | Tenant cache, session and permissions           |
+| `api-contract-review`              | BFF/API compatibility                           |
 
 <!-- BEGIN:nextjs-agent-rules -->
 
