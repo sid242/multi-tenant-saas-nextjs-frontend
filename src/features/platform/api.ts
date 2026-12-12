@@ -629,7 +629,10 @@ export async function updatePlatformTenantSubscription(
   tenantId: string,
   input: UpdatePlatformTenantSubscriptionInput,
 ): Promise<Record<string, unknown>> {
-  return api.patch<Record<string, unknown>>(`/platform/tenants/${tenantId}/subscription`, input);
+  return api.put<Record<string, unknown>>(
+    `/plans/platform/tenants/${tenantId}/subscription`,
+    input,
+  );
 }
 
 // ==========================================

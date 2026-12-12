@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,6 +31,7 @@ import {
   useVerifySubscriptionPayment,
   type RazorpayPaymentSuccessResponse,
 } from "@/features/billing";
+import { CouponCheckoutField } from "@/features/coupons";
 import { useSocketEvent } from "@/features/realtime";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -44,6 +45,7 @@ import { changeSubscriptionSchema } from "../schemas";
 
 const checkoutSchema = changeSubscriptionSchema.extend({
   billingInterval: z.enum(["MONTHLY", "ANNUAL"]),
+  couponCode: z.string().optional(),
 });
 type CheckoutInput = z.infer<typeof checkoutSchema>;
 type CheckoutState = {
@@ -61,6 +63,7 @@ export function ChangePlanDialog({
   currentPlanKey,
   initialPlanKey,
   initialBillingInterval,
+  initialCouponCode,
   autoTriggerCheckout = false,
   onVerified,
   onDismissed,
@@ -70,6 +73,7 @@ export function ChangePlanDialog({
   currentPlanKey?: string;
   initialPlanKey?: string;
   initialBillingInterval?: "MONTHLY" | "ANNUAL";
+  initialCouponCode?: string;
   autoTriggerCheckout?: boolean;
   onVerified?: () => void;
   onDismissed?: () => void;
@@ -103,6 +107,16 @@ export function ChangePlanDialog({
     },
   });
   const interval = methods.watch("billingInterval");
+  useEffect(() => {
+    methods.setValue("couponCode", initialCouponCode ?? "");
+  }, [initialCouponCode, methods]);
+  const previousSelection = useRef<string | null>(null);
+  const selection = `${methods.watch("planKey")}:${interval}`;
+  useEffect(() => {
+    if (previousSelection.current && previousSelection.current !== selection)
+      methods.setValue("couponCode", "");
+    previousSelection.current = selection;
+  }, [selection, methods]);
   const targetKey = methods.watch("planKey");
   const busy =
     checkout.phase === "checkout" ||
@@ -134,9 +148,10 @@ export function ChangePlanDialog({
         planKey: initialPlanKey ?? currentPlanKey ?? "PRO",
         seatCount: 1,
         billingInterval: initialBillingInterval ?? "MONTHLY",
+        couponCode: initialCouponCode,
       });
     }
-  }, [open, initialPlanKey, initialBillingInterval, currentPlanKey, methods]);
+  }, [open, initialPlanKey, initialBillingInterval, initialCouponCode, currentPlanKey, methods]);
 
   const confirmPayment = useCallback(
     async (receipt: RazorpayPaymentSuccessResponse, mode: "order" | "subscription" = "order") => {
@@ -202,11 +217,12 @@ export function ChangePlanDialog({
       }
       setCheckout({ phase: "checkout", error: null });
       try {
-        if (!(await loadRazorpayScript()) || !window.Razorpay)
+        if (!values.couponCode && (!(await loadRazorpayScript()) || !window.Razorpay))
           throw new Error("Unable to load the payment gateway. Please retry.");
 
         const selectedPlan = plansQuery.data?.find((p) => p.key === values.planKey);
-        const isOneTime = selectedPlan?.billingInterval === "LIFETIME";
+        const isOneTime =
+          Boolean(values.couponCode?.trim()) || selectedPlan?.billingInterval === "LIFETIME";
         const meFullName = meQuery.data
           ? `${meQuery.data.firstName} ${meQuery.data.lastName}`.trim()
           : "";
@@ -219,7 +235,18 @@ export function ChangePlanDialog({
           const order = await createOrder.mutateAsync({
             planKey: values.planKey,
             billingInterval: values.billingInterval,
+            couponCode: values.couponCode?.trim().toUpperCase() || undefined,
           });
+          if (order.amountMinor === 0) {
+            await queryClient.invalidateQueries({
+              queryKey: tenantSubscriptionQueryOptions().queryKey,
+            });
+            await queryClient.invalidateQueries({ queryKey: billingKeys.all });
+            clearSessionPlanHint();
+            setCheckout({ phase: "verified", error: null });
+            onVerified?.();
+            return;
+          }
           setCheckout({
             phase: "checkout",
             error: null,
@@ -227,6 +254,8 @@ export function ChangePlanDialog({
             amount: formatMinorCurrency(order.amountMinor, order.currency),
             mode: "order",
           });
+          if (!(await loadRazorpayScript()) || !window.Razorpay)
+            throw new Error("Unable to load the payment gateway");
           const gateway = new window.Razorpay({
             key: order.keyId,
             amount: order.amountMinor,
@@ -279,6 +308,7 @@ export function ChangePlanDialog({
             amount: formatMinorCurrency(sub.amountMinor, sub.currency),
             mode: "subscription",
           });
+          if (!window.Razorpay) throw new Error("Unable to load the payment gateway");
           const gateway = new window.Razorpay({
             key: sub.keyId,
             name: context?.tenant?.name || "Workspace",
@@ -337,6 +367,7 @@ export function ChangePlanDialog({
       createSubscription,
       confirmPayment,
       onDismissed,
+      onVerified,
     ],
   );
 
@@ -355,9 +386,18 @@ export function ChangePlanDialog({
         planKey: initialPlanKey,
         seatCount: 1,
         billingInterval: initialBillingInterval ?? "MONTHLY",
+        couponCode: initialCouponCode,
       });
     }
-  }, [open, autoTriggerCheckout, canManage, initialPlanKey, initialBillingInterval, onSubmit]);
+  }, [
+    open,
+    autoTriggerCheckout,
+    canManage,
+    initialPlanKey,
+    initialBillingInterval,
+    initialCouponCode,
+    onSubmit,
+  ]);
 
   return (
     // Temporarily close the Radix Dialog while Razorpay's external iframe modal is open,
@@ -377,10 +417,7 @@ export function ChangePlanDialog({
             <CreditCard className="size-5" />
             Change workspace plan
             {isTestMode && (
-              <Badge
-                variant="outline"
-                className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-              >
+              <Badge variant="outline" className="border-warning/40 bg-warning/10 text-warning">
                 <FlaskConical className="mr-1 size-3" />
                 Razorpay Test Mode
               </Badge>
@@ -448,6 +485,13 @@ export function ChangePlanDialog({
             returnPrimitiveValue
             disabled={plansQuery.isLoading || busy || paymentReceived || !canManage}
             required
+          />
+          <CouponCheckoutField
+            currency={plansQuery.data?.find((plan) => plan.key === targetKey)?.currency ?? "INR"}
+            key={selection}
+            planKey={methods.getValues("planKey")}
+            billingInterval={interval}
+            disabled={busy || paymentReceived || !canManage}
           />
           <DialogFooter>
             <Button

@@ -44,7 +44,11 @@ export const login = (values: LoginValues) => authApi.post<LoginResult>("/login"
  * Registers the target value.
  */
 export const register = (
-  values: RegisterValues & { planKey?: string; billingInterval?: "monthly" | "yearly" },
+  values: RegisterValues & {
+    planKey?: string;
+    billingInterval?: "monthly" | "yearly";
+    couponCode?: string;
+  },
 ) =>
   authApi.post<{ user: User; emailVerificationRequired?: boolean; message?: string }>(
     "/register",

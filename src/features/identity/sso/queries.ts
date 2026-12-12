@@ -7,6 +7,7 @@ import {
   lookupSso,
   revokeScimToken,
   rotateScimToken,
+  setSsoBreakGlass,
   testSsoConnection,
   updateTenantSsoConfig,
 } from "./api";
@@ -40,6 +41,22 @@ export function useUpdateTenantSsoConfig(tenantId?: string) {
       if (tenantId) {
         queryClient.setQueryData(ssoKeys.config(tenantId), data);
       }
+    },
+  });
+}
+
+/**
+ * React hook for the owner break-glass switch.
+ */
+export function useSetSsoBreakGlass(tenantId?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => {
+      if (!tenantId) throw new Error("Workspace is required");
+      return setSsoBreakGlass(tenantId, enabled);
+    },
+    onSuccess: () => {
+      if (tenantId) return queryClient.invalidateQueries({ queryKey: ssoKeys.config(tenantId) });
     },
   });
 }

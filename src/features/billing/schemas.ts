@@ -125,6 +125,7 @@ export const listPaymentsQuerySchema = z.object({
 export type ListPaymentsQuery = z.infer<typeof listPaymentsQuerySchema>;
 
 export const checkoutOrderInputSchema = z.object({
+  couponCode: z.string().optional(),
   planKey: z.string().trim().min(1).toUpperCase(),
   billingInterval: z.enum(["MONTHLY", "ANNUAL"]).default("MONTHLY"),
 });

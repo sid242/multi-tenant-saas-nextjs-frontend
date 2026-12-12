@@ -118,7 +118,12 @@ export function RegisterForm({
       onSubmit={(values) =>
         mutation?.mutate(
           planHint
-            ? { ...values, planKey: planHint.planKey, billingInterval: planHint.interval }
+            ? {
+                ...values,
+                planKey: planHint.planKey,
+                billingInterval: planHint.interval,
+                couponCode: planHint.couponCode,
+              }
             : values,
         )
       }

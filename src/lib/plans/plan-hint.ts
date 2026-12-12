@@ -6,6 +6,7 @@ export const PLAN_HINT_STORAGE_KEY = "saas.pending_plan_hint";
 export interface PlanHint {
   planKey: string;
   interval: BillingInterval;
+  couponCode?: string;
 }
 
 export interface PlanHintCandidate {
@@ -52,6 +53,7 @@ export function validatePlanHint(
   rawPlan: unknown,
   rawInterval: unknown,
   publicPlans?: PlanHintCandidate[],
+  rawCoupon?: unknown,
 ): PlanHint | null {
   const planKey = normalizePlanKey(rawPlan);
   if (!planKey) return null;
@@ -64,7 +66,12 @@ export function validatePlanHint(
   }
 
   const interval = parseBillingInterval(rawInterval) ?? "monthly";
-  return { planKey, interval };
+  const couponCode = typeof rawCoupon === "string" ? rawCoupon.trim().toUpperCase() : undefined;
+  return {
+    planKey,
+    interval,
+    ...(couponCode && /^[A-Z0-9_-]{3,32}$/.test(couponCode) ? { couponCode } : {}),
+  };
 }
 
 /**
@@ -75,7 +82,12 @@ export function readPlanHintFromSearchParams(
   publicPlans?: PlanHintCandidate[],
 ): PlanHint | null {
   if (!params) return null;
-  return validatePlanHint(params.get("plan"), params.get("interval"), publicPlans);
+  return validatePlanHint(
+    params.get("plan"),
+    params.get("interval"),
+    publicPlans,
+    params.get("coupon"),
+  );
 }
 
 /**
@@ -102,8 +114,12 @@ export function readSessionPlanHint(publicPlans?: PlanHintCandidate[]): PlanHint
   try {
     const raw = window.sessionStorage.getItem(PLAN_HINT_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { planKey?: unknown; interval?: unknown } | null;
-    return validatePlanHint(parsed?.planKey, parsed?.interval, publicPlans);
+    const parsed = JSON.parse(raw) as {
+      planKey?: unknown;
+      interval?: unknown;
+      couponCode?: unknown;
+    } | null;
+    return validatePlanHint(parsed?.planKey, parsed?.interval, publicPlans, parsed?.couponCode);
   } catch {
     return null;
   }
@@ -134,6 +150,7 @@ export function appendPlanHintParams(
   if (hint?.planKey) {
     search.set("plan", hint.planKey);
     search.set("interval", hint.interval);
+    if (hint.couponCode) search.set("coupon", hint.couponCode);
   }
   if (extraParams) {
     for (const [k, v] of Object.entries(extraParams)) {

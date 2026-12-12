@@ -17,11 +17,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TENANT_PATHS } from "@/config/routes";
+import { AUTH_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { useBillingConfig } from "@/features/billing";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { formatMinorCurrency } from "@/lib/format";
 import { useSearchQueryParams } from "@/lib/hooks";
+import { useTranslation } from "@/lib/i18n";
 import { useTenantHref } from "@/lib/tenancy/context";
 
 import { readPlanHintFromSearchParams, toApiBillingInterval } from "../plan-hint";
@@ -31,6 +32,7 @@ import { ChangePlanDialog } from "./change-plan-dialog";
 
 /** Renders the tenant billing card component. */
 export function TenantBillingCard() {
+  const { t } = useTranslation();
   const router = useRouter();
   const tenantHref = useTenantHref();
   const dashboardHref = tenantHref(TENANT_PATHS.DASHBOARD);
@@ -143,7 +145,7 @@ export function TenantBillingCard() {
                 {billingConfig?.mode === "test" ? (
                   <Badge
                     variant="outline"
-                    className="border-amber-500/40 bg-amber-500/10 font-mono text-xs text-amber-600 uppercase dark:text-amber-400"
+                    className="border-warning/40 bg-warning/10 text-warning dark:text-warning font-mono text-xs uppercase"
                   >
                     Test Mode
                   </Badge>
@@ -183,6 +185,18 @@ export function TenantBillingCard() {
         </CardHeader>
 
         <CardContent className="space-y-6">
+          {subscription?.isComplimentary ? (
+            <p className="text-primary text-sm">
+              {t("billingGrants.until", {
+                date: subscription?.currentPeriodEnd
+                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
+                  : t("billingGrants.PERMANENT"),
+              })}
+              <Button variant="link" onClick={() => router.push(AUTH_ROUTES.PRICING)}>
+                {t("billingGrants.contactSales")}
+              </Button>
+            </p>
+          ) : null}
           {/* Plan Highlight Banner */}
           <div className="border-border/80 bg-muted/30 flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
@@ -297,6 +311,7 @@ export function TenantBillingCard() {
       </Card>
 
       <ChangePlanDialog
+        initialCouponCode={urlPlanHint?.couponCode}
         open={changeDialogOpen}
         onOpenChange={(open) => {
           setChangeDialogOpen(open);

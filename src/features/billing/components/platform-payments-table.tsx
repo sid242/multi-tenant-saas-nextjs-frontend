@@ -198,7 +198,7 @@ export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
               variant="outline"
               className={
                 payment.mode === "test"
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-600 uppercase dark:text-amber-400"
+                  ? "border-warning/40 bg-warning/10 text-warning dark:text-warning uppercase"
                   : "uppercase"
               }
             >

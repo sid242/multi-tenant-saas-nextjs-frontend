@@ -163,6 +163,8 @@ export const tenantSubscriptionUsageSchema = z.object({
 
 export const tenantSubscriptionSchema = z.object({
   auditExportAllowed: z.boolean().optional(),
+  isComplimentary: z.boolean().optional(),
+  grantReason: z.string().nullable().optional(),
   id: z.string().uuid().nullable().optional(),
   tenantId: z.string().uuid(),
   status: z.string(),
@@ -264,18 +266,29 @@ export const updatePlanSchema = z.object({
 
 export type UpdatePlanInput = z.infer<typeof updatePlanSchema>;
 
-export const assignSubscriptionSchema = z.object({
-  tenantId: z.string().uuid("Please select a tenant"),
-  planKey: z.string().trim().min(1, "Please select a plan"),
-  startDate: z.string().optional(),
-  isTrial: z.boolean(),
-  trialEndsAt: z.string().optional(),
-  billingInterval: z.enum(["MONTHLY", "ANNUAL", "LIFETIME"]),
-  billingEmail: z.string().email("Invalid billing email").optional().or(z.literal("")),
-  seatCount: z.number().int().min(1, "Minimum 1 seat"),
-  prorate: z.boolean(),
-  internalNotes: z.string().trim().max(1000).optional(),
-});
+export const assignSubscriptionSchema = z
+  .object({
+    tenantId: z.string().uuid(),
+    planKey: z.string().trim().min(1),
+    grantType: z.enum(["TRIAL", "COMPLIMENTARY", "PERMANENT"]),
+    endsAt: z.string().optional(),
+    reason: z.string().trim().max(1000).optional(),
+    billingInterval: z.enum(["MONTHLY", "ANNUAL", "LIFETIME"]),
+    seatCount: z.number().int().min(1),
+    cancelProviderSubscription: z.enum(["AT_PERIOD_END", "IMMEDIATELY"]).optional(),
+  })
+  .superRefine((value, context) => {
+    if (value.grantType === "COMPLIMENTARY" && !value.endsAt)
+      context.addIssue({ code: "custom", path: ["endsAt"], message: "End date is required" });
+    if (value.endsAt && new Date(value.endsAt) <= new Date())
+      context.addIssue({ code: "custom", path: ["endsAt"], message: "Choose a future date" });
+    if (value.grantType !== "TRIAL" && (value.reason?.length ?? 0) < 10)
+      context.addIssue({
+        code: "custom",
+        path: ["reason"],
+        message: "Enter at least 10 characters",
+      });
+  });
 
 export type AssignSubscriptionInput = z.infer<typeof assignSubscriptionSchema>;
 
@@ -292,6 +305,7 @@ export const planFiltersSchema = z.object({
 export type PlanFilters = z.infer<typeof planFiltersSchema>;
 
 export const subscriptionFiltersSchema = z.object({
+  complimentary: z.enum(["true", "false"]).optional(),
   search: z.string().optional(),
   status: z
     .enum(["ALL", "TRIALING", "ACTIVE", "PAST_DUE", "PAUSED", "CANCELED", "EXPIRED"])
@@ -324,6 +338,8 @@ export interface EntitlementDefinition {
 
 export interface PlatformSubscriptionItem {
   subscription: {
+    isComplimentary?: boolean;
+    grantReason?: string | null;
     id: string;
     tenantId: string;
     planId: string;

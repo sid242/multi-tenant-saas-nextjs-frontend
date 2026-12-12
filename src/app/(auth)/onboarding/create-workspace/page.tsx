@@ -94,7 +94,12 @@ function CreateWorkspaceContent() {
   const initialHint = useMemo(() => {
     if (localHint) return localHint;
     if (serverIntent) {
-      return validatePlanHint(serverIntent.planKey, serverIntent.interval, publicPlans);
+      return validatePlanHint(
+        serverIntent.planKey,
+        serverIntent.interval,
+        publicPlans,
+        serverIntent.couponCode,
+      );
     }
     return null;
   }, [localHint, serverIntent, publicPlans]);
@@ -162,7 +167,12 @@ function CreateWorkspaceContent() {
 
   const continueWithWorkspace = async (membership: UserMembershipSummary) => {
     const currentHost = typeof window !== "undefined" ? window.location.host : "";
-    const validated = validatePlanHint(selectedPlanKey, selectedInterval, activePlans);
+    const validated = validatePlanHint(
+      selectedPlanKey,
+      selectedInterval,
+      activePlans,
+      initialHint?.couponCode,
+    );
 
     if (isPaidPlan && validated) {
       writeSessionPlanHint(validated);

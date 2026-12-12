@@ -166,6 +166,11 @@ export type WhatsAppTab = keyof typeof WHATSAPP_TAB_PERMISSIONS;
 export const WHATSAPP_SETTINGS_PERMISSIONS = [...new Set(Object.values(WHATSAPP_TAB_PERMISSIONS))];
 
 export const PLATFORM_PERMISSION_KEYS = {
+  BILLING_GRANT_PLAN: "billing:grant_plan",
+  COUPONS_READ: "coupons:read",
+  COUPONS_CREATE: "coupons:create",
+  COUPONS_UPDATE: "coupons:update",
+  COUPONS_DELETE: "coupons:delete",
   BLOG_READ: "blog:read",
   BLOG_CREATE: "blog:create",
   BLOG_UPDATE: "blog:update",

@@ -8,13 +8,24 @@ import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+const LOGIN_ERROR_MESSAGES: Record<string, string> = {
+  sso_failed:
+    "Sign-in with your identity provider was not completed. Try again, or contact your workspace admin.",
+  handoff_failed: "We could not finish signing you in. Please try again.",
+};
+
 /** Renders the login page component. */
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; tenant?: string | string[] }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    tenant?: string | string[];
+    error?: string | string[];
+  }>;
 }) {
-  const { next, tenant } = await searchParams;
+  const { next, tenant, error } = await searchParams;
+  const notice = typeof error === "string" ? LOGIN_ERROR_MESSAGES[error] : undefined;
   const tenantSlug = typeof tenant === "string" ? tenant : undefined;
   const headerList = await headers();
   const host = headerList.get("host") ?? undefined;
@@ -53,6 +64,7 @@ export default async function LoginPage({
         <CardContent>
           <LoginForm
             next={typeof next === "string" ? next : undefined}
+            notice={notice}
             targetTenant={resolved?.tenant}
           />
         </CardContent>

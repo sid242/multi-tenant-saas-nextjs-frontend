@@ -40,6 +40,7 @@ export const tenantSsoConfigSchema = z.object({
   defaultRoleId: z.string().nullable().optional(),
   jitProvisioning: z.boolean().default(true),
   trustUnverifiedEmail: z.boolean().nullable().optional(),
+  breakGlassEnabled: z.boolean().optional(),
   spEntityId: z.string().optional().nullable(),
   acsUrl: z.string().optional().nullable(),
   oidcCallbackUrl: z.string().optional().nullable(),

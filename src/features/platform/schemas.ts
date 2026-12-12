@@ -417,7 +417,6 @@ export type ProvisionTenantInput = z.infer<typeof provisionTenantSchema>;
 
 export const updatePlatformTenantSchema = z.object({
   name: z.string().trim().min(2).optional(),
-  plan: z.string().trim().optional(),
   databaseMode: z.enum(["shared", "dedicated"]).optional(),
   notes: z.string().trim().max(500).optional(),
 });
@@ -431,7 +430,6 @@ export const suspendTenantSchema = z.object({
 export type SuspendTenantInput = z.infer<typeof suspendTenantSchema>;
 
 export const updatePlatformTenantSubscriptionSchema = z.object({
-  planId: z.string().uuid().optional(),
   seatCount: z.number().int().min(1).optional(),
   status: z.enum(["ACTIVE", "TRIALING", "PAST_DUE", "CANCELED", "EXPIRED"]).optional(),
   cancelAtPeriodEnd: z.boolean().optional(),

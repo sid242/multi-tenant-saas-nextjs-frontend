@@ -38,7 +38,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { TENANT_PATHS } from "@/config/routes";
 import { useTenantSubscription, type TenantSubscription } from "@/features/plans";
-import { TENANT_PERMISSIONS, TenantPermissionGate, useActiveTenant } from "@/features/tenants";
+import {
+  TENANT_PERMISSIONS,
+  TenantPermissionGate,
+  useActiveTenant,
+  useTenantContext,
+} from "@/features/tenants";
 import { formatDate } from "@/lib/date";
 import { useTenantHref } from "@/lib/tenancy";
 
@@ -47,6 +52,7 @@ import {
   useRevokeScimToken,
   useRotateScimToken,
   useScimTokens,
+  useSetSsoBreakGlass,
   useTenantSsoConfig,
   useTestSsoConnection,
   useUpdateTenantSsoConfig,
@@ -105,6 +111,8 @@ interface TenantSsoCardInnerProps {
 }
 
 function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCardInnerProps) {
+  const { data: tenantContext } = useTenantContext(tenantId);
+  const isOwner = tenantContext?.membership?.roles?.includes("OWNER") ?? false;
   const { confirm, confirmationDialog } = useConfirmation();
 
   const tenantHref = useTenantHref();
@@ -112,6 +120,7 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
 
   const updateConfig = useUpdateTenantSsoConfig(tenantId);
   const testConnection = useTestSsoConnection(tenantId);
+  const setBreakGlass = useSetSsoBreakGlass(tenantId);
   const createScimToken = useCreateScimToken(tenantId);
   const rotateScimToken = useRotateScimToken(tenantId);
   const revokeScimToken = useRevokeScimToken(tenantId);
@@ -196,6 +205,15 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
       const msg = err instanceof Error ? err.message : "Connection test failed";
       setTestResult({ success: false, message: msg });
       toast.error(msg);
+    }
+  };
+
+  const handleBreakGlassChange = async (enabled: boolean) => {
+    try {
+      await setBreakGlass.mutateAsync(enabled);
+      toast.success(enabled ? "Break-glass access enabled" : "Break-glass access disabled");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not update break-glass access");
     }
   };
 
@@ -651,12 +669,33 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
 
             {/* Policy Toggles */}
             <div className="space-y-4 border-t pt-4">
+              {isOwner ? (
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="sso-break-glass" className="text-xs font-medium">
+                      Owner break-glass access
+                    </Label>
+                    <p className="text-muted-foreground text-xs">
+                      Lets you, as a workspace owner, still sign in with your password if your
+                      identity provider is unavailable. Turn this on before enforcing SSO.
+                    </p>
+                  </div>
+                  <Switch
+                    id="sso-break-glass"
+                    checked={Boolean(ssoConfig?.breakGlassEnabled)}
+                    onCheckedChange={handleBreakGlassChange}
+                    disabled={!isEnterprise || setBreakGlass.isPending}
+                  />
+                </div>
+              ) : null}
+
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="text-xs font-medium">Enforce Single Sign-On</Label>
                   <p className="text-muted-foreground text-xs">
                     Require all users with claimed email domains to authenticate via SSO (blocks
-                    password login).
+                    password login). First save with SSO active, sign in once through your provider
+                    in a private window, then enforce.
                   </p>
                 </div>
                 <Switch

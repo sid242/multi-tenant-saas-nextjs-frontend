@@ -37,7 +37,6 @@ import { useSearchQueryParams, useTableColumns, type UseTableColumnsReturn } fro
 
 import { usePlatformPlans } from "../queries";
 import type { Plan } from "../schemas";
-import { AssignSubscriptionDialog } from "./assign-subscription-dialog";
 import {
   PLAN_COLUMN_LABELS,
   PLAN_COLUMNS,
@@ -64,7 +63,6 @@ export function PlatformPlansTable() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [intervalFilter, setIntervalFilter] = useState("ALL");
   const [entitlementFilter, setEntitlementFilter] = useState("ALL");
-  const [isAssignOpen, setIsAssignOpen] = useState(false);
 
   const filteredPlans = useMemo(() => {
     return (plans ?? []).filter((p) => {
@@ -319,15 +317,22 @@ export function PlatformPlansTable() {
                 permission={PLATFORM_PERMISSION_KEYS.BILLING_MANAGE}
                 hideInsteadOfBanner
               >
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsAssignOpen(true)}
-                  className="h-9 gap-1.5 rounded-xl text-xs shadow-xs"
+                <PlatformPermissionGate
+                  permission={PLATFORM_PERMISSION_KEYS.BILLING_GRANT_PLAN}
+                  hideInsteadOfBanner
                 >
-                  <ShieldCheck className="size-3.5" />
-                  Assign Workspace Tier
-                </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      window.location.href = PLATFORM_ROUTES.SUBSCRIPTION_GRANT;
+                    }}
+                    className="h-9 gap-1.5 rounded-xl text-xs shadow-xs"
+                  >
+                    <ShieldCheck className="size-3.5" />
+                    Assign Workspace Tier
+                  </Button>
+                </PlatformPermissionGate>
                 <Button asChild size="sm" className="h-9 gap-1.5 rounded-xl text-xs shadow-xs">
                   <Link href={PLATFORM_ROUTES.PLAN_NEW}>
                     <Plus className="size-3.5" />
@@ -438,8 +443,6 @@ export function PlatformPlansTable() {
           )}
         </CardContent>
       </Card>
-
-      <AssignSubscriptionDialog open={isAssignOpen} onOpenChange={setIsAssignOpen} />
     </div>
   );
 }

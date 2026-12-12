@@ -26,3 +26,5 @@ export { PendingUpgradeBanner } from "./components/pending-upgrade-banner";
 export { PlatformPlansTable } from "./components/platform-plans-table";
 export { PlanFormPage } from "./components/plan-form-page";
 export { AssignSubscriptionDialog } from "./components/assign-subscription-dialog";
+
+export { SubscriptionGrantFormPage } from "./components/subscription-grant-form-page";

@@ -10,9 +10,17 @@ import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePlatformSubscriptions, type PlatformSubscriptionItem } from "@/features/plans";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
+import { useTranslation } from "@/lib/i18n";
 
 import { SUBSCRIPTION_STATUS_META } from "../billing.constants";
 
@@ -35,6 +43,9 @@ const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
     cell: (item) => (
       <div className="flex items-center gap-2">
         <span className="font-medium">{item.plan.name || item.plan.key || "—"}</span>
+        {item.subscription?.isComplimentary ? (
+          <Badge title={item.subscription?.grantReason ?? undefined}>Complimentary</Badge>
+        ) : null}
         {item.subscription.billingInterval ? (
           <Badge variant="outline" className="text-xs uppercase">
             {item.subscription.billingInterval}
@@ -73,9 +84,12 @@ const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
 
 /** Renders the platform subscriptions table component. */
 export function PlatformSubscriptionsTable() {
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 15 });
-  const { page, pageSize } = pagination;
+  const { t } = useTranslation();
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 15, grantFilter: "all" });
+  const { page, pageSize, grantFilter } = pagination;
   const { data, isLoading, error, refetch } = usePlatformSubscriptions({
+    complimentary:
+      grantFilter === "all" ? undefined : grantFilter === "complimentary" ? "true" : "false",
     status: "ALL",
     billingInterval: "ALL",
   });
@@ -94,6 +108,21 @@ export function PlatformSubscriptionsTable() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <Select
+          value={grantFilter}
+          onValueChange={(value) =>
+            setPagination((current) => ({ ...current, grantFilter: value, page: 1 }))
+          }
+        >
+          <SelectTrigger aria-label={t("billingGrants.type")} className="mb-4 w-60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="complimentary">{t("billingGrants.COMPLIMENTARY")}</SelectItem>
+            <SelectItem value="paid">Other subscriptions</SelectItem>
+          </SelectContent>
+        </Select>
         {forbidden ? (
           <AccessRestrictedState description="Your platform role does not allow viewing subscriptions." />
         ) : error ? (
@@ -117,8 +146,9 @@ export function PlatformSubscriptionsTable() {
               totalPages: Math.max(1, Math.ceil(total / pageSize)),
               totalItems: total,
               itemLabel: "subscriptions",
-              onPageChange: (next) => setPagination({ page: next, pageSize }),
-              onPageSizeChange: (limit) => setPagination({ page: 1, pageSize: limit }),
+              onPageChange: (next) => setPagination((current) => ({ ...current, page: next })),
+              onPageSizeChange: (limit) =>
+                setPagination((current) => ({ ...current, page: 1, pageSize: limit })),
             }}
           />
         )}

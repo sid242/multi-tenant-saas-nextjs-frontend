@@ -39,9 +39,11 @@ interface SsoApiError {
 /** Renders the login form component. */
 export function LoginForm({
   next,
+  notice,
   targetTenant,
 }: {
   next?: string;
+  notice?: string;
   targetTenant?: { id: string; name: string; slug: string; ssoConfigured?: boolean };
 }) {
   const router = useRouter();
@@ -148,6 +150,16 @@ export function LoginForm({
         }}
         className="grid gap-4"
       >
+        {notice && !loginMutation?.isError ? (
+          <Alert
+            variant="destructive"
+            className="rounded-[var(--radius)]"
+            style={{ borderRadius: "var(--radius)" }}
+          >
+            <AlertDescription>{notice}</AlertDescription>
+          </Alert>
+        ) : null}
+
         {isSsoRequired ? (
           <Alert
             className="border-primary/50 bg-primary/10 rounded-[var(--radius)]"

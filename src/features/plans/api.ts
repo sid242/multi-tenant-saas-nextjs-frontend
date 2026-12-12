@@ -130,6 +130,7 @@ export async function getPlatformSubscriptions(
     status: params?.status,
     billingInterval: params?.billingInterval,
     provider: params?.provider,
+    complimentary: params?.complimentary,
     planKey: params?.planKey,
   });
   return api.get<PlatformSubscriptionsResponse>(`/plans/platform/subscriptions${qs}`, { signal });

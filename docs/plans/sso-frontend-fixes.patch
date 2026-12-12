@@ -1,0 +1,203 @@
+diff --git a/src/app/(auth)/login/page.tsx b/src/app/(auth)/login/page.tsx
+index ca64b72..345b159 100644
+--- a/src/app/(auth)/login/page.tsx
++++ b/src/app/(auth)/login/page.tsx
+@@ -8,13 +8,24 @@ import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
+ 
+ export const metadata: Metadata = { title: "Sign in" };
+ 
++const LOGIN_ERROR_MESSAGES: Record<string, string> = {
++  sso_failed:
++    "Sign-in with your identity provider was not completed. Try again, or contact your workspace admin.",
++  handoff_failed: "We could not finish signing you in. Please try again.",
++};
++
+ /** Renders the login page component. */
+ export default async function LoginPage({
+   searchParams,
+ }: {
+-  searchParams: Promise<{ next?: string | string[]; tenant?: string | string[] }>;
++  searchParams: Promise<{
++    next?: string | string[];
++    tenant?: string | string[];
++    error?: string | string[];
++  }>;
+ }) {
+-  const { next, tenant } = await searchParams;
++  const { next, tenant, error } = await searchParams;
++  const notice = typeof error === "string" ? LOGIN_ERROR_MESSAGES[error] : undefined;
+   const tenantSlug = typeof tenant === "string" ? tenant : undefined;
+   const headerList = await headers();
+   const host = headerList.get("host") ?? undefined;
+@@ -53,6 +64,7 @@ export default async function LoginPage({
+         <CardContent>
+           <LoginForm
+             next={typeof next === "string" ? next : undefined}
++            notice={notice}
+             targetTenant={resolved?.tenant}
+           />
+         </CardContent>
+diff --git a/src/features/identity/auth/components/login-form.tsx b/src/features/identity/auth/components/login-form.tsx
+index fee4b1b..a62543f 100644
+--- a/src/features/identity/auth/components/login-form.tsx
++++ b/src/features/identity/auth/components/login-form.tsx
+@@ -39,9 +39,11 @@ interface SsoApiError {
+ /** Renders the login form component. */
+ export function LoginForm({
+   next,
++  notice,
+   targetTenant,
+ }: {
+   next?: string;
++  notice?: string;
+   targetTenant?: { id: string; name: string; slug: string; ssoConfigured?: boolean };
+ }) {
+   const router = useRouter();
+@@ -148,6 +150,16 @@ export function LoginForm({
+         }}
+         className="grid gap-4"
+       >
++        {notice && !loginMutation?.isError ? (
++          <Alert
++            variant="destructive"
++            className="rounded-[var(--radius)]"
++            style={{ borderRadius: "var(--radius)" }}
++          >
++            <AlertDescription>{notice}</AlertDescription>
++          </Alert>
++        ) : null}
++
+         {isSsoRequired ? (
+           <Alert
+             className="border-primary/50 bg-primary/10 rounded-[var(--radius)]"
+diff --git a/src/features/identity/sso/api.ts b/src/features/identity/sso/api.ts
+index 13661e2..017c995 100644
+--- a/src/features/identity/sso/api.ts
++++ b/src/features/identity/sso/api.ts
+@@ -78,6 +78,16 @@ export async function testSsoConnection(
+   );
+ }
+ 
++/**
++ * Turns the signed-in owner's password break-glass access on or off.
++ */
++export async function setSsoBreakGlass(
++  tenantId: string,
++  enabled: boolean,
++): Promise<{ enabled: boolean }> {
++  return api.put<{ enabled: boolean }>(`/tenants/${tenantId}/sso/break-glass`, { enabled });
++}
++
+ /**
+  * Lists scim tokens.
+  */
+diff --git a/src/features/identity/sso/components/tenant-sso-card.tsx b/src/features/identity/sso/components/tenant-sso-card.tsx
+index 94ece6a..0b40dd5 100644
+--- a/src/features/identity/sso/components/tenant-sso-card.tsx
++++ b/src/features/identity/sso/components/tenant-sso-card.tsx
+@@ -47,6 +47,7 @@ import {
+   useRevokeScimToken,
+   useRotateScimToken,
+   useScimTokens,
++  useSetSsoBreakGlass,
+   useTenantSsoConfig,
+   useTestSsoConnection,
+   useUpdateTenantSsoConfig,
+@@ -112,6 +113,7 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
+ 
+   const updateConfig = useUpdateTenantSsoConfig(tenantId);
+   const testConnection = useTestSsoConnection(tenantId);
++  const setBreakGlass = useSetSsoBreakGlass(tenantId);
+   const createScimToken = useCreateScimToken(tenantId);
+   const rotateScimToken = useRotateScimToken(tenantId);
+   const revokeScimToken = useRevokeScimToken(tenantId);
+@@ -199,6 +201,15 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
+     }
+   };
+ 
++  const handleBreakGlassChange = async (enabled: boolean) => {
++    try {
++      await setBreakGlass.mutateAsync(enabled);
++      toast.success(enabled ? "Break-glass access enabled" : "Break-glass access disabled");
++    } catch (err: unknown) {
++      toast.error(err instanceof Error ? err.message : "Could not update break-glass access");
++    }
++  };
++
+   const handleSaveConfig = async () => {
+     if (formData.status === "ACTIVE") {
+       if ((formData.allowedDomains?.length ?? 0) === 0) {
+@@ -651,12 +662,28 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
+ 
+             {/* Policy Toggles */}
+             <div className="space-y-4 border-t pt-4">
++              <div className="flex items-center justify-between">
++                <div className="space-y-0.5">
++                  <Label className="text-xs font-medium">Owner break-glass access</Label>
++                  <p className="text-muted-foreground text-xs">
++                    Lets you, as a workspace owner, still sign in with your password if your
++                    identity provider is unavailable. Turn this on before enforcing SSO.
++                  </p>
++                </div>
++                <Switch
++                  checked={Boolean(ssoConfig?.breakGlassEnabled)}
++                  onCheckedChange={handleBreakGlassChange}
++                  disabled={!isEnterprise || setBreakGlass.isPending}
++                />
++              </div>
++
+               <div className="flex items-center justify-between">
+                 <div className="space-y-0.5">
+                   <Label className="text-xs font-medium">Enforce Single Sign-On</Label>
+                   <p className="text-muted-foreground text-xs">
+                     Require all users with claimed email domains to authenticate via SSO (blocks
+-                    password login).
++                    password login). First save with SSO active, sign in once through your
++                    provider in a private window, then enforce.
+                   </p>
+                 </div>
+                 <Switch
+diff --git a/src/features/identity/sso/queries.ts b/src/features/identity/sso/queries.ts
+index 8f43449..547c288 100644
+--- a/src/features/identity/sso/queries.ts
++++ b/src/features/identity/sso/queries.ts
+@@ -7,6 +7,7 @@ import {
+   lookupSso,
+   revokeScimToken,
+   rotateScimToken,
++  setSsoBreakGlass,
+   testSsoConnection,
+   updateTenantSsoConfig,
+ } from "./api";
+@@ -44,6 +45,19 @@ export function useUpdateTenantSsoConfig(tenantId?: string) {
+   });
+ }
+ 
++/**
++ * React hook for the owner break-glass switch.
++ */
++export function useSetSsoBreakGlass(tenantId?: string) {
++  const queryClient = useQueryClient();
++  return useMutation({
++    mutationFn: (enabled: boolean) => setSsoBreakGlass(tenantId!, enabled),
++    onSuccess: () => {
++      if (tenantId) return queryClient.invalidateQueries({ queryKey: ssoKeys.config(tenantId) });
++    },
++  });
++}
++
+ /**
+  * React hook for test sso connection.
+  */
+diff --git a/src/features/identity/sso/schemas.ts b/src/features/identity/sso/schemas.ts
+index d50c31f..2d43521 100644
+--- a/src/features/identity/sso/schemas.ts
++++ b/src/features/identity/sso/schemas.ts
+@@ -40,6 +40,7 @@ export const tenantSsoConfigSchema = z.object({
+   defaultRoleId: z.string().nullable().optional(),
+   jitProvisioning: z.boolean().default(true),
+   trustUnverifiedEmail: z.boolean().nullable().optional(),
++  breakGlassEnabled: z.boolean().optional(),
+   spEntityId: z.string().optional().nullable(),
+   acsUrl: z.string().optional().nullable(),
+   oidcCallbackUrl: z.string().optional().nullable(),

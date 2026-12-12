@@ -1,0 +1,532 @@
+diff --git a/src/config/env.ts b/src/config/env.ts
+index fb30777..f568ce6 100644
+--- a/src/config/env.ts
++++ b/src/config/env.ts
+@@ -34,6 +34,8 @@ const schema = z.object({
+   INTERNAL_ALLOWED_IPS: z.string().optional(),
+   FRONTEND_URL: z.string().optional(),
+   SSO_SP_ENTITY_ID_BASE: z.string().optional(),
++  // Public host of this API, used for SAML ACS / OIDC callback URLs when it differs from the app host.
++  SSO_CALLBACK_HOST: z.string().optional(),
+ 
+   DATABASE_URL: z.string().min(1),
+   DATABASE_MIGRATION_URL: z.string().min(1).optional(),
+diff --git a/src/modules/access/guards/tenant.ts b/src/modules/access/guards/tenant.ts
+index e76934a..3c6d6ba 100644
+--- a/src/modules/access/guards/tenant.ts
++++ b/src/modules/access/guards/tenant.ts
+@@ -14,6 +14,7 @@ import { resolveLocale } from '@/lib/i18n';
+ import { setRequestLocale } from '@/lib/request-context';
+ import { SUPPORT_SCOPE_PRESETS } from '@/middleware/support';
+ import { resolveUserPermissions, SYSTEM_ROLES } from '@/modules/access/rbac/rbac.service';
++import { isSsoAuthMethod } from '@/modules/identity/sso/sso.auth-method';
+ import { ssoRepo } from '@/modules/identity/sso/sso.repository';
+ import * as usersRepo from '@/modules/identity/users/users.repository';
+ import * as platformRepo from '@/modules/platform/platform.repository';
+@@ -211,7 +212,9 @@ async function enforceWorkspaceSso(
+   const tokenIat = (req.tokenIat ?? 0) * 1000;
+   const authMethod = req.authMethod || req.user?.authMethod || 'PASSWORD';
+ 
+-  if ((authMethod === 'PASSWORD' || (tokenIat > 0 && tokenIat < enforcedAt)) && isPastGracePeriod) {
++  const sessionBeforeEnforcement = tokenIat > 0 && tokenIat < enforcedAt;
++
++  if ((!isSsoAuthMethod(authMethod) || sessionBeforeEnforcement) && isPastGracePeriod) {
+     throw new AppError(
+       403,
+       'Single Sign-On is required for this workspace. Please re-authenticate via SSO.',
+diff --git a/src/modules/identity/sso/sso.auth-method.ts b/src/modules/identity/sso/sso.auth-method.ts
+new file mode 100644
+index 0000000..5bfc96b
+--- /dev/null
++++ b/src/modules/identity/sso/sso.auth-method.ts
+@@ -0,0 +1,10 @@
++/**
++ * Auth methods that satisfy a workspace's mandatory SSO policy.
++ * Use an allow-list so a new sign-in method is never accepted by accident.
++ */
++const SSO_SATISFYING_AUTH_METHODS: ReadonlySet<string> = new Set(['SSO']);
++
++/** True when a session was created through the workspace's identity provider. */
++export function isSsoAuthMethod(authMethod: string | undefined | null): boolean {
++  return SSO_SATISFYING_AUTH_METHODS.has(authMethod ?? '');
++}
+diff --git a/src/modules/identity/sso/sso.controller.ts b/src/modules/identity/sso/sso.controller.ts
+index e2bbe8c..397aa9d 100644
+--- a/src/modules/identity/sso/sso.controller.ts
++++ b/src/modules/identity/sso/sso.controller.ts
+@@ -1,6 +1,8 @@
+ import { Request, Response } from 'express';
+ 
+ import { asyncHandler } from '@/lib/async-handler';
++import { AppError } from '@/lib/errors';
++import { getClientHost } from '@/lib/request-context';
+ import { AppResponse } from '@/lib/responses';
+ 
+ import * as domains from './sso-domains.service';
+@@ -9,7 +11,7 @@ import { ssoService } from './sso.service';
+ 
+ export const getTenantSsoConfig = asyncHandler(async (req: Request, res: Response) => {
+   const tenantId = req.tenant?.id ?? String(req.params.tenantId);
+-  const config = await ssoService.getTenantSsoConfig(tenantId);
++  const config = await ssoService.getTenantSsoConfig(tenantId, req.user?.id);
+   AppResponse.ok(config, 'Tenant SSO configuration retrieved').send(res);
+ });
+ 
+@@ -31,6 +33,12 @@ export const getSpMetadata = asyncHandler(async (req: Request, res: Response) =>
+   res.send(xml);
+ });
+ 
++export const setSsoBreakGlass = asyncHandler(async (req: Request, res: Response) => {
++  const tenantId = req.tenant?.id ?? String(req.params.tenantId);
++  const result = await ssoService.setOwnerBreakGlass(tenantId, req.user!.id, req.body.enabled);
++  AppResponse.ok(result, 'Break-glass access updated').send(res);
++});
++
+ export const createScimToken = asyncHandler(async (req: Request, res: Response) => {
+   const tenantId = req.tenant?.id ?? String(req.params.tenantId);
+   const userId = req.user!.id;
+@@ -66,7 +74,7 @@ export const lookupSso = asyncHandler(async (req: Request, res: Response) => {
+ 
+ export const initiateSso = asyncHandler(async (req: Request, res: Response) => {
+   const query = (req.valid?.query ?? req.query) as SsoInitiateQueryDto;
+-  const result = await ssoService.initiateSso(query, req.headers.host);
++  const result = await ssoService.initiateSso(query, req.headers.host, getClientHost());
+   AppResponse.ok(result, 'SSO initiated').send(res);
+ });
+ 
+@@ -82,10 +90,20 @@ export const handleSamlAcs = asyncHandler(async (req: Request, res: Response) =>
+ export const handleOidcCallback = asyncHandler(async (req: Request, res: Response) => {
+   const tenantId = req.params.tenantId as string | undefined;
+   const query = (req.valid?.query ?? req.query) as OidcCallbackQueryDto;
+-  const result = await ssoService.handleOidcCallback(query, tenantId);
+-
+-  // OIDC standard flow: redirect browser to tenant canonical handoff URL
+-  res.redirect(302, result.redirectUrl);
++  try {
++    const result = await ssoService.handleOidcCallback(query, tenantId);
++
++    // OIDC standard flow: redirect browser to tenant canonical handoff URL
++    res.redirect(302, result.redirectUrl);
++  } catch (err) {
++    // The identity provider refused the sign-in: send the browser back to the login page.
++    const details = err instanceof AppError ? (err.details as { loginUrl?: string } | undefined) : undefined;
++    if (err instanceof AppError && err.code === 'SSO_PROVIDER_ERROR' && details?.loginUrl) {
++      res.redirect(302, details.loginUrl);
++      return;
++    }
++    throw err;
++  }
+ });
+ 
+ /**
+diff --git a/src/modules/identity/sso/sso.dto.ts b/src/modules/identity/sso/sso.dto.ts
+index 6f7acc4..394199f 100644
+--- a/src/modules/identity/sso/sso.dto.ts
++++ b/src/modules/identity/sso/sso.dto.ts
+@@ -86,12 +86,15 @@ export const samlAcsBodyDto = z.object({
+ });
+ 
+ export const oidcCallbackQueryDto = z.object({
+-  code: z.string().min(1, 'Authorization code is required'),
++  // Error callbacks from the provider carry `error` and no `code`; the service requires `code` otherwise.
++  code: z.string().min(1).optional(),
+   state: z.string().min(1, 'State token is required'),
+-  error: z.string().optional(),
+-  error_description: z.string().optional(),
++  error: z.string().max(100).optional(),
++  error_description: z.string().max(500).optional(),
+ });
+ 
++export const ssoBreakGlassDto = z.object({ enabled: z.boolean() });
++
+ export const ssoTenantParamDto = z.object({
+   tenantId: z.string().uuid('Invalid tenant ID format'),
+ });
+@@ -100,6 +103,7 @@ export type UpdateTenantSsoConfigDto = z.infer<typeof updateTenantSsoConfigDto>;
+ export type TestSsoConnectionDto = z.infer<typeof testSsoConnectionDto>;
+ export type CreateScimTokenDto = z.input<typeof createScimTokenDto>;
+ export type RotateScimTokenDto = z.input<typeof rotateScimTokenDto>;
++export type SsoBreakGlassDto = z.infer<typeof ssoBreakGlassDto>;
+ export type SsoLookupDto = z.infer<typeof ssoLookupDto>;
+ export type SsoInitiateQueryDto = z.infer<typeof ssoInitiateQueryDto>;
+ export type SamlAcsBodyDto = z.infer<typeof samlAcsBodyDto>;
+diff --git a/src/modules/identity/sso/sso.repository.ts b/src/modules/identity/sso/sso.repository.ts
+index 252978a..04034fb 100644
+--- a/src/modules/identity/sso/sso.repository.ts
++++ b/src/modules/identity/sso/sso.repository.ts
+@@ -1,6 +1,7 @@
+-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
++import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+ 
+ import {
++  tenantMembers,
+   tenantScimTokens,
+   tenantSsoConfigs,
+   tenantSsoDomains,
+@@ -8,6 +9,7 @@ import {
+   type NewTenantSsoConfig,
+   type TenantScimToken,
+   type TenantSsoConfig,
++  userSsoIdentities,
+ } from '@/db/schema/index';
+ import { resolveActorMemberId } from '@/db/tenancy/actor-member';
+ import {
+@@ -70,6 +72,42 @@ export class SsoRepository {
+       );
+   }
+ 
++  /** True once the user has completed at least one SSO sign-in to this workspace. */
++  async hasSsoIdentity(tenantId: string, userId: string): Promise<boolean> {
++    assertTenantScope(tenantId);
++    const [row] = await primaryDbHandle()
++      .select({ id: userSsoIdentities.id })
++      .from(userSsoIdentities)
++      .where(and(eq(userSsoIdentities.tenantId, tenantId), eq(userSsoIdentities.userId, userId)))
++      .limit(1);
++    return Boolean(row);
++  }
++
++  /** Active, non-deleted members of the workspace that have the break-glass flag. */
++  async findBreakGlassMembers(tenantId: string): Promise<Array<{ id: string; userId: string }>> {
++    assertTenantScope(tenantId);
++    return tenantDb()
++      .select({ id: tenantMembers.id, userId: tenantMembers.userId })
++      .from(tenantMembers)
++      .where(
++        and(
++          eq(tenantMembers.tenantId, tenantId),
++          eq(tenantMembers.ssoBypass, true),
++          eq(tenantMembers.status, 'ACTIVE'),
++          isNull(tenantMembers.deletedAt),
++        ),
++      );
++  }
++
++  /** Sets or clears the break-glass flag for one member. */
++  async setMemberSsoBypass(tenantId: string, memberId: string, enabled: boolean): Promise<void> {
++    assertTenantScope(tenantId);
++    await tenantDb()
++      .update(tenantMembers)
++      .set({ ssoBypass: enabled })
++      .where(and(eq(tenantMembers.tenantId, tenantId), eq(tenantMembers.id, memberId)));
++  }
++
+   /**
+    * Finds active config by domain.
+    */
+diff --git a/src/modules/identity/sso/sso.routes.ts b/src/modules/identity/sso/sso.routes.ts
+index 915f890..0119549 100644
+--- a/src/modules/identity/sso/sso.routes.ts
++++ b/src/modules/identity/sso/sso.routes.ts
+@@ -21,6 +21,7 @@ import {
+   removeSsoDomain,
+   revokeScimToken,
+   rotateScimToken,
++  setSsoBreakGlass,
+   testSsoConnection,
+   updateTenantSsoConfig,
+   verifySsoDomain,
+@@ -30,6 +31,7 @@ import {
+   oidcCallbackQueryDto,
+   rotateScimTokenDto,
+   samlAcsBodyDto,
++  ssoBreakGlassDto,
+   ssoDomainDto,
+   ssoDomainParamDto,
+   ssoInitiateQueryDto,
+@@ -116,6 +118,13 @@ tenantSsoRouter.post(
+   testSsoConnection,
+ );
+ tenantSsoRouter.get('/metadata', requireTenantRead, getSpMetadata);
++tenantSsoRouter.put(
++  '/break-glass',
++  ssoLimiter,
++  requireTenantUpdate,
++  validate({ body: ssoBreakGlassDto }),
++  setSsoBreakGlass,
++);
+ 
+ // Tenant SCIM Management Router (/api/v1/tenants/:tenantId/scim)
+ export const tenantScimManagementRouter = Router({ mergeParams: true });
+diff --git a/src/modules/identity/sso/sso.service.ts b/src/modules/identity/sso/sso.service.ts
+index 83c46c3..fada069 100644
+--- a/src/modules/identity/sso/sso.service.ts
++++ b/src/modules/identity/sso/sso.service.ts
+@@ -13,6 +13,10 @@ import { canonicalTenantRoleKey } from '@/modules/access/rbac/role-keys';
+ import { logSecurityEvent } from '@/modules/audit/audit.service';
+ import * as billingService from '@/modules/billing/billing.service';
+ import * as authService from '@/modules/identity/auth/auth.service';
++import {
++  buildPlatformUrl,
++  buildTenantUrl,
++} from '@/modules/tenants/tenant-url.service';
+ import * as tenantsRepo from '@/modules/tenants/tenants.repository';
+ 
+ import { assertVerifiedSsoDomain } from './sso-domains.service';
+@@ -91,6 +95,19 @@ export function getOidcCallbackUrl(tenantId: string, host?: string): string {
+   return `${protocol}://${targetHost}/api/v1/auth/sso/callback/oidc/${tenantId}`;
+ }
+ 
++/** Login page URL the browser is sent to when the identity provider refuses a sign-in. */
++function ssoFailureLoginUrl(state: SsoStatePayload): string {
++  const host = state.targetHost ?? env.PLATFORM_HOST;
++  const protocol = host.includes('localhost') ? 'http' : env.APP_PROTOCOL;
++  return `${protocol}://${host}/login?error=sso_failed`;
++}
++
++/** True when the member holds the workspace OWNER role. */
++async function memberIsOwner(memberId: string): Promise<boolean> {
++  const roles = await rbacRepo.getMemberRoles(memberId);
++  return roles.some((role) => canonicalTenantRoleKey(role) === 'OWNER');
++}
++
+ /**
+  * Enterprise SSO service orchestrating SAML 2.0 and OIDC authentication, JIT provisioning, and config management.
+  */
+@@ -98,8 +115,10 @@ export class SsoService {
+   /**
+    * Retrieves tenant sso config.
+    */
+-  async getTenantSsoConfig(tenantId: string) {
++  async getTenantSsoConfig(tenantId: string, actorUserId?: string) {
+     const config = await ssoRepo.findConfigByTenantId(tenantId);
++    const actorMember = actorUserId ? await tenantsRepo.findTenantMember(tenantId, actorUserId) : null;
++    const breakGlassEnabled = actorMember?.ssoBypass === true;
+     const spEntityId = getSpEntityId(tenantId);
+     const acsUrl = getAcsUrl(tenantId);
+     const oidcCallbackUrl = getOidcCallbackUrl(tenantId);
+@@ -120,6 +139,7 @@ export class SsoService {
+         allowedDomains: [],
+         defaultRoleId: null,
+         jitProvisioning: true,
++        breakGlassEnabled,
+         spEntityId,
+         acsUrl,
+         oidcCallbackUrl,
+@@ -130,6 +150,7 @@ export class SsoService {
+     return {
+       ...config,
+       oidcClientSecret: config.oidcClientSecret ? '••••••••' : null,
++      breakGlassEnabled,
+       spEntityId,
+       acsUrl,
+       oidcCallbackUrl,
+@@ -205,6 +226,12 @@ export class SsoService {
+     }
+ 
+     const previousConfig = await ssoRepo.findConfigByTenantId(tenantId);
++    const turningOnEnforcement =
++      input.enforceSso &&
++      input.status === 'ACTIVE' &&
++      !(previousConfig?.status === 'ACTIVE' && previousConfig.enforceSso);
++    if (turningOnEnforcement) await this.assertCanEnforce(tenantId, actorId);
++
+     const updated = await ssoRepo.upsertConfig(tenantId, {
+       providerType: input.providerType,
+       status: input.status,
+@@ -243,6 +270,56 @@ export class SsoService {
+     };
+   }
+ 
++  /**
++   * Enforcement blocks password login, so it needs a proven way in and a way back:
++   * the acting admin has signed in through the provider, and an owner has break-glass access.
++   */
++  private async assertCanEnforce(tenantId: string, actorId?: string): Promise<void> {
++    if (!actorId || !(await ssoRepo.hasSsoIdentity(tenantId, actorId))) {
++      throw new AppError(
++        400,
++        'Sign in once through your identity provider (for example in a private window) before enforcing SSO.',
++        'SSO_ENFORCEMENT_PRECONDITION',
++        { requires: 'successful_sso_login' },
++      );
++    }
++
++    const members = await ssoRepo.findBreakGlassMembers(tenantId);
++    for (const member of members) {
++      if (await memberIsOwner(member.id)) return;
++    }
++    throw new AppError(
++      400,
++      'Enable owner break-glass access before enforcing SSO, so an owner can still sign in with a password if the identity provider fails.',
++      'SSO_ENFORCEMENT_PRECONDITION',
++      { requires: 'break_glass_owner' },
++    );
++  }
++
++  /**
++   * Lets a workspace owner turn password break-glass access on or off for themselves.
++   */
++  async setOwnerBreakGlass(tenantId: string, userId: string, enabled: boolean) {
++    const member = await tenantsRepo.findTenantMember(tenantId, userId);
++    if (!member || member.status !== 'ACTIVE' || member.deletedAt) {
++      throw AppError.forbidden('You are not an active member of this workspace');
++    }
++    if (!(await memberIsOwner(member.id))) {
++      throw AppError.forbidden('Only a workspace owner can use break-glass access');
++    }
++
++    await ssoRepo.setMemberSsoBypass(tenantId, member.id, enabled);
++    await logSecurityEvent({
++      tenantId,
++      userId,
++      action: 'SSO_BREAK_GLASS_UPDATED',
++      entityType: 'User',
++      entityId: userId,
++      metadata: { enabled },
++    });
++    return { enabled };
++  }
++
+   /**
+    * Handles test sso connection.
+    */
+@@ -473,6 +550,21 @@ export class SsoService {
+     return { success: true, message: 'SCIM token revoked successfully' };
+   }
+ 
++  /** Accepts the browser host only if it is this workspace's canonical host or the platform host. */
++  private async resolveTargetHost(
++    tenantId: string,
++    candidate: string | undefined,
++    fallback: string,
++  ): Promise<string> {
++    const normalized = candidate?.split(',')[0]?.trim().toLowerCase();
++    if (!normalized) return fallback;
++    const allowed = [
++      new URL(await buildTenantUrl(tenantId, '')).host,
++      new URL(buildPlatformUrl('/')).host,
++    ].map((host) => host.toLowerCase());
++    return allowed.includes(normalized) ? normalized : fallback;
++  }
++
+   /**
+    * Handles lookup sso.
+    */
+@@ -510,6 +602,7 @@ export class SsoService {
+       returnTo?: string;
+     },
+     reqHost?: string,
++    clientHost?: string,
+   ) {
+     let tenantId = params.tenantId;
+ 
+@@ -537,7 +630,9 @@ export class SsoService {
+       throw AppError.badRequest('SSO is not actively configured for this workspace');
+     }
+ 
+-    const host = reqHost || env.PLATFORM_HOST;
++    // `host` serves the identity provider's callbacks (the API); `targetHost` receives the session (the app).
++    const host = env.SSO_CALLBACK_HOST || reqHost || env.PLATFORM_HOST;
++    const targetHost = await this.resolveTargetHost(tenantId, clientHost, host);
+     const validatedReturnTo = validateReturnTo(params.returnTo);
+     const nonce = randomBytes(16).toString('hex');
+ 
+@@ -566,6 +661,7 @@ export class SsoService {
+         nonce,
+         returnTo: validatedReturnTo,
+         host,
++        targetHost,
+         providerType: 'SAML',
+       });
+ 
+@@ -606,6 +702,7 @@ export class SsoService {
+       codeVerifier,
+       returnTo: validatedReturnTo,
+       host,
++      targetHost,
+       providerType: 'OIDC',
+     });
+ 
+@@ -747,22 +844,36 @@ export class SsoService {
+     query: { code?: string; state?: string; error?: string; error_description?: string },
+     pathTenantId?: string,
+   ): Promise<{ redirectUrl: string; handoffUrl: string; code: string; returnTo: string }> {
+-    if (query.error) {
+-      throw AppError.unauthorized(
+-        `OIDC authentication failed: ${query.error_description || query.error}`,
+-      );
+-    }
+-
+     const stateId = query.state;
+     if (!stateId) {
+       throw AppError.unauthorized('Missing OIDC state parameter');
+     }
+ 
++    // Consume the state first so an error callback cannot be replayed either.
+     const state = await consumeSsoState(stateId);
+     if (!state || state.providerType !== 'OIDC') {
+       throw AppError.unauthorized('Invalid, expired, or already-used OIDC state context');
+     }
+ 
++    if (query.error) {
++      logger.warn(
++        { tenantId: state.tenantId, error: query.error },
++        'OIDC provider returned an error instead of a code',
++      );
++      await logSecurityEvent({
++        tenantId: state.tenantId,
++        action: 'SSO_LOGIN_FAILED',
++        result: 'FAILURE',
++        reason: `OIDC provider error: ${query.error}`,
++      });
++      throw new AppError(
++        401,
++        'OIDC authentication was not completed',
++        'SSO_PROVIDER_ERROR',
++        { loginUrl: ssoFailureLoginUrl(state) },
++      );
++    }
++
+     const tenantId = state.tenantId;
+     if (pathTenantId && pathTenantId !== tenantId) {
+       throw AppError.unauthorized('SSO tenant context mismatch between URL and signed state');
+@@ -913,10 +1024,12 @@ export class SsoService {
+     const user = await resolveSsoIdentity({ tenantId, issuer, subject, email, name, config });
+ 
+     // Issue secure handoff session code
+-    const handoff = await authService.createHandoff(user.id, {
+-      tenantId,
+-      targetHost: state.host,
+-    });
++    // Stamp the session as SSO so workspace enforcement and auth-method policies accept it.
++    const handoff = await authService.createHandoff(
++      user.id,
++      { tenantId, targetHost: state.targetHost ?? state.host },
++      'SSO',
++    );
+ 
+     await logSecurityEvent({
+       tenantId,
+diff --git a/src/modules/identity/sso/sso.state.ts b/src/modules/identity/sso/sso.state.ts
+index 4c8736f..eb007c8 100644
+--- a/src/modules/identity/sso/sso.state.ts
++++ b/src/modules/identity/sso/sso.state.ts
+@@ -11,7 +11,10 @@ export interface SsoStatePayload {
+   requestId?: string; // SAML AuthnRequest ID
+   codeVerifier?: string; // OIDC PKCE verifier
+   returnTo: string;
++  /** Public host of the API; builds the ACS and OIDC callback URLs the identity provider calls. */
+   host: string;
++  /** Browser-facing host the signed-in session is handed to. Falls back to `host` for older states. */
++  targetHost?: string;
+   providerType: 'SAML' | 'OIDC';
+   createdAt: number;
+ }
+diff --git a/test/sso-auth-method.test.ts b/test/sso-auth-method.test.ts
+new file mode 100644
+index 0000000..8576970
+--- /dev/null
++++ b/test/sso-auth-method.test.ts
+@@ -0,0 +1,11 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++
++import { isSsoAuthMethod } from '@/modules/identity/sso/sso.auth-method';
++
++test('only SSO sessions satisfy workspace SSO enforcement', () => {
++  assert.equal(isSsoAuthMethod('SSO'), true);
++  for (const method of ['PASSWORD', 'MAGIC_LINK', 'SCIM', '', undefined, null]) {
++    assert.equal(isSsoAuthMethod(method), false, String(method));
++  }
++});

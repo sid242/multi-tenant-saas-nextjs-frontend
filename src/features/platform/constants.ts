@@ -121,6 +121,13 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         permission: PLATFORM_PERMISSION_KEYS.BILLING_READ,
       },
       {
+        label: "Coupons",
+        href: PLATFORM_ROUTES.COUPONS,
+        icon: CreditCard,
+        description: "Discount codes and redemption history",
+        permission: PLATFORM_PERMISSION_KEYS.COUPONS_READ,
+      },
+      {
         href: PLATFORM_ROUTES.SUBSCRIPTIONS,
         label: "Subscriptions",
         description: "Active, trialing & past-due tenant subscriptions",

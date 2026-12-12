@@ -46,11 +46,12 @@ export async function createTenant(
  */
 export async function getSignupIntent(
   signal?: AbortSignal,
-): Promise<{ planKey: string; interval: "monthly" | "yearly" } | null> {
-  return await api.get<{ planKey: string; interval: "monthly" | "yearly" } | null>(
-    "/tenants/signup-intent",
-    { signal },
-  );
+): Promise<{ planKey: string; interval: "monthly" | "yearly"; couponCode?: string } | null> {
+  return await api.get<{
+    planKey: string;
+    interval: "monthly" | "yearly";
+    couponCode?: string;
+  } | null>("/tenants/signup-intent", { signal });
 }
 
 /**

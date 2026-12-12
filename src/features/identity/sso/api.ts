@@ -79,6 +79,16 @@ export async function testSsoConnection(
 }
 
 /**
+ * Turns the signed-in owner's password break-glass access on or off.
+ */
+export async function setSsoBreakGlass(
+  tenantId: string,
+  enabled: boolean,
+): Promise<{ enabled: boolean }> {
+  return api.put<{ enabled: boolean }>(`/tenants/${tenantId}/sso/break-glass`, { enabled });
+}
+
+/**
  * Lists scim tokens.
  */
 export async function listScimTokens(tenantId: string, signal?: AbortSignal): Promise<ScimToken[]> {
