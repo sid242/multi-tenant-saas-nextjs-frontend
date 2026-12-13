@@ -45,7 +45,7 @@ test("staff enrollment is isolated until MFA verification and logout revokes pla
   await expect(page).toHaveURL(new RegExp(`${ROUTES.PLATFORM.DASHBOARD}$`));
   expect((await page.request.get("/api/proxy/platform/auth/me")).status()).toBe(200);
   await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${ROUTES.PLATFORM.LOGIN}$`));
+  await expect(page).toHaveURL((url) => url.pathname === ROUTES.PLATFORM.LOGIN);
   expect((await page.request.get("/api/proxy/platform/auth/me")).status()).toBe(401);
 });
 

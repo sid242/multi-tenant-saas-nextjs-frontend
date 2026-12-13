@@ -1,8 +1,11 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { z } from "zod";
 
 const MOCK_PLANS = [
   {
-    id: "00000000-0000-0000-0000-000000000001",
+    id: "00000000-0000-4000-8000-000000000001",
     key: "FREE",
     name: "Starter Free",
     description: "For small teams getting started",
@@ -17,7 +20,7 @@ const MOCK_PLANS = [
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "00000000-0000-0000-0000-000000000002",
+    id: "00000000-0000-4000-8000-000000000002",
     key: "PRO",
     name: "Pro",
     description: "For growing teams",
@@ -35,7 +38,7 @@ const MOCK_PLANS = [
   },
 ];
 
-test.describe("Pricing to Signup to Workspace Checkout Onboarding", () => {
+test.describe("Pricing, registration, verification and workspace entry", () => {
   test("carries selected plan and interval from pricing through register and verify-email", async ({
     page,
   }) => {
@@ -93,7 +96,7 @@ test.describe("Pricing to Signup to Workspace Checkout Onboarding", () => {
     await page.getByLabel("First name").fill("Ada");
     await page.getByLabel("Last name").fill("Lovelace");
     await page.getByLabel("Email").fill("ada@example.com");
-    await page.getByLabel("Password").fill("Password@123");
+    await page.getByLabel(/^Password(?:\s*\*)?$/).fill("Password@123");
     await page.getByRole("button", { name: /Create Account|Sign up|Register/i }).click();
 
     await expect(page.getByText("Check your email")).toBeVisible();
@@ -102,95 +105,43 @@ test.describe("Pricing to Signup to Workspace Checkout Onboarding", () => {
 
     // 3. Verify email -> Continue to Sign In keeps plan & interval
     await page.goto("/verify-email?token=test-token&plan=PRO&interval=yearly");
-    await expect(page.getByText("Email Verified Successfully")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Email Verified Successfully", exact: true }),
+    ).toBeVisible();
     const signInLink = page.getByRole("link", { name: "Continue to Sign In" });
     await expect(signInLink).toHaveAttribute("href", /\/login\?plan=PRO&interval=yearly/);
   });
 
-  test("routes new user with 0 memberships to create-workspace and completes paid Razorpay checkout", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      (window as unknown as { Razorpay: unknown }).Razorpay = function MockRazorpay(opts: {
-        handler?: (res: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => void;
-      }) {
-        return {
-          open: () => {
-            opts.handler?.({
-              razorpay_order_id: "order_mock_123",
-              razorpay_payment_id: "pay_mock_123",
-              razorpay_signature: "sig_mock_123",
-            });
-          },
-        };
-      };
-    });
-
-    await page.route("**/api/auth/login", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          data: {
-            user: { id: "u-1", email: "ada@example.com", firstName: "Ada", lastName: "Lovelace" },
-            memberships: [],
-          },
-        }),
-      });
-    });
-
-    await page.route("**/api/proxy/plans**", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, data: MOCK_PLANS }),
-      });
-    });
-
-    await page.route("**/api/proxy/tenants/check-slug**", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, data: { slug: "acme-e2e", available: true } }),
-      });
-    });
-
-    await page.route("**/api/proxy/tenants", async (route) => {
-      if (route.request().method() === "POST") {
-        await route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify({
-            success: true,
-            data: {
-              id: "t-e2e-1",
-              name: "Acme E2E",
-              slug: "acme-e2e",
-              plan: "FREE",
-              canonicalBase: "http://localhost:3001/w/acme-e2e",
-              createdAt: "2026-01-01T00:00:00.000Z",
-            },
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, data: [] }),
-      });
-    });
-
-    await page.goto("/login?plan=PRO&interval=yearly");
-    await page.getByLabel(/email/i).first().fill("ada@example.com");
-    await page.getByLabel(/^password/i).fill("Password@123");
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-
-    await expect(page).toHaveURL(/\/onboarding\/create-workspace\?plan=PRO&interval=yearly/);
+  test("routes a verified user with no memberships to workspace creation", async ({ page }) => {
+    const backend = path.resolve(
+      process.cwd(),
+      process.env.FOUNDATION_BACKEND_DIR ?? "../multi-tenant-saas-nodejs-backend",
+    );
+    const fixture = (...args: string[]) =>
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          "--env-file=.env",
+          "src/scripts/onboarding-browser-fixture.ts",
+          ...args,
+        ],
+        { cwd: backend, encoding: "utf8" },
+      );
+    const account = z
+      .object({ id: z.string().uuid(), email: z.string().email(), password: z.string() })
+      .parse(JSON.parse(fixture("create")));
+    try {
+      await page.goto("/login?plan=PRO&interval=yearly");
+      await page.getByLabel(/email/i).first().fill(account.email);
+      await page.getByLabel(/^password/i).fill(account.password);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await expect(page).toHaveURL(/\/onboarding\/create-workspace\?plan=PRO&interval=yearly/);
+      await expect(page.getByLabel("Workspace Name", { exact: true })).toBeVisible();
+      await expect(page.getByLabel("Workspace URL", { exact: true })).toBeVisible();
+    } finally {
+      fixture("delete", account.id);
+    }
   });
 });

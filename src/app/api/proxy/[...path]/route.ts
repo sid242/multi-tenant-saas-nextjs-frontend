@@ -126,6 +126,8 @@ async function handler(req: NextRequest, { params }: Ctx) {
     upstreamPath.startsWith("/plans/platform/") ||
     upstreamPath === "/billing/platform" ||
     upstreamPath.startsWith("/billing/platform/") ||
+    upstreamPath === "/feature-flags/platform" ||
+    upstreamPath.startsWith("/feature-flags/platform/") ||
     upstreamPath === "/announcements/platform" ||
     upstreamPath.startsWith("/announcements/platform/");
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
@@ -12,8 +12,16 @@ declare global {
     __blogMetrics?: { cls: number; lcp: number };
   }
 }
-const backend = path.resolve(process.cwd(), "../nodejs-backend");
+const backend = path.resolve(
+  process.cwd(),
+  process.env.FOUNDATION_BACKEND_DIR ?? "../multi-tenant-saas-nodejs-backend",
+);
 function fixture(...args: string[]) {
+  if (!existsSync(path.join(backend, "src/scripts/blog-browser-fixture.ts"))) {
+    throw new Error(
+      "Set FOUNDATION_BACKEND_DIR to the backend checkout containing the blog fixture.",
+    );
+  }
   return execFileSync(
     process.execPath,
     ["--import", "tsx", "--env-file=.env", "src/scripts/blog-browser-fixture.ts", ...args],
@@ -46,7 +54,8 @@ test("staff session can create, preview, publish, rename and delete an article",
       },
     ]);
     await page.goto(ROUTES.PLATFORM.BLOG_TAXONOMY);
-    await page.getByRole("button", { name: "Create category", exact: true }).click();
+    // Empty fixtures also render an equivalent creation action in the empty state.
+    await page.getByRole("button", { name: "Create category", exact: true }).first().click();
     await page.getByLabel("Name", { exact: true }).fill("Browser category");
     await page.getByLabel("URL slug", { exact: true }).fill(`category-${account.id}`);
     await page.getByLabel("SEO title", { exact: true }).fill("Browser category SEO");
@@ -54,13 +63,13 @@ test("staff session can create, preview, publish, rename and delete an article",
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Browser category · Active", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tags", exact: true }).click();
-    await page.getByRole("button", { name: "Create tag", exact: true }).click();
+    await page.getByRole("button", { name: "Create tag", exact: true }).first().click();
     await page.getByLabel("Name", { exact: true }).fill("Browser tag");
     await page.getByLabel("URL slug", { exact: true }).fill(`tag-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Browser tag · Active", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Authors", exact: true }).click();
-    await page.getByRole("button", { name: "Create author", exact: true }).click();
+    await page.getByRole("button", { name: "Create author", exact: true }).first().click();
     await page.getByLabel("Name", { exact: true }).fill("Browser author");
     await page.getByLabel("URL slug", { exact: true }).fill(`author-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -129,13 +138,17 @@ test("staff session can create, preview, publish, rename and delete an article",
     await row.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(row.getByText(/published/)).toBeVisible();
     await page.getByLabel("Search title, slug or author", { exact: true }).fill("Browser author");
-    await page.getByLabel("Published from (UTC)", { exact: true }).fill("2000-01-01");
-    await page.getByLabel("Published through (UTC)", { exact: true }).fill("2000-01-01");
-    await page.getByRole("button", { name: "Apply filters", exact: true }).click();
+    await page.getByRole("button", { name: "More filters", exact: true }).click();
+    await page.getByLabel("Published from", { exact: true }).fill("2000-01-01");
+    await page.getByLabel("Published through", { exact: true }).fill("2000-01-01");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
     await expect(page.locator("article")).toHaveCount(0);
-    await page.getByLabel("Published from (UTC)", { exact: true }).fill("");
-    await page.getByLabel("Published through (UTC)", { exact: true }).fill("");
-    await page.getByRole("button", { name: "Apply filters", exact: true }).click();
+    await page.getByRole("button", { name: "More filters", exact: true }).click();
+    await page.getByLabel("Published from", { exact: true }).fill("");
+    await page.getByLabel("Published through", { exact: true }).fill("");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
     await expect(page.locator("article")).toHaveCount(1);
 
     const reader = await browser.newContext();

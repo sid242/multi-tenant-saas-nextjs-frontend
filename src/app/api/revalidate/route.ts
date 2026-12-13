@@ -6,7 +6,10 @@ import { z } from "zod";
 import { getEnv } from "@/lib/server/env";
 
 const bodySchema = z.object({
-  tags: z.array(z.enum(["blog", "faqs"])).min(1).max(10),
+  tags: z
+    .array(z.enum(["blog", "faqs"]))
+    .min(1)
+    .max(10),
 });
 
 function matchesSecret(provided: string | null, expected: string): boolean {
@@ -35,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   for (const tag of parsed.data.tags) {
-    revalidateTag(tag, "max");
+    revalidateTag(tag, { expire: 0 });
   }
 
   return NextResponse.json({ revalidated: parsed.data.tags });

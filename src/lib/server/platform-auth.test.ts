@@ -4,11 +4,34 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { PLATFORM_ENROLLMENT_COOKIE, PLATFORM_STAFF_COOKIE } from "@/lib/auth/constants";
 
 import { backendFetch } from "./backend";
-import { handlePlatformLoginRequest, handlePlatformLogoutRequest } from "./platform-auth";
+import {
+  handlePlatform2FaVerifyRequest,
+  handlePlatformLoginRequest,
+  handlePlatformLogoutRequest,
+} from "./platform-auth";
 
 vi.mock("server-only", () => ({}));
 vi.mock("./backend", () => ({ backendFetch: vi.fn() }));
 beforeEach(() => vi.resetAllMocks());
+
+it("preserves the remaining MFA cooldown and request correlation without setting a session", async () => {
+  vi.mocked(backendFetch).mockResolvedValueOnce(
+    new Response(
+      JSON.stringify({
+        error: { code: "RATE_LIMITED", message: "Too many attempts" },
+        requestId: "request-123",
+      }),
+      { status: 429, headers: { "retry-after": "27", "x-request-id": "request-123" } },
+    ),
+  );
+  const res = await handlePlatform2FaVerifyRequest(
+    request("/api/platform/auth/2fa/verify", { challengeToken: "challenge", code: "123456" }),
+  );
+  expect(res.status).toBe(429);
+  expect(res.headers.get("retry-after")).toBe("27");
+  expect(res.headers.get("x-request-id")).toBe("request-123");
+  expect(res.headers.get("set-cookie")).toBeNull();
+});
 
 const request = (path: string, body?: unknown) =>
   new NextRequest(`http://localhost:3001${path}`, {

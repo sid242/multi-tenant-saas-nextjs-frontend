@@ -14,6 +14,35 @@ vi.mock("@/lib/server/backend", () => ({
 }));
 
 describe("BFF Generic Proxy Route & Security Hardening", () => {
+  it.each([["platform"], ["platform", "flags"]])(
+    "isolates platform feature flag credentials for %j",
+    async (...segments) => {
+      const path = ["feature-flags", ...segments];
+      vi.mocked(backendModule.backendFetch).mockResolvedValue(new Response("{}"));
+      const response = await GET(
+        new NextRequest("http://localhost:3000/api/proxy/feature-flags/platform", {
+          headers: { cookie: `${ACCESS_COOKIE}=tenant; ${PLATFORM_STAFF_COOKIE}=staff` },
+        }),
+        { params: Promise.resolve({ path }) },
+      );
+      expect(response.status).toBe(200);
+      expect(backendModule.backendFetch).toHaveBeenCalledWith(
+        `/${path.join("/")}`,
+        expect.objectContaining({ token: "staff" }),
+      );
+    },
+  );
+
+  it("never falls back to tenant credentials for platform feature flags", async () => {
+    const response = await GET(
+      new NextRequest("http://localhost:3000/api/proxy/feature-flags/platform", {
+        headers: { cookie: `${ACCESS_COOKIE}=tenant` },
+      }),
+      { params: Promise.resolve({ path: ["feature-flags", "platform"] }) },
+    );
+    expect(response.status).toBe(401);
+    expect(backendModule.backendFetch).not.toHaveBeenCalled();
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     clearResolveCache();

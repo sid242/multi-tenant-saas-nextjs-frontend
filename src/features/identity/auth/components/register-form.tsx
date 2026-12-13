@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,7 @@ import {
   type PlanHint,
 } from "@/features/plans/plan-hint";
 import { getErrorMessage } from "@/lib/api/errors";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { resetAllStores } from "@/lib/stores/reset";
 
 import { register } from "../api";
@@ -29,17 +30,21 @@ import { registerSchema, type RegisterValues } from "../schemas";
 /** Renders the register form component. */
 export function RegisterForm({
   targetTenant,
+  initialPlanHint,
 }: {
   targetTenant?: { id: string; name: string; slug: string };
+  initialPlanHint?: PlanHint | null;
 } = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
-  const [planHint] = useState<PlanHint | null>(() => {
-    if (typeof window === "undefined") return null;
+  const hydrated = useHydrated();
+  const planHint = useMemo<PlanHint | null>(() => {
+    if (initialPlanHint) return initialPlanHint;
+    if (!hydrated) return null;
     const params = new URLSearchParams(window.location.search);
     return readPlanHintFromSearchParams(params) ?? readSessionPlanHint();
-  });
+  }, [hydrated, initialPlanHint]);
 
   useEffect(() => {
     if (planHint) {

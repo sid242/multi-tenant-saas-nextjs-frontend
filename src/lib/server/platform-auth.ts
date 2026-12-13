@@ -88,6 +88,8 @@ export async function handlePlatformLoginRequest(req: NextRequest): Promise<Resp
     const headers: Record<string, string> = { "Cache-Control": "no-store" };
     const retryAfter = upstream.headers.get("retry-after");
     if (retryAfter) headers["Retry-After"] = retryAfter;
+    const requestId = upstream.headers.get("x-request-id");
+    if (requestId) headers["X-Request-Id"] = requestId;
     return NextResponse.json(
       data?.error
         ? data
@@ -164,6 +166,10 @@ export async function handlePlatform2FaVerifyRequest(req: NextRequest): Promise<
 
   if (!upstream.ok || !token) {
     const headers: Record<string, string> = { "Cache-Control": "no-store" };
+    const retryAfter = upstream.headers.get("retry-after");
+    const requestId = upstream.headers.get("x-request-id");
+    if (retryAfter) headers["Retry-After"] = retryAfter;
+    if (requestId) headers["X-Request-Id"] = requestId;
     return NextResponse.json(
       data?.error
         ? data

@@ -22,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { useActiveTenant } from "@/features/tenants";
+import { useActiveTenant, useTenantContext } from "@/features/tenants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { formatDateOnly, formatDateTime } from "@/lib/format";
 
@@ -42,6 +42,8 @@ export function WorkspaceDataCard() {
   const { activeTenant } = useActiveTenant();
   const tenantId = activeTenant?.id ?? "";
   const tenantSlug = activeTenant?.slug ?? "";
+  const { data: tenantContext } = useTenantContext(tenantSlug || tenantId);
+  const canCloseWorkspace = tenantContext?.membership?.roles?.includes("OWNER") ?? false;
 
   const {
     data: exportsList,
@@ -158,79 +160,83 @@ export function WorkspaceDataCard() {
         />
       )}
       {/* 2. Workspace Closure (Danger Zone) */}
-      <Card className="border-destructive/30 shadow-xs">
-        <CardHeader>
-          <CardTitle className="text-destructive text-base font-semibold">
-            Danger Zone &mdash; Close Workspace
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Initiate workspace closure. All members will lose write access, and a 30-day grace
-            period will begin before permanent purging.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {isClosed ? (
-            <Alert variant="destructive" className="border-destructive/50 bg-destructive/5">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle className="text-sm font-semibold">
-                Workspace Scheduled for Purge (30-Day Grace Period Active)
-              </AlertTitle>
-              <AlertDescription className="mt-1 space-y-3 text-xs">
-                <p>
-                  This workspace was closed on{" "}
-                  <strong>
-                    {closureStatus?.closedAt ? formatDateOnly(closureStatus.closedAt) : "recently"}
-                  </strong>{" "}
-                  and is scheduled for permanent data purge on{" "}
-                  <strong>
-                    {closureStatus?.purgeScheduledAt
-                      ? formatDateTime(closureStatus.purgeScheduledAt)
-                      : "the end of the 30-day grace period"}
-                  </strong>
-                  . An Owner can cancel closure and restore the workspace at any time before then.
-                </p>
+      {canCloseWorkspace && (
+        <Card className="border-destructive/30 shadow-xs">
+          <CardHeader>
+            <CardTitle className="text-destructive text-base font-semibold">
+              Danger Zone &mdash; Close Workspace
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Initiate workspace closure. All members will lose write access, and a 30-day grace
+              period will begin before permanent purging.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {isClosed ? (
+              <Alert variant="destructive" className="border-destructive/50 bg-destructive/5">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle className="text-sm font-semibold">
+                  Workspace Scheduled for Purge (30-Day Grace Period Active)
+                </AlertTitle>
+                <AlertDescription className="mt-1 space-y-3 text-xs">
+                  <p>
+                    This workspace was closed on{" "}
+                    <strong>
+                      {closureStatus?.closedAt
+                        ? formatDateOnly(closureStatus.closedAt)
+                        : "recently"}
+                    </strong>{" "}
+                    and is scheduled for permanent data purge on{" "}
+                    <strong>
+                      {closureStatus?.purgeScheduledAt
+                        ? formatDateTime(closureStatus.purgeScheduledAt)
+                        : "the end of the 30-day grace period"}
+                    </strong>
+                    . An Owner can cancel closure and restore the workspace at any time before then.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancelClosure}
+                    disabled={cancelPending}
+                    className="border-destructive/40 hover:bg-destructive/10"
+                  >
+                    {cancelPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Undo2 className="mr-2 h-4 w-4" />
+                    )}
+                    Cancel Closure &amp; Restore Workspace
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="text-xs font-medium">30-Day Grace Period Protection</p>
+                  <p className="text-muted-foreground text-xs">
+                    Closing a workspace freezes write operations and schedules all tenant data,
+                    files, and memberships for permanent purge after 30 days. The slug cannot be
+                    reused for 90 days.
+                  </p>
+                </div>
                 <Button
-                  variant="outline"
+                  variant="destructive"
                   size="sm"
-                  onClick={handleCancelClosure}
-                  disabled={cancelPending}
-                  className="border-destructive/40 hover:bg-destructive/10"
+                  onClick={() => setCloseDialogOpen(true)}
+                  disabled={closureLoading}
                 >
-                  {cancelPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Undo2 className="mr-2 h-4 w-4" />
-                  )}
-                  Cancel Closure &amp; Restore Workspace
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Close Workspace
                 </Button>
-              </AlertDescription>
-            </Alert>
-          ) : (
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="text-xs font-medium">30-Day Grace Period Protection</p>
-                <p className="text-muted-foreground text-xs">
-                  Closing a workspace freezes write operations and schedules all tenant data, files,
-                  and memberships for permanent purge after 30 days. The slug cannot be reused for
-                  90 days.
-                </p>
               </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setCloseDialogOpen(true)}
-                disabled={closureLoading}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Close Workspace
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Confirmation Dialog */}
-      <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
+      <Dialog open={canCloseWorkspace && closeDialogOpen} onOpenChange={setCloseDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <FormWrapper methods={methods} onSubmit={handleConfirmClosure}>
             {methods.formState.errors.root?.message && (

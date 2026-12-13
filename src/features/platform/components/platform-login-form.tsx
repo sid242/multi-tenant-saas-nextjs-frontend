@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PLATFORM_ROUTES } from "@/config/routes";
-import { getErrorMessage } from "@/lib/api/errors";
+import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { isPlatformLogin, isPlatformPath, safeNextPath } from "@/lib/auth/paths";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 
@@ -39,13 +39,7 @@ const challengeSchema = z.object({
 });
 
 /** Renders the platform login form component. */
-export function PlatformLoginForm({
-  next,
-  unboxed = false,
-}: {
-  next?: string;
-  unboxed?: boolean;
-}) {
+export function PlatformLoginForm({ next, unboxed = false }: { next?: string; unboxed?: boolean }) {
   const hydrated = useHydrated();
   const [{ errorMsg, challengeToken, useRecoveryCode, redirecting }, setAuthState] = useState<{
     errorMsg: string | null;
@@ -112,7 +106,14 @@ export function PlatformLoginForm({
 
       finishSignIn();
     } catch (err: unknown) {
-      setErrorMsg(getErrorMessage(err, "Invalid platform credentials or account suspended"));
+      setErrorMsg(
+        getErrorMessage(
+          err,
+          isApiError(err) && err.status >= 500
+            ? "The sign-in service is temporarily unavailable. Please try again."
+            : "Invalid platform credentials or account suspended",
+        ),
+      );
     }
   };
 
@@ -127,7 +128,14 @@ export function PlatformLoginForm({
       });
       finishSignIn();
     } catch (err: unknown) {
-      setErrorMsg(getErrorMessage(err, "Invalid verification code or expired challenge"));
+      setErrorMsg(
+        getErrorMessage(
+          err,
+          isApiError(err) && err.status >= 500
+            ? "The verification service is temporarily unavailable. Please try again."
+            : "Invalid verification code or expired challenge",
+        ),
+      );
     }
   };
 

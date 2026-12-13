@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RegisterForm } from "@/features/identity/auth";
+import { readPlanHintFromSearchParams } from "@/lib/plans/plan-hint";
 import { resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -10,10 +11,16 @@ export const metadata: Metadata = { title: "Create account" };
 /** Renders the tenant register page component. */
 export default async function TenantRegisterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ tenantSlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { tenantSlug } = await params;
+  const query = await searchParams;
+  const planHint = readPlanHintFromSearchParams({
+    get: (name) => (typeof query[name] === "string" ? query[name] : null),
+  });
 
   const resolved = await resolveTenantBySlug(tenantSlug);
   if (!resolved || resolved.kind !== "tenant") {
@@ -41,7 +48,7 @@ export default async function TenantRegisterPage({
         <CardDescription className="text-xs leading-relaxed">{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <RegisterForm targetTenant={resolved.tenant} />
+        <RegisterForm targetTenant={resolved.tenant} initialPlanHint={planHint} />
       </CardContent>
     </Card>
   );

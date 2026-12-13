@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RegisterForm } from "@/features/identity/auth";
+import { readPlanHintFromSearchParams } from "@/lib/plans/plan-hint";
 import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -11,9 +12,13 @@ export const metadata: Metadata = { title: "Create account" };
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tenant?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { tenant } = await searchParams;
+  const query = await searchParams;
+  const { tenant } = query;
+  const planHint = readPlanHintFromSearchParams({
+    get: (name) => (typeof query[name] === "string" ? query[name] : null),
+  });
   const tenantSlug = typeof tenant === "string" ? tenant : undefined;
   const headerList = await headers();
   const host = headerList.get("host") ?? undefined;
@@ -36,7 +41,7 @@ export default async function RegisterPage({
         <CardDescription className="text-xs leading-relaxed">{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <RegisterForm targetTenant={resolved?.tenant} />
+        <RegisterForm targetTenant={resolved?.tenant} initialPlanHint={planHint} />
       </CardContent>
     </Card>
   );

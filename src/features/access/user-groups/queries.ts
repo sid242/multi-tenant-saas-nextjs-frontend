@@ -1,11 +1,33 @@
 "use client";
 
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+
+import { tenantKeys } from "@/features/tenants";
 
 import * as api from "./api";
 import { groupKeys } from "./keys";
 import type { CreateGroupValues, UpdateGroupValues } from "./schemas";
 import type { GroupFilters } from "./types";
+
+function invalidateTenantAccess(queryClient: QueryClient, tenantId?: string) {
+  if (!tenantId) return;
+  return queryClient.invalidateQueries({
+    queryKey: tenantKeys.all,
+    predicate: (query) => {
+      const context = query.state.data as { tenant?: { id?: string } } | undefined;
+      return (
+        query.queryKey[1] === "context" &&
+        (query.queryKey[2] === tenantId || context?.tenant?.id === tenantId)
+      );
+    },
+  });
+}
 
 // ============================================================================
 // TENANT QUERIES & MUTATIONS
@@ -92,6 +114,7 @@ export function useUpdateTenantGroup(tenantId?: string) {
     mutationFn: ({ groupId, input }: { groupId: string; input: UpdateGroupValues }) =>
       api.updateTenantGroup(groupId, input),
     onSuccess: (_, { groupId }) => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantDetail(tenantId, groupId) });
     },
@@ -106,6 +129,7 @@ export function useArchiveTenantGroup(tenantId?: string) {
   return useMutation({
     mutationFn: (groupId: string) => api.archiveTenantGroup(groupId),
     onSuccess: () => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },
   });
@@ -120,6 +144,7 @@ export function useAddTenantGroupMembers(tenantId?: string) {
     mutationFn: ({ groupId, userIds }: { groupId: string; userIds: string[] }) =>
       api.addTenantGroupMembers(groupId, userIds),
     onSuccess: (_, { groupId }) => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },
@@ -135,6 +160,7 @@ export function useRemoveTenantGroupMember(tenantId?: string) {
     mutationFn: ({ groupId, userId }: { groupId: string; userId: string }) =>
       api.removeTenantGroupMember(groupId, userId),
     onSuccess: (_, { groupId }) => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },
@@ -193,7 +219,7 @@ export function useBindTenantGroupRole(tenantId?: string) {
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPermissions(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPolicies(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
-      queryClient.invalidateQueries({ queryKey: ["tenant", tenantId, "context"] });
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: ["rbac", "tenants", tenantId, "roles"] });
     },
   });
@@ -212,7 +238,7 @@ export function useUnbindTenantGroupRole(tenantId?: string) {
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPermissions(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPolicies(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
-      queryClient.invalidateQueries({ queryKey: ["tenant", tenantId, "context"] });
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: ["rbac", "tenants", tenantId, "roles"] });
     },
   });
@@ -249,6 +275,7 @@ export function useBindTenantGroupPolicy(tenantId?: string) {
       input: { policyIds: string[]; reason?: string };
     }) => api.bindTenantGroupPolicy(groupId, input),
     onSuccess: (_, { groupId }) => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPolicies(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },
@@ -264,6 +291,7 @@ export function useUnbindTenantGroupPolicy(tenantId?: string) {
     mutationFn: ({ groupId, policyId }: { groupId: string; policyId: string }) =>
       api.unbindTenantGroupPolicy(groupId, policyId),
     onSuccess: (_, { groupId }) => {
+      void invalidateTenantAccess(queryClient, tenantId);
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantPolicies(tenantId, groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },

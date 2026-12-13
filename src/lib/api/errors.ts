@@ -99,6 +99,9 @@ export function getErrorMessage(
       return err.message;
     }
     if (err.status === 0) return err.message;
+    if (err.status === 503 && err.code === "GEO_UNAVAILABLE") {
+      return "Geographic reference data is unavailable. Contact your platform administrator.";
+    }
     if (err.status >= 500)
       return err.requestId ? `${fallback} (ref ${err.requestId.slice(0, 8)})` : fallback;
     return err.message;
