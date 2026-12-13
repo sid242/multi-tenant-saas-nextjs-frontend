@@ -1,11 +1,20 @@
 "use client";
 
-import * as React from "react";
-import DOMPurify from "isomorphic-dompurify";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import DOMPurify from "dompurify";
 
 import { cn } from "@/lib/utils";
 
 import "./rich-text-editor.css";
+
+const emptySubscribe = () => () => {};
+function useIsClient() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 export interface RichTextPreviewProps {
   /** The HTML content string to display (e.g. from backend API) */
@@ -17,7 +26,7 @@ export interface RichTextPreviewProps {
   /** Visual presentation style: 'default' (unframed), 'bordered' (input-style frame), 'card' (elevated panel) */
   variant?: "default" | "bordered" | "card";
   /** Fallback content when the HTML is empty or whitespace */
-  fallback?: React.ReactNode;
+  fallback?: ReactNode;
   /** Whether to show a fallback message when content is empty */
   showEmptyFallback?: boolean;
 }
@@ -49,9 +58,10 @@ export function RichTextPreview({
 }: RichTextPreviewProps) {
   const rawHtml = content ?? value ?? "";
   const isEmpty = isHtmlEmpty(rawHtml);
+  const isClient = useIsClient();
 
-  const sanitizedHtml = React.useMemo(() => {
-    if (!rawHtml || isEmpty) return "";
+  const sanitizedHtml = useMemo(() => {
+    if (!isClient || !rawHtml || isEmpty) return "";
     return DOMPurify.sanitize(rawHtml, {
       ALLOWED_TAGS: [
         "h1",
@@ -115,7 +125,7 @@ export function RichTextPreview({
         "data-checked",
       ],
     });
-  }, [rawHtml, isEmpty]);
+  }, [isClient, rawHtml, isEmpty]);
 
   if (isEmpty && (showEmptyFallback || fallback)) {
     return (
