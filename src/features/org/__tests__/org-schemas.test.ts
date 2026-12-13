@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createDepartmentSchema, createShiftSchema, updateMemberScopesSchema } from "../schemas";
+import {
+  createDepartmentSchema,
+  createShiftSchema,
+  memberScopesFormSchema,
+  updateMemberScopesSchema,
+} from "../schemas";
 
 describe("org schemas", () => {
   it("validates department creation payloads", () => {
@@ -34,5 +39,23 @@ describe("org schemas", () => {
       geoScopes: [{ geoLevel: 2, geoEntityId: 1001, includeChildren: true }],
     });
     expect(parsed.geoScopes).toHaveLength(1);
+  });
+
+  it("allows untouched undefined checkbox entries in member scopes form", () => {
+    const parsed = memberScopesFormSchema.parse({
+      departments: {
+        "00000000-0000-4000-8000-000000000001": true,
+        "00000000-0000-4000-8000-000000000002": undefined,
+      },
+      shifts: {
+        "00000000-0000-4000-8000-000000000003": undefined,
+      },
+      geoScopes: [],
+      countryId: "",
+      stateId: "",
+      districtId: "",
+    });
+    expect(parsed.departments["00000000-0000-4000-8000-000000000001"]).toBe(true);
+    expect(parsed.departments["00000000-0000-4000-8000-000000000002"]).toBeUndefined();
   });
 });

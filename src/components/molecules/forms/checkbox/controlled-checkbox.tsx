@@ -41,6 +41,7 @@ export function ControlledCheckbox<
     <Controller
       name={name}
       control={resolvedControl}
+      defaultValue={false as never}
       render={({ field, fieldState }) => (
         <FormCheckbox
           {...props}

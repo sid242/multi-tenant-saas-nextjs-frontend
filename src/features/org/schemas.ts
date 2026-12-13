@@ -40,3 +40,19 @@ export const updateMemberScopesSchema = z.object({
     .optional(),
 });
 export type UpdateMemberScopesInput = z.infer<typeof updateMemberScopesSchema>;
+
+export const memberScopesFormSchema = z.object({
+  departments: z.record(z.string(), z.boolean().optional()),
+  shifts: z.record(z.string(), z.boolean().optional()),
+  geoScopes: z.array(
+    z.object({
+      geoLevel: z.number().int().min(1).max(10),
+      geoEntityId: z.number().int().positive(),
+      includeChildren: z.boolean(),
+    }),
+  ),
+  countryId: z.string(),
+  stateId: z.string(),
+  districtId: z.string(),
+});
+export type MemberScopesFormValues = z.infer<typeof memberScopesFormSchema>;

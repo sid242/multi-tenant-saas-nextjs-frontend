@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
 
 import { Can } from "@/components/auth/can";
 import { ControlledCheckbox, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
@@ -21,6 +20,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { api } from "@/lib/api/http";
 
 import { useDepartments, useMemberScopes, useShifts, useUpdateMemberScopes } from "../queries";
+import { memberScopesFormSchema, type MemberScopesFormValues } from "../schemas";
 import type { GeoScopeItem } from "../types";
 
 interface OrgMemberSummary {
@@ -36,23 +36,7 @@ interface GeoItem {
   name: string;
 }
 
-const formSchema = z.object({
-  departments: z.record(z.string(), z.boolean()),
-  shifts: z.record(z.string(), z.boolean()),
-  geoScopes: z.array(
-    z.object({
-      geoLevel: z.number().int().min(1).max(10),
-      geoEntityId: z.number().int().positive(),
-      includeChildren: z.boolean(),
-    }),
-  ),
-  countryId: z.string(),
-  stateId: z.string(),
-  districtId: z.string(),
-});
-type FormValues = z.infer<typeof formSchema>;
-
-const emptyValues: FormValues = {
+const emptyValues: MemberScopesFormValues = {
   departments: {},
   shifts: {},
   geoScopes: [],
@@ -90,8 +74,8 @@ export function MemberScopesPanel() {
   const activeMemberId = selectedMemberId || members[0]?.id || "";
   const { data: scopes, isLoading: scopesLoading } = useMemberScopes(activeMemberId || null);
   const updateScopes = useUpdateMemberScopes(activeMemberId);
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<MemberScopesFormValues>({
+    resolver: zodResolver(memberScopesFormSchema),
     defaultValues: emptyValues,
   });
   const stateId = useWatch({ control: form.control, name: "stateId" });
@@ -109,9 +93,12 @@ export function MemberScopesPanel() {
     if (!activeMemberId || !scopes || initializedMember.current === activeMemberId) return;
     form.reset({
       ...emptyValues,
-      departments: Object.fromEntries(scopes.departmentIds.map((id) => [id, true])),
-      shifts: Object.fromEntries(scopes.shiftIds.map((id) => [id, true])),
-      geoScopes: scopes.geoScopes,
+      departments: Object.fromEntries((scopes.departmentIds ?? []).map((id) => [id, true])),
+      shifts: Object.fromEntries((scopes.shiftIds ?? []).map((id) => [id, true])),
+      geoScopes: (scopes.geoScopes ?? []).map((scope) => ({
+        ...scope,
+        includeChildren: scope.includeChildren ?? true,
+      })),
     });
     initializedMember.current = activeMemberId;
   }, [activeMemberId, scopes, form]);
@@ -180,10 +167,10 @@ export function MemberScopesPanel() {
             className="space-y-5"
             onSubmit={async (values) => {
               await updateScopes.mutateAsync({
-                departmentIds: Object.keys(values.departments).filter(
-                  (id) => values.departments[id],
+                departmentIds: Object.keys(values.departments).filter((id) =>
+                  Boolean(values.departments[id]),
                 ),
-                shiftIds: Object.keys(values.shifts).filter((id) => values.shifts[id]),
+                shiftIds: Object.keys(values.shifts).filter((id) => Boolean(values.shifts[id])),
                 geoScopes: values.geoScopes,
               });
               form.reset(values);

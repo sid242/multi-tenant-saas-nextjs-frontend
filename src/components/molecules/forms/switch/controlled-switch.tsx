@@ -39,6 +39,7 @@ export function ControlledSwitch<
     <Controller
       name={name}
       control={resolvedControl}
+      defaultValue={false as never}
       render={({ field, fieldState }) => (
         <FormSwitch
           {...props}
