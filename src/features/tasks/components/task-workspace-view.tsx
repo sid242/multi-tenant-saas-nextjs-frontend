@@ -105,7 +105,8 @@ function TaskWorkspaceViewInner({
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
-  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const detailTaskId = get("taskId") || null;
+  const setDetailTaskId = (taskId: string | null) => setParams({ taskId });
 
   const todayStr = new Date().toISOString().slice(0, 10);
 
