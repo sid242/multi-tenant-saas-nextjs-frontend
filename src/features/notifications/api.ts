@@ -53,9 +53,12 @@ function mapSeverityToType(severity?: string, type?: string): NotificationType {
 /**
  * Retrieves notifications.
  */
-export async function getNotifications(signal?: AbortSignal): Promise<NotificationItem[]> {
+export async function getNotifications(
+  signal?: AbortSignal,
+  scope: PushScope = "tenant",
+): Promise<NotificationItem[]> {
   const res = await api.get<BackendNotificationsResponse | BackendNotificationRecord[]>(
-    "/notifications",
+    inboxBase(scope),
     { signal },
   );
 
@@ -93,7 +96,17 @@ export async function getNotificationPage(
 /**
  * Retrieves unread count.
  */
-export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
+export async function getUnreadCount(
+  signal?: AbortSignal,
+  scope: PushScope = "tenant",
+): Promise<number> {
+  if (scope === "platform") {
+    const res = await api.get<BackendNotificationsResponse>(inboxBase("platform"), {
+      signal,
+      params: { limit: 1 },
+    });
+    return res?.totalUnread ?? 0;
+  }
   const res = await api.get<{ unreadCount: number }>("/notifications/unread-count", { signal });
   return res?.unreadCount ?? 0;
 }

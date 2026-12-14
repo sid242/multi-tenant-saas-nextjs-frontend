@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
 import { useNotificationPreferences, useUpdateNotificationPreferences } from "../queries";
@@ -98,7 +99,27 @@ export function NotificationPreferencesCard() {
 
       <CardContent>
         {isLoading ? (
-          <p className="text-muted-foreground text-xs">Loading preferences...</p>
+          <div
+            className="divide-y rounded-lg border"
+            role="status"
+            aria-label="Loading preferences"
+          >
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="space-y-1.5">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-3 w-64" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-6 w-20" />
+                  <Skeleton className="h-6 w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="divide-y rounded-lg border">
             {prefs.map((pref) => {

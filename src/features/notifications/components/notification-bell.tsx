@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ROUTES } from "@/config/routes";
+import { PLATFORM_ROUTES, ROUTES } from "@/config/routes";
 import { useSocketEvent } from "@/features/realtime";
 import { formatDate } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
@@ -56,17 +56,26 @@ const TYPE_COLORS: Record<NotificationType, string> = {
 };
 
 /** Renders the notification bell component. */
-export function NotificationBell() {
+export function NotificationBell({ scope = "tenant" }: { scope?: "tenant" | "platform" }) {
   const queryClient = useQueryClient();
   const tenantHref = useTenantHref();
   const [canQuickEnablePush, setCanQuickEnablePush] = useState(false);
 
-  const { data: notifications = [] } = useNotifications();
-  const { data: unreadCount = 0 } = useUnreadCount();
-  const { data: pushKey } = usePushPublicKey("tenant");
-  const enablePush = useEnableBrowserPush("tenant");
-  const markRead = useMarkNotificationRead();
-  const markAllRead = useMarkAllNotificationsRead();
+  const notificationsHref =
+    scope === "platform"
+      ? PLATFORM_ROUTES.NOTIFICATIONS
+      : tenantHref(ROUTES.TENANT_PATHS.NOTIFICATIONS);
+  const settingsHref =
+    scope === "platform"
+      ? PLATFORM_ROUTES.SETTINGS_NOTIFICATIONS
+      : tenantHref(ROUTES.TENANT_PATHS.SETTINGS_NOTIFICATIONS);
+
+  const { data: notifications = [] } = useNotifications(scope);
+  const { data: unreadCount = 0 } = useUnreadCount(scope);
+  const { data: pushKey } = usePushPublicKey(scope);
+  const enablePush = useEnableBrowserPush(scope);
+  const markRead = useMarkNotificationRead(scope);
+  const markAllRead = useMarkAllNotificationsRead(scope);
 
   useEffect(() => {
     let active = true;
@@ -228,16 +237,13 @@ export function NotificationBell() {
             </Button>
           ) : null}
           <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
-            <Link
-              href={tenantHref(ROUTES.TENANT_PATHS.NOTIFICATIONS)}
-              className="px-2 py-1 text-xs font-medium"
-            >
+            <Link href={notificationsHref} className="px-2 py-1 text-xs font-medium">
               View all
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
             <Link
-              href={tenantHref(ROUTES.TENANT_PATHS.SETTINGS_NOTIFICATIONS)}
+              href={settingsHref}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium"
             >
               <SettingsIcon className="h-3.5 w-3.5" />

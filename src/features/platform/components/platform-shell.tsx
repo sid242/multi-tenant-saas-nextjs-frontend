@@ -1,14 +1,16 @@
 ﻿"use client";
 
-import { type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   BellRing,
+  ChevronDown,
   ExternalLink,
   KeyRound,
   Lock,
   LogOut,
+  Settings,
   Shield,
   User,
   UserCog,
@@ -18,6 +20,7 @@ import { type SearchItem } from "@/components/molecules/global-search";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { AppShell } from "@/components/organisms/app-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,13 +32,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AUTH_ROUTES, PLATFORM_ROUTES } from "@/config/routes";
+import { NotificationBell } from "@/features/notifications";
 import { useSidebar } from "@/lib/context/sidebar-context";
 import { resolveStorageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
-import { PLATFORM_NAV_GROUPS, type NavGroup } from "../constants";
+import { PLATFORM_NAV_GROUPS, type NavGroup, type NavItemConfig } from "../constants";
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
 import { usePlatformLogout, usePlatformMe, useSupportSessions } from "../queries";
+
+function isPlatformHrefMatch(href: string, pathname: string, tabParam: string | null): boolean {
+  const [basePath, queryStr] = href.split("?");
+  const pathMatch =
+    pathname === basePath ||
+    (basePath === PLATFORM_ROUTES.DASHBOARD
+      ? pathname === PLATFORM_ROUTES.ROOT
+      : pathname?.startsWith(`${basePath}/`));
+  if (!pathMatch) return false;
+  if (!queryStr) return true;
+  const expectedTab = new URLSearchParams(queryStr).get("tab");
+  if (!expectedTab) return true;
+  return (tabParam ?? "categories") === expectedTab;
+}
 
 function PlatformNavigation({
   groups,
@@ -45,18 +63,62 @@ function PlatformNavigation({
   activeSupportCount: number;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
   const { collapsed, isMobile, toggle } = useSidebar();
+  const [toggledItems, setToggledItems] = useState<Record<string, boolean>>({});
 
-  const allHrefs = groups.flatMap((group) => group.items.map((item) => item.href));
-  const bestMatchHref = allHrefs
-    .filter(
-      (href) =>
-        pathname === href ||
-        (href === PLATFORM_ROUTES.DASHBOARD
-          ? pathname === PLATFORM_ROUTES.ROOT
-          : pathname?.startsWith(href + "/")),
-    )
+  const allLeafHrefs = groups.flatMap((group) =>
+    group.items.flatMap((item) =>
+      item.items && item.items.length > 0 ? item.items.map((child) => child.href) : [item.href],
+    ),
+  );
+  const bestMatchHref = allLeafHrefs
+    .filter((href) => isPlatformHrefMatch(href, pathname, tabParam))
     .sort((a, b) => b.length - a.length)[0];
+
+  const renderLeafLink = (item: NavItemConfig, isChild = false) => {
+    const active = item.href === bestMatchHref;
+    const live = item.href === PLATFORM_ROUTES.SUPPORT_SESSIONS && activeSupportCount > 0;
+    const Icon = item.icon;
+    const link = (
+      <Link
+        href={item.href}
+        onClick={isMobile ? toggle : undefined}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-foreground flex items-center gap-2 rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-inset",
+          isChild ? "h-9 px-2.5" : "h-10",
+          !isChild && (collapsed ? "justify-center" : "px-2.5"),
+          active
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+            : "text-sidebar-foreground",
+        )}
+      >
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        <span className={collapsed && !isChild ? "sr-only" : "truncate"}>{item.label}</span>
+        {live && (
+          <StatusBadge
+            tone="success"
+            label={activeSupportCount + " live"}
+            className={collapsed ? "sr-only" : "ml-auto"}
+          />
+        )}
+      </Link>
+    );
+
+    return collapsed && !isChild ? (
+      <Tooltip key={item.href}>
+        <TooltipTrigger asChild>{link}</TooltipTrigger>
+        <TooltipContent side="right">
+          {item.label}
+          {live ? " · " + activeSupportCount + " live" : ""}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      <div key={item.href}>{link}</div>
+    );
+  };
 
   return (
     <nav aria-label="Platform navigation" className="space-y-4">
@@ -66,44 +128,84 @@ function PlatformNavigation({
             <p className="text-sidebar-muted px-2 text-xs font-semibold">{group.title}</p>
           )}
           {group.items.map((item) => {
-            const active = item.href === bestMatchHref;
-            const live = item.href === PLATFORM_ROUTES.SUPPORT_SESSIONS && activeSupportCount > 0;
-            const Icon = item.icon;
-            const link = (
-              <Link
-                href={item.href}
-                onClick={isMobile ? toggle : undefined}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-foreground flex h-10 items-center gap-2 rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-inset",
-                  collapsed ? "justify-center" : "px-2.5",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
-                    : "text-sidebar-foreground",
-                )}
-              >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
-                {live && (
-                  <StatusBadge
-                    tone="success"
-                    label={activeSupportCount + " live"}
-                    className={collapsed ? "sr-only" : "ml-auto"}
-                  />
-                )}
-              </Link>
-            );
+            if (!item.items || item.items.length === 0) {
+              return renderLeafLink(item);
+            }
 
-            return collapsed ? (
-              <Tooltip key={item.href}>
-                <TooltipTrigger asChild>{link}</TooltipTrigger>
-                <TooltipContent side="right">
-                  {item.label}
-                  {live ? " · " + activeSupportCount + " live" : ""}
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              <div key={item.href}>{link}</div>
+            const hasActiveChild = item.items.some((child) => child.href === bestMatchHref);
+            const isOpen = toggledItems[item.label] ?? hasActiveChild;
+            const Icon = item.icon;
+
+            if (collapsed) {
+              return (
+                <DropdownMenu key={item.label}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={item.label}
+                          className={cn(
+                            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-foreground flex h-10 w-full items-center justify-center rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-inset",
+                            hasActiveChild
+                              ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                              : "text-sidebar-foreground",
+                          )}
+                        >
+                          <Icon aria-hidden="true" className="size-4 shrink-0" />
+                        </button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">{item.label}</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent side="right" align="start" className="w-48">
+                    <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {item.items.map((child) => {
+                      const ChildIcon = child.icon;
+                      return (
+                        <DropdownMenuItem asChild key={child.href}>
+                          <Link href={child.href} onClick={isMobile ? toggle : undefined}>
+                            <ChildIcon aria-hidden="true" className="size-4" />
+                            {child.label}
+                          </Link>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            }
+
+            return (
+              <div key={item.label} className="space-y-1">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setToggledItems((prev) => ({ ...prev, [item.label]: !isOpen }))}
+                  className={cn(
+                    "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-foreground flex h-10 w-full items-center gap-2 rounded-lg px-2.5 text-sm focus-visible:ring-2 focus-visible:ring-inset",
+                    hasActiveChild
+                      ? "text-sidebar-accent-foreground font-semibold"
+                      : "text-sidebar-foreground",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="flex-1 truncate text-left">{item.label}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4 shrink-0 transition-transform",
+                      isOpen ? "rotate-180" : "",
+                    )}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="border-sidebar-border ml-4 space-y-1 border-l pl-2">
+                    {item.items.map((child) => renderLeafLink(child, true))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -131,12 +233,17 @@ function CustomerWorkspaceLink() {
 }
 
 const accountLinks = [
-  { href: PLATFORM_ROUTES.ACCOUNT, label: "Edit Profile", icon: UserCog },
-  { href: PLATFORM_ROUTES.ACCOUNT + "?tab=security", label: "Change Password", icon: Lock },
-  { href: PLATFORM_ROUTES.ACCOUNT + "?tab=2fa", label: "Security & 2FA", icon: KeyRound },
+  { href: PLATFORM_ROUTES.ACCOUNT, label: "Profile & Identity", icon: UserCog },
+  { href: PLATFORM_ROUTES.ACCOUNT + "?tab=security", label: "Password & Security", icon: Lock },
+  { href: PLATFORM_ROUTES.ACCOUNT + "?tab=2fa", label: "Two-Factor Auth", icon: KeyRound },
+  {
+    href: PLATFORM_ROUTES.SETTINGS_NOTIFICATIONS,
+    label: "Notification Settings",
+    icon: Settings,
+  },
   {
     href: PLATFORM_ROUTES.NOTIFICATIONS,
-    label: "Notification inbox",
+    label: "Notification Inbox",
     icon: BellRing,
   },
 ];
@@ -146,7 +253,17 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const { mutate: logout, isPending: loggingOut } = usePlatformLogout();
   const visibleGroups = PLATFORM_NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => hasPlatformPermission(staff, item.permission)),
+    items: group.items
+      .filter((item) => hasPlatformPermission(staff, item.permission))
+      .map((item) =>
+        item.items
+          ? {
+              ...item,
+              items: item.items.filter((child) => hasPlatformPermission(staff, child.permission)),
+            }
+          : item,
+      )
+      .filter((item) => !item.items || item.items.length > 0),
   })).filter((group) => group.items.length > 0);
 
   const canInspectSupport = hasPlatformPermission(staff, [
@@ -160,7 +277,9 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const activeSupportCount = canInspectSupport
     ? (sessions?.items ?? []).filter((session) => session?.status === "ACTIVE").length
     : 0;
-  const pages = visibleGroups.flatMap((group) => group.items);
+  const pages = visibleGroups.flatMap((group) =>
+    group.items.flatMap((item) => (item.items && item.items.length > 0 ? item.items : [item])),
+  );
   const searchItems: SearchItem[] = pages.map((item) => ({
     id: item.href,
     href: item.href,
@@ -185,6 +304,22 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       category: "Actions",
     });
   }
+  searchItems.push(
+    {
+      id: PLATFORM_ROUTES.ACCOUNT,
+      href: PLATFORM_ROUTES.ACCOUNT,
+      title: "Profile & Account Settings",
+      subtitle: "Identity, password & two-factor authentication",
+      category: "Pages",
+    },
+    {
+      id: PLATFORM_ROUTES.SETTINGS_NOTIFICATIONS,
+      href: PLATFORM_ROUTES.SETTINGS_NOTIFICATIONS,
+      title: "Notification Settings",
+      subtitle: "Web Push alerts & registered devices",
+      category: "Pages",
+    },
+  );
 
   const userMenu = (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -210,13 +345,20 @@ export function PlatformShell({ children }: { children: ReactNode }) {
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
-          <DropdownMenuLabel>
-            <p className="truncate">{staff?.displayName ?? "Platform staff"}</p>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuLabel className="space-y-1">
+            <p className="truncate font-semibold">{staff?.displayName ?? "Platform staff"}</p>
             <p className="text-muted-foreground truncate text-xs font-normal">{staff?.email}</p>
-            <p className="text-muted-foreground mt-1 text-xs font-normal">
-              {staff?.roleName ?? staff?.roleKey}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Badge variant="secondary" className="text-[11px] font-medium">
+                {staff?.roleName ?? staff?.roleKey ?? "Operator"}
+              </Badge>
+              {staff?.jobTitle ? (
+                <span className="text-muted-foreground truncate text-xs font-normal">
+                  {staff.jobTitle}
+                </span>
+              ) : null}
+            </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {accountLinks.map(({ href, label, icon: Icon }) => (
@@ -246,7 +388,13 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       surface="platform"
       searchScope={staff?.id}
       platformSearchItems={searchItems}
-      breadcrumbLinks={[...pages.map((item) => item.href), PLATFORM_ROUTES.ACCOUNT]}
+      breadcrumbLinks={[
+        ...pages.map((item) => item.href.split("?")[0] ?? item.href),
+        PLATFORM_ROUTES.ACCOUNT,
+        PLATFORM_ROUTES.NOTIFICATIONS,
+        PLATFORM_ROUTES.SETTINGS_NOTIFICATIONS,
+      ]}
+      notifications={<NotificationBell scope="platform" />}
       userMenu={userMenu}
       userProfile={<CustomerWorkspaceLink />}
       sidebarHeaderSlot={
@@ -258,7 +406,9 @@ export function PlatformShell({ children }: { children: ReactNode }) {
         </div>
       }
       navigationSlot={
-        <PlatformNavigation groups={visibleGroups} activeSupportCount={activeSupportCount} />
+        <Suspense fallback={null}>
+          <PlatformNavigation groups={visibleGroups} activeSupportCount={activeSupportCount} />
+        </Suspense>
       }
       headerSlot={
         activeSupportCount > 0 ? (

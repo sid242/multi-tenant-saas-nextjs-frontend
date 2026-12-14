@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/http";
+import { api, http } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
 import {
@@ -10,6 +10,7 @@ import {
   type EntitlementDefinition,
   type Plan,
   type PlanFilters,
+  type PlatformSubscriptionItem,
   type PlatformSubscriptionsResponse,
   type SubscriptionFilters,
   type TenantEntitlementOverrideInput,
@@ -118,6 +119,39 @@ export async function assignPlatformSubscription(
   return api.post<TenantSubscription>("/plans/platform/subscriptions/assign", input);
 }
 
+type FlatPlatformSubscription = PlatformSubscriptionItem["subscription"] & {
+  tenantName?: string;
+  tenantSlug?: string;
+  planKey?: string;
+  planName?: string;
+  priceMonthlyMinor?: number;
+  currency?: string;
+};
+
+function normalizePlatformSubscription(
+  item: PlatformSubscriptionItem | FlatPlatformSubscription,
+): PlatformSubscriptionItem {
+  if ("subscription" in item && item.subscription) {
+    return item;
+  }
+  const flat = item as FlatPlatformSubscription;
+  return {
+    subscription: flat,
+    tenant: {
+      id: flat.tenantId,
+      name: flat.tenantName ?? "",
+      slug: flat.tenantSlug ?? "",
+    },
+    plan: {
+      id: flat.planId,
+      key: flat.planKey ?? "",
+      name: flat.planName ?? "",
+      priceMonthlyMinor: flat.priceMonthlyMinor ?? 0,
+      currency: flat.currency ?? "INR",
+    },
+  };
+}
+
 /**
  * Retrieves platform subscriptions.
  */
@@ -133,7 +167,35 @@ export async function getPlatformSubscriptions(
     complimentary: params?.complimentary,
     planKey: params?.planKey,
   });
-  return api.get<PlatformSubscriptionsResponse>(`/plans/platform/subscriptions${qs}`, { signal });
+  const { data: res } = await http.get<
+    | Array<PlatformSubscriptionItem | FlatPlatformSubscription>
+    | {
+        subscriptions?: Array<PlatformSubscriptionItem | FlatPlatformSubscription>;
+        items?: Array<PlatformSubscriptionItem | FlatPlatformSubscription>;
+        data?: Array<PlatformSubscriptionItem | FlatPlatformSubscription>;
+        total?: number;
+        page?: number;
+        limit?: number;
+        meta?: { total?: number; page?: number; limit?: number };
+      }
+  >(`/plans/platform/subscriptions${qs}`, { signal });
+
+  const rawList = Array.isArray(res)
+    ? res
+    : Array.isArray(res?.subscriptions)
+      ? res.subscriptions
+      : Array.isArray(res?.items)
+        ? res.items
+        : Array.isArray(res?.data)
+          ? res.data
+          : [];
+
+  return {
+    subscriptions: rawList.map(normalizePlatformSubscription),
+    total: Array.isArray(res) ? res.length : (res?.meta?.total ?? res?.total ?? rawList.length),
+    page: Array.isArray(res) ? 1 : (res?.meta?.page ?? res?.page ?? 1),
+    limit: Array.isArray(res) ? rawList.length || 20 : (res?.meta?.limit ?? res?.limit ?? 20),
+  };
 }
 
 /**

@@ -6,6 +6,7 @@ import { BanknoteIcon, BarChart3Icon, GlobeIcon, MessageSquareIcon } from "lucid
 import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
@@ -75,7 +76,11 @@ export function WhatsAppUsageTab() {
           </CardHeader>
           <CardContent>
             {isLoadingSummary ? (
-              <div className="text-muted-foreground text-sm">Loading...</div>
+              <div className="flex flex-wrap gap-1.5" role="status" aria-label="Loading breakdown">
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
             ) : !summary?.categoryBreakdown?.length ? (
               <div className="text-muted-foreground text-sm">No usage recorded yet</div>
             ) : (

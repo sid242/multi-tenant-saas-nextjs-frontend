@@ -24,10 +24,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
+import { usePersistedTab } from "@/lib/hooks";
 
 import { getMedia } from "../media";
 import { getTerms, termFormSchema, type Term, type TermKind } from "../taxonomy";
@@ -50,7 +52,12 @@ const TERM_LABELS: Record<TermKind, { singular: string; plural: string }> = {
 };
 
 export function TaxonomyManager() {
-  const [selectedKind, setKind] = useState<TermKind>("categories");
+  const [selectedKind, setKind] = usePersistedTab<TermKind>({
+    paramName: "tab",
+    defaultTab: "categories",
+    allowedTabs: ["categories", "tags", "authors"],
+    storageKey: "platform_blog_taxonomy_tab",
+  });
   const { data: staff } = usePlatformMe();
   const canTaxonomy = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY);
   const canAuthors = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS);
@@ -230,7 +237,11 @@ function Terms({ kind }: { kind: TermKind }) {
 
       <div className="space-y-3">
         {query.isPending ? (
-          <p role="status">Loading…</p>
+          <div className="space-y-2" role="status" aria-label={`Loading ${labels.plural}`}>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-14 w-full rounded-lg" />
+            ))}
+          </div>
         ) : query.isError ? (
           <p role="alert">{getErrorMessage(query.error)}</p>
         ) : (query.data ?? []).length === 0 ? (

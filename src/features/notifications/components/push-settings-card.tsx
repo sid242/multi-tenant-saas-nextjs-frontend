@@ -17,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/format";
 
 import type { PushScope } from "../api";
@@ -230,7 +231,21 @@ export function PushSettingsCard({ scope = "tenant" }: PushSettingsCardProps) {
           </div>
 
           {devicesLoading ? (
-            <p className="text-muted-foreground text-xs">Loading registered devices...</p>
+            <div
+              className="divide-y rounded-lg border"
+              role="status"
+              aria-label="Loading registered devices"
+            >
+              {Array.from({ length: 2 }).map((_, index) => (
+                <div key={index} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-3 w-28" />
+                  </div>
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                </div>
+              ))}
+            </div>
           ) : devices.length === 0 ? (
             <p className="text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-center text-xs">
               No push devices registered yet. Click &ldquo;Enable Push Notifications&rdquo; to

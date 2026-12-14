@@ -56,13 +56,44 @@ export const requestUpload = (
 export const confirmUpload = (id: string, signal?: AbortSignal) =>
   api.post<FileRecord>(`/files/${id}/confirm`, undefined, { signal });
 
+interface CachedDownloadUrl {
+  url: string;
+  expiresInSeconds: number;
+  expiresAt: number;
+}
+
+const inlinePreviewUrlCache = new Map<string, CachedDownloadUrl>();
+
 /**
  * Retrieves download url.
+ * Caches inline preview URLs until 30s before presigned expiry so repeated previews
+ * reuse the same URL and hit the browser cache instead of re-fetching from S3.
  */
-export const getDownloadUrl = (id: string, disposition?: "attachment" | "inline") =>
-  api.get<{ url: string; expiresInSeconds: number }>(
+export const getDownloadUrl = async (id: string, disposition?: "attachment" | "inline") => {
+  if (disposition === "inline") {
+    const cached = inlinePreviewUrlCache.get(id);
+    if (cached && cached.expiresAt > Date.now()) {
+      return { url: cached.url, expiresInSeconds: cached.expiresInSeconds };
+    }
+  }
+
+  const res = await api.get<{ url: string; expiresInSeconds: number }>(
     `/files/${id}/download-url${disposition ? `?disposition=${disposition}` : ""}`,
   );
+
+  if (disposition === "inline" && res?.url) {
+    const ttlMs = Math.max(0, (res.expiresInSeconds - 30) * 1000);
+    if (ttlMs > 0) {
+      inlinePreviewUrlCache.set(id, {
+        url: res.url,
+        expiresInSeconds: res.expiresInSeconds,
+        expiresAt: Date.now() + ttlMs,
+      });
+    }
+  }
+
+  return res;
+};
 
 /**
  * Updates file.

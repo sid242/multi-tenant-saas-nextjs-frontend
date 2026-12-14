@@ -102,6 +102,7 @@ describe("host utilities", () => {
 
       expect(classifyHost("192.168.1.45:3001", defaultOptions).classification).toBe("platform");
       expect(classifyHost("127.0.0.1:3001", defaultOptions).classification).toBe("platform");
+      expect(classifyHost("localhost:3001", defaultOptions).classification).toBe("platform");
       expect(classifyHost("10.0.2.15:3000", defaultOptions).classification).toBe("platform");
     });
   });

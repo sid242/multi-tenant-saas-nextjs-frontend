@@ -19,6 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -83,7 +84,20 @@ function MediaContent() {
       </div>
 
       {query.isPending ? (
-        <p role="status">Loading media…</p>
+        <div
+          role="status"
+          aria-label="Loading media"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="space-y-3 rounded-xl border p-4">
+              <Skeleton className="aspect-video w-full rounded-lg" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-8 w-24 rounded-md" />
+            </div>
+          ))}
+        </div>
       ) : query.isError ? (
         <p role="alert">{getErrorMessage(query.error)}</p>
       ) : (query.data ?? []).length === 0 ? (

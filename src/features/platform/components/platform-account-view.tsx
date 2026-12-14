@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { uploadToS3Fetch } from "@/features/files/upload";
 import { PushSettingsCard } from "@/features/notifications";
@@ -227,8 +228,24 @@ function ProfileSection() {
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground p-8 text-center text-sm">
-          Loading profile details...
+        <CardHeader className="space-y-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-72" />
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex items-center gap-4 rounded-xl border p-4">
+            <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
         </CardContent>
       </Card>
     );
@@ -512,8 +529,13 @@ function TwoFactorSection() {
   if (statusLoading) {
     return (
       <Card>
-        <CardContent className="text-muted-foreground p-8 text-center text-sm">
-          Checking 2FA configuration status...
+        <CardHeader className="space-y-2">
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="h-4 w-80" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Skeleton className="h-12 w-full rounded-lg" />
+          <Skeleton className="h-10 w-40 rounded-md" />
         </CardContent>
       </Card>
     );

@@ -34,6 +34,7 @@ export interface NavItemConfig {
   description: string;
   icon: LucideIcon;
   permission: string | string[];
+  items?: NavItemConfig[];
 }
 
 export interface NavGroup {
@@ -141,24 +142,52 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
     items: [
       {
         href: PLATFORM_ROUTES.BLOG,
-        label: "Blog Posts",
-        description: "Editorial drafts, reviews & publication",
+        label: "Blog",
+        description: "Editorial posts, media library, categories, tags & authors",
         icon: FileText,
-        permission: PLATFORM_PERMISSION_KEYS.BLOG_READ,
-      },
-      {
-        href: PLATFORM_ROUTES.BLOG_MEDIA,
-        label: "Media Library",
-        description: "Editorial images and media assets",
-        icon: Image,
-        permission: PLATFORM_PERMISSION_KEYS.BLOG_MEDIA,
-      },
-      {
-        href: PLATFORM_ROUTES.BLOG_TAXONOMY,
-        label: "Taxonomy & Authors",
-        description: "Categories, tags & author profiles",
-        icon: Tags,
-        permission: [PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS],
+        permission: [
+          PLATFORM_PERMISSION_KEYS.BLOG_READ,
+          PLATFORM_PERMISSION_KEYS.BLOG_MEDIA,
+          PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY,
+          PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS,
+        ],
+        items: [
+          {
+            href: PLATFORM_ROUTES.BLOG,
+            label: "Blog Posts",
+            description: "Editorial drafts, reviews & publication",
+            icon: FileText,
+            permission: PLATFORM_PERMISSION_KEYS.BLOG_READ,
+          },
+          {
+            href: PLATFORM_ROUTES.BLOG_MEDIA,
+            label: "Media Library",
+            description: "Editorial images and media assets",
+            icon: Image,
+            permission: PLATFORM_PERMISSION_KEYS.BLOG_MEDIA,
+          },
+          {
+            href: `${PLATFORM_ROUTES.BLOG_TAXONOMY}?tab=categories`,
+            label: "Categories",
+            description: "Organize blog posts by category",
+            icon: FolderTree,
+            permission: PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY,
+          },
+          {
+            href: `${PLATFORM_ROUTES.BLOG_TAXONOMY}?tab=tags`,
+            label: "Tags",
+            description: "Manage blog topic tags",
+            icon: Tags,
+            permission: PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY,
+          },
+          {
+            href: `${PLATFORM_ROUTES.BLOG_TAXONOMY}?tab=authors`,
+            label: "Authors",
+            description: "Manage blog author profiles",
+            icon: Users,
+            permission: PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS,
+          },
+        ],
       },
       {
         href: PLATFORM_ROUTES.FAQS,
@@ -214,6 +243,11 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         icon: Shield,
         permission: PLATFORM_PERMISSION_KEYS.ROLES_READ,
       },
+    ],
+  },
+  {
+    title: "Customer Support",
+    items: [
       {
         href: PLATFORM_ROUTES.SUPPORT,
         label: "Support & Feedback",

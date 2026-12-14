@@ -5,8 +5,10 @@ export const notificationKeys = {
     scope: "tenant" | "platform" = "tenant",
     type = "",
   ) => [...notificationKeys.all, "inbox", scope, status, type] as const,
-  list: () => [...notificationKeys.all, "list"] as const,
-  unreadCount: () => [...notificationKeys.all, "unread-count"] as const,
+  list: (scope: "tenant" | "platform" = "tenant") =>
+    [...notificationKeys.all, "list", scope] as const,
+  unreadCount: (scope: "tenant" | "platform" = "tenant") =>
+    [...notificationKeys.all, "unread-count", scope] as const,
   preferences: () => [...notificationKeys.all, "preferences"] as const,
   pushPublicKey: (scope: "tenant" | "platform") =>
     [...notificationKeys.all, "push-public-key", scope] as const,

@@ -66,8 +66,14 @@ export function classifyHost(
     ? rawReserved.map((s) => s.trim().toLowerCase())
     : rawReserved.split(",").map((s) => s.trim().toLowerCase());
 
-  // 1. Matches base domain, platform host, or is an IP address directly (e.g. 127.0.0.1, LAN IP 192.168.x.x)
-  if (!hostname || hostname === baseDomain || hostname === platformHost || isIpAddress(hostname)) {
+  // 1. Matches base domain, platform host, bare localhost, or is an IP address directly (e.g. 127.0.0.1, LAN IP 192.168.x.x)
+  if (
+    !hostname ||
+    hostname === baseDomain ||
+    hostname === platformHost ||
+    hostname === "localhost" ||
+    isIpAddress(hostname)
+  ) {
     return { classification: "platform", hostname };
   }
 

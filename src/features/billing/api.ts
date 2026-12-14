@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/http";
+import { api, http } from "@/lib/api/http";
 
 import type {
   BillingConfig,
@@ -11,6 +11,7 @@ import type {
   IssueRefundInput,
   ListInvoicesQuery,
   ListPaymentsQuery,
+  Payment,
   PaymentsListResponse,
   VerifyOrderPaymentInput,
   VerifySubscriptionPaymentInput,
@@ -31,16 +32,57 @@ export function getTenantInvoiceReceiptUrl(invoiceId: string): string {
 }
 
 /**
+ * Returns the BFF proxy URL for a printable platform HTML invoice receipt.
+ */
+export function getPlatformInvoiceReceiptUrl(invoiceId: string): string {
+  return `/api/proxy/billing/platform/invoices/${encodeURIComponent(invoiceId)}/receipt`;
+}
+
+interface PaginatedEnvelope<T> {
+  items?: T[];
+  data?: T[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  meta?: { total?: number; page?: number; limit?: number };
+}
+
+function unwrapPaginatedList<T>(
+  res: T[] | PaginatedEnvelope<T> | undefined,
+  query?: { page?: number; limit?: number },
+): { items: T[]; total: number; page: number; limit: number } {
+  if (Array.isArray(res)) {
+    return {
+      items: res,
+      total: res.length,
+      page: query?.page ?? 1,
+      limit: query?.limit ?? 20,
+    };
+  }
+  const items = Array.isArray(res?.items) ? res.items : Array.isArray(res?.data) ? res.data : [];
+  return {
+    items,
+    total: res?.meta?.total ?? res?.total ?? items.length,
+    page: res?.meta?.page ?? res?.page ?? query?.page ?? 1,
+    limit: res?.meta?.limit ?? res?.limit ?? query?.limit ?? 20,
+  };
+}
+
+/**
  * Retrieves tenant invoices.
  */
 export async function getTenantInvoices(
   query?: ListInvoicesQuery,
   signal?: AbortSignal,
 ): Promise<InvoicesListResponse> {
-  return api.get<InvoicesListResponse>("/billing/invoices", {
-    params: query,
-    signal,
-  });
+  const { data: res } = await http.get<Invoice[] | PaginatedEnvelope<Invoice>>(
+    "/billing/invoices",
+    {
+      params: query,
+      signal,
+    },
+  );
+  return unwrapPaginatedList(res, query);
 }
 
 /**
@@ -57,10 +99,14 @@ export async function getPlatformInvoices(
   query?: ListInvoicesQuery & { tenantId?: string },
   signal?: AbortSignal,
 ): Promise<InvoicesListResponse> {
-  return api.get<InvoicesListResponse>("/billing/platform/invoices", {
-    params: query,
-    signal,
-  });
+  const { data: res } = await http.get<Invoice[] | PaginatedEnvelope<Invoice>>(
+    "/billing/platform/invoices",
+    {
+      params: query,
+      signal,
+    },
+  );
+  return unwrapPaginatedList(res, query);
 }
 
 // ==========================================
@@ -123,10 +169,14 @@ export async function getTenantPayments(
   query?: ListPaymentsQuery,
   signal?: AbortSignal,
 ): Promise<PaymentsListResponse> {
-  return api.get<PaymentsListResponse>("/billing/payments", {
-    params: query,
-    signal,
-  });
+  const { data: res } = await http.get<Payment[] | PaginatedEnvelope<Payment>>(
+    "/billing/payments",
+    {
+      params: query,
+      signal,
+    },
+  );
+  return unwrapPaginatedList(res, query);
 }
 
 /**
@@ -136,10 +186,14 @@ export async function getPlatformPayments(
   query?: ListPaymentsQuery,
   signal?: AbortSignal,
 ): Promise<PaymentsListResponse> {
-  return api.get<PaymentsListResponse>("/billing/platform/payments", {
-    params: query,
-    signal,
-  });
+  const { data: res } = await http.get<Payment[] | PaginatedEnvelope<Payment>>(
+    "/billing/platform/payments",
+    {
+      params: query,
+      signal,
+    },
+  );
+  return unwrapPaginatedList(res, query);
 }
 
 /**

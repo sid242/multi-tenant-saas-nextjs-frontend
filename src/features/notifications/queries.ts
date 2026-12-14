@@ -22,18 +22,18 @@ import { disableBrowserPush, enableBrowserPush } from "./push-client";
 import type { NotificationItem, NotificationPreference } from "./schemas";
 
 /** Handles notifications query options. */
-export const notificationsQueryOptions = () =>
+export const notificationsQueryOptions = (scope: PushScope = "tenant") =>
   queryOptions({
-    queryKey: notificationKeys.list(),
-    queryFn: ({ signal }) => getNotifications(signal),
+    queryKey: notificationKeys.list(scope),
+    queryFn: ({ signal }) => getNotifications(signal, scope),
     staleTime: 30 * 1000,
   });
 
 /** Handles unread count query options. */
-export const unreadCountQueryOptions = () =>
+export const unreadCountQueryOptions = (scope: PushScope = "tenant") =>
   queryOptions({
-    queryKey: notificationKeys.unreadCount(),
-    queryFn: ({ signal }) => getUnreadCount(signal),
+    queryKey: notificationKeys.unreadCount(scope),
+    queryFn: ({ signal }) => getUnreadCount(signal, scope),
     staleTime: 15 * 1000,
   });
 
@@ -46,13 +46,13 @@ export const notificationPreferencesQueryOptions = () =>
   });
 
 /** React hook for notifications. */
-export function useNotifications() {
-  return useQuery(notificationsQueryOptions());
+export function useNotifications(scope: PushScope = "tenant") {
+  return useQuery(notificationsQueryOptions(scope));
 }
 
 /** React hook for unread count. */
-export function useUnreadCount() {
-  return useQuery(unreadCountQueryOptions());
+export function useUnreadCount(scope: PushScope = "tenant") {
+  return useQuery(unreadCountQueryOptions(scope));
 }
 
 /** React hook for notification preferences. */

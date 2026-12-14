@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { FileTextIcon, ReceiptIcon } from "lucide-react";
+import { FileTextIcon, PrinterIcon, ReceiptIcon } from "lucide-react";
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
 
+import { getPlatformInvoiceReceiptUrl } from "../api";
 import { INVOICE_STATUS_META } from "../billing.constants";
 import { usePlatformInvoices } from "../queries";
 import type { Invoice } from "../schemas";
@@ -88,6 +90,19 @@ export function PlatformInvoicesTable({ tenantId }: { tenantId?: string }) {
       heading: "Paid Date",
       className: "text-muted-foreground text-xs",
       cell: (inv) => (inv.paidAt ? formatDate(inv.paidAt) : "—"),
+    },
+    {
+      id: "actions",
+      heading: "Actions",
+      className: "text-right",
+      cell: (inv) => (
+        <Button asChild variant="outline" size="sm" title="View / Print Receipt">
+          <a href={getPlatformInvoiceReceiptUrl(inv.id)} target="_blank" rel="noopener noreferrer">
+            <PrinterIcon className="mr-1.5 size-3.5" />
+            Print
+          </a>
+        </Button>
+      ),
     },
   ];
 

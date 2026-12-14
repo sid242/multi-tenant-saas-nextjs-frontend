@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   Filter,
+  Printer,
   Receipt,
   XCircle,
 } from "lucide-react";
@@ -291,7 +292,7 @@ export function InvoicesTable() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
-                                  <Download className="h-3.5 w-3.5" />
+                                  <Printer className="h-3.5 w-3.5" />
                                   <span className="sr-only">Print Receipt</span>
                                 </a>
                               </Button>
