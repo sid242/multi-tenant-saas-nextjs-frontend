@@ -1,6 +1,6 @@
 # Workspace Rules — Next.js Frontend Foundation
 
-See [AGENTS.md](./AGENTS.md) for full architecture and engineering guidelines.
+See [AGENTS.md](./AGENTS.md) for full architecture, agent execution discipline (Section 0), and task-to-skill routing (Section 8). Every task starts there and loads only the matching `.agents/skills/<skill>/SKILL.md` on demand.
 
 ## Non-Negotiable Rules
 
@@ -13,8 +13,7 @@ See [AGENTS.md](./AGENTS.md) for full architecture and engineering guidelines.
    - `src/lib/api/http.ts` is `client-only` (Axios). Never use it in Server Components.
    - Server Components and BFF API route handlers use `backendFetch` (`server-only`).
 3. **Verification Before Completion**:
-   - Always run `npm run check` (runs `format:check`, `typecheck`, `lint`, and `test`) and ensure 0 errors.
-   - Run `npm run format` after generating new code.
+   - Follow `AGENTS.md` (Section 5) and `.agents/skills/run-verification/SKILL.md`: run targeted checks first, format only changed files with Prettier, and run `npm run check` (plus `npm run lint:hrefs` / `npm run build` as applicable) once at the final checkpoint.
 4. **Git Commits**:
    - Conventional Commits enforced (`feat:`, `fix:`, `chore:`, etc.).
 5. **Defensive Coding & Null-Safety**:
