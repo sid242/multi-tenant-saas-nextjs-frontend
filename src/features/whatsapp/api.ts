@@ -25,8 +25,14 @@ export async function getWhatsAppOverview(signal?: AbortSignal) {
 /**
  * Retrieves WhatsApp account.
  */
-export const getWhatsAppAccount = (signal?: AbortSignal) =>
-  api.get<WhatsAppAccount | null>("/tenant/whatsapp/accounts", { signal });
+export const getWhatsAppAccount = async (signal?: AbortSignal): Promise<WhatsAppAccount | null> => {
+  const res = await api.get<WhatsAppAccount | { message?: string } | null>(
+    "/tenant/whatsapp/accounts",
+    { signal },
+  );
+  if (!res || !("id" in res) || !res.id) return null;
+  return res;
+};
 
 /**
  * Creates onboarding session.
