@@ -19,3 +19,9 @@ This workspace pairs Next.js App Router on port 3001 with the Node.js Express AP
 1. Use a seeded local account in a fresh browser context for each role. Use role and label locators in Playwright when available. Verify invalid input, success, direct protected URLs, one ordinary navigation or mutation, and logout for each affected session. Check desktop and narrow layouts when the UI changes.
 2. Verify the frontend and API readiness endpoints. Watch browser console and failed API responses. A 200 HTML shell can still hide a failed data request. For uploads use local MinIO and for background work check the worker or queue result.
 3. Use the repo's existing checks and relevant contract or regression tests. Test outbound email, external SSO, payments, or cloud infrastructure only with configured test providers and authorization. Reserve demo seeding for a fresh local database because it clears local data.
+
+## Browser acceptance assertions
+
+Trace the form through its actual BFF route and DTO. Seed or select a specific actor and resource, submit the action and assert the business result. For a successful simulation require a decision and compare role and policy data across requests. Exclude request IDs from those comparisons.
+
+For realtime chat, join the same conversation in two authenticated contexts. Wait for the sender’s composer and the recipient’s live connection and require a unique message to appear in the recipient context without navigation. A missing prerequisite should fail the test or cause an explicit fixture-level skip.
