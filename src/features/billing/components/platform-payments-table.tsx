@@ -50,7 +50,8 @@ function RefundDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const issueRefund = useIssuePlatformRefund();
-  const maxMajor = payment ? (payment.amountMinor / 100).toFixed(2) : "0.00";
+  const available = payment?.remainingRefundableMinor ?? payment?.amountMinor ?? 0;
+  const maxMajor = (available / 100).toFixed(2);
   const methods = useForm<RefundFormValues>({
     resolver: zodResolver(refundFormSchema),
     values: {
@@ -67,9 +68,9 @@ function RefundDialog({
       return;
     }
     const amountMinor = Math.round(parsed * 100);
-    if (amountMinor > payment.amountMinor) {
+    if (amountMinor > available) {
       methods.setError("amountMajor", {
-        message: `Cannot exceed ${formatMinorCurrency(payment.amountMinor, payment.currency)}`,
+        message: `Cannot exceed ${formatMinorCurrency(available, payment.currency)}`,
       });
       return;
     }
@@ -77,7 +78,7 @@ function RefundDialog({
       await issueRefund.mutateAsync({
         paymentId: payment.id,
         input: {
-          amountMinor: amountMinor === payment.amountMinor ? undefined : amountMinor,
+          amountMinor,
           reason: values.reason,
         },
       });
@@ -95,7 +96,7 @@ function RefundDialog({
           <DialogTitle>Issue Payment Refund</DialogTitle>
           <DialogDescription>
             {payment
-              ? `Refund ${payment.providerPaymentId || payment.id.slice(0, 8)} (${formatMinorCurrency(payment.amountMinor, payment.currency)}). Full refunds downgrade the workspace to Free.`
+              ? `Refund ${payment.providerPaymentId || payment.id.slice(0, 8)} (${formatMinorCurrency(available, payment.currency)} available). Completed full refunds downgrade the workspace to Free.`
               : "Process a full or partial refund via Razorpay."}
           </DialogDescription>
         </DialogHeader>
@@ -105,6 +106,7 @@ function RefundDialog({
             label={`Refund Amount (${payment?.currency ?? "INR"})`}
             type="number"
             step="0.01"
+            max={maxMajor}
             min="0.01"
             required
           />
@@ -237,6 +239,7 @@ export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
             cell: (payment: Payment) => {
               const refundable =
                 (payment.status === "PAID" || payment.status === "PARTIALLY_REFUNDED") &&
+                (payment.remainingRefundableMinor ?? payment.amountMinor) > 0 &&
                 Boolean(payment.providerPaymentId);
               if (!refundable) return null;
               return (

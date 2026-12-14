@@ -95,6 +95,7 @@ export const paymentSchema = z.object({
   providerOrderId: z.string().nullable().optional(),
   providerPaymentId: z.string().nullable().optional(),
   amountMinor: z.number().int(),
+  remainingRefundableMinor: z.number().int().nonnegative().optional(),
   currency: z.string(),
   status: z.string(),
   paymentMethod: z.string().nullable().optional(),

@@ -20,35 +20,34 @@ test.beforeEach(async ({ request }) => {
 });
 
 test.describe("REM-04 workspace lifecycles", () => {
-  test("owner can run access simulator without mutating role/policy state", async ({
-    page,
-    baseURL,
-  }) => {
+  test("owner can run access simulator without mutating role/policy state", async ({ page }) => {
     await signInOwner(page);
-
-    const headers = {
-      referer: `${baseURL}${workspace}/settings/access-simulator`,
-      origin: baseURL ?? "http://localhost:3001",
-    };
-
-    const rolesBefore = await page.request.get("/api/proxy/access/roles");
-    expect(rolesBefore.ok()).toBe(true);
-    const beforeBody = await rolesBefore.text();
-
-    await page.goto(`${workspace}/settings/access-simulator`);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-
-    const simRes = await page.request.post("/api/proxy/access/simulator/evaluate", {
-      headers,
-      data: {
-        resource: "tasks",
-        action: "read",
-      },
-    });
-    expect([200, 400, 422]).toContain(simRes.status());
-
-    const rolesAfter = await page.request.get("/api/proxy/access/roles");
-    expect(await rolesAfter.text()).toBe(beforeBody);
+    const memberList = page.waitForResponse(
+      (response) => /\/tenants\/[^/]+\/members(?:\?|$)/.test(response.url()) && response.ok(),
+    );
+    await page.goto(`${workspace}/settings/access`);
+    const members = await memberList;
+    const tenantId = new URL(members.url()).pathname.split("/").at(-2);
+    const snapshot = async () =>
+      Promise.all(
+        [`/api/proxy/rbac/tenants/${tenantId}/roles`, "/api/proxy/policies"].map(async (path) => {
+          const response = await page.request.get(path, { headers: { referer: page.url() } });
+          expect(response.ok()).toBe(true);
+          return z.object({ data: z.unknown() }).parse(await response.json()).data;
+        }),
+      );
+    const before = await snapshot();
+    await page.getByRole("combobox", { name: "Target member" }).click();
+    await page.getByRole("option").filter({ hasText: ownerEmail }).click();
+    const decision = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().endsWith(`/tenants/${tenantId}/access/simulate`),
+    );
+    await page.getByRole("button", { name: "Simulate Access Rule" }).click();
+    expect((await decision).status()).toBe(200);
+    await expect(page.getByText("Why access was granted", { exact: true })).toBeVisible();
+    expect(await snapshot()).toEqual(before);
   });
 
   test("owner can invite and revoke a member cleanly", async ({ page, baseURL }) => {

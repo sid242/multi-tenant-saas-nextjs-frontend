@@ -9,13 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
@@ -82,7 +75,8 @@ export function NotificationPreferencesCard() {
         <div>
           <CardTitle className="text-base font-semibold">Channel & Quiet Hours</CardTitle>
           <CardDescription className="mt-1 text-xs">
-            Choose which event categories deliver via In-App, Email, and Browser Push notifications.
+            Workspace notifications appear in your inbox. Choose which categories also send email
+            and browser push alerts.
           </CardDescription>
         </div>
 
@@ -145,16 +139,6 @@ export function NotificationPreferencesCard() {
                   <div className="flex flex-wrap items-center gap-4">
                     <label className="flex items-center gap-2 text-xs">
                       <Switch
-                        checked={pref.channelInApp}
-                        onCheckedChange={(checked) =>
-                          updateItem(pref.category, { channelInApp: checked })
-                        }
-                      />
-                      <span>In-App</span>
-                    </label>
-
-                    <label className="flex items-center gap-2 text-xs">
-                      <Switch
                         checked={isSecurity ? true : pref.channelEmail}
                         disabled={isSecurity}
                         onCheckedChange={(checked) =>
@@ -173,27 +157,6 @@ export function NotificationPreferencesCard() {
                       />
                       <span>Push</span>
                     </label>
-
-                    <div className="flex items-center gap-1.5">
-                      <Label className="text-muted-foreground text-xs">Digest</Label>
-                      <Select
-                        value={pref.digest}
-                        onValueChange={(value) =>
-                          updateItem(pref.category, {
-                            digest: value as NotificationPreference["digest"],
-                          })
-                        }
-                      >
-                        <SelectTrigger className="h-7 w-24 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="NONE">Instant</SelectItem>
-                          <SelectItem value="DAILY">Daily</SelectItem>
-                          <SelectItem value="WEEKLY">Weekly</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
 
                     <div className="flex items-center gap-1.5">
                       <Label className="text-muted-foreground text-xs">Quiet</Label>
