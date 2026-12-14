@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BarChart3Icon,
-  Building2Icon,
   LayoutDashboardIcon,
   MessageCircle,
   MessageSquareIcon,
@@ -36,20 +34,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
-import { PlatformPermissionGate, usePlatformTenants } from "@/features/platform";
+import { PlatformPermissionGate } from "@/features/platform";
 import {
   addPlatformWhatsAppPhoneNumber,
   connectPlatformWhatsAppAccount,
   createPlatformWhatsAppTemplate,
   deletePlatformWhatsAppTemplate,
-  disconnectCrossTenantWhatsAppAccount,
   disconnectPlatformWhatsAppAccount,
   getPlatformWhatsAppAccount,
-  listCrossTenantWhatsAppAccounts,
-  listCrossTenantWhatsAppMessages,
-  listCrossTenantWhatsAppPhoneNumbers,
-  listCrossTenantWhatsAppTemplates,
-  listCrossTenantWhatsAppUsage,
   listPlatformWhatsAppMessages,
   listPlatformWhatsAppPhoneNumbers,
   listPlatformWhatsAppTemplates,
@@ -58,18 +50,7 @@ import {
 import { getErrorMessage } from "@/lib/api/errors";
 import { usePersistedTab } from "@/lib/hooks";
 
-const PLATFORM_WA_TABS = [
-  "overview",
-  "account",
-  "phone-numbers",
-  "templates",
-  "messages",
-  "tenant-accounts",
-  "tenant-numbers",
-  "tenant-templates",
-  "tenant-messages",
-  "tenant-usage",
-] as const;
+const PLATFORM_WA_TABS = ["overview", "account", "phone-numbers", "templates", "messages"] as const;
 
 const NAV_GROUPS = [
   {
@@ -82,16 +63,6 @@ const NAV_GROUPS = [
       { id: "messages", label: "Compose & Logs", icon: Send },
     ],
   },
-  {
-    label: "Tenant Oversight",
-    items: [
-      { id: "tenant-accounts", label: "Tenant Accounts", icon: Building2Icon },
-      { id: "tenant-numbers", label: "Tenant Numbers", icon: PhoneCallIcon },
-      { id: "tenant-templates", label: "Tenant Templates", icon: MessageSquareIcon },
-      { id: "tenant-messages", label: "Tenant Messages", icon: MessageCircle },
-      { id: "tenant-usage", label: "Usage & Billing", icon: BarChart3Icon },
-    ],
-  },
 ] as const;
 
 export default function PlatformWhatsAppPage() {
@@ -101,7 +72,6 @@ export default function PlatformWhatsAppPage() {
     allowedTabs: PLATFORM_WA_TABS,
     storageKey: "platform_whatsapp_active_tab",
   });
-  const [selectedTenantId, setSelectedTenantId] = useState("");
 
   // Connect WABA dialog
   const [connectOpen, setConnectOpen] = useState(false);
@@ -131,9 +101,6 @@ export default function PlatformWhatsAppPage() {
   const [toPhone, setToPhone] = useState("");
   const [textBody, setTextBody] = useState("");
 
-  const { data: tenantsData } = usePlatformTenants({ limit: 100 });
-  const tenants = tenantsData?.items ?? [];
-
   const accountQuery = useQuery({
     queryKey: ["platform", "whatsapp", "account"],
     queryFn: ({ signal }) => getPlatformWhatsAppAccount(signal),
@@ -149,50 +116,6 @@ export default function PlatformWhatsAppPage() {
   const messagesQuery = useQuery({
     queryKey: ["platform", "whatsapp", "messages"],
     queryFn: ({ signal }) => listPlatformWhatsAppMessages({ limit: 50 }, signal),
-  });
-
-  // Cross-tenant queries
-  const tenantAccountsQuery = useQuery({
-    queryKey: ["platform", "whatsapp", "tenants", "accounts", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantWhatsAppAccounts(
-        { tenantId: selectedTenantId || undefined, limit: 50 },
-        signal,
-      ),
-    enabled: activeTab === "tenant-accounts" || activeTab === "overview",
-  });
-  const tenantNumbersQuery = useQuery({
-    queryKey: ["platform", "whatsapp", "tenants", "numbers", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantWhatsAppPhoneNumbers(
-        { tenantId: selectedTenantId || undefined, limit: 50 },
-        signal,
-      ),
-    enabled: activeTab === "tenant-numbers",
-  });
-  const tenantTemplatesQuery = useQuery({
-    queryKey: ["platform", "whatsapp", "tenants", "templates", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantWhatsAppTemplates(
-        { tenantId: selectedTenantId || undefined, limit: 50 },
-        signal,
-      ),
-    enabled: activeTab === "tenant-templates",
-  });
-  const tenantMessagesQuery = useQuery({
-    queryKey: ["platform", "whatsapp", "tenants", "messages", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantWhatsAppMessages(
-        { tenantId: selectedTenantId || undefined, limit: 50 },
-        signal,
-      ),
-    enabled: activeTab === "tenant-messages",
-  });
-  const tenantUsageQuery = useQuery({
-    queryKey: ["platform", "whatsapp", "tenants", "usage", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantWhatsAppUsage({ tenantId: selectedTenantId || undefined, limit: 50 }, signal),
-    enabled: activeTab === "tenant-usage",
   });
 
   const connectMutation = useMutation({
@@ -272,7 +195,6 @@ export default function PlatformWhatsAppPage() {
 
   const account = accountQuery.data;
   const numbers = numbersQuery.data ?? [];
-  const isTenantTab = activeTab.startsWith("tenant-");
 
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_READ}>
@@ -281,25 +203,10 @@ export default function PlatformWhatsAppPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">WhatsApp Business Settings</h1>
             <p className="text-muted-foreground text-sm">
-              Manage your platform WhatsApp Business account, phone numbers, templates, messages,
-              and cross-tenant oversight.
+              Manage your platform WhatsApp Business account, phone numbers, templates, and
+              messages.
             </p>
           </div>
-          {isTenantTab ? (
-            <select
-              aria-label="Filter by tenant workspace"
-              value={selectedTenantId}
-              onChange={(e) => setSelectedTenantId(e.target.value)}
-              className="border-input bg-background h-10 rounded-md border px-3 text-sm"
-            >
-              <option value="">All Workspaces</option>
-              {tenants.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.slug})
-                </option>
-              ))}
-            </select>
-          ) : null}
         </div>
 
         <Tabs
@@ -341,7 +248,7 @@ export default function PlatformWhatsAppPage() {
 
           <div className="min-w-0 flex-1 space-y-6">
             <TabsContent value="overview" className="mt-0 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <Card>
                   <CardHeader className="pb-2">
                     <CardDescription>Platform WABA</CardDescription>
@@ -377,26 +284,12 @@ export default function PlatformWhatsAppPage() {
                     </CardTitle>
                   </CardHeader>
                 </Card>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Connected Tenant WABAs</CardDescription>
-                    <CardTitle className="text-2xl">
-                      {tenantAccountsQuery.isLoading ? (
-                        <Skeleton className="h-7 w-12" />
-                      ) : (
-                        (tenantAccountsQuery.data?.total ?? 0)
-                      )}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
               </div>
 
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">Quick Actions</CardTitle>
-                  <CardDescription>
-                    Jump directly to platform WhatsApp setup or tenant oversight
-                  </CardDescription>
+                  <CardDescription>Jump directly to platform WhatsApp setup</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
                   <Button onClick={() => setActiveTab("account")} variant="outline">
@@ -407,9 +300,6 @@ export default function PlatformWhatsAppPage() {
                   </Button>
                   <Button onClick={() => setActiveTab("messages")} variant="outline">
                     Send Message
-                  </Button>
-                  <Button onClick={() => setActiveTab("tenant-accounts")} variant="outline">
-                    View Tenant Accounts
                   </Button>
                 </CardContent>
               </Card>
@@ -656,214 +546,6 @@ export default function PlatformWhatsAppPage() {
                   </CardContent>
                 </Card>
               </div>
-            </TabsContent>
-
-            <TabsContent value="tenant-accounts" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Tenant WhatsApp Business Accounts</CardTitle>
-                  <CardDescription>Cross-tenant WABA connections and status</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {tenantAccountsQuery.isLoading ? (
-                    <Skeleton className="h-24 w-full" />
-                  ) : (tenantAccountsQuery.data?.accounts ?? []).length === 0 ? (
-                    <EmptyState
-                      icon={<MessageCircle className="size-8" />}
-                      title="No tenant WABAs found"
-                      description="Connected workspace WhatsApp Business accounts will appear here."
-                    />
-                  ) : (
-                    (tenantAccountsQuery.data?.accounts ?? []).map((acc) => (
-                      <div
-                        key={acc.id}
-                        className="flex items-center justify-between rounded-lg border p-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{acc.displayName}</span>
-                            {acc.tenantName ? (
-                              <Badge variant="secondary">{acc.tenantName}</Badge>
-                            ) : null}
-                          </div>
-                          <p className="text-muted-foreground text-xs">WABA: {acc.wabaId}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <StatusBadge
-                            tone={acc.connectionStatus === "CONNECTED" ? "success" : "warning"}
-                            label={acc.connectionStatus}
-                          />
-                          {acc.connectionStatus === "CONNECTED" && acc.tenantId ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() =>
-                                void disconnectCrossTenantWhatsAppAccount(acc.tenantId!).then(
-                                  () => {
-                                    toast.success("Tenant WABA disconnected");
-                                    void qc.invalidateQueries({
-                                      queryKey: ["platform", "whatsapp", "tenants"],
-                                    });
-                                  },
-                                )
-                              }
-                            >
-                              Disconnect
-                            </Button>
-                          ) : null}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="tenant-numbers" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Tenant Phone Numbers</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {tenantNumbersQuery.isLoading ? (
-                    <Skeleton className="h-24 w-full" />
-                  ) : (tenantNumbersQuery.data?.phoneNumbers ?? []).length === 0 ? (
-                    <EmptyState
-                      icon={<PhoneCallIcon className="size-8" />}
-                      title="No tenant phone numbers"
-                      description="No WhatsApp phone numbers found."
-                    />
-                  ) : (
-                    (tenantNumbersQuery.data?.phoneNumbers ?? []).map((num) => (
-                      <div
-                        key={num.id}
-                        className="flex items-center justify-between rounded-lg border p-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{num.displayPhoneNumber}</span>
-                            {num.tenantName ? (
-                              <Badge variant="secondary">{num.tenantName}</Badge>
-                            ) : null}
-                          </div>
-                          <p className="text-muted-foreground text-xs">
-                            {num.verifiedName ?? "Unverified"} · {num.metaPhoneNumberId}
-                          </p>
-                        </div>
-                        <StatusBadge tone="success" label={num.status} />
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="tenant-templates" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Tenant WhatsApp Templates</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {tenantTemplatesQuery.isLoading ? (
-                    <Skeleton className="h-24 w-full" />
-                  ) : (tenantTemplatesQuery.data?.templates ?? []).length === 0 ? (
-                    <p className="text-muted-foreground text-sm">No tenant templates found.</p>
-                  ) : (
-                    (tenantTemplatesQuery.data?.templates ?? []).map((tpl) => (
-                      <div
-                        key={tpl.id}
-                        className="flex items-center justify-between rounded-lg border p-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{tpl.name}</span>
-                            {tpl.tenantName ? (
-                              <Badge variant="secondary">{tpl.tenantName}</Badge>
-                            ) : null}
-                          </div>
-                          <p className="text-muted-foreground text-xs">
-                            {tpl.category} · {tpl.language}
-                          </p>
-                        </div>
-                        <StatusBadge
-                          tone={tpl.status === "APPROVED" ? "success" : "warning"}
-                          label={tpl.status}
-                        />
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="tenant-messages" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Tenant Message Logs</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {tenantMessagesQuery.isLoading ? (
-                    <Skeleton className="h-24 w-full" />
-                  ) : (tenantMessagesQuery.data?.messages ?? []).length === 0 ? (
-                    <p className="text-muted-foreground text-sm">No tenant messages found.</p>
-                  ) : (
-                    (tenantMessagesQuery.data?.messages ?? []).map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex items-center justify-between rounded-lg border p-3 text-sm"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{m.messageType}</span>
-                            {m.tenantName ? (
-                              <Badge variant="secondary">{m.tenantName}</Badge>
-                            ) : null}
-                          </div>
-                          <p className="text-muted-foreground truncate text-xs">
-                            {m.body ?? "(template/media message)"}
-                          </p>
-                        </div>
-                        <StatusBadge
-                          tone={m.internalStatus === "FAILED" ? "destructive" : "success"}
-                          label={m.internalStatus ?? m.status ?? "QUEUED"}
-                        />
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="tenant-usage" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Tenant Usage & Billing</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {tenantUsageQuery.isLoading ? (
-                    <Skeleton className="h-24 w-full" />
-                  ) : (tenantUsageQuery.data?.usage ?? []).length === 0 ? (
-                    <p className="text-muted-foreground text-sm">No usage records found.</p>
-                  ) : (
-                    (tenantUsageQuery.data?.usage ?? []).map((u) => (
-                      <div
-                        key={u.id}
-                        className="flex items-center justify-between rounded-lg border p-3 text-sm"
-                      >
-                        <div>
-                          <span className="font-medium">{u.tenantName ?? u.tenantId}</span>
-                          <p className="text-muted-foreground text-xs">
-                            Category: {u.category ?? "ALL"} · Messages: {u.messageCount ?? 0}
-                          </p>
-                        </div>
-                        <Badge variant="outline">
-                          {((u.estimatedCostMinor ?? 0) / 100).toFixed(2)} {u.currency ?? "USD"}
-                        </Badge>
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
             </TabsContent>
           </div>
         </Tabs>

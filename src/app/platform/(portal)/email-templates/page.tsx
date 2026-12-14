@@ -25,25 +25,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { DevicePreview } from "@/features/email-templates/components/device-preview";
-import { PlatformPermissionGate, usePlatformTenants } from "@/features/platform";
+import { PlatformPermissionGate } from "@/features/platform";
 import { PlatformTemplateStudio } from "@/features/platform-messaging/components/platform-template-studio";
 import {
-  deleteCrossTenantEmailTemplate,
   deletePlatformEmailTemplate,
-  listCrossTenantEmailDeliveryLogs,
-  listCrossTenantEmailTemplates,
   listPlatformEmailDeliveryLogs,
   listPlatformEmailTemplates,
-  testSendCrossTenantEmailTemplate,
   testSendPlatformEmailTemplate,
-  updateCrossTenantEmailTemplate,
   updatePlatformEmailTemplate,
   type PlatformEmailTemplate,
 } from "@/features/platform-messaging/email-templates.api";
 import { getErrorMessage } from "@/lib/api/errors";
 import { usePersistedTab } from "@/lib/hooks";
 
-const PLATFORM_EMAIL_TABS = ["platform", "tenants", "delivery-logs"] as const;
+const PLATFORM_EMAIL_TABS = ["platform", "delivery-logs"] as const;
 
 export default function PlatformEmailTemplatesPage() {
   const qc = useQueryClient();
@@ -53,22 +48,15 @@ export default function PlatformEmailTemplatesPage() {
     storageKey: "platform_email_templates_active_tab",
   });
   const [search, setSearch] = useState("");
-  const [selectedTenantId, setSelectedTenantId] = useState("");
-  const [logScope, setLogScope] = useState<"platform" | "tenants">("platform");
 
   const [studioTarget, setStudioTarget] = useState<{
-    scope: "platform" | "tenant";
     template: PlatformEmailTemplate | null;
   } | null>(null);
   const [previewTarget, setPreviewTarget] = useState<PlatformEmailTemplate | null>(null);
   const [testTarget, setTestTarget] = useState<{
-    scope: "platform" | "tenant";
     template: PlatformEmailTemplate;
   } | null>(null);
   const [testEmail, setTestEmail] = useState("");
-
-  const { data: tenantsData } = usePlatformTenants({ limit: 100 });
-  const tenants = tenantsData?.items ?? [];
 
   const platformTemplatesQuery = useQuery({
     queryKey: ["platform", "email-templates", search],
@@ -76,41 +64,14 @@ export default function PlatformEmailTemplatesPage() {
       listPlatformEmailTemplates({ search: search.trim() || undefined, limit: 50 }, signal),
   });
 
-  const tenantTemplatesQuery = useQuery({
-    queryKey: ["platform", "email-templates", "tenants", selectedTenantId, search],
-    queryFn: ({ signal }) =>
-      listCrossTenantEmailTemplates(
-        {
-          tenantId: selectedTenantId || undefined,
-          search: search.trim() || undefined,
-          limit: 50,
-        },
-        signal,
-      ),
-  });
-
   const platformLogsQuery = useQuery({
     queryKey: ["platform", "email-templates", "logs", "platform"],
     queryFn: ({ signal }) => listPlatformEmailDeliveryLogs({ limit: 50 }, signal),
-    enabled: activeTab === "delivery-logs" && logScope === "platform",
-  });
-
-  const tenantLogsQuery = useQuery({
-    queryKey: ["platform", "email-templates", "logs", "tenants", selectedTenantId],
-    queryFn: ({ signal }) =>
-      listCrossTenantEmailDeliveryLogs(
-        { tenantId: selectedTenantId || undefined, limit: 50 },
-        signal,
-      ),
-    enabled: activeTab === "delivery-logs" && logScope === "tenants",
+    enabled: activeTab === "delivery-logs",
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (args: { scope: "platform" | "tenant"; tpl: PlatformEmailTemplate }) => {
-      if (args.scope === "platform") return deletePlatformEmailTemplate(args.tpl.id);
-      if (!args.tpl.tenantId) throw new Error("Missing tenant ID");
-      return deleteCrossTenantEmailTemplate(args.tpl.tenantId, args.tpl.id);
-    },
+    mutationFn: (tpl: PlatformEmailTemplate) => deletePlatformEmailTemplate(tpl.id),
     onSuccess: () => {
       toast.success("Email template deleted");
       void qc.invalidateQueries({ queryKey: ["platform", "email-templates"] });
@@ -121,15 +82,7 @@ export default function PlatformEmailTemplatesPage() {
   const testSendMutation = useMutation({
     mutationFn: async () => {
       if (!testTarget) return;
-      if (testTarget.scope === "platform") {
-        return testSendPlatformEmailTemplate(testTarget.template.id, testEmail);
-      }
-      if (!testTarget.template.tenantId) throw new Error("Missing tenant ID");
-      return testSendCrossTenantEmailTemplate(
-        testTarget.template.tenantId,
-        testTarget.template.id,
-        testEmail,
-      );
+      return testSendPlatformEmailTemplate(testTarget.template.id, testEmail);
     },
     onSuccess: () => {
       toast.success(`Test email sent to ${testEmail}`);
@@ -140,11 +93,7 @@ export default function PlatformEmailTemplatesPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const renderTemplateRows = (
-    items: PlatformEmailTemplate[],
-    isLoading: boolean,
-    scope: "platform" | "tenant",
-  ) => {
+  const renderTemplateRows = (items: PlatformEmailTemplate[], isLoading: boolean) => {
     if (isLoading) {
       return (
         <div className="space-y-3">
@@ -160,13 +109,9 @@ export default function PlatformEmailTemplatesPage() {
         <EmptyState
           icon={<MailIcon className="size-8" />}
           title="No email templates found"
-          description={
-            scope === "platform"
-              ? "Create your first platform-level email template using the Visual Studio."
-              : "No tenant email templates match your filters."
-          }
+          description="Create your first platform-level email template using the Visual Studio."
           action={
-            <Button onClick={() => setStudioTarget({ scope, template: null })} className="gap-2">
+            <Button onClick={() => setStudioTarget({ template: null })} className="gap-2">
               <Plus className="size-4" /> Create Template
             </Button>
           }
@@ -195,11 +140,6 @@ export default function PlatformEmailTemplatesPage() {
                     }
                     label={tpl.status}
                   />
-                  {tpl.tenantName ? (
-                    <Badge variant="secondary" className="text-xs">
-                      {tpl.tenantName}
-                    </Badge>
-                  ) : null}
                 </div>
                 <p className="text-muted-foreground truncate text-sm">{tpl.subject}</p>
                 <p className="text-muted-foreground text-xs">
@@ -215,23 +155,12 @@ export default function PlatformEmailTemplatesPage() {
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      if (scope === "platform") {
-                        void updatePlatformEmailTemplate(tpl.id, { status: "PUBLISHED" }).then(
-                          () => {
-                            toast.success("Template published");
-                            void qc.invalidateQueries({
-                              queryKey: ["platform", "email-templates"],
-                            });
-                          },
-                        );
-                      } else if (tpl.tenantId) {
-                        void updateCrossTenantEmailTemplate(tpl.tenantId, tpl.id, {
-                          status: "PUBLISHED",
-                        }).then(() => {
-                          toast.success("Template published");
-                          void qc.invalidateQueries({ queryKey: ["platform", "email-templates"] });
+                      void updatePlatformEmailTemplate(tpl.id, { status: "PUBLISHED" }).then(() => {
+                        toast.success("Template published");
+                        void qc.invalidateQueries({
+                          queryKey: ["platform", "email-templates"],
                         });
-                      }
+                      });
                     }}
                   >
                     <CheckCircle2 className="mr-1.5 size-3.5" /> Publish
@@ -240,14 +169,14 @@ export default function PlatformEmailTemplatesPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setTestTarget({ scope, template: tpl })}
+                  onClick={() => setTestTarget({ template: tpl })}
                 >
                   <Send className="mr-1.5 size-3.5" /> Test
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setStudioTarget({ scope, template: tpl })}
+                  onClick={() => setStudioTarget({ template: tpl })}
                 >
                   <Pencil className="mr-1.5 size-3.5" /> Studio
                 </Button>
@@ -255,7 +184,7 @@ export default function PlatformEmailTemplatesPage() {
                   size="sm"
                   variant="ghost"
                   className="text-destructive"
-                  onClick={() => deleteMutation.mutate({ scope, tpl })}
+                  onClick={() => deleteMutation.mutate(tpl)}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -271,9 +200,6 @@ export default function PlatformEmailTemplatesPage() {
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.EMAIL_TEMPLATES_READ}>
       {studioTarget ? (
         <PlatformTemplateStudio
-          scope={studioTarget.scope}
-          tenantId={selectedTenantId || undefined}
-          tenants={tenants}
           initialTemplate={studioTarget.template}
           onBack={() => setStudioTarget(null)}
           onSaved={() => setStudioTarget(null)}
@@ -283,18 +209,11 @@ export default function PlatformEmailTemplatesPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <PageHeader
               title="Email Templates & Delivery"
-              description="Design responsive platform email templates with the visual studio, monitor delivery logs, and manage workspace templates."
+              description="Design responsive platform email templates with the visual studio, monitor platform delivery logs."
             />
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Button
-                variant="outline"
-                onClick={() => setStudioTarget({ scope: "tenant", template: null })}
-                className="gap-2 rounded-xl"
-              >
-                <Plus className="size-4" /> New Tenant Template
-              </Button>
-              <Button
-                onClick={() => setStudioTarget({ scope: "platform", template: null })}
+                onClick={() => setStudioTarget({ template: null })}
                 className="gap-2 rounded-xl"
               >
                 <Plus className="size-4" /> New Email Template
@@ -309,19 +228,6 @@ export default function PlatformEmailTemplatesPage() {
               onChange={(e) => setSearch(e.target.value)}
               className="sm:max-w-sm"
             />
-            <select
-              aria-label="Filter by tenant workspace"
-              value={selectedTenantId}
-              onChange={(e) => setSelectedTenantId(e.target.value)}
-              className="border-input bg-background h-10 rounded-md border px-3 text-sm"
-            >
-              <option value="">All Workspaces</option>
-              {tenants.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.slug})
-                </option>
-              ))}
-            </select>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -329,10 +235,6 @@ export default function PlatformEmailTemplatesPage() {
               <TabsTrigger value="platform" className="gap-2">
                 <MailIcon className="size-4" />
                 <span>Platform Templates</span>
-              </TabsTrigger>
-              <TabsTrigger value="tenants" className="gap-2">
-                <MailIcon className="size-4" />
-                <span>Tenant Templates</span>
               </TabsTrigger>
               <TabsTrigger value="delivery-logs" className="gap-2">
                 <HistoryIcon className="size-4" />
@@ -344,38 +246,12 @@ export default function PlatformEmailTemplatesPage() {
               {renderTemplateRows(
                 platformTemplatesQuery.data?.templates ?? [],
                 platformTemplatesQuery.isLoading,
-                "platform",
-              )}
-            </TabsContent>
-
-            <TabsContent value="tenants" className="mt-4">
-              {renderTemplateRows(
-                tenantTemplatesQuery.data?.templates ?? [],
-                tenantTemplatesQuery.isLoading,
-                "tenant",
               )}
             </TabsContent>
 
             <TabsContent value="delivery-logs" className="mt-4 space-y-4">
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant={logScope === "platform" ? "default" : "outline"}
-                  onClick={() => setLogScope("platform")}
-                >
-                  Platform Logs
-                </Button>
-                <Button
-                  size="sm"
-                  variant={logScope === "tenants" ? "default" : "outline"}
-                  onClick={() => setLogScope("tenants")}
-                >
-                  Tenant Logs
-                </Button>
-              </div>
-
               {(() => {
-                const q = logScope === "platform" ? platformLogsQuery : tenantLogsQuery;
+                const q = platformLogsQuery;
                 const logs = q.data?.logs ?? [];
                 if (q.isLoading) {
                   return (
@@ -399,11 +275,7 @@ export default function PlatformEmailTemplatesPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-base">Recent Deliveries</CardTitle>
-                      <CardDescription>
-                        {logScope === "platform"
-                          ? "Platform-level outbound email logs"
-                          : "Cross-tenant outbound email logs"}
-                      </CardDescription>
+                      <CardDescription>Platform-level outbound email logs</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {logs.map((log) => (
@@ -415,7 +287,6 @@ export default function PlatformEmailTemplatesPage() {
                             <p className="truncate text-sm font-medium">{log.subject}</p>
                             <p className="text-muted-foreground text-xs">
                               To: {log.toEmail ?? log.to}
-                              {log.tenantName ? ` · ${log.tenantName}` : ""}
                             </p>
                             {(log.errorMessage ?? log.lastError) ? (
                               <p className="text-destructive text-xs">

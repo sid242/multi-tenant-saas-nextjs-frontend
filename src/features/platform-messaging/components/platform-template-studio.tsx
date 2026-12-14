@@ -46,13 +46,10 @@ import {
 import { getErrorMessage } from "@/lib/api/errors";
 
 import {
-  createCrossTenantEmailTemplate,
   createPlatformEmailTemplate,
   listPlatformEmailTemplateVersions,
   rollbackPlatformEmailTemplateVersion,
-  testSendCrossTenantEmailTemplate,
   testSendPlatformEmailTemplate,
-  updateCrossTenantEmailTemplate,
   updatePlatformEmailTemplate,
   type PlatformEmailTemplate,
 } from "../email-templates.api";
@@ -103,18 +100,12 @@ const studioSchema = z.object({
 type StudioInput = z.infer<typeof studioSchema>;
 
 export interface PlatformTemplateStudioProps {
-  scope: "platform" | "tenant";
-  tenantId?: string;
-  tenants?: Array<{ id: string; name: string; slug: string }>;
   initialTemplate?: PlatformEmailTemplate | null;
   onBack: () => void;
   onSaved: () => void;
 }
 
 export function PlatformTemplateStudio({
-  scope,
-  tenantId: initialTenantId,
-  tenants = [],
   initialTemplate,
   onBack,
   onSaved,
@@ -123,9 +114,6 @@ export function PlatformTemplateStudio({
   const { resolvedTheme } = useTheme();
   const isEditing = Boolean(initialTemplate?.id);
 
-  const [selectedTenantId, setSelectedTenantId] = useState(
-    initialTemplate?.tenantId ?? initialTenantId ?? tenants[0]?.id ?? "",
-  );
   const [tools, setTools] = useState({
     variables: false,
     testSend: false,
@@ -161,7 +149,7 @@ export function PlatformTemplateStudio({
   const versionsQuery = useQuery({
     queryKey: ["platform", "email-templates", "versions", initialTemplate?.id],
     queryFn: ({ signal }) => listPlatformEmailTemplateVersions(initialTemplate!.id, signal),
-    enabled: Boolean(isEditing && scope === "platform" && tools.versions),
+    enabled: Boolean(isEditing && tools.versions),
   });
 
   const rollbackMutation = useMutation({
@@ -190,12 +178,7 @@ export function PlatformTemplateStudio({
   const testSendMutation = useMutation({
     mutationFn: async () => {
       if (!initialTemplate?.id) return;
-      if (scope === "platform") {
-        return testSendPlatformEmailTemplate(initialTemplate.id, testEmail);
-      }
-      const tid = initialTemplate.tenantId ?? selectedTenantId;
-      if (!tid) throw new Error("Missing tenant ID");
-      return testSendCrossTenantEmailTemplate(tid, initialTemplate.id, testEmail);
+      return testSendPlatformEmailTemplate(initialTemplate.id, testEmail);
     },
     onSuccess: () => {
       toast.success(`Test email sent to ${testEmail}`);
@@ -242,27 +225,12 @@ export function PlatformTemplateStudio({
         designJson: visual ? visual.design : (initialTemplate?.designJson ?? null),
       };
 
-      if (scope === "platform") {
-        if (isEditing && initialTemplate?.id) {
-          await updatePlatformEmailTemplate(initialTemplate.id, payload);
-          toast.success("Platform email template updated");
-        } else {
-          await createPlatformEmailTemplate(payload);
-          toast.success("Platform email template created");
-        }
+      if (isEditing && initialTemplate?.id) {
+        await updatePlatformEmailTemplate(initialTemplate.id, payload);
+        toast.success("Platform email template updated");
       } else {
-        const tid = initialTemplate?.tenantId || selectedTenantId;
-        if (!tid) {
-          toast.error("Please select a tenant workspace");
-          return;
-        }
-        if (isEditing && initialTemplate?.id) {
-          await updateCrossTenantEmailTemplate(tid, initialTemplate.id, payload);
-          toast.success("Tenant email template updated");
-        } else {
-          await createCrossTenantEmailTemplate(tid, payload);
-          toast.success("Tenant email template created");
-        }
+        await createPlatformEmailTemplate(payload);
+        toast.success("Platform email template created");
       }
 
       void qc.invalidateQueries({ queryKey: ["platform", "email-templates"] });
@@ -286,9 +254,7 @@ export function PlatformTemplateStudio({
               {isEditing ? `Edit: ${initialTemplate?.name}` : "New Email Template"}
             </h1>
             <p className="text-muted-foreground text-xs">
-              {scope === "platform"
-                ? "Platform-wide email template studio with visual builder & live preview"
-                : "Tenant workspace email template studio"}
+              Platform-wide email template studio with visual builder & live preview
             </p>
           </div>
         </div>
@@ -303,7 +269,7 @@ export function PlatformTemplateStudio({
           >
             <FileCodeIcon className="size-4" /> Variables
           </Button>
-          {isEditing && scope === "platform" && (
+          {isEditing && (
             <Button
               type="button"
               variant="outline"
@@ -334,23 +300,6 @@ export function PlatformTemplateStudio({
 
       {/* Metadata bar */}
       <div className="bg-card grid gap-4 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4">
-        {scope === "tenant" && !isEditing && (
-          <div className="grid gap-1.5">
-            <Label>Workspace</Label>
-            <select
-              value={selectedTenantId}
-              onChange={(e) => setSelectedTenantId(e.target.value)}
-              className="border-input bg-background h-10 rounded-md border px-3 text-sm"
-            >
-              <option value="">Select workspace…</option>
-              {tenants.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.slug})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
         <ControlledInput name="name" label="Template Name" placeholder="e.g. Welcome Email" />
         <ControlledInput name="slug" label="Slug (optional)" placeholder="welcome-email" />
         <ControlledSelect
