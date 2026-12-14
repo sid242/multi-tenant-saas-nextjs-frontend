@@ -58,22 +58,28 @@ test.describe("REM-04 workspace lifecycles", () => {
       origin: baseURL ?? "http://localhost:3001",
     };
 
+    const members = page.waitForResponse(
+      (response) => /\/tenants\/[^/]+\/members(?:\?|$)/.test(response.url()) && response.ok(),
+    );
+    await page.goto(`${workspace}/settings/access`);
+    const tenantId = new URL((await members).url()).pathname.split("/").at(-2);
+    const invitations = `/api/proxy/tenants/${tenantId}/invitations`;
     const inviteEmail = `rem04-invite-${randomUUID().slice(0, 8)}@example.test`;
-    const inviteRes = await page.request.post("/api/proxy/invitations", {
+    const inviteRes = await page.request.post(invitations, {
       headers,
-      data: { email: inviteEmail, roleCode: "VIEWER" },
+      data: { email: inviteEmail, role: "Viewer" },
     });
     expect(inviteRes.status()).toBe(201);
 
     const parsed = z
-      .object({ data: z.object({ id: z.string().uuid() }) })
+      .object({ data: z.object({ invitation: z.object({ id: z.string().uuid() }) }) })
       .parse(await inviteRes.json());
 
     try {
       await page.goto(`${workspace}/settings/team`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     } finally {
-      const revokeRes = await page.request.delete(`/api/proxy/invitations/${parsed.data.id}`, {
+      const revokeRes = await page.request.delete(`${invitations}/${parsed.data.invitation.id}`, {
         headers,
       });
       expect(revokeRes.ok()).toBe(true);

@@ -123,7 +123,7 @@ test.describe("Pricing, registration, verification and workspace entry", () => {
         [
           "--import",
           "tsx",
-          "--env-file=.env",
+          "--env-file-if-exists=.env",
           "src/scripts/onboarding-browser-fixture.ts",
           ...args,
         ],

@@ -72,6 +72,8 @@ jobs:
       API_URL: http://127.0.0.1:3009/api/v1
       SOCKET_URL: http://127.0.0.1:3009
       NEXT_PUBLIC_APP_BASE_DOMAIN: localhost:3001
+      FOUNDATION_BACKEND_DIR: ../backend
+      FOUNDATION_FIXTURE_DATABASE: foundation_e2e_${{ matrix.modules }}
       FOUNDATION_EXPECT_LEADS: ${{ matrix.expected_leads }}
       FOUNDATION_MODULES: ${{ matrix.module_config }}
       NEXT_TELEMETRY_DISABLED: "1"

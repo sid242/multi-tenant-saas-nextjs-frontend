@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { z } from "zod";
 
 const ownerEmail = process.env.FOUNDATION_OWNER_EMAIL ?? "owner@acme.com";
 const viewerEmail = process.env.FOUNDATION_VIEWER_EMAIL ?? "viewer@acme.com";
-const memberEmail = process.env.FOUNDATION_MEMBER_EMAIL ?? "member@acme.com";
+const memberEmail = process.env.FOUNDATION_MEMBER_EMAIL ?? "manager@acme.com";
 const password = process.env.FOUNDATION_FIXTURE_PASSWORD ?? "Password@123456";
 const ownerSlug = process.env.FOUNDATION_OWNER_SLUG ?? "acme-realty";
-const foreignSlug = process.env.FOUNDATION_FOREIGN_SLUG ?? "globex-corp";
+const foreignSlug = process.env.FOUNDATION_FOREIGN_SLUG ?? "nexus-global";
 const workspace = `/w/${encodeURIComponent(ownerSlug)}`;
 
 async function signInTenant(page: Page, email: string, slug = ownerSlug) {
@@ -15,6 +16,16 @@ async function signInTenant(page: Page, email: string, slug = ownerSlug) {
   await page.getByLabel(/^password/i).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${ws}/dashboard$`));
+}
+
+async function workspaceId(page: Page) {
+  const api = process.env.API_URL ?? "http://127.0.0.1:3009/api/v1";
+  const response = await page.request.get(`${api}/tenants/public/resolve`, {
+    params: { slug: ownerSlug },
+  });
+  expect(response.ok()).toBe(true);
+  return z.object({ data: z.object({ tenantId: z.string().uuid() }) }).parse(await response.json())
+    .data.tenantId;
 }
 
 test.beforeEach(async ({ request }) => {
@@ -39,10 +50,13 @@ test.describe("REM-03 role, scope, and cross-surface boundaries", () => {
     });
     expect(createTask.status()).toBe(403);
 
-    const closeRes = await page.request.post("/api/proxy/privacy/tenant/close", {
-      headers,
-      data: { confirmation: ownerSlug },
-    });
+    const closeRes = await page.request.post(
+      `/api/proxy/tenants/${await workspaceId(page)}/close`,
+      {
+        headers,
+        data: { slugConfirmation: ownerSlug },
+      },
+    );
     expect(closeRes.status()).toBe(403);
   });
 
@@ -75,10 +89,13 @@ test.describe("REM-03 role, scope, and cross-surface boundaries", () => {
       origin: baseURL ?? "http://localhost:3001",
     };
 
-    const roleCreate = await page.request.post("/api/proxy/access/roles", {
-      headers,
-      data: { name: "Unauthorized Role", code: "UNAUTH_ROLE" },
-    });
+    const roleCreate = await page.request.post(
+      `/api/proxy/rbac/tenants/${await workspaceId(page)}/roles`,
+      {
+        headers,
+        data: { name: "Unauthorized Role", code: "UNAUTH_ROLE" },
+      },
+    );
     expect(roleCreate.status()).toBe(403);
 
     await page.goto(`/w/${encodeURIComponent(foreignSlug)}/dashboard`);
