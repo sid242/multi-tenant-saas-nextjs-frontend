@@ -27,8 +27,9 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 
-import type { ImportMemberRow, ValidateImportResult } from "../import-export.types";
+import type { ValidateImportResult } from "../import-export.types";
 import { useMemberImportJob, useQueueMemberImport, useValidateMemberImport } from "../queries";
+import { MAX_IMPORT_ROWS, parseMemberCsv } from "../utils/parse-member-csv";
 
 interface BulkImportMembersDialogProps {
   tenantId?: string | null;
@@ -54,58 +55,25 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
     jobId && !jobUnavailable && (!job || job.state === "active" || job.state === "waiting"),
   );
 
-  const parseCsv = (text: string): ImportMemberRow[] => {
-    const lines = text
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const firstLine = lines[0];
-    if (!firstLine || lines.length < 2) return [];
-
-    const headers = firstLine.split(",").map((h) => h.trim().toLowerCase().replace(/['"]/g, ""));
-    const emailIdx = headers.indexOf("email");
-    const roleIdx = headers.indexOf("role");
-    const firstIdx = headers.indexOf("firstname");
-    const lastIdx = headers.indexOf("lastname");
-    const titleIdx = headers.indexOf("jobtitle");
-    const deptIdx = headers.indexOf("department");
-    const phoneIdx = headers.indexOf("phone");
-    const managerIdx = headers.indexOf("manageremail");
-
-    if (emailIdx === -1) return [];
-
-    const rows: ImportMemberRow[] = [];
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
-      if (!line) continue;
-      const parts = line.split(",").map((p) => p.trim().replace(/^["']|["']$/g, ""));
-      const email = parts[emailIdx];
-      if (!email) continue;
-
-      rows.push({
-        email,
-        role: roleIdx !== -1 && parts[roleIdx] ? parts[roleIdx] : "MEMBER",
-        firstName: firstIdx !== -1 ? parts[firstIdx] : undefined,
-        lastName: lastIdx !== -1 ? parts[lastIdx] : undefined,
-        jobTitle: titleIdx !== -1 ? parts[titleIdx] : undefined,
-        department: deptIdx !== -1 ? parts[deptIdx] : undefined,
-        phone: phoneIdx !== -1 ? parts[phoneIdx] : undefined,
-        managerEmail: managerIdx !== -1 ? parts[managerIdx] : undefined,
-      });
-    }
-
-    return rows;
-  };
-
   const handleValidate = async () => {
-    const parsed = parseCsv(csvContent);
-    if (parsed.length === 0) {
+    const parsed = parseMemberCsv(csvContent);
+    if (parsed.error === "MISSING_EMAIL_HEADER") {
       toast.error("Invalid CSV format. Header row must include 'email'.");
+      return;
+    }
+    if (parsed.error === "NO_DATA_ROWS" || parsed.error === "EMPTY_FILE") {
+      toast.error("CSV file contains no member rows to import.");
+      return;
+    }
+    if (parsed.error === "TOO_MANY_ROWS") {
+      toast.error(
+        `Maximum ${MAX_IMPORT_ROWS} rows per import (file has ${parsed.totalDataRows ?? parsed.rows.length}).`,
+      );
       return;
     }
 
     try {
-      const result = await validateMutation.mutateAsync(parsed);
+      const result = await validateMutation.mutateAsync(parsed.rows);
       setValidationResult(result);
       if (result.exceedsQuota) {
         toast.warning(
@@ -118,8 +86,10 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
       } else {
         toast.success(`Validated ${result.validCount} valid member(s) ready for import.`);
       }
-    } catch {
-      toast.error("Failed to validate CSV rows. Please check format.");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to validate CSV rows. Please check format.";
+      toast.error(msg);
     }
   };
 
