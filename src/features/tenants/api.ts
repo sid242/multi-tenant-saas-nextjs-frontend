@@ -166,7 +166,7 @@ export async function exportTenantMembers(
   tenantId: string,
   format: "csv" | "json" = "csv",
 ): Promise<void> {
-  const url = `/api/proxy/v1/tenants/${tenantId}/members/export?format=${format}`;
+  const url = `/api/proxy/tenants/${tenantId}/members/export?format=${format}`;
   const response = await fetch(url, {
     method: "GET",
     headers: {
