@@ -249,6 +249,10 @@ export const PLATFORM_PERMISSION_KEYS = {
   TASKS_ASSIGN: "tasks:assign",
   TASKS_COMMENT: "tasks:comment",
   TASKS_MANAGE: "tasks:manage",
+  EMAIL_TEMPLATES_READ: "platform_email_templates:read",
+  EMAIL_TEMPLATES_MANAGE: "platform_email_templates:manage",
+  WHATSAPP_READ: "platform_whatsapp:read",
+  WHATSAPP_MANAGE: "platform_whatsapp:manage",
 } as const;
 
 export type PlatformPermissionKey =

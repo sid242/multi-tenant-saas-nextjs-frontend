@@ -72,6 +72,8 @@ export const PLATFORM_ROUTES = {
   CHAT: "/platform/chat",
   TASKS: "/platform/tasks",
   CALENDAR: "/platform/calendar",
+  EMAIL_TEMPLATES: "/platform/email-templates",
+  WHATSAPP: "/platform/whatsapp",
   ACCOUNT: "/platform/account",
   SETTINGS_NOTIFICATIONS: "/platform/settings/notifications",
 } as const;
