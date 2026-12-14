@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, MapPin } from "lucide-react";
 import { useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 
 import { ControlledInput } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
@@ -93,43 +94,66 @@ export function GeoAddressFields({ disabled }: { disabled?: boolean }) {
 
   // GPS geolocation handler
   const handleUseMyLocation = () => {
-    if (!navigator?.geolocation) return;
+    if (!navigator?.geolocation) {
+      toast.error("Geolocation is not supported by your browser.");
+      return;
+    }
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
           const lat = pos?.coords?.latitude;
           const lng = pos?.coords?.longitude;
-          if (lat !== undefined && lng !== undefined) {
-            setValue("latitude", lat);
-            setValue("longitude", lng);
+          if (lat === undefined || lng === undefined) {
+            toast.error("Could not read coordinates from your device.");
+            return;
+          }
 
-            const results = await geoApi.lookupPoint(lat, lng);
-            const stateHit = results?.find((r) => r?.level === "state" || r?.level === "STATE");
-            const districtHit = results?.find(
-              (r) => r?.level === "district" || r?.level === "DISTRICT",
-            );
-            const pinHit = results?.find(
-              (r) => r?.level === "pincode" || r?.level === "PINCODE" || r?.level === "area",
-            );
+          setValue("latitude", lat, { shouldDirty: true });
+          setValue("longitude", lng, { shouldDirty: true });
 
-            if (stateHit?.id) {
-              setValue("stateGeoId", stateHit.id, { shouldValidate: true });
-              setValue("stateName", stateHit.name);
-            }
-            if (districtHit?.id) {
-              setValue("districtGeoId", districtHit.id, { shouldValidate: true });
-              setValue("districtName", districtHit.name);
-            }
-            if (pinHit?.name && /^[1-9]\d{5}$/.test(pinHit.name)) {
-              setValue("postalCode", pinHit.name, { shouldValidate: true });
-            }
+          const results = await geoApi.lookupPoint(lat, lng).catch(() => []);
+          const stateHit = results?.find((r) => r?.level === "state" || r?.level === "STATE");
+          const districtHit = results?.find(
+            (r) => r?.level === "district" || r?.level === "DISTRICT",
+          );
+          const pinHit = results?.find(
+            (r) => r?.level === "pincode" || r?.level === "PINCODE" || r?.level === "area",
+          );
+
+          if (stateHit?.id) {
+            setValue("stateGeoId", stateHit.id, { shouldValidate: true });
+            setValue("stateName", stateHit.name);
+          }
+          if (districtHit?.id) {
+            setValue("districtGeoId", districtHit.id, { shouldValidate: true });
+            setValue("districtName", districtHit.name);
+          }
+          if (pinHit?.name && /^[1-9]\d{5}$/.test(pinHit.name)) {
+            setValue("postalCode", pinHit.name, { shouldValidate: true });
+          }
+
+          if (stateHit?.id || districtHit?.id || pinHit?.name) {
+            toast.success("Location detected.");
+          } else {
+            toast.info(
+              `Coordinates captured (${lat.toFixed(4)}, ${lng.toFixed(4)}). Please enter your PIN code or select your State.`,
+            );
           }
         } finally {
           setIsLocating(false);
         }
       },
-      () => setIsLocating(false),
+      (err) => {
+        setIsLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          toast.error("Location permission denied. Please allow location access in your browser.");
+        } else if (err.code === err.TIMEOUT) {
+          toast.error("Location request timed out. Please try again.");
+        } else {
+          toast.error("Unable to detect your location.");
+        }
+      },
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   };

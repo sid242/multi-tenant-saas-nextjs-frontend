@@ -11,6 +11,7 @@ import {
   CircleIcon,
   FileLockIcon,
   FolderIcon,
+  FolderTreeIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   LifeBuoyIcon,
@@ -73,6 +74,7 @@ const ICONS: Record<NavIcon, LucideIcon | ComponentType<SVGProps<SVGSVGElement>>
   whatsapp: WhatsAppIcon,
   "list-checks": ListChecksIcon,
   "calendar-days": CalendarDaysIcon,
+  "folder-tree": FolderTreeIcon,
 };
 
 function isPathActive(href: string | undefined, pathname: string): boolean {

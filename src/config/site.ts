@@ -23,7 +23,8 @@ export type NavIcon =
   | "users-round"
   | "whatsapp"
   | "list-checks"
-  | "calendar-days";
+  | "calendar-days"
+  | "folder-tree";
 
 export interface NavItem {
   title: string;
@@ -91,7 +92,7 @@ export const navSections: NavSection[] = [
           {
             title: "User Groups",
             href: "/groups",
-            icon: "users-round",
+            icon: "folder-tree",
             permission: TENANT_PERMISSIONS.GROUPS_READ,
           },
           {
@@ -179,7 +180,7 @@ export const siteConfig = {
   nav: [
     { title: "Dashboard", href: "/dashboard", icon: "layout-dashboard" as const },
     { title: "Team", href: "/team", icon: "users" as const },
-    { title: "User Groups", href: "/groups", icon: "folder" as const },
+    { title: "User Groups", href: "/groups", icon: "folder-tree" as const },
     { title: "Roles & Permissions", href: "/roles", icon: "shield-check" as const },
     { title: "Files", href: "/files", icon: "folder" as const },
     { title: "Email Templates", href: "/email-templates", icon: "mail" as const },
