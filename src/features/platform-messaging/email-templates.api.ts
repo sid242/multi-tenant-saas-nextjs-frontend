@@ -22,6 +22,7 @@ export interface PlatformEmailTemplate {
   fromEmail?: string | null;
   replyTo?: string | null;
   htmlContent: string;
+  designJson?: Record<string, unknown> | null;
   variables?: string[];
   createdAt: string;
   updatedAt: string;
@@ -64,6 +65,7 @@ export interface UpsertPlatformEmailTemplateInput {
   fromEmail?: string | null;
   replyTo?: string | null;
   htmlContent: string;
+  designJson?: Record<string, unknown> | null;
 }
 
 export async function listPlatformEmailTemplates(
@@ -116,6 +118,31 @@ export async function listPlatformEmailDeliveryLogs(
     page: number;
     limit: number;
   }>(`/platform/email-templates/delivery-logs${qs}`, { signal });
+}
+
+export interface PlatformEmailTemplateVersion {
+  id: string;
+  templateId: string;
+  versionNumber: number;
+  subject: string;
+  htmlContent: string;
+  designJson?: Record<string, unknown> | null;
+  variables?: string[];
+  changelog?: string | null;
+  createdAt: string;
+}
+
+export async function listPlatformEmailTemplateVersions(id: string, signal?: AbortSignal) {
+  return api.get<PlatformEmailTemplateVersion[]>(`/platform/email-templates/${id}/versions`, {
+    signal,
+  });
+}
+
+export async function rollbackPlatformEmailTemplateVersion(id: string, version: number) {
+  return api.post<PlatformEmailTemplate>(
+    `/platform/email-templates/${id}/versions/${version}/rollback`,
+    {},
+  );
 }
 
 // Cross-tenant oversight
