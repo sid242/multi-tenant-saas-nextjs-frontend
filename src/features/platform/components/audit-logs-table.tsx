@@ -178,8 +178,10 @@ export function AuditLogsTable() {
           <div key="target">
             <div className="flex flex-col gap-0.5">
               {log.tenantId && (
-                <div className="text-success font-mono text-xs">
-                  tenant: {log.tenantId.slice(0, 8)}...
+                <div className="text-success text-xs font-medium">
+                  {log.tenantName
+                    ? `${log.tenantName}${log.tenantSlug ? ` (${log.tenantSlug})` : ""}`
+                    : `tenant: ${log.tenantId.slice(0, 8)}...`}
                 </div>
               )}
               {log.targetType && (

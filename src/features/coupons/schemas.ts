@@ -39,8 +39,8 @@ export const couponFormSchema = z
     maxDiscountMinor: z.string(),
     validFrom: z.string(),
     validUntil: z.string(),
-    allowedPlanKeys: z.string(),
-    allowedIntervals: z.string(),
+    allowedPlanKeys: z.array(z.string()),
+    allowedIntervals: z.array(z.string()),
     firstPurchaseOnly: z.boolean(),
     isActive: z.boolean(),
   })
@@ -82,6 +82,8 @@ export type CouponPreview = z.infer<typeof couponPreviewSchema>;
 export const redemptionSchema = z.object({
   id: z.string(),
   tenantId: z.string(),
+  tenantName: z.string().nullable().optional(),
+  tenantSlug: z.string().nullable().optional(),
   status: z.string(),
   discountMinor: z.number(),
   finalAmountMinor: z.number(),

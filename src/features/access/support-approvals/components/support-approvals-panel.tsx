@@ -158,11 +158,21 @@ function ApprovalsPanel({
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-muted-foreground">Workspace</dt>
-                <dd className="break-all">{approval.tenantId}</dd>
+                <dd className="break-all">
+                  {approval.tenantName
+                    ? `${approval.tenantName}${approval.tenantSlug ? ` (${approval.tenantSlug})` : ""}`
+                    : approval.tenantId}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Requesting operator</dt>
-                <dd className="break-all">{approval.requestedByStaffId}</dd>
+                <dd className="break-all">
+                  {approval.requestedByStaffName
+                    ? approval.requestedByStaffEmail
+                      ? `${approval.requestedByStaffName} (${approval.requestedByStaffEmail})`
+                      : approval.requestedByStaffName
+                    : (approval.requestedByStaffEmail ?? approval.requestedByStaffId)}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Access</dt>
@@ -177,7 +187,14 @@ function ApprovalsPanel({
               {approval.targetMemberId ? (
                 <div>
                   <dt className="text-muted-foreground">Target member</dt>
-                  <dd>{approval.targetMemberId}</dd>
+                  <dd>
+                    {approval.targetMemberName
+                      ? approval.targetMemberEmail &&
+                        approval.targetMemberEmail !== approval.targetMemberName
+                        ? `${approval.targetMemberName} (${approval.targetMemberEmail})`
+                        : approval.targetMemberName
+                      : (approval.targetMemberEmail ?? approval.targetMemberId)}
+                  </dd>
                 </div>
               ) : null}
             </dl>

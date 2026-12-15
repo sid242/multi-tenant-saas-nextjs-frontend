@@ -73,20 +73,18 @@ export function AccessSimulatorCard({
       <CardContent className="space-y-6">
         <FormWrapper methods={methods} onSubmit={handleSimulate}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {members.length ? (
-              <ControlledSelect
-                name="userId"
-                label="Target member"
-                returnPrimitiveValue
-                isClearable={false}
-                options={members.map((member) => ({
-                  value: member.userId,
-                  label: member.name ? member.name + " (" + member.email + ")" : member.email,
-                }))}
-              />
-            ) : (
-              <ControlledInput name="userId" label="Target user ID" />
-            )}
+            <ControlledSelect
+              name="userId"
+              label="Target member"
+              placeholder={members.length ? "Select a workspace member…" : "No members available"}
+              disabled={members.length === 0}
+              returnPrimitiveValue
+              isClearable={false}
+              options={members.map((member) => ({
+                value: member.userId,
+                label: member.name ? member.name + " (" + member.email + ")" : member.email,
+              }))}
+            />
 
             <div className="space-y-2">
               {useCustomPerm ? (

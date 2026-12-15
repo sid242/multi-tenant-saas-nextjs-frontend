@@ -165,7 +165,9 @@ export function MemberDrawer({
                 </div>
                 <div>
                   <span className="text-muted-foreground block text-xs">Department</span>
-                  <span className="font-medium">{member.department || "Not specified"}</span>
+                  <span className="font-medium">
+                    {member.primaryDepartmentName || member.department || "Not specified"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground block text-xs">Employment Type</span>
@@ -302,15 +304,22 @@ export function MemberDrawer({
             <dl className="grid gap-3 text-sm">
               <div>
                 <dt className="text-muted-foreground">Primary department</dt>
-                <dd>{member.primaryDepartmentId ?? "Unassigned"}</dd>
+                <dd>
+                  {member.primaryDepartmentName ??
+                    member.department ??
+                    (member.primaryDepartmentId ? "Assigned department" : "Unassigned")}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Shift</dt>
-                <dd>{member.shiftId ?? "Unassigned"}</dd>
+                <dd>{member.shiftName ?? (member.shiftId ? "Assigned shift" : "Unassigned")}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Reporting manager</dt>
-                <dd>{member.managerMemberId ?? "Unassigned"}</dd>
+                <dd>
+                  {member.managerMemberName ??
+                    (member.managerMemberId ? "Assigned manager" : "Unassigned")}
+                </dd>
               </div>
             </dl>{" "}
             {effectiveTenantId && member.id && (

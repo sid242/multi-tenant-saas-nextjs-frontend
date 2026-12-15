@@ -572,9 +572,13 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                   </dd>
                 </div>
                 <div className="bg-muted/40 min-w-0 rounded-xl border p-3">
-                  <dt className="text-muted-foreground font-mono text-xs uppercase">Tenant ID</dt>
-                  <dd className="text-muted-foreground mt-1 font-mono text-xs break-all">
-                    {group.tenantId || "N/A (Platform Scope)"}
+                  <dt className="text-muted-foreground font-mono text-xs uppercase">
+                    {isTenant ? "Workspace" : "Scope"}
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium break-words">
+                    {isTenant
+                      ? (activeTenant?.name ?? group.tenantId ?? "Organization Workspace")
+                      : "Platform Scope"}
                   </dd>
                 </div>
                 <div className="bg-muted/40 rounded-xl border p-3">

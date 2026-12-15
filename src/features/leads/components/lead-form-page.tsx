@@ -27,7 +27,7 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
-import { useCreateLead, useLead, useUpdateLead } from "../queries";
+import { useCreateLead, useLead, useLeadAssigneeOptions, useUpdateLead } from "../queries";
 import { createLeadSchema, type CreateLeadFormValues } from "../schemas";
 import { LeadAssignmentsPanel } from "./lead-assignments-panel";
 
@@ -71,6 +71,9 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
   const [formError, setFormError] = useState<string | null>(null);
 
   const { data: lead, isLoading: leadLoading } = useLead(leadId ?? "");
+  const { data: assigneeOptionsList = [], isLoading: assigneesLoading } = useLeadAssigneeOptions({
+    enabled: Boolean(activeTenant?.id),
+  });
   const createMutation = useCreateLead();
   const updateMutation = useUpdateLead();
   const canMutate = isEditing ? policyUpdate && lead?.canUpdate === true : policyCreate;
@@ -251,12 +254,22 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <ControlledInput
+                <ControlledSelect
                   control={methods.control}
                   name="assignedMemberId"
-                  label="Assigned Team Member (Member UUID)"
+                  label="Assigned Team Member"
+                  placeholder="Unassigned"
+                  searchPlaceholder="Search team member by name or email…"
+                  returnPrimitiveValue
+                  loading={assigneesLoading}
                   disabled={isEditing && lead?.canReassign !== true}
-                  placeholder="e.g. 11111111-1111-1111-1111-111111111111"
+                  options={[
+                    { value: "", label: "Unassigned" },
+                    ...assigneeOptionsList.map((member) => ({
+                      value: member.id,
+                      label: member.name ? `${member.name} (${member.email})` : member.email,
+                    })),
+                  ]}
                   description="Policy condition 'actor.memberId == resource.assignedMemberId' evaluates against this field."
                 />
 

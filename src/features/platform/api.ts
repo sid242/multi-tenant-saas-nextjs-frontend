@@ -31,6 +31,7 @@ import type {
   PlatformTenant,
   PlatformTenantDetail,
   PlatformTenantMember,
+  PlatformTenantOption,
   PlatformUser,
   ProvisionTenantInput,
   StaffAuthProfile,
@@ -359,6 +360,20 @@ export async function getTenantMembers(
 }
 
 /**
+ * Retrieves lightweight active workspace member options for platform dropdowns.
+ */
+export async function getPlatformTenantMemberOptions(
+  tenantId: string,
+  search?: string,
+  signal?: AbortSignal,
+): Promise<PlatformTenantMember[]> {
+  const qs = buildQueryString(search ? { search } : undefined);
+  return api.get<PlatformTenantMember[]>(`/platform/options/tenants/${tenantId}/members${qs}`, {
+    signal,
+  });
+}
+
+/**
  * Handles end support session.
  */
 export async function endSupportSession(
@@ -537,6 +552,19 @@ export async function getPlatformTenants(
 ): Promise<PaginatedResult<PlatformTenant>> {
   const qs = buildQueryString(params);
   return api.get<PaginatedResult<PlatformTenant>>(`/platform/tenants${qs}`, {
+    signal,
+  });
+}
+
+/**
+ * Retrieves lightweight workspace options for platform dropdowns.
+ */
+export async function getPlatformTenantOptions(
+  params?: { page?: number; limit?: number; search?: string },
+  signal?: AbortSignal,
+): Promise<PaginatedResult<PlatformTenantOption>> {
+  const qs = buildQueryString(params);
+  return api.get<PaginatedResult<PlatformTenantOption>>(`/platform/options/tenants${qs}`, {
     signal,
   });
 }

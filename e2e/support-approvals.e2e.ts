@@ -39,7 +39,8 @@ test("write support access requires a separate workspace owner and browser socke
   expect(denied.status()).toBe(403);
   const reason = `Owner consent browser verification ${Date.now()}`;
   await page.goto(PLATFORM_ROUTES.SUPPORT_SESSION_NEW);
-  await page.getByLabel(/^Workspace ID/).fill(tenant.id);
+  await page.getByRole("combobox", { name: "Workspace" }).click();
+  await page.getByRole("option", { name: new RegExp(tenant.slug) }).click();
   const scope = page.getByRole("combobox", { name: "Access scope", exact: true });
   await scope.focus();
   await scope.press("End");

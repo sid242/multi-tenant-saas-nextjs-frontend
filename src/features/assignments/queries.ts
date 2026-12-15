@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useTenantUrl } from "@/lib/tenancy/context";
 
-import { assignEntity, getAssignmentAccess, listEntityAssignees, unassignEntity } from "./api";
+import {
+  assignEntity,
+  getAssignmentAccess,
+  listAssignmentRecords,
+  listEntityAssignees,
+  unassignEntity,
+} from "./api";
 import { ASSIGNMENT_RESOURCE_QUERY_KEYS } from "./assignment.constants";
 import { assignmentKeys } from "./keys";
 
@@ -84,5 +90,19 @@ export function useAssignmentAccess(entityType: string, entityId: string) {
     queryKey: [...assignmentKeys.entity(entityType, entityId, tenantScope), "access"],
     queryFn: ({ signal }) => getAssignmentAccess(entityType, entityId, signal),
     enabled: Boolean(tenantScope && entityType && entityId),
+  });
+}
+
+export function useAssignmentRecords(
+  entityType: string,
+  search?: string,
+  options?: { enabled?: boolean },
+) {
+  const tenantScope = useTenantUrl()?.slug ?? "";
+  return useQuery({
+    queryKey: [...assignmentKeys.all, tenantScope, "records", entityType, search ?? ""],
+    queryFn: ({ signal }) => listAssignmentRecords(entityType, search, signal),
+    enabled: Boolean(tenantScope && entityType) && (options?.enabled ?? true),
+    staleTime: 30 * 1000,
   });
 }

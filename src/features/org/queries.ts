@@ -70,10 +70,11 @@ export function useOrgSummary() {
 }
 
 /** React hook for departments. */
-export function useDepartments() {
+export function useDepartments(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: orgKeys.departments(),
     queryFn: ({ signal }) => listDepartments(signal),
+    ...options,
   });
 }
 
@@ -120,10 +121,11 @@ export function useDeleteDepartment() {
 }
 
 /** React hook for shifts. */
-export function useShifts() {
+export function useShifts(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: orgKeys.shifts(),
     queryFn: ({ signal }) => listShifts(signal),
+    ...options,
   });
 }
 

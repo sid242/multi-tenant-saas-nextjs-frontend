@@ -3,11 +3,17 @@ import { z } from "zod";
 export const supportApprovalSchema = z.object({
   id: z.string().uuid(),
   tenantId: z.string().uuid(),
+  tenantName: z.string().nullable().optional(),
+  tenantSlug: z.string().nullable().optional(),
   requestedByStaffId: z.string().uuid(),
+  requestedByStaffName: z.string().nullable().optional(),
+  requestedByStaffEmail: z.string().nullable().optional(),
   kind: z.enum(["STAFF", "TENANT_CONSENT"]),
   scope: z.enum(["READ_ONLY", "ASSIST", "FULL", "FULL_ADMIN"]),
   mode: z.enum(["TENANT_SCOPED", "AS_MEMBER"]),
   targetMemberId: z.string().nullable(),
+  targetMemberName: z.string().nullable().optional(),
+  targetMemberEmail: z.string().nullable().optional(),
   durationMinutes: z.number(),
   reason: z.string(),
   approvedAt: z.string().nullable(),
@@ -17,10 +23,10 @@ export const supportApprovalSchema = z.object({
 export type SupportApproval = z.infer<typeof supportApprovalSchema>;
 
 export const supportRequestSchema = z.object({
-  tenantId: z.string().uuid("Enter a valid workspace ID"),
+  tenantId: z.string().uuid("Select a valid workspace"),
   kind: z.enum(["STAFF", "TENANT_CONSENT"]),
   scope: z.enum(["READ_ONLY", "ASSIST", "FULL_ADMIN"]),
-  targetUserId: z.union([z.literal(""), z.string().uuid("Enter a valid user ID")]),
+  targetUserId: z.union([z.literal(""), z.string().uuid("Select a valid member")]),
   reason: z.string().trim().min(5).max(500),
   durationMinutes: z.number().int().min(5).max(120),
 });

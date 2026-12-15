@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PLATFORM_ROUTES } from "@/config/routes";
+import { PLAN_CURRENCY_OPTIONS, usePlatformPlans } from "@/features/plans";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useTranslation } from "@/lib/i18n";
 
@@ -33,6 +34,7 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
   const router = useRouter();
   const query = useCoupon(couponId);
   const history = useCouponHistory(couponId);
+  const plans = usePlatformPlans({ includeInactive: false });
   const immutable = Boolean(couponId) && (!history.data || history.data.length > 0);
   const save = useSaveCoupon(couponId);
   const [error, setError] = useState<string | null>(null);
@@ -48,8 +50,8 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
       maxDiscountMinor: "",
       validFrom: "",
       validUntil: "",
-      allowedPlanKeys: "",
-      allowedIntervals: "",
+      allowedPlanKeys: [],
+      allowedIntervals: [],
       firstPurchaseOnly: true,
       isActive: true,
     },
@@ -67,8 +69,8 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
         maxDiscountMinor: c.maxDiscountMinor?.toString() ?? "",
         validFrom: toLocalDateTime(c.validFrom),
         validUntil: toLocalDateTime(c.validUntil),
-        allowedPlanKeys: c.allowedPlanKeys?.join(",") ?? "",
-        allowedIntervals: c.allowedIntervals?.join(",") ?? "",
+        allowedPlanKeys: c.allowedPlanKeys ?? [],
+        allowedIntervals: c.allowedIntervals ?? [],
         firstPurchaseOnly: c.firstPurchaseOnly,
         isActive: c.isActive,
       });
@@ -87,12 +89,8 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
         maxDiscountMinor: v.maxDiscountMinor ? Number(v.maxDiscountMinor) : null,
         validFrom: v.validFrom ? new Date(v.validFrom).toISOString() : null,
         validUntil: v.validUntil ? new Date(v.validUntil).toISOString() : null,
-        allowedPlanKeys: v.allowedPlanKeys
-          ? v.allowedPlanKeys.split(",").map((s) => s.trim().toUpperCase())
-          : null,
-        allowedIntervals: v.allowedIntervals
-          ? v.allowedIntervals.split(",").map((s) => s.trim().toUpperCase())
-          : null,
+        allowedPlanKeys: v.allowedPlanKeys.length ? v.allowedPlanKeys : null,
+        allowedIntervals: v.allowedIntervals.length ? v.allowedIntervals : null,
         firstPurchaseOnly: v.firstPurchaseOnly,
         isActive: v.isActive,
       });
@@ -141,7 +139,17 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
               disabled={immutable}
               handleChange={(e) => methods.setValue("value", Number(e?.target?.value))}
             />
-            <ControlledInput name="currency" label={t("coupons.currency")} disabled={immutable} />
+            <ControlledSelect
+              returnPrimitiveValue
+              name="currency"
+              label={t("coupons.currency")}
+              disabled={immutable}
+              isClearable={false}
+              options={PLAN_CURRENCY_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+              }))}
+            />
             <ControlledInput name="maxRedemptions" label={t("coupons.limit")} />
             <ControlledInput
               name="maxDiscountMinor"
@@ -150,8 +158,30 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
             />
             <ControlledInput name="validFrom" type="datetime-local" label={t("coupons.from")} />
             <ControlledInput name="validUntil" type="datetime-local" label={t("coupons.until")} />
-            <ControlledInput name="allowedPlanKeys" label={t("coupons.plans")} />
-            <ControlledInput name="allowedIntervals" label={t("coupons.intervals")} />
+            <ControlledSelect
+              isMultiSelect
+              returnPrimitiveValue
+              name="allowedPlanKeys"
+              label={t("coupons.plans")}
+              placeholder="All plans (optional)"
+              options={
+                plans.data?.map((plan) => ({
+                  value: plan.key,
+                  label: `${plan.name} (${plan.key})`,
+                })) ?? []
+              }
+            />
+            <ControlledSelect
+              isMultiSelect
+              returnPrimitiveValue
+              name="allowedIntervals"
+              label={t("coupons.intervals")}
+              placeholder="All intervals (optional)"
+              options={[
+                { value: "MONTHLY", label: "Monthly" },
+                { value: "ANNUAL", label: "Annual" },
+              ]}
+            />
             <ControlledCheckbox name="firstPurchaseOnly" label={t("coupons.firstOnly")} />
             <ControlledCheckbox name="isActive" label={t("coupons.active")} />
           </CardContent>
@@ -171,7 +201,10 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
             <h2 className="font-semibold">{t("coupons.history")}</h2>
             {history.data?.map((row) => (
               <p key={row.id} className="text-sm">
-                {row.tenantId} · {row.status} · {row.discountMinor}
+                {row.tenantName
+                  ? `${row.tenantName}${row.tenantSlug ? ` (${row.tenantSlug})` : ""}`
+                  : row.tenantId}{" "}
+                · {row.status} · {row.discountMinor}
               </p>
             ))}
             {history.error ? <p role="alert">{getErrorMessage(history.error)}</p> : null}

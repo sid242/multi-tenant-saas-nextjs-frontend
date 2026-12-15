@@ -1,19 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { Can } from "@/components/auth/can";
-import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useHierarchyTree } from "@/features/hierarchy";
 import { hasPermissionKey, useCapabilities } from "@/lib/auth/capabilities";
+import { useDebouncedValue } from "@/lib/hooks";
 
-import { useAssignmentAccess } from "../queries";
+import { useAssignmentAccess, useAssignmentRecords } from "../queries";
 import { EntityAssignmentsControl } from "./entity-assignments-control";
 
 const assignmentTargets = [
@@ -39,8 +40,8 @@ const assignmentTargets = [
   },
 ];
 const targetSchema = z.object({
-  entityType: z.string().min(1),
-  entityId: z.string().uuid("Enter a record UUID"),
+  entityType: z.string().min(1, "Select a record type"),
+  entityId: z.string().uuid("Select a record"),
 });
 type TargetValues = z.infer<typeof targetSchema>;
 
@@ -48,12 +49,29 @@ type TargetValues = z.infer<typeof targetSchema>;
 export function RecordAssignmentsPanel() {
   const { data: capabilities } = useCapabilities();
   const [target, setTarget] = useState<TargetValues | null>(null);
+  const [recordSearch, setRecordSearch] = useState("");
+  const debouncedRecordSearch = useDebouncedValue(recordSearch, 250);
   const methods = useForm<TargetValues>({
     resolver: zodResolver(targetSchema),
     defaultValues: { entityType: "", entityId: "" },
   });
+  const selectedEntityType = useWatch({ control: methods.control, name: "entityType" });
   const options = assignmentTargets.filter((item) =>
     hasPermissionKey(capabilities?.permissions, item.permission),
+  );
+  const { data: recordOptions = [], isLoading: recordsLoading } = useAssignmentRecords(
+    selectedEntityType,
+    debouncedRecordSearch || undefined,
+    { enabled: Boolean(selectedEntityType) },
+  );
+  const selectRecordOptions = useMemo(
+    () =>
+      recordOptions.map((item) => ({
+        value: item.id,
+        label: item.label,
+        description: item.subtitle ?? undefined,
+      })),
+    [recordOptions],
   );
   return (
     <Can do={TENANT_PERMISSIONS.HIERARCHY_READ}>
@@ -61,8 +79,8 @@ export function RecordAssignmentsPanel() {
         <CardHeader>
           <CardTitle>Record assignments</CardTitle>
           <CardDescription>
-            Find a record by its ID to manage assignees. Assignment policies can grant access to
-            that record.
+            Choose a record type and record to manage assignees. Assignment policies can grant
+            access to that record.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -71,13 +89,26 @@ export function RecordAssignmentsPanel() {
               control={methods.control}
               name="entityType"
               label="Record type"
+              returnPrimitiveValue
+              isClearable={false}
               options={options}
+              handleChange={() => {
+                methods.setValue("entityId", "");
+                setRecordSearch("");
+                setTarget(null);
+              }}
             />
-            <ControlledInput
+            <ControlledSelect
               control={methods.control}
               name="entityId"
-              label="Record ID"
-              placeholder="Workspace record UUID"
+              label="Record"
+              placeholder={selectedEntityType ? "Select a record…" : "Select a record type first"}
+              searchPlaceholder="Search records…"
+              returnPrimitiveValue
+              loading={recordsLoading}
+              disabled={!selectedEntityType}
+              onSearchChange={setRecordSearch}
+              options={selectRecordOptions}
             />
             <Button type="submit">Load assignments</Button>
           </FormWrapper>

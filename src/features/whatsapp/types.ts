@@ -152,11 +152,14 @@ export interface WhatsAppMessage {
   tenantId: string;
   phoneNumberId: string;
   contactId: string;
+  contactName?: string | null;
+  contactPhone?: string | null;
   conversationId?: string | null;
   direction: "INBOUND" | "OUTBOUND";
   messageType:
     "TEMPLATE" | "TEXT" | "IMAGE" | "DOCUMENT" | "VIDEO" | "AUDIO" | "LOCATION" | "INTERACTIVE";
   templateId?: string | null;
+  templateName?: string | null;
   providerMessageId?: string | null;
   body?: string | null;
   payload?: Record<string, unknown> | null;

@@ -4,7 +4,15 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 
 import { useTenantUrl } from "@/lib/tenancy";
 
-import { createLead, deleteLead, getLead, getLeads, getLeadSummary, updateLead } from "./api";
+import {
+  createLead,
+  deleteLead,
+  getLead,
+  getLeadAssigneeOptions,
+  getLeads,
+  getLeadSummary,
+  updateLead,
+} from "./api";
 import type { CreateLeadInput, ListLeadsFilter, UpdateLeadInput } from "./types";
 
 export const leadsKeys = {
@@ -42,6 +50,16 @@ export function useLeadSummary(search?: string) {
     queryFn: ({ signal }) => getLeadSummary(search, signal),
     enabled: Boolean(slug),
     retry: false,
+  });
+}
+
+export function useLeadAssigneeOptions(options?: { enabled?: boolean }) {
+  const slug = useTenantUrl()?.slug ?? "";
+  return useQuery({
+    queryKey: [...leadsKeys.workspace(slug), "assignee-options"],
+    queryFn: ({ signal }) => getLeadAssigneeOptions(signal),
+    enabled: Boolean(slug) && (options?.enabled ?? true),
+    staleTime: 60 * 1000,
   });
 }
 

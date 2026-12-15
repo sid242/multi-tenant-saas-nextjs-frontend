@@ -20,6 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useDepartments, useShifts } from "@/features/org/queries";
+import { usePermission } from "@/lib/auth/capabilities";
 import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
@@ -32,6 +35,8 @@ const inviteMemberFormSchema = z.object({
   firstName: z.string().trim().optional(),
   lastName: z.string().trim().optional(),
   department: z.string().trim().optional(),
+  primaryDepartmentId: z.string().optional(),
+  shiftId: z.string().optional(),
   jobTitle: z.string().trim().optional(),
   memberCode: z.string().trim().optional(),
 });
@@ -49,6 +54,8 @@ interface InviteMemberDialogProps {
       firstName?: string;
       lastName?: string;
       department?: string;
+      primaryDepartmentId?: string | null;
+      shiftId?: string | null;
       jobTitle?: string;
       memberCode?: string;
     },
@@ -75,12 +82,22 @@ export function InviteMemberDialog({
   roles,
 }: InviteMemberDialogProps) {
   const tenantHref = useTenantHref();
-  const { activeTenant } = useActiveTenant();
+  const { activeTenant, activeTenantId } = useActiveTenant();
+  const canReadDepartments = usePermission(TENANT_PERMISSIONS.DEPARTMENTS_READ, activeTenantId);
+  const canReadShifts = usePermission(TENANT_PERMISSIONS.SHIFTS_READ, activeTenantId);
+  const { data: orgDepartments = [] } = useDepartments({
+    enabled: open && Boolean(activeTenantId) && canReadDepartments,
+  });
+  const { data: orgShifts = [] } = useShifts({
+    enabled: open && Boolean(activeTenantId) && canReadShifts,
+  });
   const methods = useForm<InviteMemberFormValues>({
     resolver: zodResolver(inviteMemberFormSchema),
     defaultValues: {
       email: "",
       role: "MEMBER",
+      primaryDepartmentId: "",
+      shiftId: "",
     },
   });
 
@@ -110,10 +127,13 @@ export function InviteMemberDialog({
 
   const onSubmit = async (values: InviteMemberFormValues) => {
     if (isSeatLimitReached) return;
+    const selectedDept = orgDepartments.find((d) => d.id === values.primaryDepartmentId);
     await onInvite(values.email.trim(), values.role, {
       firstName: values.firstName?.trim() || undefined,
       lastName: values.lastName?.trim() || undefined,
-      department: values.department?.trim() || undefined,
+      department: selectedDept?.name ?? (values.department?.trim() || undefined),
+      primaryDepartmentId: values.primaryDepartmentId || undefined,
+      shiftId: values.shiftId || undefined,
       jobTitle: values.jobTitle?.trim() || undefined,
       memberCode: values.memberCode?.trim() || undefined,
     });
@@ -233,9 +253,35 @@ export function InviteMemberDialog({
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <ControlledInput name="department" label="Department" placeholder="Engineering" />
+              {orgDepartments.length > 0 ? (
+                <ControlledSelect
+                  name="primaryDepartmentId"
+                  label="Department"
+                  placeholder="Select department…"
+                  returnPrimitiveValue
+                  options={orgDepartments.map((d) => ({
+                    value: d.id,
+                    label: d.code ? `${d.name} (${d.code})` : d.name,
+                  }))}
+                />
+              ) : (
+                <ControlledInput name="department" label="Department" placeholder="Engineering" />
+              )}
               <ControlledInput name="jobTitle" label="Job Title" placeholder="Senior Architect" />
             </div>
+
+            {orgShifts.length > 0 ? (
+              <ControlledSelect
+                name="shiftId"
+                label="Shift (Optional)"
+                placeholder="Select shift…"
+                returnPrimitiveValue
+                options={orgShifts.map((s) => ({
+                  value: s.id,
+                  label: `${s.name} (${s.startTime}–${s.endTime})`,
+                }))}
+              />
+            ) : null}
 
             <ControlledInput
               name="memberCode"

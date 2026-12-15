@@ -1,8 +1,31 @@
 "use client";
 
 import { api } from "@/lib/api/http";
+import { buildQueryString } from "@/lib/utils";
 
 import type { AssignmentInput, EntityAssignmentRecord } from "./types";
+
+export interface AssignmentRecordOption {
+  id: string;
+  label: string;
+  subtitle?: string | null;
+}
+
+/**
+ * Lists PBAC-scoped record options for a given assignment target type.
+ */
+export async function listAssignmentRecords(
+  entityType: string,
+  search?: string,
+  signal?: AbortSignal,
+): Promise<AssignmentRecordOption[]> {
+  const qs = buildQueryString(search ? { search, limit: 50 } : { limit: 50 });
+  const data = await api.get<AssignmentRecordOption[]>(
+    `/org/assignments/${encodeURIComponent(entityType)}/records${qs}`,
+    { signal },
+  );
+  return Array.isArray(data) ? data : [];
+}
 
 /**
  * Lists entity assignees.

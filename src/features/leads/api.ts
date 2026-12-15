@@ -51,6 +51,21 @@ export async function getLeadSummary(search?: string, signal?: AbortSignal) {
   return leadSummarySchema.parse(data);
 }
 
+export interface LeadAssigneeOption {
+  id: string;
+  userId: string;
+  name: string | null;
+  email: string;
+}
+
+/**
+ * Retrieves active workspace members selectable as lead assignees.
+ */
+export async function getLeadAssigneeOptions(signal?: AbortSignal): Promise<LeadAssigneeOption[]> {
+  const data = await api.get<LeadAssigneeOption[]>("/leads/assignee-options", { signal });
+  return Array.isArray(data) ? data : [];
+}
+
 /**
  * Retrieves lead.
  */

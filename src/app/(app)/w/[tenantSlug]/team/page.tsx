@@ -90,12 +90,25 @@ export default function TeamPage() {
     }
   };
 
-  const handleInvite = async (email: string, role: string) => {
+  const handleInvite = async (
+    email: string,
+    role: string,
+    extra?: {
+      firstName?: string;
+      lastName?: string;
+      department?: string;
+      primaryDepartmentId?: string | null;
+      shiftId?: string | null;
+      jobTitle?: string;
+      memberCode?: string;
+    },
+  ) => {
     if (!email || !activeTenantId) return;
     try {
       const result = await addMemberMutation.mutateAsync({
         email,
         role,
+        ...(extra ?? {}),
       });
       const showDevTokens =
         process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_SHOW_DEV_TOKENS === "true";

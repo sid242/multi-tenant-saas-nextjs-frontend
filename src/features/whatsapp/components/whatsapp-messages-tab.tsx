@@ -272,9 +272,17 @@ export function WhatsAppMessagesTab() {
                 {
                   id: "column-2",
                   heading: <>Recipient / Sender</>,
-                  className: "font-mono text-xs",
+                  className: "text-xs",
                   cell: (msg) => {
-                    return <>{msg.contactId}</>;
+                    return (
+                      <>
+                        {msg.contactName
+                          ? msg.contactPhone
+                            ? `${msg.contactName} (${msg.contactPhone})`
+                            : msg.contactName
+                          : (msg.contactPhone ?? msg.contactId)}
+                      </>
+                    );
                   },
                 },
                 {
@@ -287,7 +295,18 @@ export function WhatsAppMessagesTab() {
                         {(() => {
                           const rendered = resolveTemplateMessageDisplay(msg, templates);
                           if (rendered?.body) return rendered.body;
-                          return msg.body || (msg.templateId ? `Template: ${msg.templateId}` : "—");
+                          const matchedTpl = msg.templateId
+                            ? templates.find((t) => t.id === msg.templateId)?.name
+                            : undefined;
+                          const tplLabel = msg.templateName ?? matchedTpl;
+                          return (
+                            msg.body ||
+                            (tplLabel
+                              ? `Template: ${tplLabel}`
+                              : msg.templateId
+                                ? `Template: ${msg.templateId}`
+                                : "—")
+                          );
                         })()}
                       </>
                     );

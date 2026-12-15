@@ -16,6 +16,7 @@ import { AccessRestrictedState } from "@/components/molecules/access-restricted-
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
 import { FilterBar } from "@/components/molecules/filter-bar";
+import { FormSelect } from "@/components/molecules/forms";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable } from "@/components/organisms/data-table";
 import { JsonDiffInspector } from "@/components/organisms/json-diff-inspector";
@@ -38,6 +39,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useTenantMembers } from "@/features/tenants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
 
@@ -66,9 +69,23 @@ interface FilterFormState {
 export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTableProps) {
   const readPermission = usePermission("audit:read", tenantId);
   const exportPermission = usePermission("audit:export", tenantId);
+  const membersPermission = usePermission(TENANT_PERMISSIONS.MEMBERS_READ, tenantId);
   const readPolicy = useCan("audit", "read", tenantId);
   const exportPolicy = useCan("audit", "export", tenantId);
   const canExport = exportPermission && exportPolicy && isExportAllowed;
+  const { data: members = [] } = useTenantMembers(tenantId, {
+    enabled: Boolean(tenantId) && membersPermission,
+  });
+  const actorOptions = useMemo(
+    () => [
+      { value: "", label: "All actors" },
+      ...members.map((member) => ({
+        value: member.userId,
+        label: member.name ? `${member.name} (${member.email})` : member.email,
+      })),
+    ],
+    [members],
+  );
   const [filters, setFilters] = useState<FilterFormState>({
     page: 1,
     limit: 20,
@@ -370,24 +387,43 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
             },
             {
               id: "actorUserId",
-              label: "Actor user ID",
+              label: "Actor",
               priority: "primary",
               active: Boolean(filters.actorUserId),
-              render: (
-                <Input
-                  aria-label="Actor user ID"
-                  placeholder="Actor user ID…"
-                  value={filters.actorUserId}
-                  onChange={(event) =>
-                    setFilters((previous) => ({
-                      ...previous,
-                      actorUserId: event.target.value,
-                      page: 1,
-                    }))
-                  }
-                  className="h-9 rounded-xl md:w-48"
-                />
-              ),
+              render:
+                members.length > 0 ? (
+                  <FormSelect
+                    aria-label="Actor"
+                    placeholder="All actors"
+                    searchPlaceholder="Search member…"
+                    value={filters.actorUserId}
+                    options={actorOptions}
+                    onValueChange={(selected) => {
+                      const val =
+                        selected && !Array.isArray(selected) ? String(selected.value) : "";
+                      setFilters((previous) => ({
+                        ...previous,
+                        actorUserId: val,
+                        page: 1,
+                      }));
+                    }}
+                    containerClassName="md:w-56"
+                  />
+                ) : (
+                  <Input
+                    aria-label="Actor user ID"
+                    placeholder="Actor user ID…"
+                    value={filters.actorUserId}
+                    onChange={(event) =>
+                      setFilters((previous) => ({
+                        ...previous,
+                        actorUserId: event.target.value,
+                        page: 1,
+                      }))
+                    }
+                    className="h-9 rounded-xl md:w-48"
+                  />
+                ),
             },
             {
               id: "startDate",

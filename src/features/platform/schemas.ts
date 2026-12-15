@@ -198,12 +198,22 @@ export interface StartSupportSessionResponse {
 export interface PlatformTenantMember {
   id: string;
   userId: string;
-  name: string | null;
+  firstName?: string;
+  lastName?: string;
+  name?: string | null;
   email: string;
   status: "ACTIVE" | "INVITED" | "SUSPENDED";
   joinedAt: string;
   roleName: string;
   avatarUrl?: string | null;
+}
+
+export interface PlatformTenantOption {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  plan: string;
 }
 
 // ==========================================
@@ -219,6 +229,8 @@ export const platformAuditLogSchema = z.object({
   targetType: z.string().nullable().optional(),
   targetId: z.string().nullable().optional(),
   tenantId: z.string().nullable().optional(),
+  tenantName: z.string().nullable().optional(),
+  tenantSlug: z.string().nullable().optional(),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
   requestId: z.string().nullable().optional(),
   ipAddress: z.string().nullable().optional(),

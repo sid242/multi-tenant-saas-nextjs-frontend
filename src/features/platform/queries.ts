@@ -44,6 +44,8 @@ import {
   getPlatformRoles,
   getPlatformSummary,
   getPlatformTenant,
+  getPlatformTenantMemberOptions,
+  getPlatformTenantOptions,
   getPlatformTenants,
   getPlatformTwoFactorStatus,
   getPlatformUser,
@@ -616,6 +618,20 @@ export function usePlatformTenants(params?: {
 }
 
 /**
+ * React hook for platform tenant dropdown options.
+ */
+export function usePlatformTenantOptions(
+  params?: { page?: number; limit?: number; search?: string },
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: platformKeys.tenantOptions(params),
+    queryFn: ({ signal }) => getPlatformTenantOptions(params, signal),
+    ...options,
+  });
+}
+
+/**
  * Handles platform tenant detail query options.
  */
 export const platformTenantDetailQueryOptions = (id: string) =>
@@ -647,6 +663,17 @@ export const platformTenantMembersQueryOptions = (tenantId: string) =>
  */
 export function usePlatformTenantMembers(tenantId: string) {
   return useQuery(platformTenantMembersQueryOptions(tenantId));
+}
+
+/**
+ * React hook for active platform tenant member dropdown options.
+ */
+export function usePlatformTenantMemberOptions(tenantId: string, search?: string) {
+  return useQuery({
+    queryKey: platformKeys.tenantMemberOptions(tenantId, search),
+    queryFn: ({ signal }) => getPlatformTenantMemberOptions(tenantId, search, signal),
+    enabled: Boolean(tenantId),
+  });
 }
 
 /** React hook for provision tenant. */

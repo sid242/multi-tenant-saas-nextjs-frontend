@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,8 +18,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PLATFORM_ROUTES } from "@/config/routes";
+import { usePlatformTenantOptions } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
+import { useDebouncedValue } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 
 import { useAssignSubscription, usePlatformPlans } from "../queries";
@@ -30,7 +32,22 @@ export function SubscriptionGrantFormPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [tenantSearch, setTenantSearch] = useState("");
+  const debouncedTenantSearch = useDebouncedValue(tenantSearch, 250);
   const plans = usePlatformPlans({ includeInactive: false });
+  const tenantsQuery = usePlatformTenantOptions({
+    limit: 50,
+    search: debouncedTenantSearch || undefined,
+  });
+  const tenantOptions = useMemo(
+    () =>
+      (tenantsQuery.data?.items ?? []).map((tenant) => ({
+        value: tenant.id,
+        label: `${tenant.name} (${tenant.slug})`,
+        description: `${tenant.plan} · ${tenant.status}`,
+      })),
+    [tenantsQuery.data?.items],
+  );
   const mutation = useAssignSubscription();
   const methods = useForm<AssignSubscriptionInput>({
     resolver: zodResolver(assignSubscriptionSchema),
@@ -93,7 +110,17 @@ export function SubscriptionGrantFormPage() {
       <FormWrapper methods={methods} onSubmit={submit}>
         <Card>
           <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
-            <ControlledInput name="tenantId" label={t("billingGrants.workspace")} />
+            <ControlledSelect
+              returnPrimitiveValue
+              name="tenantId"
+              label={t("billingGrants.workspace")}
+              placeholder="Select a workspace…"
+              searchPlaceholder="Search workspace by name or slug…"
+              options={tenantOptions}
+              loading={tenantsQuery.isLoading}
+              onSearchChange={setTenantSearch}
+              isClearable={false}
+            />
             <ControlledSelect
               returnPrimitiveValue
               name="planKey"

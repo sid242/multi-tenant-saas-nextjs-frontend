@@ -24,8 +24,11 @@ export const platformKeys = {
 
   tenants: () => [...platformKeys.all, "tenants"] as const,
   tenantsList: (params?: unknown) => [...platformKeys.tenants(), "list", params] as const,
+  tenantOptions: (params?: unknown) => [...platformKeys.tenants(), "options", params] as const,
   tenantDetail: (id: string) => [...platformKeys.tenants(), "detail", id] as const,
   tenantMembers: (tenantId: string) => [...platformKeys.tenants(), tenantId, "members"] as const,
+  tenantMemberOptions: (tenantId: string, search?: string) =>
+    [...platformKeys.tenants(), tenantId, "member-options", search ?? ""] as const,
   tenantDbHealth: (tenantId: string) => [...platformKeys.tenants(), tenantId, "db-health"] as const,
 
   databaseOperations: () => [...platformKeys.all, "database-operations"] as const,

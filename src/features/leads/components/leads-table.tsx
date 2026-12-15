@@ -52,6 +52,21 @@ const statusDisplay = {
   lost: { label: "Lost", tone: "destructive" },
 } as const;
 
+const DEPARTMENT_LABELS: Record<string, string> = {
+  "sales-enterprise": "Enterprise Sales",
+  "sales-smb": "SMB Sales",
+  "sales-inbound": "Inbound SDR",
+  "strategic-accounts": "Strategic Accounts",
+};
+
+const REGION_LABELS: Record<string, string> = {
+  na: "North America (NA)",
+  apac: "Asia-Pacific (APAC)",
+  emea: "Europe & Middle East (EMEA)",
+  latam: "Latin America (LATAM)",
+  global: "Global",
+};
+
 const stageOptions = [
   { label: "All", value: "all" as const },
   ...leadStatusSchema.options.map((value) => ({ label: statusDisplay[value].label, value })),
@@ -164,13 +179,14 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
       id: "department",
       heading: "Department",
       className: "text-muted-foreground text-xs",
-      cell: (lead) => lead.departmentId || "—",
+      cell: (lead) =>
+        lead.departmentId ? (DEPARTMENT_LABELS[lead.departmentId] ?? lead.departmentId) : "—",
     },
     {
       id: "region",
       heading: "Region",
       className: "text-muted-foreground text-xs",
-      cell: (lead) => lead.regionId || "—",
+      cell: (lead) => (lead.regionId ? (REGION_LABELS[lead.regionId] ?? lead.regionId) : "—"),
     },
   ];
   if (canEdit || canDelete) {

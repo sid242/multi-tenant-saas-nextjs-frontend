@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertTriangle,
@@ -12,13 +12,18 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { useAssignmentRecords } from "@/features/assignments/queries";
+import { useShifts } from "@/features/org/queries";
+import { usePermission } from "@/lib/auth/capabilities";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import { useExplainMemberAccess, usePermissions } from "../queries";
 
@@ -48,13 +53,84 @@ const explainFormSchema = z.object({
 });
 type ExplainFormValues = z.infer<typeof explainFormSchema>;
 
+const TARGET_TYPE_OPTIONS = [
+  { value: "", label: "Default for permission" },
+  { value: "FileFolder", label: "FileFolder (Folders)" },
+  { value: "Shift", label: "Shift (Work Shifts)" },
+  { value: "Payment", label: "Payment (Billing Payments)" },
+  { value: "Subscription", label: "Subscription (Workspace Subscriptions)" },
+];
+
+function resolveAssignmentEntityType(permission: string, targetType: string): string | null {
+  if (targetType === "FileFolder") return "file-folders";
+  if (targetType === "Shift") return null;
+  const domain = permission.split(":")[0];
+  if (permission.startsWith("whatsapp:account") || permission.startsWith("whatsapp:phone-number"))
+    return "whatsapp-accounts";
+  if (permission.startsWith("whatsapp:contact")) return "whatsapp-contacts";
+  if (permission.startsWith("whatsapp:template")) return "whatsapp-templates";
+  if (permission.startsWith("whatsapp:campaign")) return "whatsapp-campaigns";
+  if (permission.startsWith("whatsapp:conversation") || permission.startsWith("whatsapp:message"))
+    return "whatsapp-conversations";
+  const map: Record<string, string> = {
+    leads: "Lead",
+    files: "files",
+    groups: "groups",
+    addresses: "addresses",
+    reports: "reports",
+    "email-templates": "email-templates",
+    support: "support-tickets",
+    chat: "chat",
+    api_keys: "api-keys",
+    webhooks: "webhooks",
+  };
+  return map[domain ?? ""] ?? null;
+}
+
 /** Explain a permission or a stored workspace record without trusting supplied attributes. */
 export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplainerProps) {
   const { data: platformPermissions = [] } = usePermissions();
+  const canReadHierarchy = usePermission(TENANT_PERMISSIONS.HIERARCHY_READ, tenantId);
+  const canReadShifts = usePermission(TENANT_PERMISSIONS.SHIFTS_READ, tenantId);
+  const [recordSearch, setRecordSearch] = useState("");
+  const debouncedRecordSearch = useDebouncedValue(recordSearch, 250);
   const methods = useForm<ExplainFormValues>({
     resolver: zodResolver(explainFormSchema),
     defaultValues: { permission: "files:read", operation: "", recordId: "", targetType: "" },
   });
+  const watchedPermission = useWatch({ control: methods.control, name: "permission" });
+  const watchedTargetType = useWatch({ control: methods.control, name: "targetType" });
+  const assignmentEntityType = resolveAssignmentEntityType(
+    watchedPermission ?? "",
+    watchedTargetType ?? "",
+  );
+  const { data: assignmentRecords = [], isLoading: recordsLoading } = useAssignmentRecords(
+    assignmentEntityType ?? "",
+    debouncedRecordSearch || undefined,
+    { enabled: Boolean(assignmentEntityType) && canReadHierarchy },
+  );
+  const { data: shiftRecords = [], isLoading: shiftsLoading } = useShifts({
+    enabled: watchedTargetType === "Shift" && canReadShifts,
+  });
+  const recordOptions = useMemo(() => {
+    if (watchedTargetType === "Shift") {
+      return [
+        { value: "", label: "No specific record" },
+        ...shiftRecords.map((shift) => ({
+          value: shift.id,
+          label: `${shift.name} (${shift.startTime}–${shift.endTime})`,
+        })),
+      ];
+    }
+    return [
+      { value: "", label: "No specific record" },
+      ...assignmentRecords.map((item) => ({
+        value: item.id,
+        label: item.label,
+        description: item.subtitle ?? undefined,
+      })),
+    ];
+  }, [watchedTargetType, shiftRecords, assignmentRecords]);
   const [selection, setSelection] = useState<{
     permission: string;
     recordId?: string;
@@ -107,6 +183,12 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
           control={methods.control}
           name="permission"
           label="Inspect permission"
+          returnPrimitiveValue
+          isClearable={false}
+          handleChange={() => {
+            methods.setValue("recordId", "");
+            setRecordSearch("");
+          }}
           options={permissionOptions.map((option) => ({
             value: option.key,
             label: `${option.key} - ${option.name}`,
@@ -118,23 +200,41 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
             name="operation"
             label="Policy operation"
             placeholder="Choose an operation"
+            returnPrimitiveValue
             options={(explanation?.policyTargets ?? []).map((operation) => ({
               value: `${operation.resource}:${operation.action}`,
               label: `${operation.resource}:${operation.action}`,
             }))}
           />
         )}
-        <ControlledInput
-          control={methods.control}
-          name="recordId"
-          label="Record ID (optional)"
-          placeholder="Workspace record UUID"
-        />
-        <ControlledInput
+        <ControlledSelect
           control={methods.control}
           name="targetType"
           label="Target type (optional)"
+          placeholder="Default for permission"
+          returnPrimitiveValue
+          handleChange={() => {
+            methods.setValue("recordId", "");
+            setRecordSearch("");
+          }}
+          options={TARGET_TYPE_OPTIONS}
           description="Use FileFolder for folders, Shift for shifts, Payment or Subscription for billing variants."
+        />
+        <ControlledSelect
+          control={methods.control}
+          name="recordId"
+          label="Record (optional)"
+          placeholder={
+            assignmentEntityType || watchedTargetType === "Shift"
+              ? "Select a record (optional)…"
+              : "No record selection for this permission"
+          }
+          searchPlaceholder="Search records…"
+          returnPrimitiveValue
+          loading={recordsLoading || shiftsLoading}
+          disabled={!assignmentEntityType && watchedTargetType !== "Shift"}
+          onSearchChange={setRecordSearch}
+          options={recordOptions}
         />
         <Button type="submit" size="sm" disabled={isLoading}>
           Explain access
