@@ -109,7 +109,7 @@ export default function PlatformEmailTemplatesPage() {
         <EmptyState
           icon={<MailIcon className="size-8" />}
           title="No email templates found"
-          description="Create your first platform-level email template using the Visual Studio."
+          description="Create your first email template using the Visual Studio."
           action={
             <Button onClick={() => setStudioTarget({ template: null })} className="gap-2">
               <Plus className="size-4" /> Create Template
@@ -209,7 +209,7 @@ export default function PlatformEmailTemplatesPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <PageHeader
               title="Email Templates & Delivery"
-              description="Design responsive platform email templates with the visual studio, monitor platform delivery logs."
+              description="Design responsive email templates with the visual studio and monitor delivery logs."
             />
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Button
@@ -234,7 +234,7 @@ export default function PlatformEmailTemplatesPage() {
             <TabsList>
               <TabsTrigger value="platform" className="gap-2">
                 <MailIcon className="size-4" />
-                <span>Platform Templates</span>
+                <span>Templates</span>
               </TabsTrigger>
               <TabsTrigger value="delivery-logs" className="gap-2">
                 <HistoryIcon className="size-4" />
@@ -275,7 +275,7 @@ export default function PlatformEmailTemplatesPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-base">Recent Deliveries</CardTitle>
-                      <CardDescription>Platform-level outbound email logs</CardDescription>
+                      <CardDescription>Outbound email logs</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {logs.map((log) => (

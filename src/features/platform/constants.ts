@@ -213,7 +213,7 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
       {
         href: PLATFORM_ROUTES.EMAIL_TEMPLATES,
         label: "Email Templates",
-        description: "Platform & cross-tenant email templates and delivery logs",
+        description: "Email templates and delivery logs",
         icon: Mail,
         permission: PLATFORM_PERMISSION_KEYS.EMAIL_TEMPLATES_READ,
       },
