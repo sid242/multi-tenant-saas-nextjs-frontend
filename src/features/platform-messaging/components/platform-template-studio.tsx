@@ -243,14 +243,18 @@ export function PlatformTemplateStudio({
   const isSaving = methods.formState.isSubmitting;
 
   return (
-    <FormWrapper methods={methods} onSubmit={handleSubmit} className="space-y-4">
-      <div className="bg-card/80 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-xs backdrop-blur-xs">
-        <div className="flex items-center gap-3">
+    <FormWrapper
+      methods={methods}
+      onSubmit={handleSubmit}
+      className="flex min-w-0 flex-col space-y-4"
+    >
+      <div className="border-border bg-card/95 supports-[backdrop-filter]:bg-card/80 sticky top-0 z-20 flex flex-col justify-between gap-3 rounded-lg border p-3 shadow-xs backdrop-blur-md sm:flex-row sm:items-center sm:px-4 sm:py-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Button type="button" variant="outline" size="icon" onClick={onBack} aria-label="Back">
             <ArrowLeftIcon className="size-4" />
           </Button>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold tracking-tight text-balance wrap-anywhere">
               {isEditing ? `Edit: ${initialTemplate?.name}` : "New Email Template"}
             </h1>
             <p className="text-muted-foreground text-xs">
@@ -345,7 +349,7 @@ export function PlatformTemplateStudio({
           </TabsList>
         </Tabs>
 
-        <div className="lg:hidden">
+        <div className="xl:hidden">
           <Tabs
             value={studioState.mobileTab}
             onValueChange={(v) =>
@@ -377,26 +381,22 @@ export function PlatformTemplateStudio({
           />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4 xl:grid-cols-12">
           <div
-            className={
-              studioState.mobileTab === "preview"
-                ? "hidden lg:block"
-                : "bg-card overflow-hidden rounded-2xl border shadow-xs"
-            }
+            className={`border-border/80 bg-card min-w-0 overflow-hidden rounded-2xl border shadow-xs xl:col-span-6 2xl:col-span-7 ${
+              studioState.mobileTab === "preview" ? "hidden xl:block" : ""
+            }`}
           >
             <MonacoEditor
               value={values.htmlContent}
               onChange={(val) => methods.setValue("htmlContent", val ?? "", { shouldDirty: true })}
-              height="540px"
+              height="620px"
             />
           </div>
           <div
-            className={
-              studioState.mobileTab === "editor"
-                ? "hidden lg:block"
-                : "bg-card overflow-hidden rounded-2xl border p-4 shadow-xs"
-            }
+            className={`min-w-0 xl:col-span-6 2xl:col-span-5 ${
+              studioState.mobileTab === "editor" ? "hidden xl:block" : ""
+            }`}
           >
             <DevicePreview
               htmlContent={values.htmlContent}

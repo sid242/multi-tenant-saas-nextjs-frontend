@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BarChart3Icon,
+  InboxIcon,
   LayoutDashboardIcon,
+  MegaphoneIcon,
   MessageCircle,
   MessageSquareIcon,
   PhoneCallIcon,
@@ -12,6 +15,7 @@ import {
   Settings2Icon,
   Trash2,
   Unplug,
+  UsersIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,12 +49,23 @@ import {
   listPlatformWhatsAppMessages,
   listPlatformWhatsAppPhoneNumbers,
   listPlatformWhatsAppTemplates,
+  PlatformWhatsAppOperationsTab,
   sendPlatformWhatsAppMessage,
-} from "@/features/platform-messaging/whatsapp.api";
+} from "@/features/platform-messaging";
 import { getErrorMessage } from "@/lib/api/errors";
 import { usePersistedTab } from "@/lib/hooks";
 
-const PLATFORM_WA_TABS = ["overview", "account", "phone-numbers", "templates", "messages"] as const;
+const PLATFORM_WA_TABS = [
+  "overview",
+  "account",
+  "phone-numbers",
+  "templates",
+  "conversations",
+  "messages",
+  "campaigns",
+  "contacts",
+  "usage",
+] as const;
 
 const NAV_GROUPS = [
   {
@@ -60,12 +75,24 @@ const NAV_GROUPS = [
       { id: "account", label: "Account", icon: Settings2Icon },
       { id: "phone-numbers", label: "Phone Numbers", icon: PhoneCallIcon },
       { id: "templates", label: "Templates", icon: MessageSquareIcon },
+      { id: "conversations", label: "Inbox", icon: InboxIcon },
       { id: "messages", label: "Compose & Logs", icon: Send },
+      { id: "campaigns", label: "Campaigns", icon: MegaphoneIcon },
+      { id: "contacts", label: "Contacts", icon: UsersIcon },
+      { id: "usage", label: "Usage & Billing", icon: BarChart3Icon },
     ],
   },
 ] as const;
 
 export default function PlatformWhatsAppPage() {
+  return (
+    <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_READ}>
+      <PlatformWhatsAppContent />
+    </PlatformPermissionGate>
+  );
+}
+
+function PlatformWhatsAppContent() {
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = usePersistedTab({
     defaultTab: "overview",
@@ -201,52 +228,42 @@ export default function PlatformWhatsAppPage() {
       <div className="space-y-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">WhatsApp Business Settings</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-balance">
+              WhatsApp Business Settings
+            </h1>
             <p className="text-muted-foreground text-sm">
               Manage your platform WhatsApp Business account, phone numbers, templates, and
-              messages.
+              messages. Review workspace inboxes, campaigns, contacts, and usage from the oversight
+              tabs.
             </p>
           </div>
         </div>
 
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          orientation="vertical"
-          className="gap-6 md:flex-row"
-        >
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-6">
           <TabsList
             aria-label="WhatsApp Business navigation"
-            className="bg-muted/60 h-auto w-full shrink-0 flex-col items-stretch gap-1 overflow-visible rounded-2xl border p-2 md:w-56"
+            className="bg-muted/60 w-full gap-1 rounded-2xl p-2"
           >
-            {NAV_GROUPS.map((group) => (
-              <div
-                key={group.label}
-                role="group"
-                aria-label={group.label}
-                className="flex flex-col gap-1"
-              >
-                <span
-                  aria-hidden="true"
-                  className="text-muted-foreground px-3 pt-2 text-xs font-semibold"
+            {NAV_GROUPS.flatMap((group) =>
+              group.items.map(({ id, label, icon: Icon }) => (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className="data-[state=active]:bg-background gap-1.5 rounded-xl px-3 py-2 text-sm font-medium data-[state=active]:shadow-xs"
                 >
-                  {group.label}
-                </span>
-                {group.items.map(({ id, label, icon: Icon }) => (
-                  <TabsTrigger
-                    key={id}
-                    value={id}
-                    className="data-[state=active]:bg-background justify-start gap-2 rounded-xl px-3 py-2 text-sm font-medium data-[state=active]:shadow-xs"
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    <span>{label}</span>
-                  </TabsTrigger>
-                ))}
-              </div>
-            ))}
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>{label}</span>
+                </TabsTrigger>
+              )),
+            )}
           </TabsList>
 
           <div className="min-w-0 flex-1 space-y-6">
+            {(["conversations", "campaigns", "contacts", "usage"] as const).map((resource) => (
+              <TabsContent key={resource} value={resource} className="mt-0 min-w-0">
+                <PlatformWhatsAppOperationsTab resource={resource} />
+              </TabsContent>
+            ))}
             <TabsContent value="overview" className="mt-0 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <Card>
@@ -334,17 +351,27 @@ export default function PlatformWhatsAppPage() {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button variant="outline" onClick={() => setConnectOpen(true)}>
-                            Update Connection
-                          </Button>
-                          {account.connectionStatus === "CONNECTED" && (
-                            <Button
-                              variant="destructive"
-                              disabled={disconnectMutation.isPending}
-                              onClick={() => disconnectMutation.mutate()}
-                            >
-                              <Unplug className="mr-1.5 size-4" /> Disconnect
+                          <PlatformPermissionGate
+                            permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                            hideInsteadOfBanner
+                          >
+                            <Button variant="outline" onClick={() => setConnectOpen(true)}>
+                              Update Connection
                             </Button>
+                          </PlatformPermissionGate>
+                          {account.connectionStatus === "CONNECTED" && (
+                            <PlatformPermissionGate
+                              permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                              hideInsteadOfBanner
+                            >
+                              <Button
+                                variant="destructive"
+                                disabled={disconnectMutation.isPending}
+                                onClick={() => disconnectMutation.mutate()}
+                              >
+                                <Unplug className="mr-1.5 size-4" /> Disconnect
+                              </Button>
+                            </PlatformPermissionGate>
                           )}
                         </div>
                       </div>
@@ -354,9 +381,14 @@ export default function PlatformWhatsAppPage() {
                         title="No WhatsApp Business Account connected"
                         description="Connect your Meta Business assets to get started."
                         action={
-                          <Button onClick={() => setConnectOpen(true)} className="gap-2">
-                            <Plus className="size-4" /> Connect WABA
-                          </Button>
+                          <PlatformPermissionGate
+                            permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                            hideInsteadOfBanner
+                          >
+                            <Button onClick={() => setConnectOpen(true)} className="gap-2">
+                              <Plus className="size-4" /> Connect WABA
+                            </Button>
+                          </PlatformPermissionGate>
                         }
                       />
                     )}
@@ -375,9 +407,14 @@ export default function PlatformWhatsAppPage() {
                     </CardDescription>
                   </div>
                   {account ? (
-                    <Button size="sm" onClick={() => setPhoneOpen(true)} className="gap-1.5">
-                      <Plus className="size-4" /> Add Number
-                    </Button>
+                    <PlatformPermissionGate
+                      permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                      hideInsteadOfBanner
+                    >
+                      <Button size="sm" onClick={() => setPhoneOpen(true)} className="gap-1.5">
+                        <Plus className="size-4" /> Add Number
+                      </Button>
+                    </PlatformPermissionGate>
                   ) : null}
                 </CardHeader>
                 <CardContent>
@@ -421,9 +458,14 @@ export default function PlatformWhatsAppPage() {
                     <CardTitle className="text-base">Platform WhatsApp Templates</CardTitle>
                     <CardDescription>Reusable message templates for platform WABA</CardDescription>
                   </div>
-                  <Button size="sm" onClick={() => setTplOpen(true)} className="gap-1.5">
-                    <Plus className="size-4" /> New Template
-                  </Button>
+                  <PlatformPermissionGate
+                    permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                    hideInsteadOfBanner
+                  >
+                    <Button size="sm" onClick={() => setTplOpen(true)} className="gap-1.5">
+                      <Plus className="size-4" /> New Template
+                    </Button>
+                  </PlatformPermissionGate>
                 </CardHeader>
                 <CardContent>
                   {templatesQuery.isLoading ? (
@@ -452,21 +494,26 @@ export default function PlatformWhatsAppPage() {
                               tone={tpl.status === "APPROVED" ? "success" : "warning"}
                               label={tpl.status}
                             />
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive"
-                              onClick={() =>
-                                void deletePlatformWhatsAppTemplate(tpl.id).then(() => {
-                                  toast.success("Template deleted");
-                                  void qc.invalidateQueries({
-                                    queryKey: ["platform", "whatsapp", "templates"],
-                                  });
-                                })
-                              }
+                            <PlatformPermissionGate
+                              permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                              hideInsteadOfBanner
                             >
-                              <Trash2 className="size-4" />
-                            </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-destructive"
+                                onClick={() =>
+                                  void deletePlatformWhatsAppTemplate(tpl.id).then(() => {
+                                    toast.success("Template deleted");
+                                    void qc.invalidateQueries({
+                                      queryKey: ["platform", "whatsapp", "templates"],
+                                    });
+                                  })
+                                }
+                              >
+                                <Trash2 className="size-4" />
+                              </Button>
+                            </PlatformPermissionGate>
                           </div>
                         </div>
                       ))}
@@ -478,39 +525,45 @@ export default function PlatformWhatsAppPage() {
 
             <TabsContent value="messages" className="mt-0">
               <div className="grid gap-6 lg:grid-cols-2">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-base">Compose Message</CardTitle>
-                    <CardDescription>Send a quick text message via platform WABA</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid gap-1.5">
-                      <Label>Recipient Phone (E.164)</Label>
-                      <Input
-                        value={toPhone}
-                        onChange={(e) => setToPhone(e.target.value)}
-                        placeholder="+919876543210"
-                      />
-                    </div>
-                    <div className="grid gap-1.5">
-                      <Label>Message Text</Label>
-                      <Textarea
-                        rows={4}
-                        value={textBody}
-                        onChange={(e) => setTextBody(e.target.value)}
-                        placeholder="Hello from Platform Support…"
-                      />
-                    </div>
-                    <Button
-                      disabled={sendMsgMutation.isPending || !toPhone.trim() || !textBody.trim()}
-                      onClick={() => sendMsgMutation.mutate()}
-                      className="gap-2"
-                    >
-                      <Send className="size-4" />
-                      {sendMsgMutation.isPending ? "Sending…" : "Send Message"}
-                    </Button>
-                  </CardContent>
-                </Card>
+                <PlatformPermissionGate
+                  permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+                  hideInsteadOfBanner
+                >
+                  {" "}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Compose Message</CardTitle>
+                      <CardDescription>Send a quick text message via platform WABA</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid gap-1.5">
+                        <Label>Recipient Phone (E.164)</Label>
+                        <Input
+                          value={toPhone}
+                          onChange={(e) => setToPhone(e.target.value)}
+                          placeholder="+919876543210"
+                        />
+                      </div>
+                      <div className="grid gap-1.5">
+                        <Label>Message Text</Label>
+                        <Textarea
+                          rows={4}
+                          value={textBody}
+                          onChange={(e) => setTextBody(e.target.value)}
+                          placeholder="Hello from Platform Support…"
+                        />
+                      </div>
+                      <Button
+                        disabled={sendMsgMutation.isPending || !toPhone.trim() || !textBody.trim()}
+                        onClick={() => sendMsgMutation.mutate()}
+                        className="gap-2"
+                      >
+                        <Send className="size-4" />
+                        {sendMsgMutation.isPending ? "Sending…" : "Send Message"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </PlatformPermissionGate>
 
                 <Card>
                   <CardHeader>
@@ -550,182 +603,189 @@ export default function PlatformWhatsAppPage() {
           </div>
         </Tabs>
 
-        <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Connect Platform WhatsApp Business Account</DialogTitle>
-              <DialogDescription>
-                Enter your Meta WABA credentials. Access tokens are encrypted at rest.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-3 py-2">
-              <div className="grid gap-1.5">
-                <Label>Display Name</Label>
-                <Input
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Platform Official WhatsApp"
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+        <PlatformPermissionGate
+          permission={PLATFORM_PERMISSION_KEYS.WHATSAPP_MANAGE}
+          hideInsteadOfBanner
+        >
+          {" "}
+          <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Connect Platform WhatsApp Business Account</DialogTitle>
+                <DialogDescription>
+                  Enter your Meta WABA credentials. Access tokens are encrypted at rest.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-3 py-2">
                 <div className="grid gap-1.5">
-                  <Label>WABA ID</Label>
+                  <Label>Display Name</Label>
                   <Input
-                    value={wabaId}
-                    onChange={(e) => setWabaId(e.target.value)}
-                    placeholder="123456789012345"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="Platform Official WhatsApp"
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <Label>WABA ID</Label>
+                    <Input
+                      value={wabaId}
+                      onChange={(e) => setWabaId(e.target.value)}
+                      placeholder="123456789012345"
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label>Business ID (optional)</Label>
+                    <Input value={businessId} onChange={(e) => setBusinessId(e.target.value)} />
+                  </div>
+                </div>
+                <div className="grid gap-1.5">
+                  <Label>Permanent Access Token</Label>
+                  <Input
+                    type="password"
+                    value={accessToken}
+                    onChange={(e) => setAccessToken(e.target.value)}
+                    placeholder="EAAG..."
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <Label>Meta Phone Number ID (optional)</Label>
+                    <Input
+                      value={metaPhoneNumberId}
+                      onChange={(e) => setMetaPhoneNumberId(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label>Display Phone Number (optional)</Label>
+                    <Input
+                      value={displayPhoneNumber}
+                      onChange={(e) => setDisplayPhoneNumber(e.target.value)}
+                      placeholder="+15550001234"
+                    />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setConnectOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  disabled={
+                    connectMutation.isPending ||
+                    !displayName.trim() ||
+                    !wabaId.trim() ||
+                    !accessToken.trim()
+                  }
+                  onClick={() => connectMutation.mutate()}
+                >
+                  {connectMutation.isPending ? "Connecting…" : "Connect Account"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={phoneOpen} onOpenChange={setPhoneOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add Platform Phone Number</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-3 py-2">
+                <div className="grid gap-1.5">
+                  <Label>Meta Phone Number ID</Label>
+                  <Input
+                    value={newPhoneMetaId}
+                    onChange={(e) => setNewPhoneMetaId(e.target.value)}
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label>Business ID (optional)</Label>
-                  <Input value={businessId} onChange={(e) => setBusinessId(e.target.value)} />
-                </div>
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Permanent Access Token</Label>
-                <Input
-                  type="password"
-                  value={accessToken}
-                  onChange={(e) => setAccessToken(e.target.value)}
-                  placeholder="EAAG..."
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-1.5">
-                  <Label>Meta Phone Number ID (optional)</Label>
+                  <Label>Display Phone Number</Label>
                   <Input
-                    value={metaPhoneNumberId}
-                    onChange={(e) => setMetaPhoneNumberId(e.target.value)}
-                  />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Display Phone Number (optional)</Label>
-                  <Input
-                    value={displayPhoneNumber}
-                    onChange={(e) => setDisplayPhoneNumber(e.target.value)}
+                    value={newPhoneDisplay}
+                    onChange={(e) => setNewPhoneDisplay(e.target.value)}
                     placeholder="+15550001234"
                   />
                 </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setConnectOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                disabled={
-                  connectMutation.isPending ||
-                  !displayName.trim() ||
-                  !wabaId.trim() ||
-                  !accessToken.trim()
-                }
-                onClick={() => connectMutation.mutate()}
-              >
-                {connectMutation.isPending ? "Connecting…" : "Connect Account"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Platform Phone Number</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-3 py-2">
-              <div className="grid gap-1.5">
-                <Label>Meta Phone Number ID</Label>
-                <Input value={newPhoneMetaId} onChange={(e) => setNewPhoneMetaId(e.target.value)} />
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Display Phone Number</Label>
-                <Input
-                  value={newPhoneDisplay}
-                  onChange={(e) => setNewPhoneDisplay(e.target.value)}
-                  placeholder="+15550001234"
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Verified Name (optional)</Label>
-                <Input
-                  value={newPhoneVerifiedName}
-                  onChange={(e) => setNewPhoneVerifiedName(e.target.value)}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setPhoneOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                disabled={
-                  addPhoneMutation.isPending || !newPhoneMetaId.trim() || !newPhoneDisplay.trim()
-                }
-                onClick={() => addPhoneMutation.mutate()}
-              >
-                {addPhoneMutation.isPending ? "Adding…" : "Add Number"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={tplOpen} onOpenChange={setTplOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create Platform WhatsApp Template</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-3 py-2">
-              <div className="grid gap-1.5">
-                <Label>Template Name (lowercase & underscores)</Label>
-                <Input
-                  value={tplName}
-                  onChange={(e) => setTplName(e.target.value)}
-                  placeholder="platform_system_alert"
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
-                  <Label>Category</Label>
-                  <select
-                    value={tplCategory}
-                    onChange={(e) =>
-                      setTplCategory(e.target.value as "AUTHENTICATION" | "UTILITY" | "MARKETING")
-                    }
-                    className="border-input bg-background h-10 rounded-md border px-3 text-sm"
-                  >
-                    <option value="UTILITY">UTILITY</option>
-                    <option value="AUTHENTICATION">AUTHENTICATION</option>
-                    <option value="MARKETING">MARKETING</option>
-                  </select>
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Language</Label>
-                  <Input value={tplLanguage} onChange={(e) => setTplLanguage(e.target.value)} />
+                  <Label>Verified Name (optional)</Label>
+                  <Input
+                    value={newPhoneVerifiedName}
+                    onChange={(e) => setNewPhoneVerifiedName(e.target.value)}
+                  />
                 </div>
               </div>
-              <div className="grid gap-1.5">
-                <Label>Body Text</Label>
-                <Textarea
-                  rows={4}
-                  value={tplBodyText}
-                  onChange={(e) => setTplBodyText(e.target.value)}
-                  placeholder="Hello {{1}}, your workspace update is ready."
-                />
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setPhoneOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  disabled={
+                    addPhoneMutation.isPending || !newPhoneMetaId.trim() || !newPhoneDisplay.trim()
+                  }
+                  onClick={() => addPhoneMutation.mutate()}
+                >
+                  {addPhoneMutation.isPending ? "Adding…" : "Add Number"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={tplOpen} onOpenChange={setTplOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create Platform WhatsApp Template</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-3 py-2">
+                <div className="grid gap-1.5">
+                  <Label>Template Name (lowercase & underscores)</Label>
+                  <Input
+                    value={tplName}
+                    onChange={(e) => setTplName(e.target.value)}
+                    placeholder="platform_system_alert"
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <Label>Category</Label>
+                    <select
+                      value={tplCategory}
+                      onChange={(e) =>
+                        setTplCategory(e.target.value as "AUTHENTICATION" | "UTILITY" | "MARKETING")
+                      }
+                      className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                    >
+                      <option value="UTILITY">UTILITY</option>
+                      <option value="AUTHENTICATION">AUTHENTICATION</option>
+                      <option value="MARKETING">MARKETING</option>
+                    </select>
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label>Language</Label>
+                    <Input value={tplLanguage} onChange={(e) => setTplLanguage(e.target.value)} />
+                  </div>
+                </div>
+                <div className="grid gap-1.5">
+                  <Label>Body Text</Label>
+                  <Textarea
+                    rows={4}
+                    value={tplBodyText}
+                    onChange={(e) => setTplBodyText(e.target.value)}
+                    placeholder="Hello {{1}}, your workspace update is ready."
+                  />
+                </div>
               </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setTplOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                disabled={createTplMutation.isPending || !tplName.trim()}
-                onClick={() => createTplMutation.mutate()}
-              >
-                {createTplMutation.isPending ? "Creating…" : "Create Template"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setTplOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  disabled={createTplMutation.isPending || !tplName.trim()}
+                  onClick={() => createTplMutation.mutate()}
+                >
+                  {createTplMutation.isPending ? "Creating…" : "Create Template"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </PlatformPermissionGate>
       </div>
     </PlatformPermissionGate>
   );

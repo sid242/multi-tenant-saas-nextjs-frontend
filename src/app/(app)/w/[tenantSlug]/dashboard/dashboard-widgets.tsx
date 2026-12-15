@@ -85,7 +85,7 @@ export function DashboardWidgets() {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid min-w-0 gap-4 md:grid-cols-2 [&>*]:min-w-0">
       <Card className="border-border/80 shadow-xs">
         <CardHeader>
           <CardDescription className="flex items-center justify-between gap-2">
@@ -111,7 +111,7 @@ export function DashboardWidgets() {
           <CardDescription className="flex items-center justify-between gap-2">
             Workspace subscription <CreditCard aria-hidden="true" className="size-4" />
           </CardDescription>
-          <CardTitle className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-2xl font-bold wrap-anywhere">
             {plan?.name ?? "Subscription"}
             <Badge variant="secondary">{subscription.status.replaceAll("_", " ")}</Badge>
           </CardTitle>
@@ -158,7 +158,7 @@ export function DashboardQuickActions() {
       <h2 id="dashboard-quick-actions" className="text-lg font-semibold tracking-tight">
         Quick actions
       </h2>
-      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ title, path, icon: Icon }) => (
           <Button
             key={path}

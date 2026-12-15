@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   const user = await requireUser();
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6">
+    <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-6 [&>*]:min-w-0">
       <PageHeader title={`Welcome back, ${user.firstName}`} />
       <TenantPermissionGate permission={TENANT_PERMISSIONS.BILLING_READ} hideInsteadOfBanner>
         <PendingUpgradeBanner />

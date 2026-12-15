@@ -20,6 +20,7 @@ import {
   WHATSAPP_TAB_PERMISSIONS,
   type WhatsAppTab,
 } from "@/config/permissions";
+import { ROUTES } from "@/config/routes";
 import { hasTenantPermission, TenantPermissionGate, useTenantContext } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
 import { useTranslation } from "@/lib/i18n";
@@ -128,7 +129,7 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
     const nextTab = value as WhatsAppTab;
     setSelectedTab(nextTab);
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", tenantHref(`/whatsapp/${nextTab}`));
+      window.history.replaceState(null, "", tenantHref(ROUTES.TENANT_PATHS.WHATSAPP_TAB(nextTab)));
     }
   };
 
@@ -140,65 +141,35 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t("whatsapp.title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-balance">{t("whatsapp.title")}</h1>
         <p className="text-muted-foreground text-sm">{t("whatsapp.description")}</p>
       </div>
-      <Tabs
-        value={activeTab}
-        onValueChange={navigate}
-        orientation="vertical"
-        className="gap-6 md:flex-row"
-      >
+      <Tabs value={activeTab} onValueChange={navigate} className="gap-6">
         <TabsList
           aria-label={t("whatsapp.title")}
-          className="bg-muted/60 h-auto w-full shrink-0 flex-col items-stretch gap-1 overflow-visible p-2 md:w-56"
+          className="bg-muted/60 w-full gap-1 rounded-2xl p-2"
         >
-          {[
-            { label: "Operations", ids: ["overview", "conversations", "campaigns", "contacts"] },
-            {
-              label: "Assets & Setup",
-              ids: ["templates", "messages", "phone-numbers", "account", "usage"],
-            },
-          ].map((group) => {
-            const groupTabs = visibleTabs.filter((tab) => group.ids.includes(tab.id));
-            if (groupTabs.length === 0) return null;
-            return (
-              <div
-                key={group.label}
-                role="group"
-                aria-label={group.label}
-                className="flex flex-col gap-1"
-              >
+          {visibleTabs.map(({ id, label, icon: Icon }) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="data-[state=active]:bg-background gap-1.5 rounded-xl px-3 py-2 text-sm"
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span>{t(label)}</span>
+              {id === "conversations" && (inbox?.unreadCount ?? 0) > 0 && (
                 <span
-                  aria-hidden="true"
-                  className="text-muted-foreground px-3 pt-2 text-xs font-semibold"
+                  className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 text-xs tabular-nums"
+                  aria-label={`${inbox?.unreadCount} unread messages`}
                 >
-                  {group.label}
+                  {inbox?.unreadCount}
                 </span>
-                {groupTabs.map(({ id, label, icon: Icon }) => (
-                  <TabsTrigger
-                    key={id}
-                    value={id}
-                    className="data-[state=active]:bg-background justify-start gap-1.5"
-                  >
-                    <Icon aria-hidden="true" className="size-4 shrink-0" />
-                    <span>{t(label)}</span>
-                    {id === "conversations" && (inbox?.unreadCount ?? 0) > 0 && (
-                      <span
-                        className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 text-xs tabular-nums"
-                        aria-label={`${inbox?.unreadCount} unread messages`}
-                      >
-                        {inbox?.unreadCount}
-                      </span>
-                    )}
-                  </TabsTrigger>
-                ))}
-              </div>
-            );
-          })}
+              )}
+            </TabsTrigger>
+          ))}
         </TabsList>
         {visibleTabs.map((tab) => (
-          <TabsContent key={tab?.id} value={tab?.id}>
+          <TabsContent key={tab?.id} value={tab?.id} className="min-w-0">
             {"Content" in tab ? (
               <tab.Content />
             ) : (

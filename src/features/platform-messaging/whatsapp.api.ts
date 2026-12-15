@@ -71,6 +71,37 @@ export interface PlatformWhatsAppUsage {
   currency?: string | null;
   periodStart?: string | null;
   createdAt: string;
+  templateCategory: string;
+  estimatedCost: string;
+  actualCost: string | null;
+  messageTimestamp: string;
+}
+
+export interface PlatformWhatsAppOperation {
+  id: string;
+  tenantId: string;
+  tenantName: string | null;
+  tenantSlug: string | null;
+  createdAt: string;
+  name?: string;
+  displayName?: string | null;
+  phoneNumber?: string;
+  status?: string;
+  unreadCount?: number;
+  totalRecipients?: number;
+  deliveredCount?: number;
+  failedCount?: number;
+}
+
+export async function listCrossTenantWhatsAppOperations(
+  resource: "conversations" | "campaigns" | "contacts",
+  params: { page: number; limit: number; search?: string },
+  signal?: AbortSignal,
+) {
+  return api.get<{ items: PlatformWhatsAppOperation[]; total: number }>(
+    `/platform/whatsapp/tenants/${resource}${buildQueryString(params)}`,
+    { signal },
+  );
 }
 
 export interface ConnectPlatformWhatsAppInput {

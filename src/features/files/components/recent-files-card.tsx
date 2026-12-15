@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TENANT_PATHS } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import type { FileRecord } from "@/lib/api/types";
 import { formatBytes, formatDate } from "@/lib/format";
@@ -71,16 +72,16 @@ export function RecentFilesCard() {
 
   return (
     <>
-      <Card className="border-border/80 col-span-full rounded-2xl shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <div>
+      <Card className="border-border/80 col-span-full min-w-0 rounded-2xl shadow-xs">
+        <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <CardTitle className="text-base font-semibold">Recent Files</CardTitle>
             <CardDescription className="text-xs">
               Latest documents and uploads in your workspace
             </CardDescription>
           </div>
           <Button asChild variant="ghost" size="sm" className="h-8 gap-1 rounded-lg text-xs">
-            <Link href={tenantHref("/files")}>
+            <Link href={tenantHref(TENANT_PATHS.FILES)}>
               <span>View all files</span>
               <ArrowRightIcon className="size-3.5" />
             </Link>
@@ -110,7 +111,7 @@ export function RecentFilesCard() {
                 </p>
               </div>
               <Button asChild size="sm" variant="outline" className="mt-1 h-7 rounded-lg text-xs">
-                <Link href={tenantHref("/files")}>
+                <Link href={tenantHref(TENANT_PATHS.FILES)}>
                   <UploadIcon className="mr-1.5 size-3" />
                   Upload a file
                 </Link>
@@ -121,23 +122,23 @@ export function RecentFilesCard() {
               {recentFiles.map((file) => (
                 <div
                   key={file?.id}
-                  className="hover:bg-muted/40 flex items-center justify-between gap-3 p-3 transition-colors"
+                  className="hover:bg-muted/40 flex min-w-0 flex-col gap-3 p-3 transition-colors sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex w-full min-w-0 flex-1 items-center gap-3">
                     <div className="bg-muted/70 flex size-8 shrink-0 items-center justify-center rounded-md">
                       {getFileIcon(file?.filename ?? "", file?.contentType ?? "")}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <button
                         type="button"
                         disabled={!isFileAvailable(file)}
                         onClick={() => setPreviewFile(file)}
-                        className="hover:text-primary max-w-xs truncate text-left text-xs font-medium transition-colors hover:underline sm:max-w-md md:max-w-lg"
+                        className="hover:text-primary block w-full truncate text-left text-xs font-medium transition-colors hover:underline"
                         title={file?.filename}
                       >
                         {file?.filename}
                       </button>
-                      <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                      <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                         <span>{formatBytes(file?.size ?? 0)}</span>
                         <span>•</span>
                         <span>{file?.createdAt ? formatDate(file.createdAt) : ""}</span>

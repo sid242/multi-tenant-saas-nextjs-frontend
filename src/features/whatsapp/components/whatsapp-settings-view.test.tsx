@@ -55,6 +55,8 @@ it("opens the first allowed tab for a campaign reader who cannot read the busine
   expect(html).toContain("whatsapp.campaigns");
   expect(html).not.toContain("whatsapp.overview");
   expect(html).not.toContain("whatsapp.account");
+  expect(html).toContain('aria-orientation="horizontal"');
+  expect(html).not.toContain('aria-orientation="vertical"');
 });
 
 it("restricts direct settings access when the member has no WhatsApp read permission", () => {

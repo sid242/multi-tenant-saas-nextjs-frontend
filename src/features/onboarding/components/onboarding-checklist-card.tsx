@@ -116,13 +116,13 @@ export function OnboardingChecklistCard() {
   return (
     <Card className="border-primary/20 from-primary/5 via-background to-background overflow-hidden bg-gradient-to-br shadow-xs">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-2">
+            <div className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
               {isComplete ? <PartyPopper className="size-4" /> : <Sparkles className="size-4" />}
             </div>
-            <div>
-              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <div className="min-w-0">
+              <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 {isComplete ? "Workspace Setup Complete!" : "Getting Started Checklist"}
                 <Badge variant={isComplete ? "default" : "secondary"} className="font-mono text-xs">
                   {completedCount} / {totalCount} Done
@@ -189,7 +189,7 @@ export function OnboardingChecklistCard() {
                         : "bg-background border-border hover:border-primary/40 shadow-2xs"
                   }`}
                 >
-                  <div className="flex items-start gap-2.5">
+                  <div className="flex min-w-0 items-start gap-2.5">
                     {isDone ? (
                       <CheckCircle2 className="text-success mt-0.5 size-4 shrink-0" />
                     ) : isSkipped ? (
@@ -197,8 +197,8 @@ export function OnboardingChecklistCard() {
                     ) : (
                       <Circle className="text-primary/60 mt-0.5 size-4 shrink-0" />
                     )}
-                    <div className="space-y-0.5">
-                      <div className="text-foreground flex items-center gap-1.5 text-xs font-medium">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-foreground flex flex-wrap items-center gap-1.5 text-xs font-medium">
                         <span className={isDone ? "text-muted-foreground line-through" : ""}>
                           {step.title}
                         </span>

@@ -40,14 +40,15 @@ import { VariableHelper } from "./variable-helper";
 const MonacoEditor = dynamic(
   () => import("./monaco-code-editor").then((mod) => mod.MonacoCodeEditor),
   {
-  ssr: false,
-  loading: () => (
-    <div className="bg-muted/20 flex h-120 w-full items-center justify-center">
-      <Spinner className="text-primary size-6" />
-      <span className="text-muted-foreground ml-2 text-xs">Loading Monaco Code Editor...</span>
-    </div>
-  ),
-});
+    ssr: false,
+    loading: () => (
+      <div className="bg-muted/20 flex h-120 w-full items-center justify-center">
+        <Spinner className="text-primary size-6" />
+        <span className="text-muted-foreground ml-2 text-xs">Loading Monaco Code Editor...</span>
+      </div>
+    ),
+  },
+);
 
 // Dynamically import Unlayer React Email Editor without SSR
 const EmailEditor = dynamic(() => import("react-email-editor").then((mod) => mod.default), {
@@ -359,9 +360,7 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
           {/* Left Column: Variable Helper + Editor (Code or Visual) */}
           <div
             className={`flex min-w-0 flex-col space-y-3 ${
-              studioState.editorMode === "code"
-                ? "xl:col-span-6 2xl:col-span-7"
-                : "xl:col-span-12"
+              studioState.editorMode === "code" ? "xl:col-span-6 2xl:col-span-7" : "xl:col-span-12"
             }`}
           >
             <VariableHelper onInsert={handleInsertVariable} />
@@ -381,7 +380,6 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                   <MonacoEditor
                     height="100%"
                     language="html"
-                    theme={resolvedTheme === "dark" ? "vs-dark" : "vs-light"}
                     value={values.htmlContent}
                     onChange={(val) =>
                       methods.setValue("htmlContent", val ?? "", { shouldDirty: true })
@@ -415,6 +413,9 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                     ref={emailEditorRef}
                     onReady={handleVisualEditorReady}
                     minHeight="750px"
+                    options={{
+                      appearance: { theme: resolvedTheme === "dark" ? "dark" : "modern_light" },
+                    }}
                   />
                 </div>
               </div>
@@ -459,7 +460,6 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                     <MonacoEditor
                       height="100%"
                       language="html"
-                      theme={resolvedTheme === "dark" ? "vs-dark" : "vs-light"}
                       value={values.htmlContent}
                       onChange={(val) =>
                         methods.setValue("htmlContent", val ?? "", { shouldDirty: true })
@@ -483,6 +483,9 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
                       ref={emailEditorRef}
                       onReady={handleVisualEditorReady}
                       minHeight="600px"
+                      options={{
+                        appearance: { theme: resolvedTheme === "dark" ? "dark" : "modern_light" },
+                      }}
                     />
                   </div>
                 </div>
