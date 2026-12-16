@@ -26,8 +26,8 @@ import { TENANT_PATHS } from "@/config/routes";
 import { GeoHierarchyFields } from "@/features/geo";
 import { useActiveTenant } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
-import { useCan } from "@/lib/auth/capabilities";
-import { useTenantHref } from "@/lib/tenancy";
+import { hasResourceCapability, useCapabilities } from "@/lib/auth/capabilities";
+import { useTenantHref, useTenantUrl } from "@/lib/tenancy";
 
 import {
   useCreateLead,
@@ -56,23 +56,31 @@ interface LeadFormPageProps {
 export function LeadFormPage({ leadId }: LeadFormPageProps) {
   const router = useRouter();
   const tenantHref = useTenantHref();
+  const tenantUrl = useTenantUrl();
   const isEditing = Boolean(leadId);
-  const { activeTenant } = useActiveTenant();
-  const policyCreate = useCan("leads", "create", activeTenant?.id);
-  const policyUpdate = useCan("leads", "update", activeTenant?.id);
+  const { activeTenant, activeTenantId, isLoading: tenantLoading } = useActiveTenant();
+  const capabilityScopeKey = activeTenant?.id ?? activeTenantId ?? tenantUrl?.slug;
+  const { data: capabilities, isLoading: capabilitiesLoading } =
+    useCapabilities(capabilityScopeKey);
+  const policyCreate = hasResourceCapability(capabilities, "leads", "create");
+  const policyUpdate = hasResourceCapability(capabilities, "leads", "update");
 
   const [formError, setFormError] = useState<string | null>(null);
 
   const { data: lead, isLoading: leadLoading } = useLead(leadId ?? "");
+  const tenantReady = Boolean(activeTenant?.id ?? activeTenantId);
   const { data: assigneeOptionsList = [], isLoading: assigneesLoading } = useLeadAssigneeOptions({
-    enabled: Boolean(activeTenant?.id),
+    enabled: tenantReady,
   });
   const { data: orgOptions, isLoading: orgOptionsLoading } = useLeadOrgOptions({
-    enabled: Boolean(activeTenant?.id),
+    enabled: tenantReady,
   });
   const createMutation = useCreateLead();
   const updateMutation = useUpdateLead();
-  const canMutate = isEditing ? policyUpdate && lead?.canUpdate === true : policyCreate;
+  const isOwner = capabilities?.roles?.includes("OWNER") === true;
+  const canMutate = isEditing
+    ? policyUpdate && (isOwner || lead?.canUpdate === true)
+    : policyCreate;
 
   const methods = useForm<CreateLeadFormValues>({
     resolver: zodResolver(createLeadSchema),
@@ -104,13 +112,13 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
         phone: lead.phone ?? "",
         company: lead.company ?? "",
         status: lead.status ?? "new",
-        value: lead.value ?? 0,
+        value: Number(lead.value ?? 0),
         departmentScopeId: lead.departmentScopeId ?? "",
         shiftId: lead.shiftId ?? "",
-        countryGeoId: lead.countryGeoId ?? null,
-        stateGeoId: lead.stateGeoId ?? null,
-        districtGeoId: lead.districtGeoId ?? null,
-        localityGeoId: lead.localityGeoId ?? null,
+        countryGeoId: lead.countryGeoId != null ? Number(lead.countryGeoId) : null,
+        stateGeoId: lead.stateGeoId != null ? Number(lead.stateGeoId) : null,
+        districtGeoId: lead.districtGeoId != null ? Number(lead.districtGeoId) : null,
+        localityGeoId: lead.localityGeoId != null ? Number(lead.localityGeoId) : null,
         assignedMemberId: lead.assignedMemberId ?? "",
         isConfidential: lead.isConfidential ?? false,
         notes: lead.notes ?? "",
@@ -140,9 +148,13 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             districtGeoId: values.districtGeoId ?? null,
             localityGeoId: values.localityGeoId ?? null,
             assignedMemberId:
-              lead?.canReassign === true ? values.assignedMemberId?.trim() || null : undefined,
+              isOwner || lead?.canReassign === true
+                ? values.assignedMemberId?.trim() || null
+                : undefined,
             isConfidential:
-              lead?.canSetConfidential === true ? Boolean(values.isConfidential) : undefined,
+              isOwner || lead?.canSetConfidential === true
+                ? Boolean(values.isConfidential)
+                : undefined,
             notes: values.notes?.trim() || undefined,
           },
         });
@@ -177,7 +189,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
 
   const isPending = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditing && leadLoading) {
+  if ((isEditing && leadLoading) || tenantLoading || capabilitiesLoading) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
         <Skeleton className="h-8 w-48" />
@@ -274,7 +286,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                   searchPlaceholder="Search team member by name or email…"
                   returnPrimitiveValue
                   loading={assigneesLoading}
-                  disabled={isEditing && lead?.canReassign !== true}
+                  disabled={isEditing && !isOwner && lead?.canReassign !== true}
                   options={[
                     { value: "", label: "Unassigned" },
                     ...assigneeOptionsList.map((member) => ({
@@ -294,7 +306,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                       <ControlledSwitch
                         control={methods.control}
                         name="isConfidential"
-                        disabled={isEditing && lead?.canSetConfidential !== true}
+                        disabled={isEditing && !isOwner && lead?.canSetConfidential !== true}
                         label="Confidential Record (Strict Security Policy)"
                         description="When enabled, only actors holding policies that permit confidential records can view or edit this lead."
                       />
@@ -387,6 +399,11 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                 control={methods.control}
                 name="value"
                 type="number"
+                handleChange={(e) => {
+                  const raw = e?.target?.value ?? "";
+                  const parsed = raw === "" ? 0 : Math.max(0, Math.trunc(Number(raw) || 0));
+                  methods.setValue("value", parsed, { shouldDirty: true, shouldValidate: true });
+                }}
                 label={`Deal Value (minor units${lead?.currency ? `, ${lead.currency}` : ""})`}
                 placeholder="0"
               />
@@ -448,7 +465,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
         </ResourceFormLayout>
       </FormWrapper>
       {isEditing && leadId && (
-        <LeadAssignmentsPanel leadId={leadId} canManage={lead?.canReassign === true} />
+        <LeadAssignmentsPanel leadId={leadId} canManage={isOwner || lead?.canReassign === true} />
       )}
     </div>
   );

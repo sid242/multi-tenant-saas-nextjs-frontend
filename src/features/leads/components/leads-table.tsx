@@ -44,10 +44,10 @@ import { TENANT_PATHS } from "@/config/routes";
 import { useGeoChildren, useGeoStates } from "@/features/geo";
 import { useActiveTenant } from "@/features/tenants";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
-import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { hasPermissionKey, hasResourceCapability, useCapabilities } from "@/lib/auth/capabilities";
 import { formatMinorCurrency } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks";
-import { useTenantHref } from "@/lib/tenancy";
+import { useTenantHref, useTenantUrl } from "@/lib/tenancy";
 
 import {
   useDeleteLead,
@@ -75,7 +75,9 @@ const stageOptions = [
 
 export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const tenantHref = useTenantHref();
+  const tenantUrl = useTenantUrl();
   const { activeTenant, activeTenantId } = useActiveTenant();
+  const tenantScopeId = activeTenant?.id ?? activeTenantId ?? tenantUrl?.slug;
   const [view, setView] = useState<{
     search: string;
     status: LeadStatus | "all";
@@ -115,8 +117,10 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     page: view.page,
     limit: view.limit,
   });
-  const orgOptions = useLeadOrgOptions({ enabled: Boolean(activeTenantId) });
-  const assigneeOptions = useLeadAssigneeOptions({ enabled: Boolean(activeTenantId) });
+  const orgOptions = useLeadOrgOptions({ enabled: Boolean(activeTenant?.id ?? activeTenantId) });
+  const assigneeOptions = useLeadAssigneeOptions({
+    enabled: Boolean(activeTenant?.id ?? activeTenantId),
+  });
   const statesQuery = useGeoStates();
   const districtsQuery = useGeoChildren(selectedStateId, 3, undefined, {
     enabled: Boolean(selectedStateId),
@@ -124,12 +128,20 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const summary = useLeadSummary(search || undefined);
   const deleteMutation = useDeleteLead();
 
-  const createPolicy = useCan("leads", "create", activeTenantId);
-  const editPolicy = useCan("leads", "update", activeTenantId);
-  const deletePolicy = useCan("leads", "delete", activeTenantId);
-  const canCreate = usePermission(TENANT_PERMISSIONS.LEADS_CREATE, activeTenantId) && createPolicy;
-  const canEdit = usePermission(TENANT_PERMISSIONS.LEADS_UPDATE, activeTenantId) && editPolicy;
-  const canDelete = usePermission(TENANT_PERMISSIONS.LEADS_DELETE, activeTenantId) && deletePolicy;
+  const { data: capabilities } = useCapabilities(tenantScopeId);
+  const isOwner = capabilities?.roles?.includes("OWNER") === true;
+  const createPolicy = hasResourceCapability(capabilities, "leads", "create");
+  const editPolicy = hasResourceCapability(capabilities, "leads", "update");
+  const deletePolicy = hasResourceCapability(capabilities, "leads", "delete");
+  const canCreate =
+    (isOwner || hasPermissionKey(capabilities?.permissions, TENANT_PERMISSIONS.LEADS_CREATE)) &&
+    createPolicy;
+  const canEdit =
+    (isOwner || hasPermissionKey(capabilities?.permissions, TENANT_PERMISSIONS.LEADS_UPDATE)) &&
+    editPolicy;
+  const canDelete =
+    (isOwner || hasPermissionKey(capabilities?.permissions, TENANT_PERMISSIONS.LEADS_DELETE)) &&
+    deletePolicy;
 
   const leads = list.data?.items ?? [];
   const count = list.data?.total ?? 0;
@@ -151,7 +163,11 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
 
   async function confirmDelete() {
     if (!leadToDelete || deleteMutation.isPending || !canDelete) return;
-    if (!leads.some((record) => record.id === leadToDelete.id && record.canDelete === true)) {
+    if (
+      !leads.some(
+        (record) => record.id === leadToDelete.id && (isOwner || record.canDelete === true),
+      )
+    ) {
       setLeadToDelete(null);
       return;
     }
@@ -239,8 +255,8 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
       heading: "Actions",
       className: "w-20 text-right",
       cell: (lead) => {
-        const edit = canEdit && lead.canUpdate === true;
-        const remove = canDelete && lead.canDelete === true;
+        const edit = canEdit && (isOwner || lead.canUpdate === true);
+        const remove = canDelete && (isOwner || lead.canDelete === true);
         if (!edit && !remove) return <span className="sr-only">No available actions</span>;
         return (
           <DropdownMenu>
