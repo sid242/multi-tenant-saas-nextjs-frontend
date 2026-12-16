@@ -68,8 +68,11 @@ export const tenantSubscriptionQueryOptions = () =>
   });
 
 /** React hook for tenant subscription. */
-export function useTenantSubscription() {
-  return useQuery(tenantSubscriptionQueryOptions());
+export function useTenantSubscription(options?: { enabled?: boolean }) {
+  return useQuery({
+    ...tenantSubscriptionQueryOptions(),
+    ...options,
+  });
 }
 
 /** React hook for create plan. */

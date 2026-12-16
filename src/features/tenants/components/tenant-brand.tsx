@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTenantHref } from "@/lib/tenancy";
 import { cn } from "@/lib/utils";
 
-import { useActiveTenant, useTenantBranding } from "../queries";
+import { useActiveTenant, useTenantContext } from "../queries";
 import { TenantLogo } from "./tenant-logo";
 
 interface TenantBrandProps {
@@ -19,7 +19,10 @@ interface TenantBrandProps {
 export function TenantBrand({ className, showIconOnly = false }: TenantBrandProps) {
   const tenantHref = useTenantHref();
   const { activeTenant } = useActiveTenant();
-  const { data: branding } = useTenantBranding(activeTenant?.id);
+  const { data: tenantContext } = useTenantContext(activeTenant?.id, {
+    enabled: Boolean(activeTenant?.id),
+  });
+  const branding = tenantContext?.branding;
 
   return (
     <Link

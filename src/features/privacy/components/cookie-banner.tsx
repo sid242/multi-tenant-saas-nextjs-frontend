@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Cookie, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { clientStorage } from "@/lib/storage";
 
 import { useRecordConsent } from "../queries";
 
@@ -15,24 +16,16 @@ export function CookieBanner() {
   useEffect(() => {
     // Check in next tick to avoid cascading synchronous render in effect body
     const id = setTimeout(() => {
-      try {
-        const consent = localStorage.getItem("cookie_consent");
-        if (!consent) {
-          setVisible(true);
-        }
-      } catch {
-        // Storage not available
+      const consent = clientStorage.getItem("cookie_consent");
+      if (!consent) {
+        setVisible(true);
       }
     }, 50);
     return () => clearTimeout(id);
   }, []);
 
   const handleConsent = (mode: "essential" | "all") => {
-    try {
-      localStorage.setItem("cookie_consent", mode);
-    } catch {
-      // Ignore storage errors
-    }
+    clientStorage.setItem("cookie_consent", mode);
     setVisible(false);
 
     recordConsent({
@@ -47,7 +40,7 @@ export function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie preferences"
-      className="border-border/80 bg-popover text-popover-foreground fixed inset-x-3 bottom-20 z-40 max-h-[50dvh] overflow-y-auto rounded-2xl border p-4 shadow-md sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm"
+      className="border-border/80 bg-popover text-popover-foreground fixed inset-x-3 bottom-20 z-40 max-h-[50dvh] overflow-y-auto rounded-2xl border p-4 shadow-md sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm lg:left-72"
     >
       <div className="flex items-start gap-3">
         <Cookie className="text-primary mt-0.5 h-5 w-5 shrink-0" />

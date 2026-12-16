@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { api } from "@/lib/api/http";
+import { clientCookie, clientStorage } from "@/lib/storage";
 
 import { dictionaries, en } from "./dictionaries";
 import {
@@ -42,17 +43,16 @@ const COOKIE_KEY = "app_locale";
 function getInitialLocale(): SupportedLocale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
 
+  // 1. Cookie is single source of truth (aligns client and SSR)
+  const cookieVal = clientCookie.get(COOKIE_KEY);
+  if (cookieVal && isSupportedLocale(cookieVal)) return cookieVal;
+
+  // 2. Centralized localStorage fallback
+  const saved = clientStorage.getItem(STORAGE_KEY);
+  if (saved && isSupportedLocale(saved)) return saved;
+
+  // 3. Browser navigator language
   try {
-    // 1. Cookie is single source of truth (aligns client and SSR)
-    const cookieMatch = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_KEY}=([^;]*)`));
-    const cookieVal = cookieMatch ? decodeURIComponent(cookieMatch[1] ?? "") : null;
-    if (cookieVal && isSupportedLocale(cookieVal)) return cookieVal;
-
-    // 2. localStorage fallback
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && isSupportedLocale(saved)) return saved;
-
-    // 3. Browser navigator language
     const navLang = navigator.language?.split("-")[0]?.toLowerCase();
     if (navLang && isSupportedLocale(navLang)) return navLang;
   } catch {
@@ -99,32 +99,26 @@ export function I18nProvider({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    try {
-      const isHttps = window.location.protocol === "https:";
-      const secureFlag = isHttps ? "; Secure" : "";
-      localStorage.setItem(STORAGE_KEY, locale);
-      document.cookie = `${COOKIE_KEY}=${locale}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
-      document.documentElement.lang = locale;
-      document.documentElement.dir = currentLocaleInfo.dir;
-    } catch {
-      // ignore
-    }
+    const isHttps = window.location.protocol === "https:";
+    clientStorage.setItem(STORAGE_KEY, locale);
+    clientCookie.set(COOKIE_KEY, locale, { maxAge: 31536000, sameSite: "Lax", secure: isHttps });
+    document.documentElement.lang = locale;
+    document.documentElement.dir = currentLocaleInfo.dir;
   }, [locale, currentLocaleInfo.dir]);
 
   const setLocale = useCallback((newLocale: SupportedLocale, syncWithProfile = false) => {
     setLocaleState(newLocale);
     if (typeof window !== "undefined") {
-      try {
-        const isHttps = window.location.protocol === "https:";
-        const secureFlag = isHttps ? "; Secure" : "";
-        localStorage.setItem(STORAGE_KEY, newLocale);
-        document.cookie = `${COOKIE_KEY}=${newLocale}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
-        document.documentElement.lang = newLocale;
-        const locInfo = SUPPORTED_LOCALES.find((l) => l.code === newLocale);
-        if (locInfo) document.documentElement.dir = locInfo.dir;
-      } catch {
-        // ignore
-      }
+      const isHttps = window.location.protocol === "https:";
+      clientStorage.setItem(STORAGE_KEY, newLocale);
+      clientCookie.set(COOKIE_KEY, newLocale, {
+        maxAge: 31536000,
+        sameSite: "Lax",
+        secure: isHttps,
+      });
+      document.documentElement.lang = newLocale;
+      const locInfo = SUPPORTED_LOCALES.find((l) => l.code === newLocale);
+      if (locInfo) document.documentElement.dir = locInfo.dir;
     }
     const isPlatformRoute =
       typeof window !== "undefined" && window.location.pathname.startsWith("/platform");

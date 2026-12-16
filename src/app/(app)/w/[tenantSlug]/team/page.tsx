@@ -63,9 +63,13 @@ export default function TeamPage() {
     permissions,
     TENANT_PERMISSIONS.MEMBER_ADDRESSES_READ,
   );
+  const canReadBilling = hasTenantPermission(permissions, TENANT_PERMISSIONS.BILLING_READ);
+  const canReadRoles = hasTenantPermission(permissions, TENANT_PERMISSIONS.ROLES_READ);
   const { data: members = [], isLoading } = useTenantMembers(activeTenantId);
-  const { data: subscription } = useTenantSubscription();
-  const { data: tenantRoles = [] } = useTenantRoles(activeTenantId);
+  const { data: subscription } = useTenantSubscription({ enabled: canReadBilling });
+  const { data: tenantRoles = [] } = useTenantRoles(activeTenantId, undefined, {
+    enabled: canReadRoles,
+  });
 
   const addMemberMutation = useAddTenantMember(activeTenantId ?? "");
   const removeMemberMutation = useRemoveTenantMember(activeTenantId ?? "");

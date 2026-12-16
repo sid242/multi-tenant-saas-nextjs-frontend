@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { clientStorage } from "@/lib/storage";
+
 /*
  * ZUSTAND RULES OF THE ROAD
  *  - Zustand holds CLIENT-ONLY state: UI preferences, ephemeral workflows (upload queue), connection status.
@@ -28,7 +30,7 @@ export const useUiStore = create<UiState>()(
     {
       name: "ui",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => clientStorage),
       partialize: (state) => ({ sidebarCollapsed: state.sidebarCollapsed }), // persist data, not functions
       // Server and first client render both use the defaults; <StoreHydrator /> restores the saved value after
       // mount. Reading localStorage during the first render would cause a hydration mismatch.

@@ -11,7 +11,7 @@ import { CookieBanner } from "@/features/privacy";
 import { ConnectionStatus, SocketProvider } from "@/features/realtime";
 import { TenantSidebarNav, TenantSwitcher, TenantThemeProvider } from "@/features/tenants";
 import { tenantKeys } from "@/features/tenants/keys";
-import type { Tenant, TenantBranding, TenantContext } from "@/features/tenants/schemas";
+import type { Tenant, TenantContext } from "@/features/tenants/schemas";
 import { ACCESS_COOKIE } from "@/lib/auth/constants";
 import { tenantSlugFromPath } from "@/lib/auth/paths";
 import { isImpersonating, requireUser } from "@/lib/auth/session";
@@ -25,8 +25,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const headerList = await headers();
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
   const xPathname = headerList.get("x-pathname") ?? "";
-  const tenantSlug =
-    headerList.get("x-tenant-slug") ?? tenantSlugFromPath(xPathname) ?? undefined;
+  const tenantSlug = headerList.get("x-tenant-slug") ?? tenantSlugFromPath(xPathname) ?? undefined;
 
   const queryClient = getServerQueryClient();
   if (accessToken) {
@@ -41,7 +40,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
     if (tenantSlug) {
       const matched = tenants.find((t) => t.slug === tenantSlug || t.id === tenantSlug);
-      const contextPromise = backendJson<TenantContext>(
+      await backendJson<TenantContext>(
         `/tenants/${encodeURIComponent(tenantSlug)}/context`,
         accessToken,
       )
@@ -52,19 +51,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           }
         })
         .catch(() => {});
-
-      const brandingPromise = matched?.id
-        ? backendJson<TenantBranding | null>(
-            `/tenants/${encodeURIComponent(matched.id)}/branding`,
-            accessToken,
-          )
-            .then((branding) => {
-              queryClient.setQueryData(tenantKeys.branding(matched.id), branding);
-            })
-            .catch(() => {})
-        : Promise.resolve();
-
-      await Promise.all([contextPromise, brandingPromise]);
     }
   }
 

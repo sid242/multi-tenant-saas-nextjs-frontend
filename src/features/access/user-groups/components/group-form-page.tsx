@@ -97,7 +97,7 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
 
   // Available roles for initial assignment
   const { data: allTenantRoles = [] } = useTenantRoles(isTenant ? effectiveTenantId : undefined);
-  const { data: allPlatformRoles = [] } = usePlatformRoles();
+  const { data: allPlatformRoles = [] } = usePlatformRoles({ enabled: !isTenant });
 
   const candidates = useMemo(() => {
     if (scope === "TENANT") {

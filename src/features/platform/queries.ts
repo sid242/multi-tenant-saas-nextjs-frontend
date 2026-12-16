@@ -326,8 +326,11 @@ export const platformRolesQueryOptions = () =>
   });
 
 /** React hook for platform roles. */
-export function usePlatformRoles() {
-  return useQuery(platformRolesQueryOptions());
+export function usePlatformRoles(options?: { enabled?: boolean }) {
+  return useQuery({
+    ...platformRolesQueryOptions(),
+    ...options,
+  });
 }
 
 /** React hook for create platform role. */

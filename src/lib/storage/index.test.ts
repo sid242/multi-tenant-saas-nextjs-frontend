@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { clientCookie, clientStorage, resolveStorageUrl } from "./index";
+import { clientCookie, clientSessionStorage, clientStorage, resolveStorageUrl } from "./index";
 
 describe("clientStorage in Node / SSR environment", () => {
   it("returns safe defaults when window is undefined", () => {
@@ -9,6 +9,11 @@ describe("clientStorage in Node / SSR environment", () => {
     expect(clientStorage.getJSON("test", { default: true })).toEqual({ default: true });
     expect(clientStorage.removeItem("test")).toBe(false);
     expect(clientStorage.clear()).toBe(false);
+    expect(clientSessionStorage.getItem("test")).toBeNull();
+    expect(clientSessionStorage.setItem("test", "val")).toBe(false);
+    expect(clientSessionStorage.getJSON("test", { default: true })).toEqual({ default: true });
+    expect(clientSessionStorage.removeItem("test")).toBe(false);
+    expect(clientSessionStorage.clear()).toBe(false);
   });
 
   it("returns safe defaults for cookies when document is undefined", () => {
@@ -26,22 +31,25 @@ describe("clientStorage in Browser environment", () => {
     mockStore = {};
     mockCookies = [];
 
-    // Mock localStorage
-    const mockLocalStorage = {
-      getItem: (k: string) => mockStore[k] ?? null,
-      setItem: (k: string, v: string) => {
-        mockStore[k] = String(v);
-      },
-      removeItem: (k: string) => {
-        delete mockStore[k];
-      },
-      clear: () => {
-        mockStore = {};
-      },
+    const createMemoryStorage = () => {
+      let store: Record<string, string> = {};
+      return {
+        getItem: (k: string) => store[k] ?? null,
+        setItem: (k: string, v: string) => {
+          store[k] = String(v);
+        },
+        removeItem: (k: string) => {
+          delete store[k];
+        },
+        clear: () => {
+          store = {};
+        },
+      };
     };
 
     (globalThis as unknown as { window: unknown }).window = {
-      localStorage: mockLocalStorage,
+      localStorage: createMemoryStorage(),
+      sessionStorage: createMemoryStorage(),
     };
 
     // Mock document.cookie
@@ -89,6 +97,14 @@ describe("clientStorage in Browser environment", () => {
     // Invalid JSON fallback
     window.localStorage.setItem("corrupt-key", "{ invalid json");
     expect(clientStorage.getJSON("corrupt-key", { default: true })).toEqual({ default: true });
+  });
+
+  it("sets, gets, and removes sessionStorage items safely", () => {
+    expect(clientSessionStorage.getItem("sess-key")).toBeNull();
+    expect(clientSessionStorage.setJSON("sess-key", { tab: "templates" })).toBe(true);
+    expect(clientSessionStorage.getJSON("sess-key")).toEqual({ tab: "templates" });
+    expect(clientSessionStorage.removeItem("sess-key")).toBe(true);
+    expect(clientSessionStorage.getItem("sess-key")).toBeNull();
   });
 
   it("clears all storage keys", () => {

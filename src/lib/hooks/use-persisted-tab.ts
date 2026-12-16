@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 
+import { clientStorage } from "@/lib/storage";
+
 export interface UsePersistedTabOptions<T extends string> {
   /**
    * The name of the URL query parameter (defaults to "tab").
@@ -75,14 +77,10 @@ export function usePersistedTab<T extends string>({
       return urlVal as T;
     }
 
-    if (storageKey && typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored && (allowedTabs as readonly string[]).includes(stored)) {
-          return stored as T;
-        }
-      } catch {
-        return null;
+    if (storageKey) {
+      const stored = clientStorage.getItem(storageKey);
+      if (stored && (allowedTabs as readonly string[]).includes(stored)) {
+        return stored as T;
       }
     }
     return null;
@@ -105,13 +103,9 @@ export function usePersistedTab<T extends string>({
 
       setPersistedTab(target);
 
-      // Persist to localStorage
-      if (storageKey && typeof window !== "undefined") {
-        try {
-          localStorage.setItem(storageKey, target);
-        } catch {
-          // Ignore storage quota errors
-        }
+      // Persist via centralized clientStorage
+      if (storageKey) {
+        clientStorage.setItem(storageKey, target);
       }
 
       // Persist to URL synchronously without page reload or scroll jumps

@@ -1,3 +1,5 @@
+import { clientSessionStorage } from "@/lib/storage";
+
 export const BILLING_INTERVALS = ["monthly", "yearly"] as const;
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
 
@@ -94,47 +96,31 @@ export function readPlanHintFromSearchParams(
  * Persists a plan hint in browser sessionStorage as a fallback across auth steps.
  */
 export function writeSessionPlanHint(hint: PlanHint | null | undefined): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (!hint) {
-      window.sessionStorage.removeItem(PLAN_HINT_STORAGE_KEY);
-      return;
-    }
-    window.sessionStorage.setItem(PLAN_HINT_STORAGE_KEY, JSON.stringify(hint));
-  } catch {
-    /* ignore storage failures in private browsing */
+  if (!hint) {
+    clientSessionStorage.removeItem(PLAN_HINT_STORAGE_KEY);
+    return;
   }
+  clientSessionStorage.setJSON(PLAN_HINT_STORAGE_KEY, hint);
 }
 
 /**
  * Reads and validates the plan hint from browser sessionStorage.
  */
 export function readSessionPlanHint(publicPlans?: PlanHintCandidate[]): PlanHint | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(PLAN_HINT_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as {
-      planKey?: unknown;
-      interval?: unknown;
-      couponCode?: unknown;
-    } | null;
-    return validatePlanHint(parsed?.planKey, parsed?.interval, publicPlans, parsed?.couponCode);
-  } catch {
-    return null;
-  }
+  const parsed = clientSessionStorage.getJSON<{
+    planKey?: unknown;
+    interval?: unknown;
+    couponCode?: unknown;
+  }>(PLAN_HINT_STORAGE_KEY);
+  if (!parsed) return null;
+  return validatePlanHint(parsed.planKey, parsed.interval, publicPlans, parsed.couponCode);
 }
 
 /**
  * Clears the stored plan hint from browser sessionStorage.
  */
 export function clearSessionPlanHint(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.removeItem(PLAN_HINT_STORAGE_KEY);
-  } catch {
-    /* ignore */
-  }
+  clientSessionStorage.removeItem(PLAN_HINT_STORAGE_KEY);
 }
 
 /**

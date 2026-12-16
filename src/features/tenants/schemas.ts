@@ -299,6 +299,7 @@ export interface TenantContext {
     urlMode?: TenantUrlStyle;
     effectiveUrl?: string;
   };
+  branding?: TenantBranding | null;
   membership?: {
     id: string;
     status: string;

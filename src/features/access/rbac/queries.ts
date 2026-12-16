@@ -45,8 +45,17 @@ export const modulesQueryOptions = () =>
 /**
  * React hook for tenant roles.
  */
-export function useTenantRoles(tenantId?: string | null, params?: ListRolesFilter) {
-  return useQuery(tenantRolesQueryOptions(tenantId ?? "", params));
+export function useTenantRoles(
+  tenantId?: string | null,
+  params?: ListRolesFilter,
+  options?: { enabled?: boolean },
+) {
+  const base = tenantRolesQueryOptions(tenantId ?? "", params);
+  return useQuery({
+    ...base,
+    ...options,
+    enabled: Boolean(base.enabled) && (options?.enabled ?? true),
+  });
 }
 
 /** React hook for permissions. */

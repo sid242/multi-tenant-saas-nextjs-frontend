@@ -2,80 +2,99 @@
  * Centralized, safe client-side storage & cookie utilities with SSR guards and error handling.
  */
 
-export const clientStorage = {
-  /**
-   * Retrieves item.
-   */
-  getItem(key: string): string | null {
+/**
+ * Builds an SSR-safe, quota-safe wrapper around any Web Storage instance (`localStorage` or `sessionStorage`).
+ */
+export interface SafeWebStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): boolean;
+  getJSON<T>(key: string, fallback?: T | null): T | null;
+  setJSON<T>(key: string, value: T): boolean;
+  removeItem(key: string): boolean;
+  clear(): boolean;
+}
+
+function createSafeStorage(resolveStorage: () => Storage | null): SafeWebStorage {
+  const getBackingStorage = (): Storage | null => {
     if (typeof window === "undefined") return null;
     try {
-      return window.localStorage.getItem(key);
+      return resolveStorage();
     } catch {
       return null;
     }
-  },
+  };
 
-  /**
-   * Sets item.
-   */
-  setItem(key: string, value: string): boolean {
-    if (typeof window === "undefined") return false;
-    try {
-      window.localStorage.setItem(key, value);
-      return true;
-    } catch {
-      return false;
-    }
-  },
+  return {
+    /** Retrieves a raw string item from Web Storage safely. */
+    getItem(key: string): string | null {
+      try {
+        return getBackingStorage()?.getItem(key) ?? null;
+      } catch {
+        return null;
+      }
+    },
 
-  /**
-   * Retrieves json.
-   */
-  getJSON<T>(key: string, fallback: T | null = null): T | null {
-    const raw = this.getItem(key);
-    if (!raw) return fallback;
-    try {
-      return JSON.parse(raw) as T;
-    } catch {
-      return fallback;
-    }
-  },
+    /** Writes a raw string item to Web Storage safely. */
+    setItem(key: string, value: string): boolean {
+      try {
+        const storage = getBackingStorage();
+        if (!storage) return false;
+        storage.setItem(key, value);
+        return true;
+      } catch {
+        return false;
+      }
+    },
 
-  /**
-   * Sets json.
-   */
-  setJSON<T>(key: string, value: T): boolean {
-    try {
-      return this.setItem(key, JSON.stringify(value));
-    } catch {
-      return false;
-    }
-  },
+    /** Reads and parses a JSON value from Web Storage with fallback on error or missing key. */
+    getJSON<T>(key: string, fallback: T | null = null): T | null {
+      const raw = this.getItem(key);
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw) as T;
+      } catch {
+        return fallback;
+      }
+    },
 
-  /**
-   * Removes item.
-   */
-  removeItem(key: string): boolean {
-    if (typeof window === "undefined") return false;
-    try {
-      window.localStorage.removeItem(key);
-      return true;
-    } catch {
-      return false;
-    }
-  },
+    /** Serializes and stores a JSON value in Web Storage safely. */
+    setJSON<T>(key: string, value: T): boolean {
+      try {
+        return this.setItem(key, JSON.stringify(value));
+      } catch {
+        return false;
+      }
+    },
 
-  /** Clears the target value. */
-  clear(): boolean {
-    if (typeof window === "undefined") return false;
-    try {
-      window.localStorage.clear();
-      return true;
-    } catch {
-      return false;
-    }
-  },
-};
+    /** Removes a key from Web Storage safely. */
+    removeItem(key: string): boolean {
+      try {
+        const storage = getBackingStorage();
+        if (!storage) return false;
+        storage.removeItem(key);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Clears all keys in the backing Web Storage safely. */
+    clear(): boolean {
+      try {
+        const storage = getBackingStorage();
+        if (!storage) return false;
+        storage.clear();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+export const clientStorage: SafeWebStorage = createSafeStorage(() => window.localStorage);
+
+export const clientSessionStorage: SafeWebStorage = createSafeStorage(() => window.sessionStorage);
 
 export const clientCookie = {
   /**

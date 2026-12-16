@@ -56,7 +56,7 @@ export default async function TenantLoginPage({
   const primaryColor = resolved.branding?.primaryColor || undefined;
 
   return (
-    <TenantThemeProvider overrideBranding={resolved?.branding}>
+    <TenantThemeProvider overrideBranding={resolved?.branding ?? null}>
       <div className="w-full space-y-4">
         {/* Workspace Switcher / Back header link */}
         <div className="flex items-center justify-between text-xs">

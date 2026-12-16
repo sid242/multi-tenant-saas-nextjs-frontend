@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { api } from "@/lib/api/http";
 import { useDebouncedValue } from "@/lib/hooks";
+import { clientSessionStorage } from "@/lib/storage";
 import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 import { cn } from "@/lib/utils";
 
@@ -72,12 +73,8 @@ interface GlobalSearchProps {
 
 function readRecentQueries(key: string | undefined): string[] {
   if (!key) return [];
-  try {
-    const parsed = recentSchema.safeParse(JSON.parse(sessionStorage.getItem(key) ?? "[]"));
-    return parsed.data ?? [];
-  } catch {
-    return [];
-  }
+  const parsed = recentSchema.safeParse(clientSessionStorage.getJSON<unknown>(key, []));
+  return parsed.data ?? [];
 }
 
 function saveRecentQuery(key: string | undefined, query: string) {
@@ -85,11 +82,7 @@ function saveRecentQuery(key: string | undefined, query: string) {
   const queries = readRecentQueries(key).filter(
     (value) => value.toLowerCase() !== query.toLowerCase(),
   );
-  try {
-    sessionStorage.setItem(key, JSON.stringify([query, ...queries].slice(0, 5)));
-  } catch {
-    // Search still works when session storage is unavailable.
-  }
+  clientSessionStorage.setJSON(key, [query, ...queries].slice(0, 5));
 }
 
 export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearchProps) {

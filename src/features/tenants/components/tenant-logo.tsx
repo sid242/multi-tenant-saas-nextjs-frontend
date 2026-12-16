@@ -8,7 +8,7 @@ import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
-import { useActiveTenant, useTenantBranding } from "../queries";
+import { useActiveTenant, useTenantContext } from "../queries";
 import { computeTenantThemeTokens, type TenantThemeInput } from "../theme";
 
 export interface TenantLogoTenant {
@@ -64,11 +64,11 @@ export function TenantLogo({
 
   const shouldFetchBranding =
     !isControlledBranding && !isControlledTenant && Boolean(currentTenant?.id);
-  const { data: fetchedBranding } = useTenantBranding(currentTenant?.id, {
+  const { data: tenantContext } = useTenantContext(currentTenant?.id, {
     enabled: shouldFetchBranding,
   });
 
-  const activeBranding = isControlledBranding ? overrideBranding : fetchedBranding;
+  const activeBranding = isControlledBranding ? overrideBranding : tenantContext?.branding;
 
   const rawLightLogo = activeBranding?.logoUrl?.trim() || null;
   const rawDarkLogo = activeBranding?.logoDarkUrl?.trim() || null;

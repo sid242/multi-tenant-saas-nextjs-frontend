@@ -481,6 +481,7 @@ export function useUpdateTenantBranding(
       mutationFn: (input: UpdateTenantBrandingInput) => updateTenantBranding(tenantId, input),
       onSuccess: (updated: TenantBranding) => {
         queryClient.setQueryData(tenantKeys.branding(tenantId), updated);
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.context(tenantId) });
       },
     },
     options,
@@ -502,6 +503,7 @@ export function useVerifyTenantCustomDomain(
         verifyTenantCustomDomain(tenantId, variables?.bypassVerification),
       onSuccess: (updated: TenantBranding) => {
         queryClient.setQueryData(tenantKeys.branding(tenantId), updated);
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.context(tenantId) });
       },
     },
     options,

@@ -46,7 +46,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   // Split-screen Layout for Tenant Authentication
   if (resolved?.tenant && layout === "SPLIT") {
     return (
-      <TenantThemeProvider overrideBranding={resolved?.branding}>
+      <TenantThemeProvider overrideBranding={resolved?.branding ?? null}>
         <div className="bg-background min-h-dvh">
           <div className="grid min-h-dvh lg:grid-cols-12">
             <div
@@ -184,13 +184,13 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
   // Centered Card Layout (Default & Platform)
   return (
-    <TenantThemeProvider overrideBranding={resolved?.branding}>
+    <TenantThemeProvider overrideBranding={resolved?.branding ?? null}>
       <div className="bg-background selection:bg-primary/20 relative flex min-h-dvh flex-col overflow-hidden">
         {resolved?.tenant && coverUrl ? (
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-25 blur-[2px] scale-105"
+              className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center opacity-25 blur-[2px]"
               style={{ backgroundImage: `url("${coverUrl.replaceAll('"', "%22")}")` }}
             />
             <div
@@ -210,10 +210,10 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
         <header className="border-border/40 relative z-10 flex h-16 items-center justify-between border-b px-6">
           <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
-            {resolved ? (
+            {resolved?.tenant ? (
               <TenantLogo
                 variant="full"
-                branding={resolved.branding}
+                branding={resolved.branding ?? null}
                 tenant={resolved.tenant}
                 showName
               />

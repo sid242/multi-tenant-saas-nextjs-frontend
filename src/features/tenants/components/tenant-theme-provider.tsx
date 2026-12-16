@@ -5,7 +5,7 @@ import { Loader2Icon } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { useActiveTenant, useTenantBranding, useTenantContext } from "../queries";
+import { useActiveTenant, useTenantContext } from "../queries";
 import { generateTenantThemeCss, type TenantThemeInput } from "../theme";
 
 export interface TenantThemeOverride extends TenantThemeInput {
@@ -75,13 +75,10 @@ export function TenantThemeProvider({
     isLoading: tenantsLoading,
   } = useActiveTenant({ enabled: !isControlled });
   const tenantIdentifier = activeTenant?.id ?? activeSlug;
-  const { isLoading: contextLoading } = useTenantContext(tenantIdentifier ?? null, {
-    enabled: !isControlled && waitForReady && Boolean(tenantIdentifier),
-  });
-  const { data: fetchedBranding, isLoading: brandingLoading } = useTenantBranding(
-    activeTenant?.id,
+  const { data: tenantContext, isLoading: contextLoading } = useTenantContext(
+    tenantIdentifier ?? null,
     {
-      enabled: !isControlled && Boolean(activeTenant?.id),
+      enabled: !isControlled && Boolean(tenantIdentifier),
     },
   );
   const styleId = useId();
@@ -89,11 +86,9 @@ export function TenantThemeProvider({
   const isShellLoading =
     waitForReady &&
     !isControlled &&
-    (tenantsLoading ||
-      (Boolean(tenantIdentifier) && contextLoading) ||
-      (Boolean(activeTenant?.id) && brandingLoading));
+    (tenantsLoading || (Boolean(tenantIdentifier) && contextLoading));
 
-  const branding = isControlled ? overrideBranding : fetchedBranding;
+  const branding = isControlled ? overrideBranding : (tenantContext?.branding ?? null);
   const css = generateTenantThemeCss(branding, selector);
 
   // Synchronize dynamic favicon
