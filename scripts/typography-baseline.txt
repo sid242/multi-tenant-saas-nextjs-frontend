@@ -225,9 +225,6 @@ src/features/tenants/components/branding/branding-preview.tsx	h3	4
 src/features/tenants/components/branding/branding-preview.tsx	p	11
 src/features/tenants/components/bulk-import-members-dialog.tsx	p	4
 src/features/tenants/components/change-slug-dialog.tsx	p	1
-src/features/tenants/components/member-quick-role.tsx	p	1
-src/features/tenants/components/team-members-list.tsx	p	1
-src/features/tenants/components/team-stats-cards.tsx	p	3
 src/features/tenants/components/tenant-branding-card.tsx	p	1
 src/features/tenants/components/tenant-permission-gate.tsx	h1	1
 src/features/tenants/components/tenant-permission-gate.tsx	h2	1

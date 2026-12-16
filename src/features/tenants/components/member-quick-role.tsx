@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/api/errors";
 
 const schema = z.object({ role: z.string().min(1) });
@@ -48,7 +49,7 @@ export function MemberQuickRole({
         returnPrimitiveValue
         disabled={disabled || form.formState.isSubmitting}
         isClearable={false}
-        className="w-36"
+        className="w-full sm:w-36"
       />
       {form.formState.isDirty && (
         <Button type="submit" size="sm" disabled={disabled || form.formState.isSubmitting}>
@@ -56,9 +57,9 @@ export function MemberQuickRole({
         </Button>
       )}
       {form.formState.errors.root?.message && (
-        <p role="alert" className="text-destructive text-xs">
+        <Typography variant="help" color="destructive" role="alert">
           {form.formState.errors.root.message}
-        </p>
+        </Typography>
       )}
     </FormWrapper>
   );

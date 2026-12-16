@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Typography } from "@/components/ui/typography";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
 
@@ -134,10 +135,10 @@ export function TeamMembersList({
   }, [members, searchQuery, statusFilter]);
 
   return (
-    <Card className="border-border/80 rounded-2xl shadow-xs">
-      <CardHeader className="flex flex-col gap-4">
+    <Card className="border-border/80 min-w-0 rounded-2xl shadow-xs">
+      <CardHeader className="flex flex-col gap-4 px-4 sm:px-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <CardTitle className="text-base font-semibold">Organization Members</CardTitle>
             <CardDescription className="text-xs">
               Users who have access to workspace data and shared resources.
@@ -156,7 +157,7 @@ export function TeamMembersList({
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="border-border/60 flex items-center gap-2 border-t pt-3">
+        <div className="border-border/60 flex flex-col gap-2.5 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
           <ResponsiveFilterChips
             label="Member status filters"
             inactiveVariant="ghost"
@@ -210,7 +211,7 @@ export function TeamMembersList({
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs font-medium"
+              className="h-8 w-full shrink-0 gap-1.5 px-2.5 text-xs font-medium sm:w-auto"
               onClick={onExportMembers}
             >
               <Download className="text-primary size-3.5" /> Export CSV
@@ -220,15 +221,15 @@ export function TeamMembersList({
       </CardHeader>
 
       {usedSeats !== undefined && (
-        <div className="space-y-2 px-6 pb-4">
-          <p className="text-muted-foreground text-sm tabular-nums">
+        <div className="space-y-2 px-4 pb-4 sm:px-6">
+          <Typography variant="muted" className="tabular-nums">
             {usedSeats} active seats
             {seatLimit === null
               ? " · Unlimited capacity"
               : seatLimit !== undefined
                 ? ` of ${seatLimit}`
                 : ""}
-          </p>
+          </Typography>
           {typeof seatLimit === "number" && seatLimit > 0 && (
             <Progress
               aria-label="Team seat capacity"
@@ -237,7 +238,7 @@ export function TeamMembersList({
           )}
         </div>
       )}
-      <CardContent className="p-0">
+      <CardContent className="min-w-0 p-0 [&>div]:rounded-none [&>div]:rounded-b-2xl [&>div]:border-0 [&>div]:border-t [&>div]:shadow-none">
         {
           <DataTable<TenantMember>
             label="Team members"
@@ -258,7 +259,7 @@ export function TeamMembersList({
                   <>
                     <button
                       type="button"
-                      className="group focus-visible:outline-ring flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2"
+                      className="group focus-visible:outline-ring flex w-full min-w-0 items-start gap-3 rounded-lg text-left focus-visible:outline-2 sm:items-center"
                       disabled={!onSelectMember}
                       onClick={() => onSelectMember?.(member)}
                     >
@@ -273,29 +274,29 @@ export function TeamMembersList({
                           {initials(member?.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="grid min-w-0 leading-tight">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-foreground group-hover:text-primary text-sm font-semibold wrap-anywhere transition-colors">
+                      <span className="grid min-w-0 flex-1 gap-0.5 leading-tight">
+                        <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="text-foreground group-hover:text-primary text-sm font-semibold break-words transition-colors">
                             {member?.name}
                           </span>
                           {member?.memberCode ? (
-                            <Badge variant="outline" className="font-mono text-xs">
+                            <Badge variant="outline" className="shrink-0 font-mono text-xs">
                               {member.memberCode}
                             </Badge>
                           ) : null}
                         </span>
-                        <span className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-2 text-xs">
+                        <span className="text-muted-foreground flex min-w-0 flex-col gap-0.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
                           <span className="flex min-w-0 items-center gap-1">
                             <MailIcon aria-hidden="true" className="size-3 shrink-0" />
-                            <span className="wrap-anywhere">{member?.email}</span>
+                            <span className="min-w-0 truncate">{member?.email}</span>
                           </span>
                           {member?.department || member?.jobTitle ? (
-                            <>
-                              <span>•</span>
-                              <span>
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <span className="hidden sm:inline">•</span>
+                              <span className="truncate">
                                 {[member?.jobTitle, member?.department].filter(Boolean).join(" • ")}
                               </span>
-                            </>
+                            </span>
                           ) : null}
                         </span>
                       </span>

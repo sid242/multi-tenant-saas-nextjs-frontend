@@ -1,6 +1,7 @@
 import { ShieldIcon, UserCheckIcon, UsersIcon } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
 
 interface TeamStatsCardsProps {
   totalMembers: number;
@@ -12,8 +13,8 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
   const pendingOrInvited = Math.max(0, (totalMembers ?? 0) - (activeMembers ?? 0));
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <Card className="border-border/60 shadow-xs">
+    <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Card className="border-border/60 min-w-0 shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardDescription className="text-xs font-medium">Total Members</CardDescription>
           <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
@@ -22,11 +23,13 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{totalMembers ?? 0}</div>
-          <p className="text-muted-foreground mt-1 text-xs">Assigned to active workspace</p>
+          <Typography variant="help" className="mt-1">
+            Assigned to active workspace
+          </Typography>
         </CardContent>
       </Card>
 
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border/60 min-w-0 shadow-xs">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardDescription className="text-xs font-medium">Active Status</CardDescription>
           <div className="bg-success/10 text-success flex size-8 items-center justify-center rounded-lg">
@@ -35,13 +38,13 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{activeMembers ?? 0} Active</div>
-          <p className="text-muted-foreground mt-1 text-xs">
+          <Typography variant="help" className="mt-1">
             {pendingOrInvited} pending or invited
-          </p>
+          </Typography>
         </CardContent>
       </Card>
 
-      <Card className="border-border/60 shadow-xs sm:col-span-2 lg:col-span-1">
+      <Card className="border-border/60 min-w-0 shadow-xs sm:col-span-2 lg:col-span-1">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardDescription className="text-xs font-medium">RBAC Security</CardDescription>
           <div className="bg-info/10 text-info flex size-8 items-center justify-center rounded-lg">
@@ -50,7 +53,9 @@ export function TeamStatsCards({ totalMembers, activeMembers }: TeamStatsCardsPr
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">Dynamic RBAC</div>
-          <p className="text-muted-foreground mt-1 text-xs">Role-scoped token validation</p>
+          <Typography variant="help" className="mt-1">
+            Role-scoped token validation
+          </Typography>
         </CardContent>
       </Card>
     </div>

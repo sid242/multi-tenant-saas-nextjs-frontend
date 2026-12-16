@@ -116,6 +116,8 @@ describe("AnnouncementBanner", () => {
 
     const html = renderToStaticMarkup(<AnnouncementBanner />);
     expect(html).not.toContain("Read more");
+    expect(html).toContain("sm:flex-row");
+    expect(html).toContain("line-clamp-2");
 
     const container = document.createElement("div");
     document.body.appendChild(container);

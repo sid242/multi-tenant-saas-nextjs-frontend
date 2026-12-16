@@ -158,11 +158,11 @@ export function BulkImportMembersDialog({ tenantId, onSuccess }: BulkImportMembe
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-1.5 shadow-2xs">
+        <Button variant="outline" className="flex-1 gap-1.5 shadow-2xs sm:flex-none">
           <FileUp className="size-4" /> Bulk Import CSV
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col">
+      <DialogContent className="flex max-h-[85vh] w-full flex-col p-4 sm:max-w-2xl sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Users className="text-primary size-4" /> Bulk Import Workspace Members

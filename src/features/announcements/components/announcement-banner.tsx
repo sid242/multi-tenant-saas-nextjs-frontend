@@ -106,68 +106,75 @@ export function AnnouncementBanner() {
           const config = getSeverityConfig(ann.severity);
           const Icon = config.icon;
           const expandable = isExpandableAnnouncement(ann);
+          const hasActions = Boolean(expandable || ann.link || ann.dismissible);
 
           return (
             <div
               key={ann.id}
               className={cn(
-                "flex items-center justify-between gap-3 border-b px-4 py-2.5 text-xs transition-colors",
+                "flex flex-col gap-2 border-b px-3 py-2.5 text-xs transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4",
                 config.containerClass,
               )}
             >
               <button
                 type="button"
                 onClick={() => setSelected(ann)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left focus-visible:underline focus-visible:outline-none"
+                className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-left focus-visible:underline focus-visible:outline-none sm:items-center"
                 aria-label={`View announcement: ${ann.title}`}
               >
-                <Icon className={cn("size-4 shrink-0", config.iconClass)} />
-                <div className="flex min-w-0 flex-1 items-center gap-x-2">
-                  <span className="shrink-0 font-semibold">{ann.title}</span>
+                <Icon className={cn("mt-0.5 size-4 shrink-0 sm:mt-0", config.iconClass)} />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-x-2">
+                  <span className="line-clamp-1 font-semibold sm:max-w-72 sm:shrink-0 sm:truncate">
+                    {ann.title}
+                  </span>
                   <span className="text-muted-foreground hidden shrink-0 sm:inline">•</span>
-                  <span className="min-w-0 truncate opacity-90">{getInlinePreview(ann.body)}</span>
+                  <span className="line-clamp-2 opacity-90 sm:line-clamp-1">
+                    {getInlinePreview(ann.body)}
+                  </span>
                 </div>
               </button>
 
-              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                {expandable && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="hover:bg-foreground/10 dark:hover:bg-background/10 h-6 px-2 text-xs font-medium"
-                    onClick={() => setSelected(ann)}
-                  >
-                    Read more
-                  </Button>
-                )}
+              {hasActions && (
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 pl-6 sm:flex-nowrap sm:gap-2 sm:pl-0">
+                  {expandable && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="hover:bg-foreground/10 dark:hover:bg-background/10 h-7 px-2 text-xs font-medium sm:h-6"
+                      onClick={() => setSelected(ann)}
+                    >
+                      Read more
+                    </Button>
+                  )}
 
-                {ann.link && (
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="hover:bg-foreground/10 dark:hover:bg-background/10 h-6 gap-1 px-2 text-xs"
-                  >
-                    <Link href={ann.link} target="_blank" rel="noopener noreferrer">
-                      <span>Learn More</span>
-                      <ExternalLinkIcon className="size-3" />
-                    </Link>
-                  </Button>
-                )}
+                  {ann.link && (
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="hover:bg-foreground/10 dark:hover:bg-background/10 h-7 gap-1 px-2 text-xs sm:h-6"
+                    >
+                      <Link href={ann.link} target="_blank" rel="noopener noreferrer">
+                        <span>Learn More</span>
+                        <ExternalLinkIcon className="size-3" />
+                      </Link>
+                    </Button>
+                  )}
 
-                {ann.dismissible && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="hover:bg-foreground/10 dark:hover:bg-background/10 size-6"
-                    onClick={() => dismissMutation.mutate(ann.id)}
-                    aria-label="Dismiss announcement"
-                  >
-                    <XIcon className="size-3.5" />
-                  </Button>
-                )}
-              </div>
+                  {ann.dismissible && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="hover:bg-foreground/10 dark:hover:bg-background/10 ml-auto size-7 sm:ml-0 sm:size-6"
+                      onClick={() => dismissMutation.mutate(ann.id)}
+                      aria-label="Dismiss announcement"
+                    >
+                      <XIcon className="size-3.5" />
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -180,7 +187,7 @@ export function AnnouncementBanner() {
         }}
       >
         {selected && selectedConfig && SelectedIcon && (
-          <DialogContent className="sm:max-w-xl">
+          <DialogContent className="max-h-[90dvh] p-4 sm:max-w-xl sm:p-6">
             <DialogHeader className="text-left">
               <div className="flex flex-wrap items-center gap-2 pr-8">
                 <Badge variant={selectedConfig.badgeVariant} className="gap-1">

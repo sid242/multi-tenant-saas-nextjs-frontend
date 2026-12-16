@@ -203,19 +203,19 @@ export default function TeamPage() {
 
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.MEMBERS_READ}>
-      <div className="grid gap-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="grid min-w-0 gap-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <PageHeader
             title="Team Management"
             description={`Manage members, permissions, and role assignments for ${activeTenant?.name ?? "your organization"}.`}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-muted border-border/50 flex items-center gap-1 rounded-lg border p-1">
+            <div className="bg-muted border-border/50 flex w-full items-center gap-1 rounded-lg border p-1 sm:w-auto">
               <Button
                 variant={viewMode === "directory" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("directory")}
-                className="h-8 gap-1.5 text-xs"
+                className="h-8 flex-1 gap-1.5 text-xs sm:flex-none"
               >
                 <ListFilter className="size-3.5" /> Directory
               </Button>
@@ -223,18 +223,21 @@ export default function TeamPage() {
                 variant={viewMode === "org-chart" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("org-chart")}
-                className="h-8 gap-1.5 text-xs"
+                className="h-8 flex-1 gap-1.5 text-xs sm:flex-none"
               >
                 <GitFork className="size-3.5" /> Org Chart
               </Button>
             </div>
             {canInvite ? (
-              <>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <BulkImportMembersDialog tenantId={activeTenantId} />
-                <Button onClick={() => setInviteOpen(true)} className="gap-2 shadow-sm">
+                <Button
+                  onClick={() => setInviteOpen(true)}
+                  className="flex-1 gap-2 shadow-sm sm:flex-none"
+                >
                   <PlusIcon className="size-4" /> Invite Member
                 </Button>
-              </>
+              </div>
             ) : null}
           </div>
         </div>
