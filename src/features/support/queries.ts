@@ -122,10 +122,11 @@ export function useSubmitFeedback() {
 /**
  * React hook for platform tickets.
  */
-export function usePlatformTickets(status?: string) {
+export function usePlatformTickets(status?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: supportKeys.platformTickets(status),
     queryFn: () => api.listPlatformTickets(status),
+    enabled: options?.enabled ?? true,
     staleTime: 30 * 1000,
   });
 }
@@ -133,10 +134,11 @@ export function usePlatformTickets(status?: string) {
 /**
  * React hook for platform feedback.
  */
-export function usePlatformFeedback(limit = 50) {
+export function usePlatformFeedback(limit = 50, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: supportKeys.platformFeedback(),
     queryFn: () => api.listPlatformFeedback(limit),
+    enabled: options?.enabled ?? true,
     staleTime: 60 * 1000,
   });
 }

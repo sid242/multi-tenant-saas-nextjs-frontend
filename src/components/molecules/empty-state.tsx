@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 
+import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
@@ -21,8 +22,14 @@ export function EmptyState({ icon, title, description, action, className }: Empt
     >
       {icon ? <div className="text-muted-foreground [&_svg]:size-8">{icon}</div> : null}
       <div className="grid gap-1">
-        <p className="font-medium">{title}</p>
-        {description ? <div className="text-muted-foreground text-sm">{description}</div> : null}
+        <Typography variant="p" weight="medium" className="leading-snug">
+          {title}
+        </Typography>
+        {description ? (
+          <Typography variant="muted" as="div">
+            {description}
+          </Typography>
+        ) : null}
       </div>
       {action}
     </div>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { GroupFormPage } from "@/features/access/user-groups";
+import { TenantPermissionGate } from "@/features/tenants";
 
 export const metadata: Metadata = {
   title: "Create User Group | Workspace Console",
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 
 /** Renders the new tenant group page component. */
 export default function NewTenantGroupPage() {
-  return <GroupFormPage scope="TENANT" />;
+  return (
+    <TenantPermissionGate permission={TENANT_PERMISSIONS.GROUPS_CREATE}>
+      <GroupFormPage scope="TENANT" />
+    </TenantPermissionGate>
+  );
 }

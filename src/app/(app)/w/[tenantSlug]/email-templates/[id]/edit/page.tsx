@@ -12,9 +12,18 @@ import { useTenantHref } from "@/lib/tenancy/use-tenant-href";
 
 /** Renders the edit email template page component. */
 export default function EditEmailTemplatePage() {
-  const tenantHref = useTenantHref();
   const params = useParams<{ id: string }>();
   const id = params?.id;
+
+  return (
+    <TenantPermissionGate permission={TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE}>
+      <EditEmailTemplateContent id={id} />
+    </TenantPermissionGate>
+  );
+}
+
+function EditEmailTemplateContent({ id }: { id?: string }) {
+  const tenantHref = useTenantHref();
 
   const { data: template, isLoading, isError } = useEmailTemplate(id);
 
@@ -46,9 +55,5 @@ export default function EditEmailTemplatePage() {
     );
   }
 
-  return (
-    <TenantPermissionGate permission={TENANT_PERMISSIONS.EMAIL_TEMPLATES_WRITE}>
-      <TemplateStudio initialTemplate={template} />
-    </TenantPermissionGate>
-  );
+  return <TemplateStudio initialTemplate={template} />;
 }

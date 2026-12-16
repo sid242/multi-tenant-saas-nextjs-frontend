@@ -10,7 +10,9 @@ export const metadata: Metadata = {
 /** Renders the tenant access simulator settings page component. */
 export default function TenantAccessSimulatorSettingsPage() {
   return (
-    <TenantPermissionGate permission={TENANT_PERMISSIONS.ROLES_READ}>
+    <TenantPermissionGate
+      permission={[TENANT_PERMISSIONS.ROLES_READ, TENANT_PERMISSIONS.ACCESS_READ]}
+    >
       <AccessSimulatorContainer />
     </TenantPermissionGate>
   );

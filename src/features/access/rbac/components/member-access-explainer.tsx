@@ -19,6 +19,7 @@ import { ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useAssignmentRecords } from "@/features/assignments/queries";
 import { useShifts } from "@/features/org/queries";
@@ -167,15 +168,16 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
       : COMMON_PERMISSIONS;
 
   return (
-    <div className="border-border/70 bg-accent/10 space-y-3 rounded-xl border p-3">
-      <div>
-        <h4 className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
-          <HelpCircle className="text-primary size-3.5" /> Permission Access Explainer
-        </h4>
-        <p className="text-muted-foreground text-xs">
+    <div className="border-border/70 bg-muted/20 space-y-3 rounded-xl border p-4">
+      <div className="space-y-1">
+        <Typography variant="small" weight="semibold" as="h4" className="flex items-center gap-1.5">
+          <HelpCircle className="text-primary size-3.5 shrink-0" />
+          <span>Permission Access Explainer</span>
+        </Typography>
+        <Typography variant="help">
           Inspect RBAC grants and policy decisions. Record checks load attributes from the workspace
           database; other business guards still apply.
-        </p>
+        </Typography>
       </div>
 
       <FormWrapper methods={methods} onSubmit={inspect} className="space-y-3">
@@ -253,8 +255,10 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
         </div>
       ) : explanation ? (
         <div className="space-y-2.5 pt-1">
-          <div className="border-border/60 bg-background/80 flex items-center justify-between rounded-lg border px-2.5 py-1.5">
-            <span className="text-muted-foreground text-xs font-medium">Effective Decision:</span>
+          <div className="border-border/60 bg-background/80 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2">
+            <Typography variant="help" weight="medium" as="span">
+              Effective Decision:
+            </Typography>
             {explanation.requiresRecord || explanation.requiresOperation ? (
               <Badge variant="outline" className="gap-1 text-xs">
                 NEEDS TARGET OR OPERATION
@@ -280,25 +284,25 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
                   key={idx}
                   className="border-border/50 bg-background/60 space-y-1 rounded-lg border p-2 text-xs"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-foreground flex min-w-0 items-center gap-1.5 text-xs font-semibold">
                       {reason.source === "OWNER" && (
-                        <Shield className="text-primary dark:text-primary size-3" />
+                        <Shield className="text-primary dark:text-primary size-3 shrink-0" />
                       )}
                       {reason.source === "DIRECT_ROLE" && (
-                        <ShieldCheck className="text-info dark:text-info size-3" />
+                        <ShieldCheck className="text-info dark:text-info size-3 shrink-0" />
                       )}
                       {reason.source === "GROUP_ROLE" && (
-                        <Users className="text-info dark:text-info size-3" />
+                        <Users className="text-info dark:text-info size-3 shrink-0" />
                       )}
                       {reason.source === "MODULE_DISABLED" && (
-                        <Lock className="text-warning dark:text-warning size-3" />
+                        <Lock className="text-warning dark:text-warning size-3 shrink-0" />
                       )}
-                      {reason.name}
+                      <span className="truncate">{reason.name}</span>
                     </span>
                     <Badge
                       variant="outline"
-                      className={`h-4 px-1 py-0 font-mono text-xs ${
+                      className={`h-4 shrink-0 px-1 py-0 font-mono text-xs ${
                         reason.granted
                           ? "border-success/30 text-success dark:text-success"
                           : "border-muted text-muted-foreground"
@@ -307,7 +311,9 @@ export function MemberAccessExplainer({ tenantId, memberId }: MemberAccessExplai
                       {reason.source}
                     </Badge>
                   </div>
-                  <p className="text-muted-foreground text-xs leading-relaxed">{reason.detail}</p>
+                  <Typography variant="help" className="leading-relaxed">
+                    {reason.detail}
+                  </Typography>
                 </div>
               ))}
             </div>

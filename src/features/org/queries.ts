@@ -42,20 +42,20 @@ export const orgKeys = {
   geoAccess: () => [...orgKeys.all, "geo-access"] as const,
 };
 
-export function useDepartmentPage(filters: OrgListFilters) {
+export function useDepartmentPage(filters: OrgListFilters, options?: { enabled?: boolean }) {
   const slug = useTenantUrl()?.slug;
   return useQuery({
     queryKey: [...orgKeys.departments(), slug, filters],
     queryFn: ({ signal }) => listDepartmentPage(filters, signal),
-    enabled: Boolean(slug),
+    enabled: Boolean(slug) && (options?.enabled ?? true),
   });
 }
-export function useShiftPage(filters: OrgListFilters) {
+export function useShiftPage(filters: OrgListFilters, options?: { enabled?: boolean }) {
   const slug = useTenantUrl()?.slug;
   return useQuery({
     queryKey: [...orgKeys.shifts(), slug, filters],
     queryFn: ({ signal }) => listShiftPage(filters, signal),
-    enabled: Boolean(slug),
+    enabled: Boolean(slug) && (options?.enabled ?? true),
   });
 }
 

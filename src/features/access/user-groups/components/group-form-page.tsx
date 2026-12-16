@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { DEFAULT_ROLES, useTenantRoles } from "@/features/access/rbac";
 import { usePlatformRoles, useStaffList } from "@/features/platform";
@@ -276,8 +277,12 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
   if (!canMutate)
     return (
       <div role="alert" className="space-y-2">
-        <h1 className="text-2xl font-semibold text-balance">Access restricted</h1>
-        <p>Your workspace policy does not allow this group operation.</p>
+        <Typography variant="h1" className="text-balance">
+          Access restricted
+        </Typography>
+        <Typography variant="muted">
+          Your workspace policy does not allow this group operation.
+        </Typography>
       </div>
     );
   return (
@@ -294,15 +299,15 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
         <span className="text-sm font-medium">{isEdit ? "Edit Group" : "New User Group"}</span>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">
+      <div className="flex flex-col gap-1">
+        <Typography variant="h1">
           {isEdit ? `Edit Group: ${existingGroup?.name}` : "Create User Group"}
-        </h1>
-        <p className="text-muted-foreground text-sm">
+        </Typography>
+        <Typography variant="muted">
           {scope === "TENANT"
             ? `Organize users within ${activeTenant?.name ?? "your organization"} for bulk workflows and management.`
             : "Organize internal platform operators and staff independently of tenant boundaries."}
-        </p>
+        </Typography>
       </div>
 
       <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-6">

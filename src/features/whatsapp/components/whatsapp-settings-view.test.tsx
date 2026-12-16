@@ -38,13 +38,13 @@ vi.mock("@/features/tenants", () => {
 vi.mock("@/lib/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./whatsapp-campaigns-tab", () => ({ WhatsAppCampaignsTab: () => <p>Campaign list</p> }));
 
-function renderSettings(permissions: string[]) {
+function renderSettings(permissions: string[], initialTab?: "account" | "conversations") {
   vi.mocked(useTenantContext).mockReturnValue({
     data: { permissions },
   } as ReturnType<typeof useTenantContext>);
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <WhatsAppSettingsView />
+      <WhatsAppSettingsView initialTab={initialTab} />
     </QueryClientProvider>,
   );
 }
@@ -57,6 +57,12 @@ it("opens the first allowed tab for a campaign reader who cannot read the busine
   expect(html).not.toContain("whatsapp.account");
   expect(html).toContain('aria-orientation="horizontal"');
   expect(html).not.toContain('aria-orientation="vertical"');
+});
+
+it("blocks direct access to an explicit disallowed WhatsApp tab route", () => {
+  const html = renderSettings([TENANT_PERMISSIONS.WHATSAPP_CONVERSATION_READ], "account");
+  expect(html).toContain("You do not have permission to access this WhatsApp section.");
+  expect(html).not.toContain('role="tablist"');
 });
 
 it("restricts direct settings access when the member has no WhatsApp read permission", () => {

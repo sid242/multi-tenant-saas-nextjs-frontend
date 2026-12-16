@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { ErrorState } from "@/components/molecules/error-state";
+import { ResponsiveFilterChips } from "@/components/molecules/responsive-filter-chips";
 import { ChartCard } from "@/components/organisms/chart-card";
-import { Button } from "@/components/ui/button";
 import { useActiveTenant } from "@/features/tenants";
 import { ApiError } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
@@ -71,20 +71,13 @@ export function AnalyticsActivityChart() {
   const maxValue = Math.max(1, ...bars.map((bar) => bar.value));
 
   const rangeControls = (
-    <div role="group" aria-label="Analytics date range" className="flex flex-wrap gap-1">
-      {ranges.map((value) => (
-        <Button
-          key={value}
-          type="button"
-          size="sm"
-          variant={value === range ? "secondary" : "outline"}
-          aria-pressed={value === range}
-          onClick={() => setSelection((state) => ({ ...state, range: value }))}
-        >
-          {value.slice(0, -1)} days
-        </Button>
-      ))}
-    </div>
+    <ResponsiveFilterChips
+      label="Analytics date range"
+      value={range}
+      gap={4}
+      onChange={(value) => setSelection((state) => ({ ...state, range: value as Range }))}
+      options={ranges.map((value) => ({ value, label: `${value.slice(0, -1)} days` }))}
+    />
   );
   return (
     <ChartCard
@@ -100,20 +93,16 @@ export function AnalyticsActivityChart() {
         />
       ) : current && bars.length > 0 ? (
         <div className="space-y-4">
-          <div role="group" aria-label="Activity metric" className="flex flex-wrap gap-1">
-            {available.map((key) => (
-              <Button
-                key={key}
-                type="button"
-                size="sm"
-                variant={key === current ? "secondary" : "ghost"}
-                aria-pressed={key === current}
-                onClick={() => setSelection((state) => ({ ...state, metric: key }))}
-              >
-                {options[key]}
-              </Button>
-            ))}
-          </div>
+          {current && (
+            <ResponsiveFilterChips
+              label="Activity metric"
+              inactiveVariant="ghost"
+              value={current}
+              gap={4}
+              onChange={(key) => setSelection((state) => ({ ...state, metric: key as Metric }))}
+              options={available.map((key) => ({ value: key, label: options[key] }))}
+            />
+          )}
           <div aria-hidden="true" className="border-border flex h-44 items-end gap-0.5 border-b">
             {bars.map(({ date, value }) => (
               <div

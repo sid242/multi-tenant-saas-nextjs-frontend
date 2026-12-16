@@ -70,8 +70,11 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
   const canSuspendTenant = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND);
   const canStartSupport = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.SUPPORT_START);
   const canManageTenants = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE);
+  const canReadHealth = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.HEALTH_READ);
   const canOperateDb = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.DATABASE_OPERATE);
+  const canReadBilling = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.BILLING_READ);
   const canManageBilling = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.BILLING_MANAGE);
+  const showDatabaseTab = canReadHealth || canOperateDb;
 
   const { data: tenant, isLoading } = usePlatformTenant(tenantId);
   const { data: members, isLoading: isLoadingMembers } = usePlatformTenantMembers(tenantId);
@@ -327,17 +330,19 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
           className="h-auto flex-wrap justify-start"
         >
           {[
-            { value: "overview", label: "Overview" },
-            { value: "billing", label: "Subscription & quotas" },
-            { value: "modules", label: "Modules & flags" },
-            { value: "database", label: "Database & RLS" },
-            { value: "members", label: "Audit & support" },
-            { value: "branding", label: "Branding" },
-          ].map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
+            { value: "overview", label: "Overview", visible: true },
+            { value: "billing", label: "Subscription & quotas", visible: true },
+            { value: "modules", label: "Modules & flags", visible: true },
+            { value: "database", label: "Database & RLS", visible: showDatabaseTab },
+            { value: "members", label: "Audit & support", visible: true },
+            { value: "branding", label: "Branding", visible: true },
+          ]
+            .filter((tab) => tab.visible)
+            .map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
         </TabsList>
         <TabsContent value="overview">
           <div className="grid gap-6 lg:grid-cols-3">
@@ -460,87 +465,93 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
               )}
             </CardContent>
           </Card>
-          <PlatformPaymentsTable tenantId={tenantId} />
-          <PlatformInvoicesTable tenantId={tenantId} />
+          {canReadBilling && (
+            <>
+              <PlatformPaymentsTable tenantId={tenantId} />
+              <PlatformInvoicesTable tenantId={tenantId} />
+            </>
+          )}
         </TabsContent>
-        <TabsContent value="database">
-          <Card>
-            <CardHeader>
-              <CardTitle>Database & isolation</CardTitle>
-              <CardDescription>
-                Routing mode and on-demand database health. Shared databases use tenant row-level
-                security.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="border-border/70 rounded-xl border p-3">
-                <span className="text-muted-foreground text-xs font-semibold uppercase">
-                  Database Architecture
-                </span>
-                <div className="mt-1 flex items-center gap-2">
-                  <Database className="text-info size-4" />
-                  <span className="text-sm font-semibold capitalize">
-                    {tenant.databaseMode} Mode
+        {showDatabaseTab && (
+          <TabsContent value="database">
+            <Card>
+              <CardHeader>
+                <CardTitle>Database & isolation</CardTitle>
+                <CardDescription>
+                  Routing mode and on-demand database health. Shared databases use tenant row-level
+                  security.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="border-border/70 rounded-xl border p-3">
+                  <span className="text-muted-foreground text-xs font-semibold uppercase">
+                    Database Architecture
                   </span>
-                  <Badge variant="secondary" className="text-xs">
-                    v{tenant.schemaVersion ?? "1.0.0"}
-                  </Badge>
-                </div>
-                <p className="text-muted-foreground mt-1 text-xs">
-                  {tenant.databaseMode === "dedicated"
-                    ? "Enterprise isolated database schema"
-                    : "Shared PostgreSQL with tenantId isolation"}
-                </p>
-
-                <div className="border-border/50 mt-2.5 flex flex-wrap items-center gap-2 border-t pt-2.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 gap-1.5 rounded-lg text-xs"
-                    disabled={isCheckingHealth}
-                    onClick={handleCheckHealth}
-                  >
-                    <Activity className="text-success size-3" />
-                    {isCheckingHealth ? "Checking…" : "Check Health"}
-                  </Button>
-
-                  {canManageTenants &&
-                    canOperateDb &&
-                    (tenant.databaseMode === "shared" ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-info/30 text-info hover:bg-info/10 dark:text-info h-7 gap-1.5 rounded-lg text-xs"
-                        onClick={() => {
-                          setCustomDbName(`tenant_${tenant.slug.replace(/[^a-z0-9_]/g, "_")}`);
-                          setModalState((prev) => ({ ...prev, type: "migrateDb" }));
-                        }}
-                      >
-                        <Database className="text-info size-3" />
-                        Migrate to Dedicated
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-warning/30 text-warning hover:bg-warning/10 dark:text-warning h-7 gap-1.5 rounded-lg text-xs"
-                        onClick={() => setModalState((prev) => ({ ...prev, type: "rollbackDb" }))}
-                      >
-                        <Database className="text-warning size-3" />
-                        Rollback to Shared
-                      </Button>
-                    ))}
-
-                  {dbHealth && (
-                    <span className="text-muted-foreground font-mono text-xs">
-                      Ping: {dbHealth.latencyMs}ms ({dbHealth.databaseMode})
+                  <div className="mt-1 flex items-center gap-2">
+                    <Database className="text-info size-4" />
+                    <span className="text-sm font-semibold capitalize">
+                      {tenant.databaseMode} Mode
                     </span>
-                  )}
+                    <Badge variant="secondary" className="text-xs">
+                      v{tenant.schemaVersion ?? "1.0.0"}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    {tenant.databaseMode === "dedicated"
+                      ? "Enterprise isolated database schema"
+                      : "Shared PostgreSQL with tenantId isolation"}
+                  </p>
+
+                  <div className="border-border/50 mt-2.5 flex flex-wrap items-center gap-2 border-t pt-2.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 gap-1.5 rounded-lg text-xs"
+                      disabled={isCheckingHealth}
+                      onClick={handleCheckHealth}
+                    >
+                      <Activity className="text-success size-3" />
+                      {isCheckingHealth ? "Checking…" : "Check Health"}
+                    </Button>
+
+                    {canManageTenants &&
+                      canOperateDb &&
+                      (tenant.databaseMode === "shared" ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-info/30 text-info hover:bg-info/10 dark:text-info h-7 gap-1.5 rounded-lg text-xs"
+                          onClick={() => {
+                            setCustomDbName(`tenant_${tenant.slug.replace(/[^a-z0-9_]/g, "_")}`);
+                            setModalState((prev) => ({ ...prev, type: "migrateDb" }));
+                          }}
+                        >
+                          <Database className="text-info size-3" />
+                          Migrate to Dedicated
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-warning/30 text-warning hover:bg-warning/10 dark:text-warning h-7 gap-1.5 rounded-lg text-xs"
+                          onClick={() => setModalState((prev) => ({ ...prev, type: "rollbackDb" }))}
+                        >
+                          <Database className="text-warning size-3" />
+                          Rollback to Shared
+                        </Button>
+                      ))}
+
+                    {dbHealth && (
+                      <span className="text-muted-foreground font-mono text-xs">
+                        Ping: {dbHealth.latencyMs}ms ({dbHealth.databaseMode})
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
         <TabsContent value="modules" className="space-y-4">
           <DataTable
             label="Workspace modules"
@@ -726,8 +737,12 @@ export function TenantInspector({ tenantId }: TenantInspectorProps) {
               )}
             </CardContent>
           </Card>
-          <PlatformPaymentsTable tenantId={tenantId} />
-          <PlatformInvoicesTable tenantId={tenantId} />
+          {canReadBilling && (
+            <>
+              <PlatformPaymentsTable tenantId={tenantId} />
+              <PlatformInvoicesTable tenantId={tenantId} />
+            </>
+          )}
         </TabsContent>
 
         {/* White-Label Branding Card */}

@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
 
 export function KpiStatCard({
   label,
@@ -17,8 +18,14 @@ export function KpiStatCard({
         <CardTitle className="text-muted-foreground text-sm font-medium">{label}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-1 px-4">
-        <p className="text-2xl font-semibold tabular-nums">{value}</p>
-        {detail && <div className="text-muted-foreground text-xs tabular-nums">{detail}</div>}
+        <Typography variant="h2" as="p" className="tabular-nums">
+          {value}
+        </Typography>
+        {detail && (
+          <Typography variant="help" as="div" className="tabular-nums">
+            {detail}
+          </Typography>
+        )}
       </CardContent>
     </Card>
   );

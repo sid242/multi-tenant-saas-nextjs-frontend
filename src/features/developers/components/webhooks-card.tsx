@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 import { ErrorState } from "@/components/molecules/error-state";
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { ResponsiveFilterChips } from "@/components/molecules/responsive-filter-chips";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
@@ -529,8 +530,8 @@ export function WebhooksCard() {
         open={Boolean(selectedEndpointForDeliveries)}
         onOpenChange={(open) => !open && setSelectedEndpointForDeliveries(null)}
       >
-        <SheetContent className="overflow-y-auto sm:max-w-lg">
-          <SheetHeader>
+        <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-lg sm:p-6">
+          <SheetHeader className="p-0 pb-4">
             <SheetTitle className="flex items-center gap-2 text-base">
               <WebhookIcon className="text-primary size-4" />
               Delivery History
@@ -651,19 +652,18 @@ function DeliveriesList({
 
   return (
     <div className="mt-4 space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Delivery status">
-        {(["all", "PENDING", "SUCCESS", "FAILED"] as const).map((status) => (
-          <Button
-            key={status}
-            size="sm"
-            type="button"
-            variant={filters.status === status ? "secondary" : "outline"}
-            aria-pressed={filters.status === status}
-            onClick={() => setFilters((previous) => ({ ...previous, status, page: 1 }))}
-          >
-            {status}
-          </Button>
-        ))}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <ResponsiveFilterChips
+          label="Delivery status"
+          value={filters.status}
+          onChange={(status) => setFilters((previous) => ({ ...previous, status, page: 1 }))}
+          options={[
+            { value: "all", label: "All" },
+            { value: "PENDING", label: "PENDING" },
+            { value: "SUCCESS", label: "SUCCESS" },
+            { value: "FAILED", label: "FAILED" },
+          ]}
+        />
         <Input
           type="number"
           min={100}
@@ -674,6 +674,7 @@ function DeliveriesList({
           onChange={(event) =>
             setFilters((previous) => ({ ...previous, httpStatus: event.target.value, page: 1 }))
           }
+          className="sm:w-32"
         />
       </div>
       <div className="text-muted-foreground flex items-center justify-between text-xs">

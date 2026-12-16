@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
 import { FilterBar } from "@/components/molecules/filter-bar";
 import { KpiStatCard } from "@/components/molecules/kpi-stat-card";
+import { ResponsiveFilterChips } from "@/components/molecules/responsive-filter-chips";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { useActiveTenant } from "@/features/tenants";
@@ -150,9 +152,9 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
               </Badge>
             )}
           </div>
-          <p className="text-muted-foreground text-xs">
+          <Typography variant="help">
             {[lead.email, lead.company].filter(Boolean).join(" · ")}
-          </p>
+          </Typography>
         </div>
       ),
     },
@@ -264,20 +266,14 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
           />
         </div>
       </FilterBar>
-      <div role="group" aria-label="Lead stages" className="flex flex-wrap gap-1.5">
-        {stageOptions.map(({ value, label }) => (
-          <Button
-            key={value}
-            type="button"
-            size="sm"
-            aria-pressed={value === view.status}
-            variant={value === view.status ? "secondary" : "outline"}
-            onClick={() => setView((previous) => ({ ...previous, status: value, page: 1 }))}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <ResponsiveFilterChips
+        label="Lead stages"
+        options={stageOptions}
+        value={view.status}
+        onChange={(status) =>
+          setView((previous) => ({ ...previous, status: status as LeadStatus | "all", page: 1 }))
+        }
+      />
       {summary.data && summary.data.length > 0 && (
         <div
           aria-label="Pipeline totals by stage"

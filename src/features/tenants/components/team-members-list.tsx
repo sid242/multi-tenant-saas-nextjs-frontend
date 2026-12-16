@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
+import { ResponsiveFilterChips } from "@/components/molecules/responsive-filter-chips";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable } from "@/components/organisms/data-table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -155,93 +156,61 @@ export function TeamMembersList({
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="border-border/60 flex flex-wrap items-center gap-1.5 border-t pt-3">
-          <Button
-            type="button"
-            variant={statusFilter === "ALL" ? "secondary" : "ghost"}
-            aria-pressed={statusFilter === "ALL"}
-            size="sm"
-            className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
-            onClick={() => setStatusFilter("ALL")}
-          >
-            <Users className="size-3.5" /> All Members
-            <Badge variant="outline" className="ml-0.5 rounded-md px-1 py-0 text-xs">
-              {counts.all}
-            </Badge>
-          </Button>
-
-          <Button
-            type="button"
-            variant={statusFilter === "ACTIVE" ? "secondary" : "ghost"}
-            aria-pressed={statusFilter === "ACTIVE"}
-            size="sm"
-            className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
-            onClick={() => setStatusFilter("ACTIVE")}
-          >
-            <UserCheck className="text-success size-3.5" /> Active
-            <Badge
-              variant="outline"
-              className="border-success/30 text-success ml-0.5 rounded-md px-1 py-0 text-xs"
-            >
-              {counts.active}
-            </Badge>
-          </Button>
-
-          <Button
-            type="button"
-            variant={statusFilter === "INVITED" ? "secondary" : "ghost"}
-            aria-pressed={statusFilter === "INVITED"}
-            size="sm"
-            className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
-            onClick={() => setStatusFilter("INVITED")}
-          >
-            <Clock className="text-warning size-3.5" /> Pending Invites
-            <Badge
-              variant="outline"
-              className="border-warning/30 text-warning ml-0.5 rounded-md px-1 py-0 text-xs"
-            >
-              {counts.invited}
-            </Badge>
-          </Button>
-
-          {counts.suspended > 0 ? (
-            <Button
-              type="button"
-              variant={statusFilter === "SUSPENDED" ? "secondary" : "ghost"}
-              aria-pressed={statusFilter === "SUSPENDED"}
-              size="sm"
-              className="h-7 gap-1.5 px-2.5 text-xs font-medium"
-              onClick={() => setStatusFilter("SUSPENDED")}
-            >
-              Suspended
-              <Badge variant="outline" className="ml-0.5 px-1 py-0 text-xs">
-                {counts.suspended}
-              </Badge>
-            </Button>
-          ) : null}
-
-          {counts.removed > 0 ? (
-            <Button
-              type="button"
-              variant={statusFilter === "REMOVED" ? "secondary" : "ghost"}
-              aria-pressed={statusFilter === "REMOVED"}
-              size="sm"
-              className="h-7 gap-1.5 px-2.5 text-xs font-medium"
-              onClick={() => setStatusFilter("REMOVED")}
-            >
-              Removed
-              <Badge variant="outline" className="ml-0.5 px-1 py-0 text-xs">
-                {counts.removed}
-              </Badge>
-            </Button>
-          ) : null}
+        <div className="border-border/60 flex items-center gap-2 border-t pt-3">
+          <ResponsiveFilterChips
+            label="Member status filters"
+            inactiveVariant="ghost"
+            buttonClassName="h-8 rounded-lg px-2.5 text-xs font-medium"
+            value={statusFilter}
+            onChange={(val) => setStatusFilter(val as MemberStatusFilter)}
+            options={[
+              {
+                value: "ALL",
+                label: "All Members",
+                count: counts.all,
+                icon: <Users className="size-3.5" />,
+              },
+              {
+                value: "ACTIVE",
+                label: "Active",
+                count: counts.active,
+                icon: <UserCheck className="text-success size-3.5" />,
+                badgeClassName: "border-success/30 text-success",
+              },
+              {
+                value: "INVITED",
+                label: "Pending Invites",
+                count: counts.invited,
+                icon: <Clock className="text-warning size-3.5" />,
+                badgeClassName: "border-warning/30 text-warning",
+              },
+              ...(counts.suspended > 0
+                ? [
+                    {
+                      value: "SUSPENDED",
+                      label: "Suspended",
+                      count: counts.suspended,
+                    },
+                  ]
+                : []),
+              ...(counts.removed > 0
+                ? [
+                    {
+                      value: "REMOVED",
+                      label: "Removed",
+                      count: counts.removed,
+                    },
+                  ]
+                : []),
+            ]}
+          />
 
           {onExportMembers && (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="ml-auto h-7 gap-1.5 px-2.5 text-xs font-medium"
+              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs font-medium"
               onClick={onExportMembers}
             >
               <Download className="text-primary size-3.5" /> Export CSV

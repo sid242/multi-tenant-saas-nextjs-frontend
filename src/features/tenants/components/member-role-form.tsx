@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/api/errors";
 
 const schema = z.object({
@@ -49,9 +50,9 @@ export function MemberRoleForm({
       }}
     >
       {form.formState.errors.root?.message && (
-        <p role="alert" className="text-destructive text-sm">
+        <Typography variant="small" color="destructive" role="alert">
           {form.formState.errors.root.message}
-        </p>
+        </Typography>
       )}
       <ControlledSelect
         name="role"
@@ -66,7 +67,7 @@ export function MemberRoleForm({
         type="datetime-local"
         disabled={form.formState.isSubmitting}
       />
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
         <Button
           type="button"
           variant="ghost"

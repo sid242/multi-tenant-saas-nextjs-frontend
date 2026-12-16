@@ -28,6 +28,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { announcementKeys } from "@/features/announcements/queries";
 import type { ChangelogEntry } from "@/features/announcements/types";
@@ -88,11 +89,11 @@ export function AnnouncementsManager() {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ANNOUNCEMENTS_READ}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Announcements &amp; Changelog</h1>
-          <p className="text-muted-foreground text-sm">
+        <div className="space-y-1">
+          <Typography variant="h1">Announcements &amp; Changelog</Typography>
+          <Typography variant="muted">
             Broadcast targeted workspace banners and publish product changelog updates.
-          </p>
+          </Typography>
         </div>
 
         <Tabs

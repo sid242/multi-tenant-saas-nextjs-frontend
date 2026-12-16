@@ -1,8 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import { Copy, Lock, PencilIcon, Shield, ShieldCheck, Trash2Icon, Users } from "lucide-react";
 
+import { ResponsiveOverflow } from "@/components/molecules/responsive-overflow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 import type { Role } from "../schemas";
@@ -68,8 +73,25 @@ interface RoleCardProps {
 
 /** Renders the role card component. */
 export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
+  const [expandedPermissions, setExpandedPermissions] = useState(false);
   const isWildcard = role?.permissions?.includes("*");
   const permissionsList = role?.permissions ?? [];
+  const permissionChips = permissionsList.map((perm: string) => {
+    const parts = perm.split(":");
+    const resource = parts[0] ?? perm;
+    const action = parts[1] ?? "";
+    return (
+      <div
+        key={perm}
+        className="border-border/60 bg-muted/30 text-foreground inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs"
+      >
+        <Typography variant="code" as="span" className="bg-transparent p-0 text-xs font-normal">
+          {resource}
+        </Typography>
+        {action && <ActionBadge action={action} />}
+      </div>
+    );
+  });
 
   return (
     <Card className="border-border/70 bg-card/60 hover:border-border rounded-2xl shadow-xs transition-all hover:shadow-sm">
@@ -199,33 +221,45 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {isWildcard ? (
-              <span className="border-primary/30 bg-primary/10 text-primary dark:text-primary inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold">
-                <Shield className="size-3.5" /> Wildcard Superuser Authority (*)
-              </span>
-            ) : permissionsList.length === 0 ? (
-              <span className="text-muted-foreground text-xs italic">
-                No active permissions assigned to this role.
-              </span>
-            ) : (
-              permissionsList.map((perm: string) => {
-                const parts = perm.split(":");
-                const resource = parts[0] ?? perm;
-                const action = parts[1] ?? "";
-
-                return (
-                  <div
-                    key={perm}
-                    className="border-border/60 bg-muted/30 text-foreground inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs"
-                  >
-                    <span className="font-mono text-xs">{resource}</span>
-                    {action && <ActionBadge action={action} />}
-                  </div>
-                );
-              })
-            )}
-          </div>
+          {isWildcard ? (
+            <span className="border-primary/30 bg-primary/10 text-primary dark:text-primary inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold">
+              <Shield className="size-3.5" /> Wildcard Superuser Authority (*)
+            </span>
+          ) : permissionsList.length === 0 ? (
+            <Typography variant="help" as="span" className="italic">
+              No active permissions assigned to this role.
+            </Typography>
+          ) : expandedPermissions ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">{permissionChips}</div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 px-2 text-xs"
+                onClick={() => setExpandedPermissions(false)}
+              >
+                Show fewer
+              </Button>
+            </div>
+          ) : (
+            <ResponsiveOverflow
+              mode="wrap-lines"
+              maxLines={3}
+              gap={6}
+              renderMore={(hiddenCount) => (
+                <button
+                  type="button"
+                  onClick={() => setExpandedPermissions(true)}
+                  className="border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 inline-flex cursor-pointer items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors"
+                >
+                  +{hiddenCount} more
+                </button>
+              )}
+            >
+              {permissionChips}
+            </ResponsiveOverflow>
+          )}
         </div>
       </CardContent>
     </Card>

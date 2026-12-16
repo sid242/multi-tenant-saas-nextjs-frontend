@@ -37,8 +37,8 @@ export function ChangelogDrawer({ trigger }: { trigger?: ReactNode }) {
           </Button>
         )}
       </SheetTrigger>
-      <SheetContent className="overflow-y-auto sm:max-w-md">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-md sm:p-6">
+        <SheetHeader className="p-0 pb-4">
           <SheetTitle className="flex items-center gap-2 text-base">
             <HistoryIcon className="text-primary size-4" />
             Product Changelog

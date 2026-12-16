@@ -15,6 +15,7 @@ import {
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Typography } from "@/components/ui/typography";
 import {
   WHATSAPP_SETTINGS_PERMISSIONS,
   WHATSAPP_TAB_PERMISSIONS,
@@ -133,6 +134,11 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
     }
   };
 
+  if (initialTab && !canAccess(initialTab))
+    return (
+      <AccessRestrictedState description="You do not have permission to access this WhatsApp section." />
+    );
+
   if (!activeTab || visibleTabs.length === 0)
     return (
       <AccessRestrictedState description="No WhatsApp sections are available for your current permissions." />
@@ -140,9 +146,11 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-balance">{t("whatsapp.title")}</h1>
-        <p className="text-muted-foreground text-sm">{t("whatsapp.description")}</p>
+      <div className="space-y-1">
+        <Typography variant="h1" className="text-balance">
+          {t("whatsapp.title")}
+        </Typography>
+        <Typography variant="muted">{t("whatsapp.description")}</Typography>
       </div>
       <Tabs value={activeTab} onValueChange={navigate} className="gap-6">
         <TabsList

@@ -5,6 +5,7 @@ import { Building2, HardDrive, Layers, TrendingUp, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { formatBytes, formatDateTime } from "@/lib/format";
 
 import { usePlatformMetrics } from "../queries";
@@ -40,16 +41,16 @@ export function PlatformMetricsDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Platform Executive KPIs</h2>
-          <p className="text-muted-foreground text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-0.5">
+          <Typography variant="h2">Platform Executive KPIs</Typography>
+          <Typography variant="help">
             Global metrics across all hosted customer tenant organizations.
-          </p>
+          </Typography>
         </div>
-        <span className="text-muted-foreground text-xs">
+        <Typography variant="help" as="span">
           Snapshot updated: {formatDateTime(updatedAt)}
-        </span>
+        </Typography>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

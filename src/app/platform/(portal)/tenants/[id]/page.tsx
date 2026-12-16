@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { TenantInspector } from "@/features/platform";
+import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { PlatformPermissionGate, TenantInspector } from "@/features/platform";
 
 export const metadata: Metadata = {
   title: "Workspace Inspector | Platform Operator Portal",
@@ -15,5 +16,9 @@ interface TenantDetailPageProps {
 export default async function TenantDetailPage({ params }: TenantDetailPageProps) {
   const { id } = await params;
 
-  return <TenantInspector tenantId={id} />;
+  return (
+    <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.TENANTS_READ}>
+      <TenantInspector tenantId={id} />
+    </PlatformPermissionGate>
+  );
 }
