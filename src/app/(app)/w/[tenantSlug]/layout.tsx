@@ -34,11 +34,29 @@ export default async function TenantSlugLayout({ children, params }: TenantSlugL
       token: accessToken,
     });
     if (contextRes.status === 403 || contextRes.status === 401) {
-      redirect(
-        supportSessionId && hasPlatformSession
-          ? PLATFORM_ROUTES.SUPPORT_SESSIONS
-          : AUTH_ROUTES.SELECT_WORKSPACE,
-      );
+      if (supportSessionId && hasPlatformSession) {
+        redirect(PLATFORM_ROUTES.SUPPORT_SESSIONS);
+      }
+      if (contextRes.status === 403) {
+        const body = (await contextRes.json().catch(() => null)) as {
+          code?: string;
+          message?: string;
+        } | null;
+        if (
+          body?.code &&
+          ["MFA_REQUIRED", "SSO_REQUIRED", "IP_NOT_ALLOWED", "AUTH_METHOD_NOT_ALLOWED"].includes(
+            body.code,
+          )
+        ) {
+          const qs = new URLSearchParams({
+            blocked: body.code,
+            tenant: tenantSlug,
+            ...(body.message ? { reason: body.message } : {}),
+          });
+          redirect(`${AUTH_ROUTES.SELECT_WORKSPACE}?${qs.toString()}`);
+        }
+      }
+      redirect(AUTH_ROUTES.SELECT_WORKSPACE);
     }
     if (contextRes.status === 404) {
       notFound();
