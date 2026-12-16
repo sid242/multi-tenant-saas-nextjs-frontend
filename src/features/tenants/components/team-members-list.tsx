@@ -120,10 +120,12 @@ export function TeamMembersList({
   }, [members]);
 
   const filteredMembers = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
     return (members ?? []).filter((m: TenantMember) => {
       const matchesSearch =
-        m?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m?.email?.toLowerCase().includes(searchQuery.toLowerCase());
+        !normalizedQuery ||
+        (m?.name ?? "").toLowerCase().includes(normalizedQuery) ||
+        (m?.email ?? "").toLowerCase().includes(normalizedQuery);
       if (!matchesSearch) return false;
       if (statusFilter !== "ALL" && m?.status !== statusFilter) return false;
       return true;

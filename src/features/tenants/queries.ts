@@ -360,10 +360,20 @@ export function useAddTenantMember(
         inviteUrl?: string;
         message?: string;
       }) => {
-        queryClient.setQueryData<TenantMember[]>(tenantKeys.members(tenantId), (old = []) => [
-          ...(old ?? []),
-          res?.member,
-        ]);
+        const nextMember = res?.member
+          ? { ...res.member, role: res.member.role || res.role }
+          : undefined;
+        if (nextMember) {
+          queryClient.setQueryData<TenantMember[]>(tenantKeys.members(tenantId), (old = []) => {
+            const list = old ?? [];
+            const exists = list.some((m) => m?.id === nextMember.id);
+            return exists
+              ? list.map((m) => (m?.id === nextMember.id ? { ...m, ...nextMember } : m))
+              : [...list, nextMember];
+          });
+        }
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.members(tenantId) });
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.orgChart(tenantId) });
       },
     },
     options,
