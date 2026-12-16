@@ -1,7 +1,7 @@
 import { ROUTES, TENANT_PATHS } from "@/config/routes";
 import { safeNextPath } from "@/lib/auth/paths";
 
-import { isIpAddress, normalizeHost } from "./host";
+import { classifyHost } from "./host";
 
 export interface InitiateHandoffParams {
   tenantId: string;
@@ -65,7 +65,7 @@ export async function switchWorkspaceOrHandoff({
     next,
     canonical ? canonicalPath + TENANT_PATHS.DASHBOARD : dashboard,
   );
-  const localPathMode = Boolean(canonicalPath) && isIpAddress(normalizeHost(host));
+  const localPathMode = Boolean(canonicalPath) && classifyHost(host).classification === "platform";
 
   if (canonical && canonical.host.toLowerCase() !== host && !localPathMode) {
     const handoffUrl = await initiateSessionHandoff({
