@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 
 export const metadata = { title: "Workspace Not Found" };
 
@@ -9,11 +10,15 @@ export default function TenantNotFoundPage() {
   return (
     <main id="main" className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="grid gap-4">
-        <p className="text-muted-foreground text-sm font-medium">404</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Workspace not found</h1>
-        <p className="text-muted-foreground">
+        <Typography variant="small" color="muted">
+          404
+        </Typography>
+        <Typography variant="h1" className="text-2xl font-semibold tracking-tight lg:text-2xl">
+          Workspace not found
+        </Typography>
+        <Typography variant="muted" className="text-base">
           This workspace doesn&apos;t exist or has been removed.
-        </p>
+        </Typography>
         <div>
           <Button asChild>
             <Link href="/">Go to main site</Link>

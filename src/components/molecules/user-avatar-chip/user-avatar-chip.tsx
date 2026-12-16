@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Typography } from "@/components/ui/typography";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
 
@@ -18,8 +19,14 @@ export function UserAvatarChip({
         <AvatarFallback>{initials(name)}</AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{name}</p>
-        {email && <p className="text-muted-foreground truncate text-xs">{email}</p>}
+        <Typography variant="small" as="p" className="truncate leading-normal whitespace-nowrap">
+          {name}
+        </Typography>
+        {email && (
+          <Typography variant="help" className="truncate whitespace-nowrap">
+            {email}
+          </Typography>
+        )}
       </div>
     </div>
   );

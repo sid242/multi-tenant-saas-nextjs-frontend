@@ -9,10 +9,12 @@ import { ErrorState } from "@/components/molecules/error-state";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
+import { formatDateOnly } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { transitionPost } from "../api";
@@ -112,8 +114,10 @@ function BlogList() {
               className="bg-card border-border/80 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 shadow-xs"
             >
               <div>
-                <h2 className="font-semibold">{post.title}</h2>
-                <p className="text-muted-foreground mt-1 text-sm">
+                <Typography variant="h2" className="text-base font-semibold">
+                  {post.title}
+                </Typography>
+                <div className="text-muted-foreground mt-1 text-sm">
                   <StatusBadge
                     tone={
                       post.status === "published"
@@ -125,16 +129,14 @@ function BlogList() {
                     label={post.status.replaceAll("_", " ")}
                   />{" "}
                   <span className="ml-2">{post.slug}</span>
-                </p>
+                </div>
               </div>
-              <p className="text-muted-foreground w-full text-xs">
+              <Typography variant="help" className="w-full">
                 {post.author?.displayName ?? "No author"} ·{" "}
                 {post.categories?.map((term) => term.name).join(", ") || "Uncategorized"}
-                {post.publishedAt && (
-                  <> · Published {new Date(post.publishedAt).toLocaleDateString()}</>
-                )}
-                {post.updatedAt && <> · Updated {new Date(post.updatedAt).toLocaleDateString()}</>}
-              </p>
+                {post.publishedAt && <> · Published {formatDateOnly(post.publishedAt)}</>}
+                {post.updatedAt && <> · Updated {formatDateOnly(post.updatedAt)}</>}
+              </Typography>
               <div className="flex flex-wrap gap-2">
                 <PlatformPermissionGate
                   permission={PLATFORM_PERMISSION_KEYS.BLOG_UPDATE}

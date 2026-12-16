@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Typography } from "@/components/ui/typography";
 import type { ColumnItemState, UseTableColumnsReturn } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -144,10 +145,12 @@ export function ColumnConfigDropdown<TId extends string = string>({
         onCloseAutoFocus={(e) => e?.preventDefault?.()}
       >
         <DropdownMenuLabel className="px-1 py-1">
-          <p className="text-xs font-semibold">Customize Columns</p>
-          <p className="text-muted-foreground text-xs font-normal">
+          <Typography variant="h6" as="p" weight="semibold">
+            Customize Columns
+          </Typography>
+          <Typography variant="help" weight="normal">
             Drag to reorder or toggle visibility
-          </p>
+          </Typography>
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator className="my-1.5" />

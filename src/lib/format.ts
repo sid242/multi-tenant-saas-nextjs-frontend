@@ -11,6 +11,23 @@ export function formatBytes(bytes: number | null | undefined): string {
   return `${value >= 10 || i === 0 ? Math.round(value) : value.toFixed(1)} ${UNITS[i]}`;
 }
 
+/**
+ * Formats a storage quota given in megabytes (MB) into a compact MB/GB label.
+ */
+export function formatStorageLimit(
+  storageMb: number | null | undefined,
+  options?: { unlimited?: boolean },
+): string {
+  if (options?.unlimited) return "Unlimited";
+  if (storageMb == null || Number.isNaN(storageMb)) return "—";
+  if (storageMb >= 1024) {
+    const gb = storageMb / 1024;
+    const formatted = Number.isInteger(gb) ? String(gb) : gb.toFixed(1).replace(/\.0$/, "");
+    return `${formatted} GB`;
+  }
+  return `${storageMb} MB`;
+}
+
 export {
   DATE_FORMATS,
   diffFromNow,

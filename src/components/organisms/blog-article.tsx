@@ -6,6 +6,7 @@ import { RichTextPreview } from "@/components/molecules/forms/rich-text-editor";
 import { Box } from "@/components/ui/box";
 import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
+import { toDayjs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { BlogReadingTools } from "./blog-reading-tools";
@@ -80,14 +81,7 @@ export function BlogArticle({
             {date && (
               <>
                 {author ? " · " : ""}
-                <time dateTime={date}>
-                  {new Date(date).toLocaleDateString("en", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                    timeZone: "UTC",
-                  })}
-                </time>
+                <time dateTime={date}>{toDayjs(date)?.utc().format("MMMM D, YYYY") ?? "—"}</time>
               </>
             )}
             {readingMinutes ? (

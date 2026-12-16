@@ -25,9 +25,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { formatDate, formatDateOnly } from "@/lib/format";
 
 import { createOnboardingSession } from "../api";
 import {
@@ -142,16 +144,16 @@ export function WhatsAppAccountTab() {
                 <div className="flex items-start gap-2">
                   <AlertCircleIcon className="text-warning dark:text-warning mt-0.5 h-4 w-4 shrink-0" />
                   <div>
-                    <p className="font-medium">
+                    <Typography variant="small" className="leading-snug font-medium">
                       {account.connectionStatus === "RESTRICTED"
                         ? "WhatsApp access token expired"
                         : "WhatsApp access token expiring soon"}
-                    </p>
-                    <p className="text-xs opacity-90">
+                    </Typography>
+                    <Typography variant="help" className="opacity-90">
                       {account.tokenExpiresAt
-                        ? `Token expires on ${new Date(account.tokenExpiresAt).toLocaleString()}. Reconnect with a fresh Meta access token to avoid disruption.`
+                        ? `Token expires on ${formatDate(account.tokenExpiresAt)}. Reconnect with a fresh Meta access token to avoid disruption.`
                         : "Reconnect with a fresh Meta access token to restore full messaging access."}
-                    </p>
+                    </Typography>
                   </div>
                 </div>
                 {canConnect && (
@@ -170,45 +172,51 @@ export function WhatsAppAccountTab() {
                 <Label className="text-muted-foreground text-xs tracking-wider uppercase">
                   Business Display Name
                 </Label>
-                <p className="text-foreground text-base font-semibold">{account.displayName}</p>
+                <Typography variant="h4" as="p" className="text-base font-semibold">
+                  {account.displayName}
+                </Typography>
               </div>
               <div className="space-y-1">
                 <Label className="text-muted-foreground text-xs tracking-wider uppercase">
                   WABA ID
                 </Label>
-                <p className="text-foreground font-mono text-sm">{account.wabaId}</p>
+                <Typography variant="small" as="p" className="font-mono font-normal">
+                  {account.wabaId}
+                </Typography>
               </div>
               <div className="space-y-1">
                 <Label className="text-muted-foreground text-xs tracking-wider uppercase">
                   Connection Status
                 </Label>
-                <p className="text-sm font-medium">{account.connectionStatus}</p>
+                <Typography variant="small" as="p" className="font-medium">
+                  {account.connectionStatus}
+                </Typography>
               </div>
               <div className="space-y-1">
                 <Label className="text-muted-foreground text-xs tracking-wider uppercase">
                   Connected At
                 </Label>
-                <p className="text-muted-foreground text-sm">
-                  {account.connectedAt ? new Date(account.connectedAt).toLocaleDateString() : "N/A"}
-                </p>
+                <Typography variant="muted">
+                  {account.connectedAt ? formatDateOnly(account.connectedAt) : "N/A"}
+                </Typography>
               </div>
               <div className="space-y-1">
                 <Label className="text-muted-foreground text-xs tracking-wider uppercase">
                   Token Expiration
                 </Label>
-                <p className="text-muted-foreground text-sm">
+                <Typography variant="muted">
                   {account.tokenExpiresAt
-                    ? new Date(account.tokenExpiresAt).toLocaleDateString()
+                    ? formatDateOnly(account.tokenExpiresAt)
                     : "Never / Non-expiring"}
-                </p>
+                </Typography>
               </div>
             </div>
           ) : (
             <div className="rounded-lg border border-dashed p-6 text-center">
-              <p className="text-muted-foreground mb-4 text-sm">
+              <Typography variant="muted" className="mb-4">
                 No WhatsApp Business Account connected to this workspace. Connect your Meta Business
                 assets to get started.
-              </p>
+              </Typography>
               {canConnect && (
                 <Button onClick={() => setDialog("connect")}>
                   <LinkIcon className="mr-2 h-4 w-4" />

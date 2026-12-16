@@ -15,6 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 const mobileQuery = "(max-width: 767px)";
@@ -109,7 +110,9 @@ export function FilterBar({
     <div className="space-y-3">
       {overflowFilters.map((item) => (
         <div key={item.id} className="space-y-1.5">
-          <p className="text-muted-foreground text-xs font-medium">{item.label}</p>
+          <Typography variant="help" weight="medium">
+            {item.label}
+          </Typography>
           <div>{item.render}</div>
         </div>
       ))}
@@ -145,10 +148,7 @@ export function FilterBar({
     >
       <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2">
         {inlineFilters.map((item) => (
-          <div
-            key={item.id}
-            className={item.priority === "always" ? "min-w-0 flex-1" : "shrink-0"}
-          >
+          <div key={item.id} className={item.priority === "always" ? "min-w-0 flex-1" : "shrink-0"}>
             {item.render}
           </div>
         ))}
@@ -188,7 +188,9 @@ export function FilterBar({
               <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
               <PopoverContent align="end" className="w-80 space-y-3 rounded-xl p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold">{moreFiltersLabel}</p>
+                  <Typography variant="h6" as="p" weight="semibold">
+                    {moreFiltersLabel}
+                  </Typography>
                   {onResetFilters && anyActive && (
                     <Button
                       type="button"

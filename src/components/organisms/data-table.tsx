@@ -21,11 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  useTableColumns,
-  type TableColumnDef,
-  type UseTableColumnsReturn,
-} from "@/lib/hooks";
+import { Typography } from "@/components/ui/typography";
+import { useTableColumns, type TableColumnDef, type UseTableColumnsReturn } from "@/lib/hooks";
 
 const mobileQuery = "(max-width: 767px)";
 const subscribeToViewport = (notify: () => void) => {
@@ -172,9 +169,9 @@ export function DataTable<Row>({
     <div className="bg-card border-border/80 min-w-0 overflow-hidden rounded-2xl border shadow-xs">
       {selection && selected.size > 0 && (
         <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 border-b p-3">
-          <p role="status" className="text-sm tabular-nums">
+          <Typography variant="small" as="p" role="status" className="font-normal tabular-nums">
             {selected.size} selected
-          </p>
+          </Typography>
           <div className="flex flex-wrap gap-2">
             {selection.actions}
             <Button type="button" variant="ghost" size="sm" onClick={() => selection.onChange([])}>
@@ -393,9 +390,9 @@ export function DataTable<Row>({
         </div>
       )}
       {loading && (
-        <p role="status" className="sr-only">
+        <Typography variant="p" role="status" className="sr-only">
           Loading {label}
-        </p>
+        </Typography>
       )}
       {!loading && pagination && <TablePagination {...pagination} />}
     </div>

@@ -84,6 +84,40 @@ export default defineConfig([
     rules: { "no-restricted-imports": ["error", { patterns: [deepFeatureImport, noRoutes] }] },
   },
 
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.*", "src/lib/storage/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "localStorage",
+          message: "Use clientStorage from '@/lib/storage' instead of raw localStorage.",
+        },
+        {
+          name: "sessionStorage",
+          message: "Use clientSessionStorage from '@/lib/storage' instead of raw sessionStorage.",
+        },
+      ],
+    },
+  },
+
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.*", "src/lib/date*", "src/lib/i18n/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(toLocaleDateString|toLocaleTimeString|toLocaleString)$/][callee.object.type='NewExpression'][callee.object.callee.name='Date']",
+          message:
+            "Use formatDate, formatDateOnly, or formatDateTime from '@/lib/format' instead of calling Date.toLocale* directly.",
+        },
+      ],
+    },
+  },
+
   prettier,
 
   globalIgnores([

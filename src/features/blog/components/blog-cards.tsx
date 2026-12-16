@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Box } from "@/components/ui/box";
 import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
+import { toDayjs } from "@/lib/format";
 
 import type { PublicPostSummary } from "../schemas";
 
@@ -58,12 +59,7 @@ export function BlogCards({ posts }: { posts: PublicPostSummary[] }) {
                   {" "}
                   ·{" "}
                   <time dateTime={post.publishedAt}>
-                    {new Date(post.publishedAt).toLocaleDateString("en", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                      timeZone: "UTC",
-                    })}
+                    {toDayjs(post.publishedAt)?.utc().format("MMM D, YYYY") ?? "—"}
                   </time>
                 </>
               )}

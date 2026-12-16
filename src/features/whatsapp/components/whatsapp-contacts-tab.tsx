@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatDateOnly } from "@/lib/format";
 
 import { useUpdateConsentMutation, whatsAppContactsQueryOptions } from "../queries";
 
@@ -109,7 +110,7 @@ export function WhatsAppContactsTab() {
                 heading: <>First Registered</>,
                 className: "text-muted-foreground text-xs",
                 cell: (contact) => {
-                  return <>{new Date(contact.createdAt).toLocaleDateString()}</>;
+                  return <>{formatDateOnly(contact.createdAt)}</>;
                 },
               },
               {

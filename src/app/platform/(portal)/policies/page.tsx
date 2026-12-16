@@ -1,3 +1,4 @@
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate, PlatformPoliciesTable } from "@/features/platform";
 
@@ -13,13 +14,13 @@ export default function PlatformPoliciesPage() {
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.ROLES_READ}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-foreground text-2xl font-bold tracking-tight">
+          <Typography variant="h1" className="text-2xl font-bold tracking-tight lg:text-2xl">
             Platform Access Policies
-          </h1>
-          <p className="text-muted-foreground text-sm">
+          </Typography>
+          <Typography variant="muted">
             Configure dynamic Policy-Based Access Control (PBAC) rules and attribute constraints
             enforced across platform operator workflows.
-          </p>
+          </Typography>
         </div>
         <PlatformPoliciesTable />
       </div>

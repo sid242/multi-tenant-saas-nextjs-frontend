@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Typography } from "@/components/ui/typography";
 import { AUTH_ROUTES, PLATFORM_ROUTES } from "@/config/routes";
 import { logout } from "@/features/identity/auth";
 import { useTenants, type Tenant } from "@/features/tenants";
@@ -100,7 +101,9 @@ export default function SelectWorkspacePage() {
       return (
         <div className="text-muted-foreground flex flex-col items-center justify-center py-12">
           <Loader2Icon className="text-primary size-8 animate-spin" />
-          <p className="mt-3 text-sm">Loading your workspaces…</p>
+          <Typography variant="muted" className="mt-3">
+            Loading your workspaces…
+          </Typography>
         </div>
       );
     }
@@ -109,10 +112,12 @@ export default function SelectWorkspacePage() {
       return (
         <div className="text-muted-foreground flex flex-col items-center justify-center py-8 text-center">
           <AlertCircleIcon className="text-destructive mb-2 size-8" />
-          <p className="text-foreground text-sm font-medium">Failed to load workspaces</p>
-          <p className="text-muted-foreground mt-1 text-xs">
+          <Typography variant="small" className="leading-normal font-medium">
+            Failed to load workspaces
+          </Typography>
+          <Typography variant="help" className="mt-1">
             An error occurred while fetching your workspaces. Please try again.
-          </p>
+          </Typography>
           <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-4 gap-2">
             <RotateCwIcon className="size-3.5" />
             Retry
@@ -165,8 +170,16 @@ export default function SelectWorkspacePage() {
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{tenant?.name}</p>
-                    <p className="text-muted-foreground truncate text-xs">{tenant?.slug}</p>
+                    <Typography
+                      variant="small"
+                      as="p"
+                      className="truncate leading-normal font-semibold whitespace-nowrap"
+                    >
+                      {tenant?.name}
+                    </Typography>
+                    <Typography variant="help" className="truncate whitespace-nowrap">
+                      {tenant?.slug}
+                    </Typography>
                   </div>
                 </div>
                 <div className="ml-auto flex items-center gap-2">
@@ -195,18 +208,18 @@ export default function SelectWorkspacePage() {
 
     return (
       <div className="space-y-4 py-6 text-center text-sm">
-        <p className="text-muted-foreground">
+        <Typography variant="muted">
           You do not have access to any customer workspaces yet.
-        </p>
+        </Typography>
         <div className="border-primary/20 bg-primary/5 rounded-xl border p-4 text-left">
           <div className="text-foreground flex items-center gap-2 text-xs font-semibold">
             <ShieldCheckIcon className="text-primary size-4" />
             Are you an internal Platform Staff member?
           </div>
-          <p className="text-muted-foreground mt-1 text-xs">
+          <Typography variant="help" className="mt-1">
             Platform staff and Super Admins manage infrastructure, subscriptions, and audited tenant
             support sessions through the dedicated Platform Console.
-          </p>
+          </Typography>
           <Button variant="default" size="sm" className="mt-3 w-full gap-2" asChild>
             <Link href={PLATFORM_ROUTES.ROOT}>
               <ShieldCheckIcon className="size-3.5" />

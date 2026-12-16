@@ -202,6 +202,7 @@ All frontend development must adhere to the engineering standards codified in:
 Key rules:
 
 - **Zero `any`**: Never introduce `any` or `as any`. Parse boundaries with Zod schemas.
+- **Common Components, Utilities & DRY**: Strictly follow `.agents/rules/common-components-and-dry.md` — always use `<Typography>` instead of raw `<h1>`–`<h6>`/`<p>` for UI text, `ResponsiveFilterChips`/`DataTable`/`EmptyState`/`ErrorState`/`StatusBadge`/`FormWrapper`, and centralized utilities (`@/lib/format`, `@/lib/storage`, `@/config/routes`, `@/lib/api/errors`) instead of duplicating helpers.
 - **Strict downward layering**: Never import deep into feature internals; lower layers never import upper layers.
 - **RSC default**: Default to React Server Components; keep client boundaries low and narrow.
 - **State segregation**: Server data stays in TanStack Query; Zustand is only for client-owned UI state.

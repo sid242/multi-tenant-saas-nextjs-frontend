@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
 import { appendPlanHintParams, usePublicPlans, type BillingInterval } from "@/features/plans";
 import { getTenants } from "@/features/tenants/api";
-import { formatMinorCurrency } from "@/lib/format";
+import { formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 
 /** Renders the pricing page component. */
 export function PricingClient({ hasSession = false }: { hasSession?: boolean }) {
@@ -144,12 +144,9 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
             );
             const isUnlimitedMembers = plan?.limits?.maxMembers === null;
             const isUnlimitedStorage = plan?.limits?.maxStorageBytes === null;
-            const storageMb = plan?.entitlements?.maxStorageMb ?? 1024;
-            const storageDisplay = isUnlimitedStorage
-              ? "Unlimited"
-              : storageMb >= 1024
-                ? `${(storageMb / 1024).toFixed(0)} GB`
-                : `${storageMb} MB`;
+            const storageDisplay = formatStorageLimit(plan?.entitlements?.maxStorageMb ?? 1024, {
+              unlimited: isUnlimitedStorage,
+            });
 
             return (
               <Card

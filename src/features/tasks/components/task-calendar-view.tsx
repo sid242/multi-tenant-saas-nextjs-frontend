@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate } from "@/lib/format";
 import { useSearchQueryParams } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -175,9 +176,7 @@ function TaskCalendarViewInner({
   const endDateFilter = get("endDate") ?? "";
 
   const [range, setRange] = useState(getInitialRange);
-  const [currentTitle, setCurrentTitle] = useState(() =>
-    new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" }),
-  );
+  const [currentTitle, setCurrentTitle] = useState(() => formatDate(new Date(), "MMMM YYYY"));
   const [miniMonth, setMiniMonth] = useState(() =>
     startDateFilter ? new Date(`${startDateFilter}T00:00:00`) : new Date(),
   );

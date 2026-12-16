@@ -32,7 +32,7 @@ import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
-import { formatMinorCurrency } from "@/lib/format";
+import { formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 import { useSearchQueryParams, useTableColumns, type UseTableColumnsReturn } from "@/lib/hooks";
 
 import { usePlatformPlans } from "../queries";
@@ -144,12 +144,9 @@ export function PlatformPlansTable() {
         );
       case "quota": {
         const isUnlimitedStorage = plan?.limits?.maxStorageBytes === null;
-        const storageMb = plan?.entitlements?.maxStorageMb ?? 1024;
-        const storageLabel = isUnlimitedStorage
-          ? "Unlimited"
-          : storageMb >= 1024
-            ? `${(storageMb / 1024).toFixed(0)} GB`
-            : `${storageMb} MB`;
+        const storageLabel = formatStorageLimit(plan?.entitlements?.maxStorageMb ?? 1024, {
+          unlimited: isUnlimitedStorage,
+        });
         return (
           <div key="quota" className="py-3.5">
             <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-xs">

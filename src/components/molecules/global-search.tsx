@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { api } from "@/lib/api/http";
 import { useDebouncedValue } from "@/lib/hooks";
@@ -306,9 +307,9 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
             </Button>
           </div>
         ) : pending || options.length === 0 ? (
-          <p role="status" className="text-muted-foreground px-4 pb-4 text-sm">
+          <Typography variant="muted" role="status" className="px-4 pb-4">
             {pending ? "Searching…" : "No matching results."}
-          </p>
+          </Typography>
         ) : null}
       </DialogContent>
     </Dialog>

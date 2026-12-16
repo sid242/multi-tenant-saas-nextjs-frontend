@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { formatDate } from "@/lib/format";
 
 import {
   useSendTemplateMessageMutation,
@@ -336,7 +337,7 @@ export function WhatsAppMessagesTab() {
                   heading: <>Timestamp</>,
                   className: "text-muted-foreground text-xs",
                   cell: (msg) => {
-                    return <>{new Date(msg.createdAt).toLocaleString()}</>;
+                    return <>{formatDate(msg.createdAt)}</>;
                   },
                 },
               ]}

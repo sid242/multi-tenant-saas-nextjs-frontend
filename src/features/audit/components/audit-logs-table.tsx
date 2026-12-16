@@ -43,6 +43,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useTenantMembers } from "@/features/tenants";
 import { getErrorMessage, isApiError } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { formatDate } from "@/lib/format";
 
 import { exportTenantAuditLogs, verifyTenantAuditChain } from "../api";
 import { useTenantAuditLogs } from "../queries";
@@ -486,9 +487,7 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
                 heading: <>Timestamp</>,
                 className: "text-muted-foreground font-mono text-xs",
                 cell: (log) => {
-                  return (
-                    <time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString()}</time>
-                  );
+                  return <time dateTime={log.createdAt}>{formatDate(log.createdAt)}</time>;
                 },
               },
               {

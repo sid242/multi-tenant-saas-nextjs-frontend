@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCancelTenantSubscription } from "@/features/billing";
 import { getErrorMessage } from "@/lib/api/errors";
+import { formatDateOnly } from "@/lib/format";
 
 interface CancelSubscriptionDialogProps {
   open: boolean;
@@ -96,9 +97,7 @@ export function CancelSubscriptionDialog({
                 <div>At Period End (Recommended)</div>
                 <div className="mt-0.5 text-xs font-normal opacity-75">
                   Keep access until{" "}
-                  {currentPeriodEnd
-                    ? new Date(currentPeriodEnd).toLocaleDateString()
-                    : "end of billing cycle"}
+                  {currentPeriodEnd ? formatDateOnly(currentPeriodEnd) : "end of billing cycle"}
                 </div>
               </button>
 

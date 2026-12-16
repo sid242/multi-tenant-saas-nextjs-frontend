@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatMinorCurrency } from "@/lib/format";
+import { formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 
 import type { Plan } from "../schemas";
 
@@ -26,12 +26,9 @@ export function PlanCard({ plan, isCurrent, actionSlot }: PlanCardProps) {
   const formattedPrice = formatMinorCurrency(plan?.priceCents ?? 0, plan?.currency ?? "USD");
   const isUnlimitedMembers = plan?.limits?.maxMembers === null;
   const isUnlimitedStorage = plan?.limits?.maxStorageBytes === null;
-  const storageMb = plan?.entitlements?.maxStorageMb ?? 1024;
-  const storageLabel = isUnlimitedStorage
-    ? "Unlimited"
-    : storageMb >= 1024
-      ? `${(storageMb / 1024).toFixed(0)} GB`
-      : `${storageMb} MB`;
+  const storageLabel = formatStorageLimit(plan?.entitlements?.maxStorageMb ?? 1024, {
+    unlimited: isUnlimitedStorage,
+  });
 
   return (
     <Card

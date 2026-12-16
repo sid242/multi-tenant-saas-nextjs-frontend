@@ -5,6 +5,7 @@ import { ArrowLeft, Building2, Lock, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
 import { AUTH_ROUTES } from "@/config/routes";
 import { LoginForm } from "@/features/identity/auth";
 import { TenantLogo, TenantThemeProvider } from "@/features/tenants";
@@ -103,7 +104,9 @@ export default async function TenantLoginPage({
 
             <div className="space-y-1">
               <CardTitle className="text-xl font-bold tracking-tight text-balance">
-                <h1>{headline}</h1>
+                <Typography variant="h1" className="text-xl font-bold lg:text-xl">
+                  {headline}
+                </Typography>
               </CardTitle>
               <CardDescription className="mx-auto max-w-xs text-xs">{description}</CardDescription>
             </div>

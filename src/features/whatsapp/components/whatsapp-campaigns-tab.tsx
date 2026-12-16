@@ -28,6 +28,7 @@ import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCan } from "@/lib/auth/capabilities";
+import { formatDate, formatDateOnly } from "@/lib/format";
 
 import {
   useCancelCampaignMutation,
@@ -335,8 +336,8 @@ export function WhatsAppCampaignsTab() {
                     return (
                       <>
                         {camp.scheduledAt
-                          ? `Scheduled: ${new Date(camp.scheduledAt).toLocaleString()}`
-                          : new Date(camp.createdAt).toLocaleDateString()}
+                          ? `Scheduled: ${formatDate(camp.scheduledAt)}`
+                          : formatDateOnly(camp.createdAt)}
                       </>
                     );
                   },

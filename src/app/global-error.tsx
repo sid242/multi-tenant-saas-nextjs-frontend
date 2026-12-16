@@ -1,5 +1,7 @@
 "use client";
 
+import { clientCookie } from "@/lib/storage";
+
 // Replaces the root layout when it crashes, so it must render its own <html>/<body> and avoid providers.
 /** Renders the global error component. */
 export default function GlobalError({
@@ -8,7 +10,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const isHi = typeof document !== "undefined" && document.cookie.includes("app_locale=hi");
+  const isHi = clientCookie.get("app_locale") === "hi";
   const locale = isHi ? "hi" : "en";
 
   return (

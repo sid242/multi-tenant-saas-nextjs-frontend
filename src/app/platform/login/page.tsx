@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
+import { Typography } from "@/components/ui/typography";
 import { AUTH_ROUTES } from "@/config/routes";
 import { PlatformLoginForm } from "@/features/platform";
 
@@ -32,8 +33,14 @@ export default async function PlatformLoginPage({
             <ShieldCheck className="size-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold tracking-tight">Platform Control Plane</p>
-            <p className="text-muted-foreground text-xs">Internal SaaS Operations</p>
+            <Typography
+              variant="small"
+              as="p"
+              className="leading-snug font-semibold tracking-tight"
+            >
+              Platform Control Plane
+            </Typography>
+            <Typography variant="help">Internal SaaS Operations</Typography>
           </div>
         </div>
 
@@ -43,20 +50,23 @@ export default async function PlatformLoginPage({
               <LockKeyhole className="text-primary size-12" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-balance">
+          <Typography
+            variant="h2"
+            className="text-2xl font-bold tracking-tight text-balance lg:text-2xl"
+          >
             Least-privilege access, audited by design
-          </h2>
-          <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+          </Typography>
+          <Typography variant="muted" className="mt-3 leading-relaxed">
             Zero-standing tenant privileges, explicit support approvals, and immutable audit trails
             across every workspace.
-          </p>
+          </Typography>
         </div>
 
         <blockquote className="border-primary/30 relative z-10 border-l-2 pl-4">
-          <p className="text-foreground/90 text-sm leading-relaxed italic">
+          <Typography variant="p" className="text-foreground/90 text-sm leading-relaxed italic">
             &ldquo;Great platforms earn trust not by promising perfection, but by making every
             privileged action transparent, scoped, and accountable.&rdquo;
-          </p>
+          </Typography>
           <footer className="text-muted-foreground mt-2 text-xs font-medium">
             Platform Security &amp; Governance
           </footer>
@@ -80,10 +90,10 @@ export default async function PlatformLoginPage({
           <PlatformLoginForm unboxed next={typeof next === "string" ? next : undefined} />
         </div>
 
-        <p className="text-muted-foreground mx-auto max-w-sm text-center font-mono text-xs">
+        <Typography variant="help" className="mx-auto max-w-sm text-center font-mono">
           Restricted to verified internal personnel. All login attempts and IP addresses are
           recorded to the platform security audit trail.
-        </p>
+        </Typography>
       </div>
     </div>
   );

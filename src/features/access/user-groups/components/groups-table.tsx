@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { formatDateOnly } from "@/lib/format";
 
 import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatusBadge } from "./group-status-badge";
@@ -245,7 +246,7 @@ export function GroupsTable({
               heading: <>Created</>,
               className: "text-muted-foreground text-xs",
               cell: (group) => {
-                return <>{new Date(group.createdAt).toLocaleDateString()}</>;
+                return <>{formatDateOnly(group.createdAt)}</>;
               },
             },
             {

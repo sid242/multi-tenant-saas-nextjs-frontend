@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Shield } from "lucide-react";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
+import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { TenantLogo, TenantThemeProvider } from "@/features/tenants";
@@ -97,10 +98,16 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                     <Shield aria-hidden="true" className="size-3.5" />
                     <span>Secure Tenant Workspace</span>
                   </div>
-                  <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                  <Typography
+                    variant="h1"
+                    color="white"
+                    className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-4xl"
+                  >
                     {headline}
-                  </h1>
-                  <p
+                  </Typography>
+                  <Typography
+                    variant="p"
+                    color="white"
                     className={
                       coverUrl
                         ? "text-sm leading-relaxed text-pretty text-white/85"
@@ -108,7 +115,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                     }
                   >
                     {subtitle}
-                  </p>
+                  </Typography>
                 </div>
               </div>
 
@@ -156,7 +163,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                   {children}
 
                   {supportEmail && (
-                    <p className="text-muted-foreground text-center text-xs">
+                    <Typography variant="help" className="text-center">
                       Having trouble signing in?{" "}
                       <a
                         href={`mailto:${supportEmail}`}
@@ -164,14 +171,14 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                       >
                         Contact organization admin
                       </a>
-                    </p>
+                    </Typography>
                   )}
 
                   {!branding?.hideWatermark && (
-                    <p className="text-muted-foreground text-center text-xs">
+                    <Typography variant="help" className="text-center">
                       Powered by{" "}
                       <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
-                    </p>
+                    </Typography>
                   )}
                 </div>
               </main>
@@ -228,7 +235,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           <div className="w-full max-w-md space-y-4">
             {children}
             {supportEmail && (
-              <p className="text-muted-foreground text-center text-xs">
+              <Typography variant="help" className="text-center">
                 Having trouble?{" "}
                 <a
                   href={`mailto:${supportEmail}`}
@@ -236,13 +243,13 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 >
                   Contact {tenantName} support
                 </a>
-              </p>
+              </Typography>
             )}
             {!branding?.hideWatermark && (
-              <p className="text-muted-foreground text-center text-xs">
+              <Typography variant="help" className="text-center">
                 Powered by{" "}
                 <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
-              </p>
+              </Typography>
             )}
           </div>
         </main>

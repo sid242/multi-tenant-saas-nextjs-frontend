@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Building2, Lock } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
 import { LoginForm } from "@/features/identity/auth";
 import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
 
@@ -56,7 +57,9 @@ export default async function LoginPage({
           </div>
           <div className="space-y-1">
             <CardTitle className="text-xl font-bold tracking-tight text-balance">
-              <h1>{headline}</h1>
+              <Typography variant="h1" className="text-xl font-bold lg:text-xl">
+                {headline}
+              </Typography>
             </CardTitle>
             <CardDescription className="mx-auto max-w-xs text-xs">{description}</CardDescription>
           </div>

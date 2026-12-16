@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 
 export function CopyableValue({ value, label = "Copy value" }: { value: string; label?: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
@@ -31,13 +32,13 @@ export function CopyableValue({ value, label = "Copy value" }: { value: string; 
           {status === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </Button>
       </div>
-      <p role="status" className="text-muted-foreground text-xs">
+      <Typography variant="help" role="status">
         {status === "copied"
           ? "Copied to clipboard"
           : status === "error"
             ? "Copy failed. Select and copy the value manually."
             : label}
-      </p>
+      </Typography>
     </div>
   );
 }

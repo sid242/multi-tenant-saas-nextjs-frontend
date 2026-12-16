@@ -18,6 +18,7 @@ import {
   UserIcon,
 } from "lucide-react";
 
+import { Typography } from "@/components/ui/typography";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { WHATSAPP_SETTINGS_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
@@ -200,7 +201,9 @@ export function SettingsNav() {
     if (!items.length) return null;
     return (
       <div key={section} className="space-y-1" role="group" aria-label={section}>
-        <p className="text-muted-foreground px-3 text-xs font-semibold">{section}</p>
+        <Typography variant="help" weight="semibold" className="px-3">
+          {section}
+        </Typography>
         {items.map(({ href, icon: Icon, label, active }) => (
           <Link
             key={href}

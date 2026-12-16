@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AUTH_ROUTES, TENANT_PATHS } from "@/config/routes";
 import { useBillingConfig } from "@/features/billing";
 import { hasTenantPermission, useTenantContext } from "@/features/tenants";
-import { formatMinorCurrency } from "@/lib/format";
+import { formatDateOnly, formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 import { useSearchQueryParams } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 import { useTenantHref } from "@/lib/tenancy/context";
@@ -114,12 +114,9 @@ export function TenantBillingCard() {
       ? "Free"
       : `${formatMinorCurrency(plan?.priceCents ?? 0, plan?.currency ?? "INR")}${intervalLabel}`;
   const isUnlimitedStorage = plan?.limits?.maxStorageBytes === null;
-  const storageMb = plan?.entitlements?.maxStorageMb ?? 1024;
-  const storageDisplay = isUnlimitedStorage
-    ? "Unlimited"
-    : storageMb >= 1024
-      ? `${(storageMb / 1024).toFixed(0)} GB`
-      : `${storageMb} MB`;
+  const storageDisplay = formatStorageLimit(plan?.entitlements?.maxStorageMb ?? 1024, {
+    unlimited: isUnlimitedStorage,
+  });
 
   return (
     <>
@@ -189,7 +186,7 @@ export function TenantBillingCard() {
             <p className="text-primary text-sm">
               {t("billingGrants.until", {
                 date: subscription?.currentPeriodEnd
-                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
+                  ? formatDateOnly(subscription.currentPeriodEnd)
                   : t("billingGrants.PERMANENT"),
               })}
               <Button variant="link" onClick={() => router.push(AUTH_ROUTES.PRICING)}>

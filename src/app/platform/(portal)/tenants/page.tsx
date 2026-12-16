@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { PlatformPermissionGate, TenantsTable } from "@/features/platform";
 
@@ -14,11 +15,13 @@ export default function PlatformTenantsPage() {
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.TENANTS_READ}>
       <div className="space-y-6">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight">Customer Workspaces</h1>
-          <p className="text-muted-foreground text-xs">
+          <Typography variant="h1" className="text-xl font-bold tracking-tight lg:text-xl">
+            Customer Workspaces
+          </Typography>
+          <Typography variant="help">
             Multi-tenant organization lifecycle &bull; Database provisioning modes, subscription
             status, and audited troubleshooting
-          </p>
+          </Typography>
         </div>
 
         <TenantsTable />

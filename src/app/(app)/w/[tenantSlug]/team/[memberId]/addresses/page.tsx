@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { AddressBook } from "@/features/addresses";
@@ -39,7 +40,9 @@ export default function MemberAddressesPage() {
             Back to team
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold text-balance">Member addresses</h1>
+        <Typography variant="h1" className="text-2xl font-semibold text-balance lg:text-2xl">
+          Member addresses
+        </Typography>
         {params?.memberId && (
           <AddressBook
             scope={{ kind: "member", memberId: params.memberId }}

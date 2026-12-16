@@ -49,6 +49,7 @@ import {
   useTenantMembers,
 } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
+import { formatDate, formatDateOnly } from "@/lib/format";
 import { useTenantHref } from "@/lib/tenancy";
 
 import {
@@ -459,7 +460,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                   </span>
                   <span className="flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
-                    Created {new Date(group.createdAt).toLocaleDateString()}
+                    Created {formatDateOnly(group.createdAt)}
                   </span>
                   {scope === "TENANT" && activeTenant && (
                     <span className="flex items-center gap-1">
@@ -583,13 +584,13 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                 </div>
                 <div className="bg-muted/40 rounded-xl border p-3">
                   <dt className="text-muted-foreground font-mono text-xs uppercase">Created At</dt>
-                  <dd className="mt-1 text-sm">{new Date(group.createdAt).toLocaleString()}</dd>
+                  <dd className="mt-1 text-sm">{formatDate(group.createdAt)}</dd>
                 </div>
                 <div className="bg-muted/40 rounded-xl border p-3">
                   <dt className="text-muted-foreground font-mono text-xs uppercase">
                     Last Updated
                   </dt>
-                  <dd className="mt-1 text-sm">{new Date(group.updatedAt).toLocaleString()}</dd>
+                  <dd className="mt-1 text-sm">{formatDate(group.updatedAt)}</dd>
                 </div>
               </dl>
             </CardContent>
@@ -757,9 +758,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                   heading: <>Date Added</>,
                   className: "text-muted-foreground text-xs",
                   cell: (m: TenantGroupMember | PlatformGroupMember) => {
-                    const addedAt = m.joinedGroupAt
-                      ? new Date(m.joinedGroupAt).toLocaleDateString()
-                      : "—";
+                    const addedAt = m.joinedGroupAt ? formatDateOnly(m.joinedGroupAt) : "—";
                     return <>{addedAt}</>;
                   },
                 },

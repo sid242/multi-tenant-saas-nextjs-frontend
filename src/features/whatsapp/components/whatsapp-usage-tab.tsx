@@ -7,6 +7,7 @@ import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate } from "@/lib/format";
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
@@ -200,7 +201,7 @@ export function WhatsAppUsageTab() {
                   heading: <>Timestamp</>,
                   className: "text-muted-foreground text-xs",
                   cell: (rec) => {
-                    return <>{new Date(rec.createdAt).toLocaleString()}</>;
+                    return <>{formatDate(rec.createdAt)}</>;
                   },
                 },
               ]}

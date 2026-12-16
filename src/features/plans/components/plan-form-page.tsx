@@ -32,7 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
-import { formatMinorCurrency } from "@/lib/format";
+import { formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { useCreatePlan, usePlatformPlans, useUpdatePlan } from "../queries";
@@ -143,7 +143,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
     "Ideal for scaling teams needing high-performance infrastructure and automated collaboration tools.";
   const previewMembers = watchedValues.entitlements?.maxMembers ?? 15;
   const previewStorageMb = watchedValues.entitlements?.maxStorageMb ?? 10240;
-  const previewStorageGb = (previewStorageMb / 1024).toFixed(1).replace(/\.0$/, "");
+  const previewStorageLabel = formatStorageLimit(previewStorageMb);
   const previewHasCustomRoles = Boolean(watchedValues.entitlements?.hasCustomRoles);
   const previewHasAnalytics = Boolean(watchedValues.entitlements?.hasAdvancedAnalytics);
   const previewHasSupport = Boolean(watchedValues.entitlements?.hasPrioritySupport);
@@ -492,7 +492,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                       type="number"
                       label="Cloud Storage Limit (MB)"
                       placeholder="10240"
-                      description={`Current: ${previewStorageGb} GB (${previewStorageMb.toLocaleString()} MB)`}
+                      description={`Current: ${previewStorageLabel} (${previewStorageMb.toLocaleString()} MB)`}
                     />
                   </div>
 
@@ -639,7 +639,7 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
                           <li className="text-muted-foreground flex items-center gap-2">
                             <CheckCircle2 className="text-success size-3.5 shrink-0" />
                             <span>
-                              <strong className="text-foreground">{previewStorageGb} GB</strong>{" "}
+                              <strong className="text-foreground">{previewStorageLabel}</strong>{" "}
                               Encrypted Cloud Storage
                             </span>
                           </li>

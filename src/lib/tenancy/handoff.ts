@@ -1,5 +1,6 @@
 import { ROUTES, TENANT_PATHS } from "@/config/routes";
 import { safeNextPath } from "@/lib/auth/paths";
+import { clientCookie } from "@/lib/storage";
 
 import { classifyHost } from "./host";
 
@@ -14,7 +15,7 @@ export interface InitiateHandoffParams {
  */
 export function setWorkspaceContextCookie(slug: string): void {
   if (typeof document === "undefined" || !slug) return;
-  document.cookie = `ctx_slug=${encodeURIComponent(slug)}; path=/; max-age=2592000; SameSite=Lax`;
+  clientCookie.set("ctx_slug", slug, { maxAge: 2592000 });
 }
 
 /**

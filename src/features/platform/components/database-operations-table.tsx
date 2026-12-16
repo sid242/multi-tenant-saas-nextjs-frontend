@@ -18,9 +18,9 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { FilterBar } from "@/components/molecules/filter-bar";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
-import { FilterBar } from "@/components/molecules/filter-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/errors";
-import { formatDate } from "@/lib/format";
+import { formatBytes, formatDate } from "@/lib/format";
 import {
   useDebouncedCallback,
   useSearchQueryParams,
@@ -77,10 +77,7 @@ import type {
   ListTenantDatabasesQuery,
   TenantDatabaseItem,
 } from "../schemas";
-import {
-  DATABASE_COLUMNS,
-  type DatabaseColumnId,
-} from "./database-operations-table.columns";
+import { DATABASE_COLUMNS, type DatabaseColumnId } from "./database-operations-table.columns";
 
 export function DatabaseOperationsTable() {
   const { data: me } = usePlatformMe();
@@ -402,7 +399,7 @@ export function DatabaseOperationsTable() {
               <div className="text-muted-foreground mt-1 flex items-center gap-1 font-mono text-xs">
                 <Archive className="text-info h-3 w-3" />
                 Snapshot: {formatDate(item.lastBackupAt)}
-                {item.lastBackupSize ? ` (${Math.round(item.lastBackupSize / 1024)} KB)` : ""}
+                {item.lastBackupSize ? ` (${formatBytes(item.lastBackupSize)})` : ""}
               </div>
             )}
           </div>

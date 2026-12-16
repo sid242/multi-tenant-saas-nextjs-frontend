@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
 import { useTenantSubscription } from "@/features/plans";
@@ -100,9 +101,9 @@ export function DashboardWidgets() {
           {seatLimit !== null && (
             <Progress aria-label="Team seats used" value={capacityPercentage} />
           )}
-          <p className="text-muted-foreground text-sm">
+          <Typography variant="muted">
             {seatLimit === null ? "No seat limit" : `${usage.remainingSeats ?? 0} seats available`}
-          </p>
+          </Typography>
         </CardContent>
       </Card>
 
@@ -118,13 +119,13 @@ export function DashboardWidgets() {
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-2">
           {price && (
-            <p className="text-muted-foreground text-sm">
+            <Typography variant="muted">
               {plan?.priceCents === 0
                 ? "Free"
                 : plan?.billingInterval === "LIFETIME"
                   ? `${price} one time`
                   : `${price} / ${interval}`}
-            </p>
+            </Typography>
           )}
           {hasTenantPermission(context?.permissions, TENANT_PERMISSIONS.TENANTS_UPDATE) && (
             <Button asChild variant="link" className="h-auto p-0">
@@ -155,9 +156,13 @@ export function DashboardQuickActions() {
 
   return (
     <section aria-labelledby="dashboard-quick-actions" className="grid gap-3">
-      <h2 id="dashboard-quick-actions" className="text-lg font-semibold tracking-tight">
+      <Typography
+        id="dashboard-quick-actions"
+        variant="h2"
+        className="text-lg font-semibold tracking-tight lg:text-lg"
+      >
         Quick actions
-      </h2>
+      </Typography>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ title, path, icon: Icon }) => (
           <Button
