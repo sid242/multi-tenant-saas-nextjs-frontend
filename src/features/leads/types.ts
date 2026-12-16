@@ -6,10 +6,17 @@ export interface Lead {
   canReassign?: boolean;
   canSetConfidential?: boolean;
   departmentScopeId?: string | null;
+  departmentName?: string | null;
   shiftId?: string | null;
+  shiftName?: string | null;
+  countryGeoId?: number | null;
+  countryName?: string | null;
   stateGeoId?: number | null;
+  stateName?: string | null;
   districtGeoId?: number | null;
+  districtName?: string | null;
   localityGeoId?: number | null;
+  localityName?: string | null;
   currency?: string | null;
   version?: number | null;
   createdByMemberId?: string | null;
@@ -23,8 +30,6 @@ export interface Lead {
   status: LeadStatus;
   value: number; // in cents / minor currency units
   valueMinor?: number;
-  departmentId: string | null;
-  regionId: string | null;
   assignedMemberId: string | null;
   isConfidential: boolean;
   notes: string | null;
@@ -37,6 +42,7 @@ export interface Lead {
 export interface CreateLeadInput {
   departmentScopeId?: string | null;
   shiftId?: string | null;
+  countryGeoId?: number | null;
   stateGeoId?: number | null;
   districtGeoId?: number | null;
   localityGeoId?: number | null;
@@ -48,8 +54,6 @@ export interface CreateLeadInput {
   status?: LeadStatus;
   value?: number;
   valueMinor?: number;
-  departmentId?: string;
-  regionId?: string;
   assignedMemberId?: string;
   isConfidential?: boolean;
   notes?: string;
@@ -58,6 +62,7 @@ export interface CreateLeadInput {
 export interface UpdateLeadInput {
   departmentScopeId?: string | null;
   shiftId?: string | null;
+  countryGeoId?: number | null;
   stateGeoId?: number | null;
   districtGeoId?: number | null;
   localityGeoId?: number | null;
@@ -70,8 +75,6 @@ export interface UpdateLeadInput {
   status?: LeadStatus;
   value?: number;
   valueMinor?: number;
-  departmentId?: string;
-  regionId?: string;
   assignedMemberId?: string | null;
   isConfidential?: boolean;
   notes?: string;
@@ -81,8 +84,12 @@ export interface ListLeadsFilter {
   sortBy?: "createdAt" | "updatedAt" | "name" | "value";
   sortOrder?: "asc" | "desc";
   status?: LeadStatus;
-  departmentId?: string;
-  regionId?: string;
+  departmentScopeId?: string;
+  shiftId?: string;
+  countryGeoId?: number;
+  stateGeoId?: number;
+  districtGeoId?: number;
+  localityGeoId?: number;
   assignedMemberId?: string;
   search?: string;
   page?: number;

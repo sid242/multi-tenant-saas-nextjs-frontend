@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { http } from "@/lib/api/http";
+import { api, http } from "@/lib/api/http";
 
-import { getLeads } from "./api";
+import { getLeadOrgOptions, getLeads } from "./api";
 
 vi.mock("@/lib/api/http", () => ({
-  api: {},
+  api: { get: vi.fn() },
   http: { get: vi.fn() },
 }));
 
@@ -34,5 +34,37 @@ describe("getLeads", () => {
       page: 2,
       limit: 20,
     });
+  });
+
+  it("forwards synced org and geo hierarchy filters cleanly", async () => {
+    vi.mocked(http.get).mockResolvedValueOnce({
+      data: { success: true, data: [], meta: { total: 0, page: 1, limit: 20 } },
+    });
+
+    await getLeads({
+      departmentScopeId: "11111111-1111-4111-8111-111111111111",
+      shiftId: "22222222-2222-4222-8222-222222222222",
+      stateGeoId: 24,
+      districtGeoId: 474,
+    });
+
+    expect(http.get).toHaveBeenCalledWith(
+      "/leads?departmentScopeId=11111111-1111-4111-8111-111111111111&shiftId=22222222-2222-4222-8222-222222222222&stateGeoId=24&districtGeoId=474",
+      { signal: undefined },
+    );
+  });
+
+  it("loads org options for departments and shifts", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      departments: [{ id: "d1", name: "Cardiology", code: "CARD" }],
+      shifts: [
+        { id: "s1", name: "Morning", startTime: "08:00", endTime: "16:00", timezone: "UTC" },
+      ],
+    });
+
+    const res = await getLeadOrgOptions();
+    expect(api.get).toHaveBeenCalledWith("/leads/org-options", { signal: undefined });
+    expect(res.departments).toHaveLength(1);
+    expect(res.shifts).toHaveLength(1);
   });
 });

@@ -24,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -432,14 +433,14 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
               priority: "secondary",
               active: Boolean(filters.startDate),
               render: (
-                <Input
-                  type="datetime-local"
-                  aria-label="From"
+                <DatePicker
+                  includeTime
+                  ariaLabel="From"
                   value={filters.startDate}
-                  onChange={(event) =>
+                  onChange={(value) =>
                     setFilters((previous) => ({
                       ...previous,
-                      startDate: event.target.value,
+                      startDate: value,
                       page: 1,
                     }))
                   }
@@ -452,14 +453,15 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
               priority: "secondary",
               active: Boolean(filters.endDate),
               render: (
-                <Input
-                  type="datetime-local"
-                  aria-label="To"
+                <DatePicker
+                  includeTime
+                  ariaLabel="To"
                   value={filters.endDate}
-                  onChange={(event) =>
+                  min={filters.startDate || undefined}
+                  onChange={(value) =>
                     setFilters((previous) => ({
                       ...previous,
-                      endDate: event.target.value,
+                      endDate: value,
                       page: 1,
                     }))
                   }

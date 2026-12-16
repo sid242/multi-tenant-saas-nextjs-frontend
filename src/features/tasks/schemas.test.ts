@@ -64,4 +64,26 @@ describe("taskFormSchema", () => {
     });
     expect(validTimed.success).toBe(true);
   });
+
+  it("requires a department when task visibility is DEPARTMENT", () => {
+    const missingDept = taskFormSchema.safeParse({
+      title: "Department Sync",
+      status: "TODO",
+      priority: "MEDIUM",
+      visibility: "DEPARTMENT",
+      isAllDay: true,
+    });
+    expect(missingDept.success).toBe(false);
+
+    const withDept = taskFormSchema.safeParse({
+      title: "Department Sync",
+      status: "TODO",
+      priority: "MEDIUM",
+      visibility: "DEPARTMENT",
+      departmentId: "11111111-1111-4111-8111-111111111111",
+      collaboratorMemberIds: ["22222222-2222-4222-8222-222222222222"],
+      isAllDay: true,
+    });
+    expect(withDept.success).toBe(true);
+  });
 });

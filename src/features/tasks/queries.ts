@@ -21,6 +21,7 @@ export function taskKeys(scope: "tenant" | "platform", scopeId: string) {
     list: (filters?: TaskListFilters) => [...root, "tasks", filters ?? {}] as const,
     detail: (taskId: string) => [...root, "task", taskId] as const,
     summary: () => [...root, "task-summary"] as const,
+    formOptions: () => [...root, "task-form-options"] as const,
     calendar: (range: { start: string; end: string }, filters?: Record<string, unknown>) =>
       [...root, "task-calendar", range, filters ?? {}] as const,
     comments: (taskId: string) => [...root, "task", taskId, "comments"] as const,
@@ -66,6 +67,22 @@ export function useTaskSummary(taskApi: TaskApi, scopeId: string, enabled = true
   });
 }
 
+export function useTaskFormOptions(taskApi: TaskApi, scopeId: string, enabled = true) {
+  const keys = taskKeys(taskApi.scope, scopeId);
+  return useQuery({
+    queryKey: keys.formOptions(),
+    queryFn: ({ signal }) => {
+      if (!taskApi.getFormOptions) {
+        return Promise.resolve({ departments: [], members: [] });
+      }
+      return taskApi.getFormOptions(signal);
+    },
+    enabled:
+      Boolean(scopeId) && taskApi.scope === "tenant" && Boolean(taskApi.getFormOptions) && enabled,
+    staleTime: 60 * 1000,
+  });
+}
+
 export function useTaskCalendar(
   taskApi: TaskApi,
   scopeId: string,
@@ -74,6 +91,7 @@ export function useTaskCalendar(
     end: string;
     status?: string;
     priority?: string;
+    departmentId?: string;
     assigneeId?: string;
   } | null,
 ) {
@@ -81,7 +99,12 @@ export function useTaskCalendar(
   return useQuery({
     queryKey: keys.calendar(
       { start: params?.start ?? "", end: params?.end ?? "" },
-      { status: params?.status, priority: params?.priority, assigneeId: params?.assigneeId },
+      {
+        status: params?.status,
+        priority: params?.priority,
+        departmentId: params?.departmentId,
+        assigneeId: params?.assigneeId,
+      },
     ),
     queryFn: ({ signal }) => taskApi.getCalendar(params!, signal),
     enabled: Boolean(params?.start && params?.end),

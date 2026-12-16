@@ -6,6 +6,14 @@ import type { GeoItem, GeoPointLookup, PinDetails } from "./types";
 
 const STALE_TIME_24H = 1000 * 60 * 60 * 24;
 
+/** Handles countries query options. */
+export const countriesQueryOptions = () =>
+  queryOptions<GeoItem[]>({
+    queryKey: geoKeys.countries(),
+    queryFn: ({ signal }) => api.getCountries(signal),
+    staleTime: STALE_TIME_24H,
+  });
+
 /** Handles states query options. */
 export const statesQueryOptions = () =>
   queryOptions<GeoItem[]>({
@@ -57,6 +65,11 @@ export const pointLookupQueryOptions = (lat?: number | null, lng?: number | null
     enabled: lat !== undefined && lat !== null && lng !== undefined && lng !== null,
     staleTime: STALE_TIME_24H,
   });
+
+/** React hook for geo countries. */
+export function useGeoCountries() {
+  return useQuery(countriesQueryOptions());
+}
 
 /** React hook for geo states. */
 export function useGeoStates() {

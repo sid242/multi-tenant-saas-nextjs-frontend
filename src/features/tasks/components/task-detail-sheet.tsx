@@ -156,6 +156,11 @@ export function TaskDetailSheet({
                 <Badge variant="outline" className="text-xs">
                   {TASK_VISIBILITY_LABELS[task.visibility as TaskVisibility] ?? task.visibility}
                 </Badge>
+                {task.departmentName ? (
+                  <Badge variant="secondary" className="text-xs">
+                    {task.departmentName}
+                  </Badge>
+                ) : null}
               </div>
               <SheetTitle className="mt-2 text-lg leading-snug">{task.title}</SheetTitle>
               <SheetDescription className="text-xs">

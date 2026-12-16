@@ -31,9 +31,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { TENANT_PATHS } from "@/config/routes";
+import { useGeoChildren, useGeoStates } from "@/features/geo";
 import { useActiveTenant } from "@/features/tenants";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -41,7 +49,13 @@ import { formatMinorCurrency } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref } from "@/lib/tenancy";
 
-import { useDeleteLead, useLeads, useLeadSummary } from "../queries";
+import {
+  useDeleteLead,
+  useLeadAssigneeOptions,
+  useLeadOrgOptions,
+  useLeads,
+  useLeadSummary,
+} from "../queries";
 import { leadStatusSchema } from "../schemas";
 import type { Lead, LeadStatus, ListLeadsFilter } from "../types";
 
@@ -54,21 +68,6 @@ const statusDisplay = {
   lost: { label: "Lost", tone: "destructive" },
 } as const;
 
-const DEPARTMENT_LABELS: Record<string, string> = {
-  "sales-enterprise": "Enterprise Sales",
-  "sales-smb": "SMB Sales",
-  "sales-inbound": "Inbound SDR",
-  "strategic-accounts": "Strategic Accounts",
-};
-
-const REGION_LABELS: Record<string, string> = {
-  na: "North America (NA)",
-  apac: "Asia-Pacific (APAC)",
-  emea: "Europe & Middle East (EMEA)",
-  latam: "Latin America (LATAM)",
-  global: "Global",
-};
-
 const stageOptions = [
   { label: "All", value: "all" as const },
   ...leadStatusSchema.options.map((value) => ({ label: statusDisplay[value].label, value })),
@@ -80,24 +79,47 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const [view, setView] = useState<{
     search: string;
     status: LeadStatus | "all";
+    departmentScopeId: string;
+    shiftId: string;
+    assignedMemberId: string;
+    stateGeoId: string;
+    districtGeoId: string;
     page: number;
     limit: number;
     sorting: Pick<ListLeadsFilter, "sortBy" | "sortOrder">;
   }>({
     search: initialSearch,
     status: "all",
+    departmentScopeId: "all",
+    shiftId: "all",
+    assignedMemberId: "all",
+    stateGeoId: "all",
+    districtGeoId: "all",
     page: 1,
     limit: 20,
     sorting: { sortBy: "createdAt", sortOrder: "desc" },
   });
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
   const search = useDebouncedValue(view.search.trim(), 200);
+  const selectedStateId = view.stateGeoId !== "all" ? Number(view.stateGeoId) : undefined;
+  const selectedDistrictId = view.districtGeoId !== "all" ? Number(view.districtGeoId) : undefined;
   const list = useLeads({
     ...view.sorting,
     search: search || undefined,
     status: view.status === "all" ? undefined : view.status,
+    departmentScopeId: view.departmentScopeId === "all" ? undefined : view.departmentScopeId,
+    shiftId: view.shiftId === "all" ? undefined : view.shiftId,
+    assignedMemberId: view.assignedMemberId === "all" ? undefined : view.assignedMemberId,
+    stateGeoId: selectedStateId,
+    districtGeoId: selectedDistrictId,
     page: view.page,
     limit: view.limit,
+  });
+  const orgOptions = useLeadOrgOptions({ enabled: Boolean(activeTenantId) });
+  const assigneeOptions = useLeadAssigneeOptions({ enabled: Boolean(activeTenantId) });
+  const statesQuery = useGeoStates();
+  const districtsQuery = useGeoChildren(selectedStateId, 3, undefined, {
+    enabled: Boolean(selectedStateId),
   });
   const summary = useLeadSummary(search || undefined);
   const deleteMutation = useDeleteLead();
@@ -114,7 +136,14 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const page = list.data?.page ?? view.page;
   const limit = list.data?.limit ?? view.limit;
   const loading = list.isLoading || view.search.trim() !== search;
-  const filtered = Boolean(view.search.trim()) || view.status !== "all";
+  const filtered =
+    Boolean(view.search.trim()) ||
+    view.status !== "all" ||
+    view.departmentScopeId !== "all" ||
+    view.shiftId !== "all" ||
+    view.assignedMemberId !== "all" ||
+    view.stateGeoId !== "all" ||
+    view.districtGeoId !== "all";
 
   function goToPage(page: number) {
     setView((previous) => ({ ...previous, page }));
@@ -179,16 +208,29 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     },
     {
       id: "department",
-      heading: "Department",
+      heading: "Department & Shift",
       className: "text-muted-foreground text-xs",
-      cell: (lead) =>
-        lead.departmentId ? (DEPARTMENT_LABELS[lead.departmentId] ?? lead.departmentId) : "—",
+      cell: (lead) => (
+        <div className="min-w-0">
+          <Typography variant="small" className="block text-xs font-medium">
+            {lead.departmentName ?? "—"}
+          </Typography>
+          {lead.shiftName && (
+            <Typography variant="help" className="block">
+              {lead.shiftName}
+            </Typography>
+          )}
+        </div>
+      ),
     },
     {
       id: "region",
       heading: "Region",
       className: "text-muted-foreground text-xs",
-      cell: (lead) => (lead.regionId ? (REGION_LABELS[lead.regionId] ?? lead.regionId) : "—"),
+      cell: (lead) =>
+        [lead.localityName, lead.districtName, lead.stateName, lead.countryName]
+          .filter(Boolean)
+          .join(", ") || "—",
     },
   ];
   if (canEdit || canDelete) {
@@ -248,22 +290,125 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   return (
     <div className="space-y-4">
       <FilterBar label="Search CRM leads" actions={createButton}>
-        <div className="relative w-full max-w-sm">
-          <SearchIcon
-            aria-hidden="true"
-            className="text-muted-foreground absolute top-3 left-3 size-4"
-          />
-          <Input
-            type="search"
-            aria-label="Search leads"
-            placeholder="Search by name, email, or company"
-            value={view.search}
-            maxLength={100}
-            onChange={(event) =>
-              setView((previous) => ({ ...previous, search: event?.target?.value ?? "", page: 1 }))
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="relative w-full sm:max-w-xs">
+            <SearchIcon
+              aria-hidden="true"
+              className="text-muted-foreground absolute top-3 left-3 size-4"
+            />
+            <Input
+              type="search"
+              aria-label="Search leads"
+              placeholder="Search by name, email, or company"
+              value={view.search}
+              maxLength={100}
+              onChange={(event) =>
+                setView((previous) => ({
+                  ...previous,
+                  search: event?.target?.value ?? "",
+                  page: 1,
+                }))
+              }
+              className="pl-9"
+            />
+          </div>
+          <Select
+            value={view.departmentScopeId}
+            onValueChange={(value) =>
+              setView((previous) => ({ ...previous, departmentScopeId: value, page: 1 }))
             }
-            className="pl-9"
-          />
+          >
+            <SelectTrigger aria-label="Filter by department" className="w-full sm:w-44">
+              <SelectValue placeholder="All departments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {(orgOptions.data?.departments ?? []).map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  {dept.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={view.shiftId}
+            onValueChange={(value) =>
+              setView((previous) => ({ ...previous, shiftId: value, page: 1 }))
+            }
+          >
+            <SelectTrigger aria-label="Filter by shift" className="w-full sm:w-40">
+              <SelectValue placeholder="All shifts" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All shifts</SelectItem>
+              {(orgOptions.data?.shifts ?? []).map((shift) => (
+                <SelectItem key={shift.id} value={shift.id}>
+                  {shift.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={view.assignedMemberId}
+            onValueChange={(value) =>
+              setView((previous) => ({ ...previous, assignedMemberId: value, page: 1 }))
+            }
+          >
+            <SelectTrigger aria-label="Filter by assignee" className="w-full sm:w-44">
+              <SelectValue placeholder="All owners" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All owners</SelectItem>
+              {(assigneeOptions.data ?? []).map((member) => (
+                <SelectItem key={member.id} value={member.id}>
+                  {member.name ?? member.email}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={view.stateGeoId}
+            onValueChange={(value) =>
+              setView((previous) => ({
+                ...previous,
+                stateGeoId: value,
+                districtGeoId: "all",
+                page: 1,
+              }))
+            }
+          >
+            <SelectTrigger aria-label="Filter by state" className="w-full sm:w-40">
+              <SelectValue placeholder="All states" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All states</SelectItem>
+              {(statesQuery.data ?? []).map((st) => (
+                <SelectItem key={st.id} value={String(st.id)}>
+                  {st.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {selectedStateId && (
+            <Select
+              value={view.districtGeoId}
+              onValueChange={(value) =>
+                setView((previous) => ({ ...previous, districtGeoId: value, page: 1 }))
+              }
+            >
+              <SelectTrigger aria-label="Filter by district" className="w-full sm:w-44">
+                <SelectValue placeholder="All districts" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All districts</SelectItem>
+                {(districtsQuery.data ?? []).map((dist) => (
+                  <SelectItem key={dist.id} value={String(dist.id)}>
+                    {dist.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </FilterBar>
       <ResponsiveFilterChips
@@ -360,7 +505,17 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
                   <Button
                     variant="outline"
                     onClick={() =>
-                      setView((previous) => ({ ...previous, search: "", status: "all", page: 1 }))
+                      setView((previous) => ({
+                        ...previous,
+                        search: "",
+                        status: "all",
+                        departmentScopeId: "all",
+                        shiftId: "all",
+                        assignedMemberId: "all",
+                        stateGeoId: "all",
+                        districtGeoId: "all",
+                        page: 1,
+                      }))
                     }
                   >
                     Clear filters

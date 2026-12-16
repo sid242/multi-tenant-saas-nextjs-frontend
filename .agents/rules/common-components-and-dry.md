@@ -22,6 +22,7 @@ This rule is **mandatory** for all code written or modified in `next-frontend-fo
    - Access gates -> `TenantPermissionGate` / `PlatformPermissionGate` (`@/features/tenants`, `@/features/platform`).
 4. **Forms & Modals**:
    - Use `FormWrapper` + `Controlled*` fields from `@/components/molecules/forms` (never duplicate inline form labels/error markup or manual `<form>` state loops).
+   - **Date & Time Inputs**: NEVER use raw HTML `<input type="date">`, `<input type="time">`, `<input type="datetime-local">`, or `<ControlledInput type="date|time|datetime-local">`. Inside forms use `ControlledDatePicker` (pass `includeTime` for date+time) or `ControlledTimePicker` from `@/components/molecules/forms`; outside forms use `DatePicker` / `TimePicker` from `@/components/ui/date-picker`.
    - Quick actions (`<= 4` fields) use `Dialog` or `Sheet`; multi-section forms (`> 4–5` fields) use a dedicated page.
 
 ---

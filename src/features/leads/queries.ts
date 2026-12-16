@@ -9,6 +9,7 @@ import {
   deleteLead,
   getLead,
   getLeadAssigneeOptions,
+  getLeadOrgOptions,
   getLeads,
   getLeadSummary,
   updateLead,
@@ -58,6 +59,16 @@ export function useLeadAssigneeOptions(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: [...leadsKeys.workspace(slug), "assignee-options"],
     queryFn: ({ signal }) => getLeadAssigneeOptions(signal),
+    enabled: Boolean(slug) && (options?.enabled ?? true),
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useLeadOrgOptions(options?: { enabled?: boolean }) {
+  const slug = useTenantUrl()?.slug ?? "";
+  return useQuery({
+    queryKey: [...leadsKeys.workspace(slug), "org-options"],
+    queryFn: ({ signal }) => getLeadOrgOptions(signal),
     enabled: Boolean(slug) && (options?.enabled ?? true),
     staleTime: 60 * 1000,
   });

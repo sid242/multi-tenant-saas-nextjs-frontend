@@ -130,8 +130,6 @@ src/features/identity/sso/components/sso-domain-settings.tsx	p	6
 src/features/identity/sso/components/sso-identity-policy-settings.tsx	p	3
 src/features/identity/sso/components/tenant-sso-card.tsx	p	13
 src/features/identity/users/components/profile-form.tsx	p	1
-src/features/leads/components/lead-form-page.tsx	h1	1
-src/features/leads/components/lead-form-page.tsx	p	1
 src/features/marketing/components/hero-section.tsx	p	6
 src/features/marketing/components/marketing-footer.tsx	p	3
 src/features/marketing/components/platform-sections.tsx	p	1
@@ -212,13 +210,10 @@ src/features/support/components/feedback-widget.tsx	p	1
 src/features/support/components/platform-support-queue.tsx	p	1
 src/features/support/components/support-tickets-card.tsx	p	2
 src/features/tasks/components/task-calendar-view.tsx	h3	1
-src/features/tasks/components/task-date-picker.tsx	p	1
 src/features/tasks/components/task-detail-sheet.tsx	h4	2
 src/features/tasks/components/task-detail-sheet.tsx	p	7
 src/features/tasks/components/task-detail-v11-sections.tsx	h4	5
 src/features/tasks/components/task-detail-v11-sections.tsx	p	3
-src/features/tasks/components/task-form-dialog.tsx	p	2
-src/features/tasks/components/task-workspace-view.tsx	p	1
 src/features/tenants/components/branding/branding-assets-panel.tsx	p	3
 src/features/tenants/components/branding/branding-palette-panel.tsx	p	2
 src/features/tenants/components/branding/branding-preview.tsx	h3	4

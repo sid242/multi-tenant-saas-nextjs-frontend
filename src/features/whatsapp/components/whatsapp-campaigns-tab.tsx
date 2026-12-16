@@ -7,6 +7,7 @@ import { BanIcon, MegaphoneIcon, PlayIcon, PlusIcon, UsersIcon } from "lucide-re
 import { useForm, useWatch } from "react-hook-form";
 
 import {
+  ControlledDatePicker,
   ControlledInput,
   ControlledSelect,
   ControlledTextarea,
@@ -477,7 +478,7 @@ export function WhatsAppCampaignsTab() {
             </DialogDescription>
           </DialogHeader>
           <FormWrapper methods={scheduleForm} onSubmit={scheduleCampaign}>
-            <ControlledInput name="scheduledAt" label="Scheduled time" type="datetime-local" />
+            <ControlledDatePicker name="scheduledAt" label="Scheduled time" includeTime />
             {scheduleForm?.formState?.errors?.root?.message && (
               <p role="alert" className="text-destructive text-sm">
                 {scheduleForm?.formState?.errors?.root?.message}

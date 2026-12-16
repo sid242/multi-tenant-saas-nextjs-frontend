@@ -22,6 +22,7 @@ export interface TaskRecord {
   priority: (typeof TASK_PRIORITIES)[number];
   visibility: string;
   departmentId?: string | null;
+  departmentName?: string | null;
   isAllDay: boolean;
   startDate?: string | null;
   dueDate?: string | null;
@@ -97,6 +98,7 @@ export interface TaskListFilters {
   status?: string;
   priority?: string;
   visibility?: string;
+  departmentId?: string;
   assigneeId?: string;
   createdBy?: string;
   dueFrom?: string;
@@ -115,6 +117,7 @@ export const taskFormSchema = z
     status: taskStatusSchema,
     priority: taskPrioritySchema,
     visibility: z.enum(["PERSONAL", "DEPARTMENT", "WORKSPACE", "PLATFORM"]),
+    departmentId: z.string().optional(),
     isAllDay: z.boolean(),
     startDate: z.string().optional(),
     dueDate: z.string().optional(),
@@ -123,8 +126,16 @@ export const taskFormSchema = z
     timezone: z.string().optional(),
     estimatedMinutes: z.string().optional(),
     primaryAssigneeMemberId: z.string().optional(),
+    collaboratorMemberIds: z.array(z.string().uuid()).optional(),
   })
   .superRefine((val, ctx) => {
+    if (val.visibility === "DEPARTMENT" && !val.departmentId?.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["departmentId"],
+        message: "Select a department for department-visible tasks",
+      });
+    }
     if (val.isAllDay) {
       if (val.startDate && val.dueDate && val.dueDate < val.startDate) {
         ctx.addIssue({

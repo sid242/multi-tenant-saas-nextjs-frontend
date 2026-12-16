@@ -58,12 +58,42 @@ export interface LeadAssigneeOption {
   email: string;
 }
 
+export interface LeadDepartmentOption {
+  id: string;
+  name: string;
+  code: string | null;
+}
+
+export interface LeadShiftOption {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  timezone: string;
+}
+
+export interface LeadOrgOptions {
+  departments: LeadDepartmentOption[];
+  shifts: LeadShiftOption[];
+}
+
 /**
  * Retrieves active workspace members selectable as lead assignees.
  */
 export async function getLeadAssigneeOptions(signal?: AbortSignal): Promise<LeadAssigneeOption[]> {
   const data = await api.get<LeadAssigneeOption[]>("/leads/assignee-options", { signal });
   return Array.isArray(data) ? data : [];
+}
+
+/**
+ * Retrieves active workspace departments and shifts for lead scoping.
+ */
+export async function getLeadOrgOptions(signal?: AbortSignal): Promise<LeadOrgOptions> {
+  const data = await api.get<LeadOrgOptions>("/leads/org-options", { signal });
+  return {
+    departments: Array.isArray(data?.departments) ? data.departments : [],
+    shifts: Array.isArray(data?.shifts) ? data.shifts : [],
+  };
 }
 
 /**

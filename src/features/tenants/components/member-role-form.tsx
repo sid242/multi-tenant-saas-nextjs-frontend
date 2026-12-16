@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import { ControlledDatePicker, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -61,10 +61,10 @@ export function MemberRoleForm({
         returnPrimitiveValue
         disabled={form.formState.isSubmitting}
       />
-      <ControlledInput
+      <ControlledDatePicker
         name="validTo"
         label="Temporary expiry (optional)"
-        type="datetime-local"
+        includeTime
         disabled={form.formState.isSubmitting}
       />
       <div className="flex flex-wrap items-center justify-end gap-2 pt-1">

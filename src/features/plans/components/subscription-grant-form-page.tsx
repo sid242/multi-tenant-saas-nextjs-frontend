@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
+  ControlledDatePicker,
   ControlledInput,
   ControlledSelect,
   ControlledTextarea,
@@ -146,11 +147,7 @@ export function SubscriptionGrantFormPage() {
               }))}
             />
             {values?.grantType !== "PERMANENT" ? (
-              <ControlledInput
-                name="endsAt"
-                type="datetime-local"
-                label={t("billingGrants.endsAt")}
-              />
+              <ControlledDatePicker name="endsAt" includeTime label={t("billingGrants.endsAt")} />
             ) : null}
             <ControlledInput
               name="seatCount"

@@ -21,6 +21,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Typography } from "@/components/ui/typography";
+import { VirtualizedSelect } from "@/components/ui/virtualized-select";
 
 import type { TaskApi } from "../api";
 import {
@@ -41,6 +44,12 @@ export interface AssigneeOption {
   label: string;
 }
 
+export interface DepartmentOption {
+  id: string;
+  name: string;
+  code?: string | null;
+}
+
 interface TaskFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -49,6 +58,7 @@ interface TaskFormDialogProps {
   task?: TaskRecord | null;
   defaultDate?: string | null;
   assigneeOptions?: AssigneeOption[];
+  departmentOptions?: DepartmentOption[];
   canAssign?: boolean;
 }
 
@@ -68,6 +78,7 @@ export function TaskFormDialog({
   task,
   defaultDate,
   assigneeOptions = [],
+  departmentOptions = [],
   canAssign = false,
 }: TaskFormDialogProps) {
   const isEditing = Boolean(task);
@@ -87,6 +98,7 @@ export function TaskFormDialog({
       status: "TODO",
       priority: "MEDIUM",
       visibility: defaultVisibility,
+      departmentId: "",
       isAllDay: true,
       startDate: defaultDate ?? "",
       dueDate: defaultDate ?? "",
@@ -95,6 +107,7 @@ export function TaskFormDialog({
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       estimatedMinutes: "",
       primaryAssigneeMemberId: "",
+      collaboratorMemberIds: [],
     },
   });
 
@@ -102,12 +115,15 @@ export function TaskFormDialog({
     if (!open) return;
     if (task) {
       const primary = task.assignees?.find((a) => a.role === "PRIMARY");
+      const collaborators =
+        task.assignees?.filter((a) => a.role === "COLLABORATOR").map((a) => a.memberId) ?? [];
       methods.reset({
         title: task.title,
         description: task.description ?? "",
         status: task.status,
         priority: task.priority,
         visibility: task.visibility as TaskFormValues["visibility"],
+        departmentId: task.departmentId ?? "",
         isAllDay: task.isAllDay,
         startDate: task.startDate ?? "",
         dueDate: task.dueDate ?? "",
@@ -116,6 +132,7 @@ export function TaskFormDialog({
         timezone: task.timezone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"),
         estimatedMinutes: task.estimatedMinutes != null ? String(task.estimatedMinutes) : "",
         primaryAssigneeMemberId: primary?.memberId ?? "",
+        collaboratorMemberIds: collaborators,
       });
     } else {
       methods.reset({
@@ -124,6 +141,7 @@ export function TaskFormDialog({
         status: "TODO",
         priority: "MEDIUM",
         visibility: defaultVisibility,
+        departmentId: "",
         isAllDay: true,
         startDate: defaultDate ?? "",
         dueDate: defaultDate ?? "",
@@ -132,12 +150,22 @@ export function TaskFormDialog({
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         estimatedMinutes: "",
         primaryAssigneeMemberId: "",
+        collaboratorMemberIds: [],
       });
     }
   }, [open, task, defaultDate, defaultVisibility, methods]);
 
   const isAllDay = useWatch({ control: methods.control, name: "isAllDay" });
+  const visibility = useWatch({ control: methods.control, name: "visibility" });
+  const primaryAssigneeId = useWatch({
+    control: methods.control,
+    name: "primaryAssigneeMemberId",
+  });
   const pending = createMutation.isPending || updateMutation.isPending;
+
+  const collaboratorOptions = assigneeOptions
+    .filter((a) => a.id !== primaryAssigneeId)
+    .map((a) => ({ value: a.id, label: a.label }));
 
   const onSubmit = async (values: TaskFormValues) => {
     const estimated = values.estimatedMinutes?.trim() ? Number(values.estimatedMinutes) : null;
@@ -169,6 +197,8 @@ export function TaskFormDialog({
           status: values.status,
           priority: values.priority,
           visibility: values.visibility,
+          departmentId:
+            values.visibility === "DEPARTMENT" ? values.departmentId?.trim() || null : null,
           estimatedMinutes: estimated,
           ...schedulePayload,
           version: task.version,
@@ -178,16 +208,22 @@ export function TaskFormDialog({
       return;
     }
 
+    const collaborators = (values.collaboratorMemberIds ?? []).filter(
+      (id) => id !== values.primaryAssigneeMemberId,
+    );
+
     await createMutation.mutateAsync({
       title: values.title,
       description: values.description?.trim() || null,
       status: values.status,
       priority: values.priority,
       visibility: values.visibility,
+      departmentId: values.visibility === "DEPARTMENT" ? values.departmentId?.trim() || null : null,
       estimatedMinutes: estimated,
       ...schedulePayload,
       primaryAssigneeMemberId:
         canAssign && values.primaryAssigneeMemberId ? values.primaryAssigneeMemberId : undefined,
+      collaboratorMemberIds: canAssign && collaborators.length > 0 ? collaborators : undefined,
     });
     onOpenChange(false);
   };
@@ -243,12 +279,28 @@ export function TaskFormDialog({
             />
           </div>
 
+          {taskApi.scope === "tenant" && visibility === "DEPARTMENT" ? (
+            <ControlledSelect
+              name="departmentId"
+              label="Team / Department"
+              placeholder={
+                departmentOptions.length > 0 ? "Select department" : "No departments available"
+              }
+              required
+              options={departmentOptions.map((d) => ({
+                value: d.id,
+                label: d.code ? `${d.name} (${d.code})` : d.name,
+              }))}
+              returnPrimitiveValue
+            />
+          ) : null}
+
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
-              <p className="text-sm font-medium">All-day task</p>
-              <p className="text-muted-foreground text-xs">
+              <Typography variant="small">All-day task</Typography>
+              <Typography variant="help" className="block">
                 Toggle off to schedule specific start and end times.
-              </p>
+              </Typography>
             </div>
             <ControlledSwitch name="isAllDay" />
           </div>
@@ -330,11 +382,38 @@ export function TaskFormDialog({
                 name="primaryAssigneeMemberId"
                 label="Primary assignee"
                 placeholder="Unassigned"
-                options={assigneeOptions.map((a) => ({ value: a.id, label: a.label }))}
+                options={[
+                  { value: "", label: "Unassigned" },
+                  ...assigneeOptions.map((a) => ({ value: a.id, label: a.label })),
+                ]}
                 returnPrimitiveValue
               />
             ) : null}
           </div>
+
+          {!isEditing && canAssign && collaboratorOptions.length > 0 ? (
+            <div className="flex flex-col gap-1.5">
+              <Label>Team Collaborators</Label>
+              <Controller
+                control={methods.control}
+                name="collaboratorMemberIds"
+                render={({ field }) => (
+                  <VirtualizedSelect<string>
+                    isMultiSelect
+                    maxTagCount="responsive"
+                    options={collaboratorOptions}
+                    value={field.value ?? []}
+                    placeholder="Select team collaborators…"
+                    searchPlaceholder="Search members…"
+                    onValueChange={(opt) => {
+                      const list = Array.isArray(opt) ? opt : opt ? [opt] : [];
+                      field.onChange(list.map((o) => String(o.value)));
+                    }}
+                  />
+                )}
+              />
+            </div>
+          ) : null}
 
           <DialogFooter>
             <Button

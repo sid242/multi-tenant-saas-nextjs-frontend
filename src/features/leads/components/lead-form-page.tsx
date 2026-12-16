@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, DollarSign, Lock, Shield, User } from "lucide-react";
+import { ArrowLeft, DollarSign, Lock, MapPin, Shield, User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -21,13 +21,21 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PATHS } from "@/config/routes";
+import { GeoHierarchyFields } from "@/features/geo";
 import { useActiveTenant } from "@/features/tenants";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useCan } from "@/lib/auth/capabilities";
 import { useTenantHref } from "@/lib/tenancy";
 
-import { useCreateLead, useLead, useLeadAssigneeOptions, useUpdateLead } from "../queries";
+import {
+  useCreateLead,
+  useLead,
+  useLeadAssigneeOptions,
+  useLeadOrgOptions,
+  useUpdateLead,
+} from "../queries";
 import { createLeadSchema, type CreateLeadFormValues } from "../schemas";
 import { LeadAssignmentsPanel } from "./lead-assignments-panel";
 
@@ -38,21 +46,6 @@ const STATUS_OPTIONS = [
   { label: "Proposal Sent", value: "proposal" },
   { label: "Closed Won", value: "won" },
   { label: "Closed Lost", value: "lost" },
-];
-
-const DEPARTMENT_OPTIONS = [
-  { label: "Enterprise Sales", value: "sales-enterprise" },
-  { label: "SMB Sales", value: "sales-smb" },
-  { label: "Inbound SDR", value: "sales-inbound" },
-  { label: "Strategic Accounts", value: "strategic-accounts" },
-];
-
-const REGION_OPTIONS = [
-  { label: "North America (NA)", value: "na" },
-  { label: "Asia-Pacific (APAC)", value: "apac" },
-  { label: "Europe & Middle East (EMEA)", value: "emea" },
-  { label: "Latin America (LATAM)", value: "latam" },
-  { label: "Global", value: "global" },
 ];
 
 interface LeadFormPageProps {
@@ -74,6 +67,9 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
   const { data: assigneeOptionsList = [], isLoading: assigneesLoading } = useLeadAssigneeOptions({
     enabled: Boolean(activeTenant?.id),
   });
+  const { data: orgOptions, isLoading: orgOptionsLoading } = useLeadOrgOptions({
+    enabled: Boolean(activeTenant?.id),
+  });
   const createMutation = useCreateLead();
   const updateMutation = useUpdateLead();
   const canMutate = isEditing ? policyUpdate && lead?.canUpdate === true : policyCreate;
@@ -87,8 +83,12 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
       company: "",
       status: "new",
       value: 0,
-      departmentId: "",
-      regionId: "",
+      departmentScopeId: "",
+      shiftId: "",
+      countryGeoId: null,
+      stateGeoId: null,
+      districtGeoId: null,
+      localityGeoId: null,
       assignedMemberId: "",
       isConfidential: false,
       notes: "",
@@ -105,8 +105,12 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
         company: lead.company ?? "",
         status: lead.status ?? "new",
         value: lead.value ?? 0,
-        departmentId: lead.departmentId ?? "",
-        regionId: lead.regionId ?? "",
+        departmentScopeId: lead.departmentScopeId ?? "",
+        shiftId: lead.shiftId ?? "",
+        countryGeoId: lead.countryGeoId ?? null,
+        stateGeoId: lead.stateGeoId ?? null,
+        districtGeoId: lead.districtGeoId ?? null,
+        localityGeoId: lead.localityGeoId ?? null,
         assignedMemberId: lead.assignedMemberId ?? "",
         isConfidential: lead.isConfidential ?? false,
         notes: lead.notes ?? "",
@@ -129,8 +133,12 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
             company: values.company?.trim() || undefined,
             status: values.status,
             value: Number(values.value ?? 0),
-            departmentId: values.departmentId || undefined,
-            regionId: values.regionId || undefined,
+            departmentScopeId: values.departmentScopeId?.trim() || null,
+            shiftId: values.shiftId?.trim() || null,
+            countryGeoId: values.countryGeoId ?? null,
+            stateGeoId: values.stateGeoId ?? null,
+            districtGeoId: values.districtGeoId ?? null,
+            localityGeoId: values.localityGeoId ?? null,
             assignedMemberId:
               lead?.canReassign === true ? values.assignedMemberId?.trim() || null : undefined,
             isConfidential:
@@ -147,8 +155,12 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
           company: values.company?.trim() || undefined,
           status: values.status,
           value: Number(values.value ?? 0),
-          departmentId: values.departmentId || undefined,
-          regionId: values.regionId || undefined,
+          departmentScopeId: values.departmentScopeId?.trim() || undefined,
+          shiftId: values.shiftId?.trim() || undefined,
+          countryGeoId: values.countryGeoId ?? undefined,
+          stateGeoId: values.stateGeoId ?? undefined,
+          districtGeoId: values.districtGeoId ?? undefined,
+          localityGeoId: values.localityGeoId ?? undefined,
           assignedMemberId: values.assignedMemberId?.trim() || undefined,
           isConfidential: Boolean(values.isConfidential),
           notes: values.notes?.trim() || undefined,
@@ -202,14 +214,14 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
               Back to CRM Leads
             </Link>
           </Button>
-          <h1 className="text-foreground text-2xl font-bold tracking-tight">
+          <Typography variant="h1">
             {isEditing ? `Edit Lead: ${lead?.name ?? "Details"}` : "Create New CRM Lead"}
-          </h1>
-          <p className="text-muted-foreground text-sm">
+          </Typography>
+          <Typography variant="muted">
             {isEditing
               ? "Update pipeline status, deal value, or confidentiality scope."
               : "Capture a customer lead subject to fine-grained Policy-Based Access Control (PBAC)."}
-          </p>
+          </Typography>
         </div>
       </div>
 
@@ -380,18 +392,57 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
               />
               <ControlledSelect
                 control={methods.control}
-                name="departmentId"
+                name="departmentScopeId"
                 returnPrimitiveValue
-                label="Department Label"
-                options={DEPARTMENT_OPTIONS}
+                label="Department"
+                placeholder="No department"
+                loading={orgOptionsLoading}
+                options={[
+                  { label: "No department", value: "" },
+                  ...(orgOptions?.departments.map((d) => ({
+                    label: d.code ? `${d.name} (${d.code})` : d.name,
+                    value: d.id,
+                  })) ?? []),
+                ]}
               />
               <ControlledSelect
                 control={methods.control}
-                name="regionId"
+                name="shiftId"
                 returnPrimitiveValue
-                label="Region Label"
-                options={REGION_OPTIONS}
+                label="Shift"
+                placeholder="No shift"
+                loading={orgOptionsLoading}
+                options={[
+                  { label: "No shift", value: "" },
+                  ...(orgOptions?.shifts.map((s) => ({
+                    label: `${s.name} (${s.startTime}–${s.endTime})`,
+                    value: s.id,
+                  })) ?? []),
+                ]}
               />
+            </CardContent>
+          </Card>
+
+          {/* Card 3: Geographic Territory Hierarchy */}
+          <Card className="border-border/80 shadow-xs">
+            <CardHeader className="pb-4">
+              <div className="flex items-center gap-2">
+                <div className="bg-info/10 text-info flex h-8 w-8 items-center justify-center rounded-lg">
+                  <MapPin className="h-4 w-4" />
+                </div>
+                <div>
+                  <CardTitle className="text-base font-semibold">
+                    Territory &amp; Geographic Region
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Country, state, district, and city hierarchy synchronized with workspace Geo
+                    data.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <GeoHierarchyFields disabled={isPending} />
             </CardContent>
           </Card>
         </ResourceFormLayout>

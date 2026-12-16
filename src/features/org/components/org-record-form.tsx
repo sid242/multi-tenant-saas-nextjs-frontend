@@ -4,7 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import {
+  ControlledInput,
+  ControlledSelect,
+  ControlledTimePicker,
+  FormWrapper,
+} from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 
 import { createShiftSchema, type CreateDepartmentInput, type CreateShiftInput } from "../schemas";
@@ -114,8 +119,8 @@ export function ShiftForm({ shift, pending, onSubmit, onCancel, compact = false 
       className={compact ? "grid gap-4 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-5 sm:items-end"}
     >
       <ControlledInput name="name" label="Name" placeholder="Day Shift" required />
-      <ControlledInput name="startTime" label="Start (HH:MM)" required />
-      <ControlledInput name="endTime" label="End (HH:MM)" required />
+      <ControlledTimePicker name="startTime" label="Start (HH:MM)" required />
+      <ControlledTimePicker name="endTime" label="End (HH:MM)" required />
       <ControlledInput name="timezone" label="Timezone" required />
       <div className="flex gap-2">
         {onCancel && (

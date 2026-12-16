@@ -30,8 +30,8 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
@@ -55,7 +55,7 @@ import {
 import { useTaskCalendar, useUpdateTaskSchedule } from "../queries";
 import type { TaskCalendarEvent, TaskRecord } from "../schemas";
 import { TaskDetailSheet } from "./task-detail-sheet";
-import { TaskFormDialog, type AssigneeOption } from "./task-form-dialog";
+import { TaskFormDialog, type AssigneeOption, type DepartmentOption } from "./task-form-dialog";
 import { TaskMiniCalendar } from "./task-mini-calendar";
 
 interface TaskCalendarViewProps {
@@ -63,6 +63,7 @@ interface TaskCalendarViewProps {
   scopeId: string;
   listHref: string;
   assigneeOptions?: AssigneeOption[];
+  departmentOptions?: DepartmentOption[];
   canCreate?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
@@ -157,6 +158,7 @@ function TaskCalendarViewInner({
   scopeId,
   listHref,
   assigneeOptions = [],
+  departmentOptions = [],
   canCreate = false,
   canUpdate = false,
   canDelete = false,
@@ -171,6 +173,7 @@ function TaskCalendarViewInner({
     rawView && rawView in VIEW_LABELS ? rawView : "dayGridMonth";
   const statusFilter = get("status") ?? "ALL";
   const priorityFilter = get("priority") ?? "ALL";
+  const departmentFilter = get("departmentId") ?? "ALL";
   const assigneeFilter = get("assigneeId") ?? "ALL";
   const startDateFilter = get("startDate") ?? "";
   const endDateFilter = get("endDate") ?? "";
@@ -209,6 +212,7 @@ function TaskCalendarViewInner({
     end: queryRange.end,
     status: statusFilter !== "ALL" ? statusFilter : undefined,
     priority: priorityFilter !== "ALL" ? priorityFilter : undefined,
+    departmentId: departmentFilter !== "ALL" ? departmentFilter : undefined,
     assigneeId: assigneeFilter !== "ALL" ? assigneeFilter : undefined,
   });
 
@@ -244,6 +248,7 @@ function TaskCalendarViewInner({
 
   const activeExtraFilters =
     (priorityFilter !== "ALL" ? 1 : 0) +
+    (departmentFilter !== "ALL" ? 1 : 0) +
     (assigneeFilter !== "ALL" ? 1 : 0) +
     (startDateFilter ? 1 : 0) +
     (endDateFilter ? 1 : 0);
@@ -403,6 +408,7 @@ function TaskCalendarViewInner({
                       setParams({
                         status: null,
                         priority: null,
+                        departmentId: null,
                         assigneeId: null,
                         startDate: null,
                         endDate: null,
@@ -415,33 +421,30 @@ function TaskCalendarViewInner({
                 ) : null}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <div className="space-y-1">
                   <label className="text-muted-foreground text-[11px] font-medium">
                     Start Date
                   </label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={startDateFilter}
-                    onChange={(e) => {
-                      const next = e.target.value;
+                    ariaLabel="Filter start date"
+                    onChange={(next) => {
                       setParams({ startDate: next || null });
                       if (next) {
                         calendarRef.current?.getApi().gotoDate(next);
                         setSelectedDate(next);
                       }
                     }}
-                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-muted-foreground text-[11px] font-medium">End Date</label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={endDateFilter}
                     min={startDateFilter || undefined}
-                    onChange={(e) => setParams({ endDate: e.target.value || null })}
-                    className="h-8 text-xs"
+                    ariaLabel="Filter end date"
+                    onChange={(next) => setParams({ endDate: next || null })}
                   />
                 </div>
               </div>
@@ -467,6 +470,32 @@ function TaskCalendarViewInner({
                   </SelectContent>
                 </Select>
               </div>
+
+              {taskApi.scope === "tenant" && departmentOptions.length > 0 ? (
+                <div className="space-y-1.5">
+                  <label className="text-muted-foreground text-[11px] font-medium">
+                    Department
+                  </label>
+                  <Select
+                    value={departmentFilter}
+                    onValueChange={(val) => setParams({ departmentId: val === "ALL" ? null : val })}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue placeholder="All Departments" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL" className="text-xs">
+                        All Departments
+                      </SelectItem>
+                      {departmentOptions.map((dept) => (
+                        <SelectItem key={dept.id} value={dept.id} className="text-xs">
+                          {dept.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : null}
 
               {assigneeOptions.length > 0 ? (
                 <div className="space-y-1.5">
@@ -679,6 +708,7 @@ function TaskCalendarViewInner({
         task={editingTask}
         defaultDate={defaultDate}
         assigneeOptions={assigneeOptions}
+        departmentOptions={departmentOptions}
         canAssign={canAssign}
       />
 

@@ -37,6 +37,27 @@ export interface CreateTaskPayload {
   timezone?: string | null;
   estimatedMinutes?: number | null;
   primaryAssigneeMemberId?: string | null;
+  collaboratorMemberIds?: string[];
+}
+
+export interface TaskFormDepartmentOption {
+  id: string;
+  name: string;
+  code: string | null;
+}
+
+export interface TaskFormMemberOption {
+  id: string;
+  userId: string;
+  name: string | null;
+  email: string;
+  departmentId: string | null;
+  jobTitle: string | null;
+}
+
+export interface TaskFormOptions {
+  departments: TaskFormDepartmentOption[];
+  members: TaskFormMemberOption[];
 }
 
 export interface UpdateTaskPayload extends Partial<CreateTaskPayload> {
@@ -58,9 +79,17 @@ export interface TaskApi {
   listTasks: (filters?: TaskListFilters, signal?: AbortSignal) => Promise<TaskListResponse>;
   getSummary: (signal?: AbortSignal) => Promise<TaskSummary>;
   getCalendar: (
-    params: { start: string; end: string; status?: string; priority?: string; assigneeId?: string },
+    params: {
+      start: string;
+      end: string;
+      status?: string;
+      priority?: string;
+      departmentId?: string;
+      assigneeId?: string;
+    },
     signal?: AbortSignal,
   ) => Promise<TaskCalendarResponse>;
+  getFormOptions?: (signal?: AbortSignal) => Promise<TaskFormOptions>;
   getTask: (taskId: string, signal?: AbortSignal) => Promise<TaskRecord>;
   createTask: (input: CreateTaskPayload) => Promise<TaskRecord>;
   updateTask: (taskId: string, input: UpdateTaskPayload) => Promise<TaskRecord>;
@@ -149,6 +178,10 @@ export function createTaskApi(scope: "tenant" | "platform", basePath: string): T
       const qs = buildQueryString(params);
       return api.get<TaskCalendarResponse>(`${basePath}/calendar${qs}`, { signal });
     },
+    getFormOptions:
+      scope === "tenant"
+        ? (signal) => api.get<TaskFormOptions>(`${basePath}/form-options`, { signal })
+        : undefined,
     getTask: (taskId, signal) => api.get<TaskRecord>(`${basePath}/${taskId}`, { signal }),
     createTask: (input) => api.post<TaskRecord>(basePath, input),
     updateTask: (taskId, input) => api.patch<TaskRecord>(`${basePath}/${taskId}`, input),

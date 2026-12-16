@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { EmptyState } from "@/components/molecules/empty-state";
 import {
+  ControlledDatePicker,
   ControlledInput,
   ControlledSelect,
   ControlledSwitch,
@@ -395,12 +396,8 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
                 placeholder="https://status.example.com"
               />
               <div className="grid gap-3 sm:grid-cols-2">
-                <ControlledInput
-                  name="startsAt"
-                  label="Starts at (optional)"
-                  type="datetime-local"
-                />
-                <ControlledInput name="endsAt" label="Ends at (optional)" type="datetime-local" />
+                <ControlledDatePicker name="startsAt" label="Starts at (optional)" includeTime />
+                <ControlledDatePicker name="endsAt" label="Ends at (optional)" includeTime />
               </div>
               <ControlledSwitch name="dismissible" label="Allow users to dismiss" />
               <div className="flex gap-2 pt-2">

@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { formatDateOnly, formatDateTime, formatRelativeTime } from "@/lib/date";
 import { useDebouncedValue, useSearchQueryParams } from "@/lib/hooks";
 
@@ -39,7 +40,9 @@ import {
   TASK_PRIORITY_META,
   TASK_STATUS_META,
   TASK_STATUSES,
+  TASK_VISIBILITY_LABELS,
   type TaskStatus,
+  type TaskVisibility,
 } from "../constants";
 import {
   useDeleteTask,
@@ -51,13 +54,14 @@ import {
 import type { TaskListFilters, TaskRecord } from "../schemas";
 import { TaskPriorityBadge, TaskStatusBadge } from "./task-badges";
 import { TaskDetailSheet } from "./task-detail-sheet";
-import { TaskFormDialog, type AssigneeOption } from "./task-form-dialog";
+import { TaskFormDialog, type AssigneeOption, type DepartmentOption } from "./task-form-dialog";
 
 interface TaskWorkspaceViewProps {
   taskApi: TaskApi;
   scopeId: string;
   calendarHref: string;
   assigneeOptions?: AssigneeOption[];
+  departmentOptions?: DepartmentOption[];
   canCreate?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
@@ -78,6 +82,7 @@ function TaskWorkspaceViewInner({
   scopeId,
   calendarHref,
   assigneeOptions = [],
+  departmentOptions = [],
   canCreate = false,
   canUpdate = false,
   canDelete = false,
@@ -89,6 +94,8 @@ function TaskWorkspaceViewInner({
   const urlSearch = get("search") ?? "";
   const statusFilter = get("status") ?? "ALL";
   const priorityFilter = get("priority") ?? "ALL";
+  const departmentFilter = get("departmentId") ?? "ALL";
+  const assigneeFilter = get("assigneeId") ?? "ALL";
   const overdueOnly = getBoolean("overdue", false) ?? false;
   const dueTodayOnly = getBoolean("dueToday", false) ?? false;
   const page = Math.max(1, getNumber("page", 1) ?? 1);
@@ -115,13 +122,25 @@ function TaskWorkspaceViewInner({
       search: debouncedSearch.trim() || undefined,
       status: statusFilter !== "ALL" ? statusFilter : undefined,
       priority: priorityFilter !== "ALL" ? priorityFilter : undefined,
+      departmentId: departmentFilter !== "ALL" ? departmentFilter : undefined,
+      assigneeId: assigneeFilter !== "ALL" ? assigneeFilter : undefined,
       overdue: overdueOnly || undefined,
       dueFrom: dueTodayOnly ? todayStr : undefined,
       dueTo: dueTodayOnly ? todayStr : undefined,
       page,
       limit: 20,
     }),
-    [debouncedSearch, statusFilter, priorityFilter, overdueOnly, dueTodayOnly, todayStr, page],
+    [
+      debouncedSearch,
+      statusFilter,
+      priorityFilter,
+      departmentFilter,
+      assigneeFilter,
+      overdueOnly,
+      dueTodayOnly,
+      todayStr,
+      page,
+    ],
   );
 
   const summaryQuery = useTaskSummary(taskApi, scopeId);
@@ -169,13 +188,19 @@ function TaskWorkspaceViewInner({
           onClick={() => setDetailTaskId(row.id)}
           className="text-left hover:underline"
         >
-          <p
-            className={`font-medium ${
+          <Typography
+            variant="small"
+            className={`block ${
               row.status === "COMPLETED" ? "text-muted-foreground line-through" : ""
             }`}
           >
             {row.title}
-          </p>
+          </Typography>
+          <Typography variant="help" className="block">
+            {row.departmentName
+              ? row.departmentName
+              : (TASK_VISIBILITY_LABELS[row.visibility as TaskVisibility] ?? row.visibility)}
+          </Typography>
         </button>
       ),
     },
@@ -419,6 +444,48 @@ function TaskWorkspaceViewInner({
             </SelectContent>
           </Select>
 
+          {taskApi.scope === "tenant" && departmentOptions.length > 0 && (
+            <Select
+              value={departmentFilter}
+              onValueChange={(val) => {
+                setParams({ departmentId: val === "ALL" ? null : val, page: null });
+              }}
+            >
+              <SelectTrigger aria-label="Filter by department" className="w-40">
+                <SelectValue placeholder="All Departments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Departments</SelectItem>
+                {departmentOptions.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {assigneeOptions.length > 0 && (
+            <Select
+              value={assigneeFilter}
+              onValueChange={(val) => {
+                setParams({ assigneeId: val === "ALL" ? null : val, page: null });
+              }}
+            >
+              <SelectTrigger aria-label="Filter by assignee" className="w-40">
+                <SelectValue placeholder="All Assignees" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Assignees</SelectItem>
+                {assigneeOptions.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
           {(overdueOnly || dueTodayOnly) && (
             <Button
               type="button"
@@ -496,6 +563,7 @@ function TaskWorkspaceViewInner({
         scopeId={scopeId}
         task={editingTask}
         assigneeOptions={assigneeOptions}
+        departmentOptions={departmentOptions}
         canAssign={canAssign}
       />
 

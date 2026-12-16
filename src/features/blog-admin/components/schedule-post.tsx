@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { ControlledDatePicker, FormWrapper } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
@@ -43,9 +43,9 @@ export function SchedulePost({ id, version }: { id: string; version: number }) {
         onSubmit={(values) => mutation.mutate(values)}
         className="mt-3 flex flex-wrap items-end gap-3"
       >
-        <ControlledInput
+        <ControlledDatePicker
           name="date"
-          type="datetime-local"
+          includeTime
           label="Publish at (your local time)"
           disabled={mutation.isPending}
         />

@@ -3,6 +3,12 @@ import { api } from "@/lib/api/http";
 import type { GeoItem, GeoPointLookup, PinDetails } from "./types";
 
 /**
+ * Retrieves countries.
+ */
+export const getCountries = (signal?: AbortSignal): Promise<GeoItem[]> =>
+  api.get<GeoItem[]>("/geo/countries", { signal });
+
+/**
  * Retrieves states.
  */
 export const getStates = (signal?: AbortSignal): Promise<GeoItem[]> =>

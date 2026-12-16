@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 
 import {
   ControlledCheckbox,
+  ControlledDatePicker,
   ControlledInput,
   ControlledSelect,
   FormWrapper,
@@ -156,8 +157,8 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
               label={t("coupons.cap")}
               disabled={immutable}
             />
-            <ControlledInput name="validFrom" type="datetime-local" label={t("coupons.from")} />
-            <ControlledInput name="validUntil" type="datetime-local" label={t("coupons.until")} />
+            <ControlledDatePicker name="validFrom" includeTime label={t("coupons.from")} />
+            <ControlledDatePicker name="validUntil" includeTime label={t("coupons.until")} />
             <ControlledSelect
               isMultiSelect
               returnPrimitiveValue

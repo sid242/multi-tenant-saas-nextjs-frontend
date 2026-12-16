@@ -6,7 +6,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { FilterBar } from "@/components/molecules/filter-bar";
-import { ControlledInput, ControlledSelect, FormWrapper } from "@/components/molecules/forms";
+import {
+  ControlledDatePicker,
+  ControlledInput,
+  ControlledSelect,
+  FormWrapper,
+} from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
 
 import { getTerms } from "../taxonomy";
@@ -199,16 +204,14 @@ export function BlogFilters({ onApply }: { onApply: (value: BlogFiltersValue) =>
             label: "Published from (UTC)",
             priority: "secondary",
             active: Boolean(values.publishedFrom),
-            render: <ControlledInput name="publishedFrom" aria-label="Published from" type="date" />,
+            render: <ControlledDatePicker name="publishedFrom" aria-label="Published from" />,
           },
           {
             id: "publishedTo",
             label: "Published through (UTC)",
             priority: "secondary",
             active: Boolean(values.publishedTo),
-            render: (
-              <ControlledInput name="publishedTo" aria-label="Published through" type="date" />
-            ),
+            render: <ControlledDatePicker name="publishedTo" aria-label="Published through" />,
           },
         ]}
         actions={

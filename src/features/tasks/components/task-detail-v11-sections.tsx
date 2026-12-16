@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -325,11 +326,13 @@ export function TaskRemindersSection({ taskApi, scopeId, taskId, canUpdate }: Se
 
       {canUpdate ? (
         <form onSubmit={handleSchedule} className="flex flex-wrap items-center gap-1.5 pt-1">
-          <Input
-            type="datetime-local"
+          <DatePicker
+            includeTime
             value={remindAt}
-            onChange={(e) => setRemindAt(e.target.value)}
-            className="h-8 flex-1 text-xs"
+            ariaLabel="Reminder date & time"
+            placeholder="Pick reminder time"
+            onChange={setRemindAt}
+            className="min-w-48 flex-1"
           />
           <Select value={channel} onValueChange={(v) => setChannel(v as "IN_APP" | "EMAIL")}>
             <SelectTrigger className="h-8 w-28 text-xs">
