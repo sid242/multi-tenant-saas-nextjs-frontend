@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { CompleteStaffPasswordResetInput } from "@/config/platform-auth";
 import type {
   CreatePolicyInput,
+  EvaluatePolicyInput,
+  EvaluationResult,
   ListPoliciesFilter,
   Policy,
   PolicyRegistry,
@@ -917,6 +919,13 @@ export async function getPlatformPolicyRegistry(
   signal?: AbortSignal,
 ): Promise<Pick<PolicyRegistry, "resources" | "operators">> {
   return api.get("/platform/policies/registry", { signal });
+}
+
+/** Runs a non-persisted dry-run evaluation of a platform access policy or condition tree. */
+export async function evaluatePlatformPolicyDryRun(
+  input: EvaluatePolicyInput,
+): Promise<EvaluationResult> {
+  return api.post<EvaluationResult>("/platform/policies/evaluate", input);
 }
 
 // ==========================================

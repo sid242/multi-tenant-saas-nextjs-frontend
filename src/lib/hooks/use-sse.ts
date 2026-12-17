@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export interface SseOptions<T = unknown> {
   enabled?: boolean;
@@ -12,10 +12,26 @@ export interface SseOptions<T = unknown> {
 
 /**
  * Universal Server-Sent Events (SSE) hook for real-time unidirectional streaming.
- * Provides resilient, proxy-friendly streaming over standard HTTP without WebSocket ticket handshakes.
+ * Uses latest-callback refs so inline listener objects never thrash the EventSource connection.
  */
 export function useServerSentEvents(url: string | null | undefined, options: SseOptions = {}) {
   const { enabled = true, onMessage, onError, onOpen, eventListeners } = options;
+
+  const onMessageRef = useRef(onMessage);
+  const onErrorRef = useRef(onError);
+  const onOpenRef = useRef(onOpen);
+  const listenersRef = useRef(eventListeners);
+
+  useEffect(() => {
+    onMessageRef.current = onMessage;
+    onErrorRef.current = onError;
+    onOpenRef.current = onOpen;
+    listenersRef.current = eventListeners;
+  });
+
+  const eventNamesKey = Object.keys(eventListeners ?? {})
+    .sort()
+    .join(",");
 
   useEffect(() => {
     if (!enabled || !url) return;
@@ -28,45 +44,46 @@ export function useServerSentEvents(url: string | null | undefined, options: Sse
     }
 
     source.onopen = (e) => {
-      onOpen?.(e);
+      onOpenRef.current?.(e);
     };
 
     source.onerror = (e) => {
-      onError?.(e);
+      onErrorRef.current?.(e);
     };
 
     source.onmessage = (e) => {
-      if (!onMessage) return;
+      const handler = onMessageRef.current;
+      if (!handler) return;
       try {
         const parsed: unknown = JSON.parse(e?.data);
-        onMessage?.(parsed as Parameters<NonNullable<typeof onMessage>>[0]);
+        handler(parsed as Parameters<NonNullable<typeof onMessage>>[0]);
       } catch {
-        onMessage?.(e?.data as Parameters<NonNullable<typeof onMessage>>[0]);
+        handler(e?.data as Parameters<NonNullable<typeof onMessage>>[0]);
       }
     };
 
-    // Attach named SSE event listeners
     const cleanups: (() => void)[] = [];
-    if (eventListeners) {
-      for (const [eventName, handler] of Object.entries(eventListeners)) {
-        const listener = (event: MessageEvent) => {
-          try {
-            const parsed: unknown = JSON.parse(event?.data);
-            handler?.(parsed);
-          } catch {
-            handler?.(event?.data);
-          }
-        };
-        source.addEventListener(eventName, listener);
-        cleanups.push(() => source?.removeEventListener(eventName, listener));
-      }
+    const registeredNames = eventNamesKey ? eventNamesKey.split(",") : [];
+    for (const eventName of registeredNames) {
+      const listener = (event: MessageEvent) => {
+        const handler = listenersRef.current?.[eventName];
+        if (!handler) return;
+        try {
+          const parsed: unknown = JSON.parse(event?.data);
+          handler(parsed);
+        } catch {
+          handler(event?.data);
+        }
+      };
+      source.addEventListener(eventName, listener);
+      cleanups.push(() => source?.removeEventListener(eventName, listener));
     }
 
     return () => {
       for (const cleanup of cleanups) {
-        cleanup?.();
+        cleanup();
       }
       source?.close?.();
     };
-  }, [url, enabled, onMessage, onError, onOpen, eventListeners]);
+  }, [url, enabled, eventNamesKey]);
 }

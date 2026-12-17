@@ -110,7 +110,9 @@ export async function resolveTenantByHost(host: string): Promise<PublicTenantRes
     });
 
     if (!res.ok) {
-      setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
+      if (res.status === 404) {
+        setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
+      }
       return null;
     }
 
@@ -120,7 +122,6 @@ export async function resolveTenantByHost(host: string): Promise<PublicTenantRes
     setInCache(cacheKey, data, data ? CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS);
     return data;
   } catch {
-    setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
     return null;
   }
 }
@@ -144,7 +145,9 @@ export async function resolveTenantBySlug(slug: string): Promise<PublicTenantRes
     });
 
     if (!res.ok) {
-      setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
+      if (res.status === 404) {
+        setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
+      }
       return null;
     }
 
@@ -154,7 +157,6 @@ export async function resolveTenantBySlug(slug: string): Promise<PublicTenantRes
     setInCache(cacheKey, data, data ? CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS);
     return data;
   } catch {
-    setInCache(cacheKey, null, NEGATIVE_CACHE_TTL_MS);
     return null;
   }
 }

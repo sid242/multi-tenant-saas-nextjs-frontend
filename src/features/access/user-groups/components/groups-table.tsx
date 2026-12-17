@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Archive, Edit, Eye, MoreVertical, Plus, Search, Users } from "lucide-react";
 
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { formatDateOnly } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatusBadge } from "./group-status-badge";
@@ -59,6 +60,18 @@ export function GroupsTable({
   canManageMembers = true,
 }: GroupsTableProps) {
   const [searchInput, setSearchInput] = useState(filters.search ?? "");
+  const debouncedSearch = useDebouncedValue(searchInput, 250);
+
+  useEffect(() => {
+    const normalized = debouncedSearch.trim() || undefined;
+    if (normalized !== (filters.search?.trim() || undefined)) {
+      onFiltersChange({
+        ...filters,
+        search: normalized,
+        page: 1,
+      });
+    }
+  }, [debouncedSearch, filters, onFiltersChange]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

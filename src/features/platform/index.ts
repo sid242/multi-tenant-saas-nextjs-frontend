@@ -59,6 +59,7 @@ export {
   useVerifyPlatformTwoFactor,
   usePlatformPolicies,
   usePlatformPolicy,
+  usePlatformDryRunEvaluation,
   useCreatePlatformPolicy,
   useUpdatePlatformPolicy,
   useDeletePlatformPolicy,
@@ -95,6 +96,8 @@ export { PlatformProfileDialog } from "./components/platform-profile-dialog";
 export { PlatformChangePasswordDialog } from "./components/platform-change-password-dialog";
 export { PlatformAccountView } from "./components/platform-account-view";
 export { PlatformPoliciesTable } from "./components/platform-policies-table";
+export { PlatformPolicyDetailPage } from "./components/platform-policy-detail-page";
+export { PlatformPolicyDryRunCard } from "./components/platform-policy-dry-run-card";
 export { PlatformPolicyFormPage } from "./components/platform-policy-form-page";
 export { AttachPlatformRoleDialog } from "./components/attach-platform-role-dialog";
 export { PlatformPermissionGate } from "./components/platform-permission-gate";

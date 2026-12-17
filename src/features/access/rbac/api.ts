@@ -111,37 +111,22 @@ export async function getTenantRoles(
   params?: ListRolesFilter,
   signal?: AbortSignal,
 ): Promise<Role[]> {
-  try {
-    const qs = buildQueryString(params);
-    const data = await api.get<Role[]>(`/rbac/tenants/${tenantId}/roles${qs}`, { signal });
-    return data?.length ? data : DEFAULT_ROLES;
-  } catch {
-    return DEFAULT_ROLES;
-  }
+  const qs = buildQueryString(params);
+  const data = await api.get<Role[] | { items?: Role[]; data?: Role[] }>(
+    `/rbac/tenants/${tenantId}/roles${qs}`,
+    { signal },
+  );
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.items)) return data.items;
+  if (data && Array.isArray(data.data)) return data.data;
+  return [];
 }
 
 /**
  * Creates tenant role.
  */
 export async function createTenantRole(tenantId: string, input: CreateRoleInput): Promise<Role> {
-  try {
-    return await api.post<Role>(`/rbac/tenants/${tenantId}/roles`, input);
-  } catch {
-    const newRole: Role = {
-      id: `role-${Date.now()}`,
-      name: input.name,
-      code: input.code,
-      description: input.description ?? "",
-      permissions: input.permissions,
-      scope: input.scope ?? "TENANT",
-      isActive: input.isActive ?? true,
-      isSystem: false,
-      usersCount: 0,
-      assignedUsersCount: 0,
-      assignedGroupsCount: 0,
-    };
-    return newRole;
-  }
+  return api.post<Role>(`/rbac/tenants/${tenantId}/roles`, input);
 }
 
 /**
@@ -159,11 +144,7 @@ export async function updateTenantRole(
  * Deletes tenant role.
  */
 export async function deleteTenantRole(tenantId: string, roleId: string): Promise<void> {
-  try {
-    await api.delete(`/rbac/tenants/${tenantId}/roles/${roleId}`);
-  } catch {
-    /* Optimistic fallback */
-  }
+  await api.delete(`/rbac/tenants/${tenantId}/roles/${roleId}`);
 }
 
 /**

@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { DEFAULT_ROLES, useTenantRoles } from "@/features/access/rbac";
+import { useTenantRoles } from "@/features/access/rbac";
 import { usePlatformRoles } from "@/features/platform";
 
 import { useBindPlatformGroupRole, useBindTenantGroupRole } from "../queries";
@@ -54,13 +54,12 @@ export function AssignGroupRolesDialog(props: AssignGroupRolesDialogProps) {
 function TenantAssignGroupRolesContent(props: AssignGroupRolesDialogProps) {
   const { data: allTenantRoles = [], isLoading } = useTenantRoles(props.tenantId);
   const bindMutation = useBindTenantGroupRole(props.tenantId);
-  const rolesList = allTenantRoles.length > 0 ? allTenantRoles : DEFAULT_ROLES;
 
   return (
     <AssignGroupRolesContent
       {...props}
       scopeLabel="workspace"
-      rolesList={rolesList}
+      rolesList={allTenantRoles}
       loadingRoles={isLoading}
       isPending={bindMutation.isPending}
       onBind={(input) => bindMutation.mutateAsync({ groupId: props.groupId, input })}

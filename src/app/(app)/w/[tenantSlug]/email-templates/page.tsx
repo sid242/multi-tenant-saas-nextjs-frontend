@@ -1,10 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { HistoryIcon, MailIcon, PlusIcon, ShieldAlertIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/molecules/page-header";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TENANT_PATHS } from "@/config/routes";
 import { DeliveryLogsTable, SuppressionsTable, TemplatesTable } from "@/features/email-templates";
@@ -16,7 +18,7 @@ import { useTenantHref } from "@/lib/tenancy";
 const EMAIL_TABS = ["templates", "delivery-logs", "suppressions"] as const;
 
 /** Renders the email templates page component. */
-export default function EmailTemplatesPage() {
+function EmailTemplatesPageContent() {
   const tenantHref = useTenantHref();
   const { activeTenantId } = useActiveTenant();
   const canCreate = useCan("email-templates", "create", activeTenantId);
@@ -97,5 +99,14 @@ export default function EmailTemplatesPage() {
         </Tabs>
       </div>
     </TenantPermissionGate>
+  );
+}
+
+/** Renders the email templates page component. */
+export default function EmailTemplatesPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <EmailTemplatesPageContent />
+    </Suspense>
   );
 }

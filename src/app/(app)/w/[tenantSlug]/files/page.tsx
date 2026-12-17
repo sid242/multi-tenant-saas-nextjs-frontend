@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import {
   ChevronRight,
   CornerLeftUp,
@@ -28,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   CreateFolderDialog,
   FilesSummary,
@@ -61,7 +62,9 @@ interface FolderModalState {
 export default function FilesPage() {
   return (
     <TenantPermissionGate permission={TENANT_PERMISSIONS.FILES_READ}>
-      <WorkspaceFiles />
+      <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+        <WorkspaceFiles />
+      </Suspense>
     </TenantPermissionGate>
   );
 }

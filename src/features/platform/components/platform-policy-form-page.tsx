@@ -30,6 +30,7 @@ import {
   usePlatformPolicyRegistry,
   useUpdatePlatformPolicy,
 } from "../queries";
+import { PlatformPolicyDryRunCard } from "./platform-policy-dry-run-card";
 
 const EFFECT_OPTIONS = [
   { label: "ALLOW — Permit Operation when conditions match", value: "allow" },
@@ -144,6 +145,9 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
   };
 
   const selectedResource = useWatch({ control: methods.control, name: "resource" });
+  const selectedAction = useWatch({ control: methods.control, name: "action" });
+  const selectedEffect = useWatch({ control: methods.control, name: "effect" });
+  const conditionsJson = useWatch({ control: methods.control, name: "conditionsJson" });
   const attributes =
     registry?.resources.find((resource) => resource.resource === selectedResource)?.attributes ??
     [];
@@ -245,6 +249,7 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
                 name="effect"
                 label="Policy Effect"
                 options={EFFECT_OPTIONS}
+                returnPrimitiveValue
                 required
               />
               <ControlledInput
@@ -357,6 +362,14 @@ export function PlatformPolicyFormPage({ policyId }: PlatformPolicyFormPageProps
           </SubmitButton>
         </div>
       </FormWrapper>
+
+      <PlatformPolicyDryRunCard
+        resource={selectedResource || "tenants"}
+        action={selectedAction || "read"}
+        effect={selectedEffect === "deny" ? "deny" : "allow"}
+        conditionsJson={conditionsJson}
+        policyId={policyId}
+      />
     </div>
   );
 }

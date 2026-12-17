@@ -5,6 +5,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { PLATFORM_ROUTES } from "@/config/routes";
 import type {
   CreatePolicyInput,
+  EvaluatePolicyInput,
   ListPoliciesFilter,
   UpdatePolicyInput,
 } from "@/features/access/policies";
@@ -27,6 +28,7 @@ import {
   enablePlatformTwoFactor,
   enableStaffEnrollment,
   endSupportSession,
+  evaluatePlatformPolicyDryRun,
   executeTenantDatabaseOperation,
   generatePlatformUserActivationLink,
   getPlatformAuditLogs,
@@ -1055,6 +1057,13 @@ export function usePlatformPolicyRegistry() {
     queryKey: ["platform", "policy-registry"],
     queryFn: ({ signal }) => getPlatformPolicyRegistry(signal),
     staleTime: 300_000,
+  });
+}
+
+/** React mutation hook for platform PBAC policy dry-run evaluation. */
+export function usePlatformDryRunEvaluation() {
+  return useMutation({
+    mutationFn: (input: EvaluatePolicyInput) => evaluatePlatformPolicyDryRun(input),
   });
 }
 

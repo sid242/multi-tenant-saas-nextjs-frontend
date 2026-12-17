@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { PLATFORM_ROUTES } from "@/config/routes";
-import { DEFAULT_ROLES, useTenantRoles } from "@/features/access/rbac";
+import { useTenantRoles } from "@/features/access/rbac";
 import { usePlatformRoles, useStaffList } from "@/features/platform";
 import { useActiveTenant, useTenantMembers, useTenants } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
@@ -119,11 +119,10 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
       }));
   }, [scope, tenantMembers, staffData]);
 
-  // Candidate roles (always populated with safe defaults)
+  // Candidate roles
   const candidateRoles = useMemo(() => {
     if (scope === "TENANT") {
-      const active = (allTenantRoles ?? []).filter((r) => r.isActive ?? true);
-      return active.length > 0 ? active : DEFAULT_ROLES;
+      return (allTenantRoles ?? []).filter((r) => r.isActive ?? true);
     }
     return (allPlatformRoles ?? []).filter((r) => r.isActive ?? true);
   }, [scope, allTenantRoles, allPlatformRoles]);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   Edit2Icon,
+  EyeIcon,
   Link2Icon,
   MoreHorizontalIcon,
   PlusIcon,
@@ -194,6 +195,15 @@ export function PlatformPoliciesTable() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link
+                              href={PLATFORM_ROUTES.POLICY_DETAIL(policy.id)}
+                              className="flex cursor-pointer items-center gap-2"
+                            >
+                              <EyeIcon className="h-4 w-4" />
+                              View Details
+                            </Link>
+                          </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleAttach(policy)}
                             className="cursor-pointer gap-2"

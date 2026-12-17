@@ -367,6 +367,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                   label="Resource Domain"
                   options={resourceOptions}
                   disabled={isRegistryLoading}
+                  returnPrimitiveValue
                   required
                 />
               ) : (
@@ -384,6 +385,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                 name="action"
                 label="Action Verb"
                 options={actionOptions}
+                returnPrimitiveValue
                 required
               />
             </div>
@@ -394,6 +396,7 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                 name="effect"
                 label="Policy Effect"
                 options={EFFECT_OPTIONS}
+                returnPrimitiveValue
                 required
               />
               <ControlledInput
