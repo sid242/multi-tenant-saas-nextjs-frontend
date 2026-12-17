@@ -87,6 +87,12 @@ export function BlogFilters({ onApply }: { onApply: (value: BlogFiltersValue) =>
                 name="search"
                 aria-label="Search title, slug or author"
                 placeholder="Search title, slug or author…"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    void methods.handleSubmit(onApply)();
+                  }
+                }}
               />
             ),
           },

@@ -139,7 +139,7 @@ export function StaffFormPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
               <ControlledInput
                 name="displayName"
                 label="Full Display Name"
@@ -147,36 +147,35 @@ export function StaffFormPage() {
                 required
               />
 
-              <div className="space-y-1">
-                <ControlledInput
-                  name="email"
-                  label="Corporate Work Email"
-                  type="email"
-                  placeholder="e.g. jane@platform.io"
-                  required
-                />
-                <div className="min-h-4 text-xs">
-                  {isCheckingEmail ? (
-                    <span className="text-muted-foreground flex items-center gap-1">
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      Checking availability...
-                    </span>
-                  ) : emailCheck && debouncedEmail ? (
-                    emailCheck.available ? (
-                      <span className="text-success dark:text-success flex items-center gap-1 font-medium">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Email is available
-                      </span>
-                    ) : (
-                      <span className="text-destructive flex items-center gap-1 font-medium">
-                        <AlertCircle className="h-3 w-3" />
-                        Staff account with this email already exists
-                      </span>
-                    )
-                  ) : null}
-                </div>
-              </div>
+              <ControlledInput
+                name="email"
+                label="Corporate Work Email"
+                type="email"
+                placeholder="e.g. jane@platform.io"
+                required
+              />
             </div>
+
+            {isCheckingEmail || (emailCheck && debouncedEmail) ? (
+              <div className="text-xs">
+                {isCheckingEmail ? (
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Checking availability...
+                  </span>
+                ) : emailCheck?.available ? (
+                  <span className="text-success dark:text-success flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Email is available
+                  </span>
+                ) : (
+                  <span className="text-destructive flex items-center gap-1 font-medium">
+                    <AlertCircle className="h-3 w-3" />
+                    Staff account with this email already exists
+                  </span>
+                )}
+              </div>
+            ) : null}
 
             <div className="space-y-1.5">
               <ControlledInput
@@ -208,6 +207,7 @@ export function StaffFormPage() {
             <ControlledSelect
               name="roleId"
               label="Assigned Operational Role"
+              required
               placeholder="Select a platform role…"
               returnPrimitiveValue
               options={roleOptions}

@@ -44,11 +44,11 @@ export function useLeads(filters?: ListLeadsFilter) {
   return useQuery(leadsListQueryOptions(slug, filters));
 }
 
-export function useLeadSummary(search?: string) {
+export function useLeadSummary(filters: ListLeadsFilter = {}) {
   const slug = useTenantUrl()?.slug ?? "";
   return useQuery({
-    queryKey: [...leadsKeys.lists(slug), "summary", search],
-    queryFn: ({ signal }) => getLeadSummary(search, signal),
+    queryKey: [...leadsKeys.lists(slug), "summary", filters],
+    queryFn: ({ signal }) => getLeadSummary(filters, signal),
     enabled: Boolean(slug),
     retry: false,
   });

@@ -131,50 +131,50 @@ export const DEFAULT_STARTER_HTML = `<div style="font-family: Arial, sans-serif;
   <!-- Header -->
   <div style="background-color: #0f172a; padding: 24px; text-align: center;">
     <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: bold;">{{org_name}}</h1>
-    <p style="color: #94a3b8; margin: 6px 0 0 0; font-size: 14px;">Exclusive Property Update</p>
+    <p style="color: #94a3b8; margin: 6px 0 0 0; font-size: 14px;">Workspace Notification</p>
   </div>
 
   <!-- Body -->
   <div style="padding: 24px;">
-    <h2 style="color: #1e293b; font-size: 18px; margin-top: 0;">Hello {{customer_name}},</h2>
+    <h2 style="color: #1e293b; font-size: 18px; margin-top: 0;">Hello {{recipient_name}},</h2>
     <p style="color: #475569; font-size: 14px; line-height: 1.6;">
-      Thank you for your interest in <strong>{{project_name}}</strong> located at {{project_location}}.
+      There is an update regarding <strong>{{subject_title}}</strong> in your {{org_name}} workspace.
     </p>
 
     <!-- Key Info Box -->
     <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; margin: 20px 0;">
-      <h3 style="color: #0f172a; font-size: 14px; margin-top: 0; margin-bottom: 12px; font-weight: bold;">Property Details</h3>
+      <h3 style="color: #0f172a; font-size: 14px; margin-top: 0; margin-bottom: 12px; font-weight: bold;">Summary</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #334155;">
         <tr>
-          <td style="padding: 6px 0; font-weight: bold; width: 40%;">Property Type:</td>
-          <td style="padding: 6px 0;">{{property_type}}</td>
+          <td style="padding: 6px 0; font-weight: bold; width: 40%;">Reference:</td>
+          <td style="padding: 6px 0;">{{reference_id}}</td>
         </tr>
         <tr>
-          <td style="padding: 6px 0; font-weight: bold;">Possession:</td>
-          <td style="padding: 6px 0;">{{possession_date}}</td>
+          <td style="padding: 6px 0; font-weight: bold;">Status:</td>
+          <td style="padding 6px 0;">{{status_label}}</td>
         </tr>
         <tr>
-          <td style="padding: 6px 0; font-weight: bold;">Unit Assigned:</td>
-          <td style="padding: 6px 0;">{{unit_number}}</td>
+          <td style="padding: 6px 0; font-weight: bold;">Updated By:</td>
+          <td style="padding: 6px 0;">{{actor_name}}</td>
         </tr>
       </table>
     </div>
 
     <p style="color: #475569; font-size: 14px; line-height: 1.6;">
-      Your dedicated property advisor is <strong>{{sales_member_name}}</strong>. Feel free to contact at {{sales_member_phone}} or {{sales_member_email}}.
+      {{message_body}}
     </p>
 
     <!-- CTA Button -->
     <div style="text-align: center; margin: 28px 0;">
-      <a href="https://savitara.com" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block; font-size: 14px;">
-        View Brochure & Floor Plans
+      <a href="{{action_url}}" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block; font-size: 14px;">
+        Open in Workspace
       </a>
     </div>
   </div>
 
   <!-- Footer -->
   <div style="background-color: #f1f5f9; padding: 16px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-    <p style="margin: 0;">{{org_name}} • Phone: {{org_phone}} • Email: {{org_email}}</p>
-    <p style="margin: 4px 0 0 0;">This email was sent to {{customer_email}}.</p>
+    <p style="margin: 0;">{{org_name}} • Support: {{support_email}}</p>
+    <p style="margin: 4px 0 0 0;">This email was sent to {{recipient_email}}.</p>
   </div>
 </div>`;

@@ -245,8 +245,8 @@ export function useTableColumns<TId extends string = string>({
     if (storageKey) {
       return storedState ?? { order: defaultOrder, visible: defaultVisibility };
     }
-    return inMemoryState;
-  }, [storageKey, storedState, inMemoryState, defaultOrder, defaultVisibility]);
+    return reconcileTableColumnsState(inMemoryState.order, inMemoryState.visible, columns);
+  }, [storageKey, storedState, inMemoryState, defaultOrder, defaultVisibility, columns]);
 
   const persistState = useCallback(
     (order: TId[], visible: Record<TId, boolean>) => {

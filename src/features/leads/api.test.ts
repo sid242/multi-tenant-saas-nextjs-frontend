@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { api, http } from "@/lib/api/http";
 
-import { getLeadOrgOptions, getLeads } from "./api";
+import { getLeadOrgOptions, getLeads, getLeadSummary } from "./api";
 
 vi.mock("@/lib/api/http", () => ({
   api: { get: vi.fn() },
@@ -66,5 +66,26 @@ describe("getLeads", () => {
     expect(api.get).toHaveBeenCalledWith("/leads/org-options", { signal: undefined });
     expect(res.departments).toHaveLength(1);
     expect(res.shifts).toHaveLength(1);
+  });
+
+  it("TEN-019: forwards all active filters to /leads/summary", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce([
+      { status: "new", currency: "INR", count: 1, valueMinor: 50000 },
+      { status: "qualified", currency: "INR", count: 1, valueMinor: 75000 },
+    ]);
+
+    const summary = await getLeadSummary({
+      search: "acme",
+      status: "qualified",
+      departmentScopeId: "11111111-1111-4111-8111-111111111111",
+      stateGeoId: 24,
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/leads/summary?search=acme&status=qualified&departmentScopeId=11111111-1111-4111-8111-111111111111&stateGeoId=24",
+      { signal: undefined },
+    );
+    expect(summary).toHaveLength(2);
+    expect(summary[0]?.count).toBe(1);
   });
 });

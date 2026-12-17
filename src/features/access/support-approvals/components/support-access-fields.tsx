@@ -65,6 +65,7 @@ export function SupportAccessFields({
       <ControlledSelect
         name="tenantId"
         label="Workspace"
+        required
         placeholder="Select a workspace…"
         searchPlaceholder="Search workspace by name or slug…"
         options={tenantOptions}

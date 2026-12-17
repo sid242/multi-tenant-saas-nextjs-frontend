@@ -95,6 +95,13 @@ export function TablePagination({
     [currentPage, safeTotalPages],
   );
 
+  const effectivePageSizeOptions = useMemo(() => {
+    const merged = new Set([...(pageSizeOptions ?? []), pageSize]);
+    return Array.from(merged)
+      .filter((n) => Number.isFinite(n) && n > 0)
+      .sort((a, b) => a - b);
+  }, [pageSizeOptions, pageSize]);
+
   return (
     <div
       className={cn(
@@ -115,7 +122,7 @@ export function TablePagination({
           )}
         </div>
 
-        {onPageSizeChange && (pageSizeOptions?.length ?? 0) > 0 && (
+        {onPageSizeChange && effectivePageSizeOptions.length > 0 && (
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground whitespace-nowrap">Rows per page:</span>
             <Select
@@ -134,7 +141,7 @@ export function TablePagination({
                 <SelectValue placeholder={String(pageSize)} />
               </SelectTrigger>
               <SelectContent side="top" className="border-border/80 rounded-xl shadow-md">
-                {pageSizeOptions?.map((size) => (
+                {effectivePageSizeOptions.map((size) => (
                   <SelectItem key={size} value={String(size)} className="font-mono text-xs">
                     {size}
                   </SelectItem>

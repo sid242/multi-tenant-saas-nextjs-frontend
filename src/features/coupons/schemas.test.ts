@@ -39,4 +39,27 @@ describe("Coupons schemas", () => {
     expect(parsed.tenantName).toBe("Acme Corp");
     expect(parsed.tenantSlug).toBe("acme-corp");
   });
+
+  it("PLT-016: rejects internal name shorter than 2 characters with user-friendly copy", () => {
+    const res = couponFormSchema.safeParse({
+      code: "",
+      name: "A",
+      type: "PERCENT",
+      value: 10,
+      currency: "INR",
+      maxRedemptions: "",
+      maxDiscountMinor: "",
+      validFrom: "",
+      validUntil: "",
+      allowedPlanKeys: [],
+      allowedIntervals: [],
+      firstPurchaseOnly: true,
+      isActive: true,
+    });
+
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues[0]?.message).toBe("Internal name must be at least 2 characters");
+    }
+  });
 });

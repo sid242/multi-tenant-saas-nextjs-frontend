@@ -18,7 +18,10 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
+  hasTenantPermission,
+  TENANT_PERMISSIONS,
   useActiveTenant,
+  useTenantContext,
   useTenantModules,
   useTenantSettings,
   useToggleTenantModule,
@@ -54,12 +57,29 @@ const TENANT_PLAN_SELECT_OPTIONS: Array<{ value: TenantPlan; label: string }> = 
 /** Renders the tenant settings card component. */
 export function TenantSettingsCard() {
   const { activeTenant, activeTenantId } = useActiveTenant();
+  const { data: tenantContext } = useTenantContext(
+    activeTenant?.slug || activeTenantId || undefined,
+  );
+  const canUpdateTenant = hasTenantPermission(
+    tenantContext?.permissions,
+    TENANT_PERMISSIONS.TENANTS_UPDATE,
+  );
+  const canReadModules = hasTenantPermission(tenantContext?.permissions, [
+    TENANT_PERMISSIONS.MODULES_READ,
+    TENANT_PERMISSIONS.ROLES_READ,
+  ]);
+  const canUpdateModules = hasTenantPermission(
+    tenantContext?.permissions,
+    TENANT_PERMISSIONS.MODULES_MANAGE,
+  );
   const updateTenantMutation = useUpdateTenant(activeTenantId ?? "");
   const { data: workspaceSettings, isLoading: settingsLoading } = useTenantSettings(
     activeTenantId ?? "",
   );
   const updateSettingsMutation = useUpdateTenantSettings(activeTenantId ?? "");
-  const { data: modules = [], isLoading: modulesLoading } = useTenantModules(activeTenantId);
+  const { data: modules = [], isLoading: modulesLoading } = useTenantModules(activeTenantId, {
+    enabled: Boolean(activeTenantId) && canReadModules,
+  });
   const toggleModuleMutation = useToggleTenantModule(activeTenantId ?? "");
 
   const [changeSlugOpen, setChangeSlugOpen] = useState(false);
@@ -180,6 +200,7 @@ export function TenantSettingsCard() {
                 variant="outline"
                 size="sm"
                 onClick={() => setChangeSlugOpen(true)}
+                disabled={!canUpdateTenant}
                 className="h-6 px-2 text-xs"
               >
                 Change Slug
@@ -187,7 +208,9 @@ export function TenantSettingsCard() {
             </div>
             <Button
               onClick={handleUpdate}
-              disabled={updateTenantMutation.isPending || !formState.orgName.trim()}
+              disabled={
+                updateTenantMutation.isPending || !formState.orgName.trim() || !canUpdateTenant
+              }
               className="h-10 gap-2 rounded-xl text-xs shadow-xs"
             >
               <SparklesIcon className="size-3.5" />
@@ -321,7 +344,12 @@ export function TenantSettingsCard() {
           <div className="flex justify-end pt-2 sm:col-span-2">
             <Button
               onClick={handleSavePreferences}
-              disabled={updateSettingsMutation.isPending || settingsLoading || !activeTenantId}
+              disabled={
+                updateSettingsMutation.isPending ||
+                settingsLoading ||
+                !activeTenantId ||
+                !canUpdateTenant
+              }
               className="h-10 gap-2 rounded-xl text-xs shadow-xs"
             >
               <SparklesIcon className="size-3.5" />
@@ -331,51 +359,53 @@ export function TenantSettingsCard() {
         </CardContent>
       </Card>
 
-      <Card className="border-border/80 rounded-2xl shadow-xs">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <LayersIcon className="text-info size-4" /> Feature Entitlements & Modules
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Enable or disable workspace features and modules for your organization.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          {modulesLoading ? (
-            <div className="text-muted-foreground animate-pulse p-6 text-center text-xs">
-              Loading workspace feature entitlements…
-            </div>
-          ) : (
-            <div className="divide-border/50 divide-y">
-              {modules.map((mod: TenantModule) => (
-                <div
-                  key={mod.id}
-                  className="hover:bg-accent/30 flex items-center justify-between px-4 py-3 transition-colors sm:px-6"
-                >
-                  <div className="grid gap-0.5 leading-tight">
-                    <div className="flex items-center gap-2">
-                      <span className="text-foreground text-xs font-semibold">{mod.name}</span>
-                      <Badge variant="outline" className="font-mono text-xs">
-                        {mod.key}
-                      </Badge>
+      {canReadModules ? (
+        <Card className="border-border/80 rounded-2xl shadow-xs">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <LayersIcon className="text-info size-4" /> Feature Entitlements & Modules
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Enable or disable workspace features and modules for your organization.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-0">
+            {modulesLoading ? (
+              <div className="text-muted-foreground animate-pulse p-6 text-center text-xs">
+                Loading workspace feature entitlements…
+              </div>
+            ) : (
+              <div className="divide-border/50 divide-y">
+                {modules.map((mod: TenantModule) => (
+                  <div
+                    key={mod.id}
+                    className="hover:bg-accent/30 flex items-center justify-between px-4 py-3 transition-colors sm:px-6"
+                  >
+                    <div className="grid gap-0.5 leading-tight">
+                      <div className="flex items-center gap-2">
+                        <span className="text-foreground text-xs font-semibold">{mod.name}</span>
+                        <Badge variant="outline" className="font-mono text-xs">
+                          {mod.key}
+                        </Badge>
+                      </div>
+                      {mod.description && (
+                        <span className="text-muted-foreground text-xs">{mod.description}</span>
+                      )}
                     </div>
-                    {mod.description && (
-                      <span className="text-muted-foreground text-xs">{mod.description}</span>
-                    )}
-                  </div>
 
-                  <Switch
-                    checked={mod.isEnabled}
-                    onCheckedChange={() => handleToggleModule(mod.id, mod.isEnabled)}
-                    disabled={toggleModuleMutation.isPending}
-                    aria-label={`Toggle ${mod.name}`}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    <Switch
+                      checked={mod.isEnabled}
+                      onCheckedChange={() => handleToggleModule(mod.id, mod.isEnabled)}
+                      disabled={toggleModuleMutation.isPending || !canUpdateModules}
+                      aria-label={`Toggle ${mod.name}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
       <Card className="border-border/80 rounded-2xl shadow-xs">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base font-semibold">
@@ -410,7 +440,7 @@ export function TenantSettingsCard() {
                   }
                 }
               }}
-              disabled={updateTenantMutation.isPending}
+              disabled={updateTenantMutation.isPending || !canUpdateTenant}
               aria-label="Allow Support Impersonation"
             />
           </div>

@@ -418,7 +418,7 @@ function sanitizeFontFamily(font: unknown): TenantFontFamily {
 }
 
 export function tenantFontStack(font: unknown): string {
-  return `var(${TENANT_FONTS[sanitizeFontFamily(font)]}), ui-sans-serif, system-ui, sans-serif`;
+  return `var(${TENANT_FONTS[sanitizeFontFamily(font)]}), var(--font-devanagari), var(--font-tamil), ui-sans-serif, system-ui, sans-serif`;
 }
 
 function readableForeground(background: string): string {

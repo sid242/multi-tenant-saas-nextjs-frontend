@@ -79,13 +79,11 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
     enabled: Boolean(tenantId) && membersPermission,
   });
   const actorOptions = useMemo(
-    () => [
-      { value: "", label: "All actors" },
-      ...members.map((member) => ({
+    () =>
+      members.map((member) => ({
         value: member.userId,
         label: member.name ? `${member.name} (${member.email})` : member.email,
       })),
-    ],
     [members],
   );
   const [filters, setFilters] = useState<FilterFormState>({
@@ -398,7 +396,7 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
                     aria-label="Actor"
                     placeholder="All actors"
                     searchPlaceholder="Search member…"
-                    value={filters.actorUserId}
+                    value={filters.actorUserId || undefined}
                     options={actorOptions}
                     onValueChange={(selected) => {
                       const val =
@@ -415,7 +413,7 @@ export function AuditLogsTable({ tenantId, isExportAllowed = true }: AuditLogsTa
                   <Input
                     aria-label="Actor user ID"
                     placeholder="Actor user ID…"
-                    value={filters.actorUserId}
+                    value={filters.actorUserId || undefined}
                     onChange={(event) =>
                       setFilters((previous) => ({
                         ...previous,

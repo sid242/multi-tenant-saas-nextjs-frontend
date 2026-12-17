@@ -46,8 +46,11 @@ export async function getLeads(
   return { items: [], total: 0, page: 1, limit: 20 };
 }
 
-export async function getLeadSummary(search?: string, signal?: AbortSignal) {
-  const data = await api.get<unknown>("/leads/summary" + buildQueryString({ search }), { signal });
+export async function getLeadSummary(filters: ListLeadsFilter = {}, signal?: AbortSignal) {
+  const data = await api.get<unknown>(
+    "/leads/summary" + buildQueryString(filters as Record<string, unknown>),
+    { signal },
+  );
   return leadSummarySchema.parse(data);
 }
 

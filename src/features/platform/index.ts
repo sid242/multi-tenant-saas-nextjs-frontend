@@ -15,6 +15,7 @@ export {
   usePlatformRoles,
   useCreatePlatformRole,
   useUpdatePlatformRole,
+  useDeletePlatformRole,
   platformPermissionsQueryOptions,
   usePlatformPermissions,
   supportSessionsQueryOptions,

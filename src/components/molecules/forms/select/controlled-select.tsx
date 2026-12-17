@@ -81,7 +81,11 @@ export function ControlledSelect<
                 ? (selected as SelectOption<TOptionValue>)?.value
                 : returnPrimitiveValue && Array.isArray(selected)
                   ? selected?.map((s) => s?.value)
-                  : selected;
+                  : returnPrimitiveValue && !selected
+                    ? props.isMultiSelect
+                      ? []
+                      : ("" as TOptionValue)
+                    : selected;
 
             field?.onChange?.(formVal);
             handleChange?.(formVal);

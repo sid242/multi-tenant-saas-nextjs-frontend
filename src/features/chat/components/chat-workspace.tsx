@@ -234,9 +234,14 @@ export function ChatWorkspace({
     : false;
 
   return (
-    <div className="bg-card flex h-[calc(100dvh-10.5rem)] min-h-135 overflow-hidden rounded-xl border shadow-xs">
+    <div className="bg-card flex h-[calc(100dvh-11rem)] min-h-96 overflow-hidden rounded-xl border shadow-xs">
       {/* Sidebar */}
-      <div className={cn("h-full w-full md:block md:w-76", mobileShowFeed ? "hidden" : "block")}>
+      <div
+        className={cn(
+          "h-full min-h-0 w-full md:block md:w-76",
+          mobileShowFeed ? "hidden" : "block",
+        )}
+      >
         <ChatSidebar
           scope={scope}
           channels={channels}

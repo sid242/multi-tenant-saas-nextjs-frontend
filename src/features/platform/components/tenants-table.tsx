@@ -49,6 +49,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { formatDate } from "@/lib/format";
@@ -73,11 +74,7 @@ import {
 import type { PlatformTenant } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 import { ProvisionTenantDialog } from "./provision-tenant-dialog";
-import {
-  TENANT_COLUMN_LABELS,
-  TENANT_COLUMNS,
-  type TenantColumnId,
-} from "./tenants-table.columns";
+import { TENANT_COLUMN_LABELS, TENANT_COLUMNS, type TenantColumnId } from "./tenants-table.columns";
 
 const TENANT_STATUS_OPTIONS: Array<{ label: string; value: string }> = [
   { label: "All Statuses", value: "ALL" },
@@ -160,13 +157,7 @@ export function TenantsTable() {
     );
   };
 
-  const {
-    data: tenantsData,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = usePlatformTenants();
+  const { data: tenantsData, isLoading, isError, error, refetch } = usePlatformTenants();
   const { mutateAsync: suspendTenant, isPending: isSuspending } = useSuspendTenant();
   const { mutateAsync: activateTenant, isPending: isActivating } = useActivateTenant();
   const { mutateAsync: retryProvisioning, isPending: isRetrying } = useRetryTenantProvisioning();
@@ -411,7 +402,7 @@ export function TenantsTable() {
                   {canSuspendTenant || canDeleteTenant ? (
                     <>
                       <DropdownMenuSeparator />
-                      {canSuspendTenant && t.status === "ACTIVE" ? (
+                      {canSuspendTenant && (t.status === "ACTIVE" || t.status === "TRIALING") ? (
                         <DropdownMenuItem
                           onClick={() => setModalState({ type: "suspend", tenant: t, reason: "" })}
                           className="text-destructive dark:text-destructive gap-2"
@@ -456,7 +447,9 @@ export function TenantsTable() {
             <Building2 className="text-muted-foreground size-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight">{tenants?.length ?? 0}</div>
+            <div className="text-2xl font-bold tracking-tight">
+              {isLoading ? <Skeleton className="h-8 w-12" /> : (tenants?.length ?? 0)}
+            </div>
             <p className="text-muted-foreground text-xs">Across all database tiers</p>
           </CardContent>
         </Card>
@@ -469,7 +462,9 @@ export function TenantsTable() {
             <CheckCircle2 className="text-success size-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight">{activeCount}</div>
+            <div className="text-2xl font-bold tracking-tight">
+              {isLoading ? <Skeleton className="h-8 w-12" /> : activeCount}
+            </div>
             <p className="text-muted-foreground text-xs">Operational & serving requests</p>
           </CardContent>
         </Card>
@@ -482,7 +477,9 @@ export function TenantsTable() {
             <ShieldAlert className="text-warning size-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight">{suspendedCount}</div>
+            <div className="text-2xl font-bold tracking-tight">
+              {isLoading ? <Skeleton className="h-8 w-12" /> : suspendedCount}
+            </div>
             <p className="text-muted-foreground text-xs">Access blocked by policy or billing</p>
           </CardContent>
         </Card>
@@ -495,7 +492,9 @@ export function TenantsTable() {
             <Database className="text-primary size-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight">{dedicatedCount}</div>
+            <div className="text-2xl font-bold tracking-tight">
+              {isLoading ? <Skeleton className="h-8 w-12" /> : dedicatedCount}
+            </div>
             <p className="text-muted-foreground text-xs">Isolated enterprise database pools</p>
           </CardContent>
         </Card>
@@ -614,7 +613,13 @@ export function TenantsTable() {
               rows={paginatedTenants ?? []}
               getRowId={(t) => String(t.id)}
               loading={isLoading}
-              error={isError ? (error instanceof Error ? error.message : "Failed to load workspaces") : undefined}
+              error={
+                isError
+                  ? error instanceof Error
+                    ? error.message
+                    : "Failed to load workspaces"
+                  : undefined
+              }
               onRetry={() => void refetch()}
               emptyState={null}
               columns={tableColumns.orderedVisibleColumns.map((colId) => {

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { HistoryIcon, MegaphoneIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { HistoryIcon, MegaphoneIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { EmptyState } from "@/components/molecules/empty-state";
 import {
   ControlledDatePicker,
@@ -21,6 +22,14 @@ import { StatusBadge } from "@/components/molecules/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -127,6 +136,11 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
   const client = useQueryClient();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<AdminAnnouncement | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    "ALL" | "LIVE" | "DRAFT" | "SCHEDULED" | "ENDED"
+  >("ALL");
+  const { confirm, confirmationDialog } = useConfirmation();
   const query = useAppQuery(adminAnnouncementsQueryOptions());
 
   const emptyDefaults: AnnouncementFormValues = {
@@ -174,8 +188,6 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
 
   const closeDrawer = () => {
     setDrawerOpen(false);
-    setEditing(null);
-    methods.reset(emptyDefaults);
   };
 
   const saveMutation = useAppMutation({
@@ -200,13 +212,14 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
         ? api.patch(`/announcements/platform/${editing.id}`, payload)
         : api.post("/announcements/platform", payload);
     },
-    onSuccess: async () => {
-      await Promise.all([
+    onSuccess: () => {
+      const wasEditing = Boolean(editing);
+      closeDrawer();
+      toast.success(wasEditing ? "Announcement updated." : "Announcement created.");
+      void Promise.all([
         client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
         client.invalidateQueries({ queryKey: announcementKeys.all }),
       ]);
-      toast.success(editing ? "Announcement updated." : "Announcement created.");
-      closeDrawer();
     },
   });
 
@@ -222,6 +235,15 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
     },
   });
 
+  const filteredAnnouncements = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return (query.data ?? []).filter((item) => {
+      if (statusFilter !== "ALL" && item.status !== statusFilter) return false;
+      if (!q) return true;
+      return item.title.toLowerCase().includes(q) || item.body.toLowerCase().includes(q);
+    });
+  }, [query.data, searchQuery, statusFilter]);
+
   return (
     <div className="space-y-4">
       {canManage && (
@@ -235,6 +257,36 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
           </Button>
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-52 flex-1">
+          <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <Input
+            aria-label="Search announcements"
+            placeholder="Search announcements by title or body…"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select
+          value={statusFilter}
+          onValueChange={(value) =>
+            setStatusFilter(value as "ALL" | "LIVE" | "DRAFT" | "SCHEDULED" | "ENDED")
+          }
+        >
+          <SelectTrigger aria-label="Filter announcements by status" className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All statuses</SelectItem>
+            <SelectItem value="LIVE">Live</SelectItem>
+            <SelectItem value="DRAFT">Draft</SelectItem>
+            <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+            <SelectItem value="ENDED">Ended</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       <div className="space-y-3">
         {query.isPending ? (
@@ -258,8 +310,14 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
               ) : undefined
             }
           />
+        ) : filteredAnnouncements.length === 0 ? (
+          <Card>
+            <CardContent className="text-muted-foreground py-8 text-center text-sm">
+              No announcements match your filter.
+            </CardContent>
+          </Card>
         ) : (
-          (query.data ?? []).map((item) => (
+          filteredAnnouncements.map((item) => (
             <Card key={item.id}>
               <CardContent className="space-y-3 pt-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -306,7 +364,13 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
                       size="sm"
                       className="text-destructive hover:text-destructive gap-1"
                       disabled={deleteMutation.isPending}
-                      onClick={() => deleteMutation.mutate(item.id)}
+                      onClick={() => {
+                        void confirm(
+                          `Delete announcement "${item.title}"? This banner will be removed from all matching workspaces.`,
+                        ).then((ok) => {
+                          if (ok) deleteMutation.mutate(item.id);
+                        });
+                      }}
                     >
                       <Trash2Icon className="size-3.5" />
                       Delete
@@ -421,6 +485,7 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
           </SheetContent>
         </Sheet>
       )}
+      {confirmationDialog}
     </div>
   );
 }
@@ -429,6 +494,7 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
   const client = useQueryClient();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<ChangelogEntry | null>(null);
+  const { confirm, confirmationDialog } = useConfirmation();
   const query = useAppQuery(adminChangelogQueryOptions(1));
 
   const emptyDefaults: ChangelogFormValues = {
@@ -462,8 +528,6 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
 
   const closeDrawer = () => {
     setDrawerOpen(false);
-    setEditing(null);
-    methods.reset(emptyDefaults);
   };
 
   const saveMutation = useAppMutation({
@@ -482,13 +546,14 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
         ? api.patch(`/announcements/platform/changelog/${editing.id}`, payload)
         : api.post("/announcements/platform/changelog", payload);
     },
-    onSuccess: async () => {
-      await Promise.all([
+    onSuccess: () => {
+      const wasEditing = Boolean(editing);
+      closeDrawer();
+      toast.success(wasEditing ? "Changelog entry updated." : "Changelog entry published.");
+      void Promise.all([
         client.invalidateQueries({ queryKey: announcementsAdminKeys.all }),
         client.invalidateQueries({ queryKey: announcementKeys.all }),
       ]);
-      toast.success(editing ? "Changelog entry updated." : "Changelog entry published.");
-      closeDrawer();
     },
   });
 
@@ -581,7 +646,13 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
                       size="sm"
                       className="text-destructive hover:text-destructive gap-1"
                       disabled={deleteMutation.isPending}
-                      onClick={() => deleteMutation.mutate(entry.id)}
+                      onClick={() => {
+                        void confirm(
+                          "Delete changelog entry? This release note will be removed from the What's New feed.",
+                        ).then((ok) => {
+                          if (ok) deleteMutation.mutate(entry.id);
+                        });
+                      }}
                     >
                       <Trash2Icon className="size-3.5" />
                       Delete
@@ -639,6 +710,7 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
           </SheetContent>
         </Sheet>
       )}
+      {confirmationDialog}
     </div>
   );
 }

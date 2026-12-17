@@ -307,6 +307,13 @@ export async function updatePlatformRole(
 }
 
 /**
+ * Deletes a non-system platform role.
+ */
+export async function deletePlatformRole(id: string): Promise<void> {
+  await api.delete(`/platform/roles/${id}`);
+}
+
+/**
  * Retrieves platform permissions.
  */
 export async function getPlatformPermissions(signal?: AbortSignal): Promise<PlatformPermission[]> {

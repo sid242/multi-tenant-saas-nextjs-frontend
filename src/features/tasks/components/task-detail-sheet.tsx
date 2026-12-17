@@ -14,6 +14,7 @@ import {
   XIcon,
 } from "lucide-react";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { RichTextPreview } from "@/components/molecules/forms/rich-text-editor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -111,6 +112,7 @@ export function TaskDetailSheet({
 
   const statusMutation = useUpdateTaskStatus(taskApi, scopeId);
   const deleteMutation = useDeleteTask(taskApi, scopeId);
+  const { confirm, confirmationDialog } = useConfirmation();
   const duplicateMutation = useDuplicateTask(taskApi, scopeId);
   const assignMutation = useAssignTask(taskApi, scopeId);
   const unassignMutation = useUnassignTask(taskApi, scopeId);
@@ -137,7 +139,7 @@ export function TaskDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-xl">
-        {isLoading ? (
+        {!open || !taskId ? null : isLoading ? (
           <div className="space-y-4 p-6">
             <Skeleton className="h-7 w-2/3" />
             <Skeleton className="h-4 w-1/2" />
@@ -224,6 +226,10 @@ export function TaskDetailSheet({
                     size="sm"
                     variant="ghost"
                     onClick={async () => {
+                      const confirmed = await confirm(
+                        `Delete "${task.title}"? This permanently removes the task and cannot be undone.`,
+                      );
+                      if (!confirmed) return;
                       await deleteMutation.mutateAsync(task.id);
                       onOpenChange(false);
                     }}
@@ -489,6 +495,7 @@ export function TaskDetailSheet({
           </>
         )}
       </SheetContent>
+      {confirmationDialog}
     </Sheet>
   );
 }

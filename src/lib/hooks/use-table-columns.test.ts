@@ -127,5 +127,22 @@ describe("useTableColumns helpers", () => {
       expect(visibleValues.some(Boolean)).toBe(true);
       expect(state.visible.col1).toBe(true);
     });
+
+    it("TEN-019: appends dynamically added actions column when capabilities resolve later", () => {
+      const initialWithoutActions: TableColumnDef[] = [
+        { id: "lead", label: "Lead", canHide: false, defaultVisible: true },
+        { id: "status", label: "Status", canHide: true, defaultVisible: true },
+      ];
+      const resolvedWithActions: TableColumnDef[] = [
+        ...initialWithoutActions,
+        { id: "actions", label: "Actions", canHide: false, defaultVisible: true },
+      ];
+
+      const before = reconcileTableColumnsState(undefined, undefined, initialWithoutActions);
+      const after = reconcileTableColumnsState(before.order, before.visible, resolvedWithActions);
+
+      expect(after.order).toEqual(["lead", "status", "actions"]);
+      expect(after.visible.actions).toBe(true);
+    });
   });
 });

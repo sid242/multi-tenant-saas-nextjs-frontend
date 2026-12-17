@@ -4,10 +4,20 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Check, Lock, Search, Shield, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Lock,
+  Search,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,6 +33,7 @@ import { cn } from "@/lib/utils";
 
 import {
   useCreatePlatformRole,
+  useDeletePlatformRole,
   usePlatformPermissions,
   usePlatformRoles,
   useUpdatePlatformRole,
@@ -46,6 +57,8 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
   const { data: permissions = [], isLoading: permsLoading } = usePlatformPermissions();
   const { mutateAsync: createRole, isPending: isCreating } = useCreatePlatformRole();
   const { mutateAsync: updateRole, isPending: isUpdating } = useUpdatePlatformRole();
+  const { mutateAsync: deleteRole, isPending: isDeleting } = useDeletePlatformRole();
+  const { confirm, confirmationDialog } = useConfirmation();
 
   const existingRole = useMemo(
     () => (roleId ? roles.find((r) => r.id === roleId) : null),
@@ -406,9 +419,36 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
 
         {/* Action Bar */}
         <div className="flex items-center justify-between pt-2">
-          <Button asChild variant="outline">
-            <Link href={PLATFORM_ROUTES.ROLES}>Cancel</Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline">
+              <Link href={PLATFORM_ROUTES.ROLES}>Cancel</Link>
+            </Button>
+            {isEdit && existingRole && !existingRole.isSystem && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isPending || isDeleting}
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => {
+                  void confirm(
+                    `Delete custom platform role "${existingRole.name}"? Roles still assigned to staff members cannot be deleted.`,
+                  ).then(async (confirmed) => {
+                    if (!confirmed) return;
+                    try {
+                      await deleteRole(existingRole.id);
+                      toast.success(`Role "${existingRole.name}" deleted`);
+                      router.push(PLATFORM_ROUTES.ROLES);
+                    } catch (err) {
+                      setFormError(getErrorMessage(err, "Failed to delete platform role"));
+                    }
+                  });
+                }}
+              >
+                <Trash2 className="mr-2 size-4" />
+                Delete Role
+              </Button>
+            )}
+          </div>
 
           {!existingRole?.isSystem && (
             <SubmitButton
@@ -421,6 +461,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
           )}
         </div>
       </FormWrapper>
+      {confirmationDialog}
     </div>
   );
 }

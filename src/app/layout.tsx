@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Inter, Outfit, Plus_Jakarta_Sans, Poppins, Roboto } from "next/font/google";
+import {
+  Geist,
+  Inter,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Tamil,
+  Outfit,
+  Plus_Jakarta_Sans,
+  Poppins,
+  Roboto,
+} from "next/font/google";
 import { cookies, headers } from "next/headers";
 
 import { AppProviders } from "@/components/providers/app-providers";
@@ -24,6 +33,18 @@ const jakarta = Plus_Jakarta_Sans({
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", preload: false });
 const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto", preload: false });
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-devanagari",
+  preload: false,
+});
+const notoTamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-tamil",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
@@ -58,6 +79,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         geist.variable,
         outfit.variable,
         roboto.variable,
+        notoDevanagari.variable,
+        notoTamil.variable,
       ].join(" ")}
       suppressHydrationWarning
     >

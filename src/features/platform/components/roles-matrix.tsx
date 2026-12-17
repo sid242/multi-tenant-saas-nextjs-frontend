@@ -2,18 +2,21 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Lock, Plus, Search, Shield, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Check, Lock, Plus, Search, Shield, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
+import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 import { PLATFORM_PERMISSION_KEYS } from "../permissions";
-import { usePlatformPermissions, usePlatformRoles } from "../queries";
+import { useDeletePlatformRole, usePlatformPermissions, usePlatformRoles } from "../queries";
 import type { PlatformPermission, PlatformRole } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 
@@ -58,6 +61,8 @@ function PermissionActionChip({ action }: { action: string }) {
 export function RolesMatrix() {
   const { data: roles = [], isLoading: rolesLoading } = usePlatformRoles();
   const { data: permissions = [], isLoading: permsLoading } = usePlatformPermissions();
+  const { mutateAsync: deleteRole, isPending: isDeletingRole } = useDeletePlatformRole();
+  const { confirm, confirmationDialog } = useConfirmation();
 
   const [selectedRole, setSelectedRole] = useState<PlatformRole | null>(null);
   const [roleSearch, setRoleSearch] = useState("");
@@ -339,7 +344,9 @@ export function RolesMatrix() {
                     {/* Permission Cap Bar */}
                     <div className="border-border/40 mt-2.5 flex items-center justify-between gap-2 border-t pt-2">
                       <div className="text-muted-foreground font-mono text-xs">
-                        <span>{rolePermCount} scopes</span>
+                        <span>
+                          {rolePermCount} {rolePermCount === 1 ? "scope" : "scopes"}
+                        </span>
                         <span className="mx-1">&bull;</span>
                         <span>{percent}% access</span>
                       </div>
@@ -409,11 +416,38 @@ export function RolesMatrix() {
                           permission={PLATFORM_PERMISSION_KEYS.ROLES_MANAGE}
                           hideInsteadOfBanner
                         >
-                          <Button asChild size="sm" className="h-8 gap-1.5 text-xs shadow-xs">
-                            <Link href={`/platform/roles/${activeRole.id}/edit`}>
-                              Edit Role Scopes
-                            </Link>
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button asChild size="sm" className="h-8 gap-1.5 text-xs shadow-xs">
+                              <Link href={`/platform/roles/${activeRole.id}/edit`}>
+                                Edit Role Scopes
+                              </Link>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isDeletingRole}
+                              className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive h-8 gap-1.5 text-xs"
+                              onClick={() => {
+                                const target = activeRole;
+                                void confirm(
+                                  `Delete custom platform role "${target.name}"? Roles still assigned to staff members cannot be deleted.`,
+                                ).then(async (confirmed) => {
+                                  if (!confirmed) return;
+                                  try {
+                                    await deleteRole(target.id);
+                                    toast.success(`Role "${target.name}" deleted`);
+                                    setSelectedRole(null);
+                                  } catch (err) {
+                                    toast.error(getErrorMessage(err, "Failed to delete role"));
+                                  }
+                                });
+                              }}
+                            >
+                              <Trash2 className="size-3.5" />
+                              Delete
+                            </Button>
+                          </div>
                         </PlatformPermissionGate>
                       )}
                     </div>
@@ -578,6 +612,7 @@ export function RolesMatrix() {
           </div>
         </div>
       )}
+      {confirmationDialog}
     </div>
   );
 }

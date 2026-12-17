@@ -125,7 +125,15 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
   const districtsQuery = useGeoChildren(selectedStateId, 3, undefined, {
     enabled: Boolean(selectedStateId),
   });
-  const summary = useLeadSummary(search || undefined);
+  const summary = useLeadSummary({
+    search: search || undefined,
+    status: view.status === "all" ? undefined : view.status,
+    departmentScopeId: view.departmentScopeId === "all" ? undefined : view.departmentScopeId,
+    shiftId: view.shiftId === "all" ? undefined : view.shiftId,
+    assignedMemberId: view.assignedMemberId === "all" ? undefined : view.assignedMemberId,
+    stateGeoId: selectedStateId,
+    districtGeoId: selectedDistrictId,
+  });
   const deleteMutation = useDeleteLead();
 
   const { data: capabilities } = useCapabilities(tenantScopeId);

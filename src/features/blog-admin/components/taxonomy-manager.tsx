@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderTreeIcon, PlusIcon, TagsIcon, UserRoundIcon } from "lucide-react";
+import {
+  FolderTreeIcon,
+  PlusIcon,
+  SearchIcon,
+  TagsIcon,
+  Trash2Icon,
+  UserRoundIcon,
+} from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { EmptyState } from "@/components/molecules/empty-state";
 import {
   ControlledInput,
@@ -17,6 +25,14 @@ import {
   FormWrapper,
 } from "@/components/molecules/forms";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -110,6 +126,9 @@ function Terms({ kind }: { kind: TermKind }) {
   const { data: staff } = usePlatformMe();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<Term | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const { confirm, confirmationDialog } = useConfirmation();
 
   const query = useQuery({
     queryKey: ["blog-admin", kind, pagination.page],
@@ -173,9 +192,29 @@ function Terms({ kind }: { kind: TermKind }) {
 
   const closeDrawer = () => {
     setDrawerOpen(false);
-    setEditing(null);
-    methods.reset(emptyDefaults);
   };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`/platform/blog/${kind}/${id}`),
+    onSuccess: (_data, deletedId) => {
+      if (editing?.id === deletedId) closeDrawer();
+      toast.success(`Deleted ${labels.singular}.`);
+      void client.invalidateQueries({ queryKey: ["blog-admin", kind] });
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, `Failed to delete ${labels.singular}`));
+    },
+  });
+
+  const filteredTerms = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return (query.data ?? []).filter((term) => {
+      if (statusFilter === "active" && !term.isActive) return false;
+      if (statusFilter === "inactive" && term.isActive) return false;
+      if (!q) return true;
+      return term.name.toLowerCase().includes(q) || term.slug.toLowerCase().includes(q);
+    });
+  }, [query.data, searchQuery, statusFilter]);
 
   const mutation = useMutation({
     mutationFn: (input: TaxonomyFormValues) => {
@@ -216,10 +255,11 @@ function Terms({ kind }: { kind: TermKind }) {
         ? api.patch(`/platform/blog/${kind}/${editing.id}`, payload)
         : api.post(`/platform/blog/${kind}`, payload);
     },
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["blog-admin", kind] });
-      toast.success(editing ? `Updated ${labels.singular}.` : `Created ${labels.singular}.`);
+    onSuccess: () => {
+      const wasEditing = Boolean(editing);
       closeDrawer();
+      toast.success(wasEditing ? `Updated ${labels.singular}.` : `Created ${labels.singular}.`);
+      void client.invalidateQueries({ queryKey: ["blog-admin", kind] });
     },
   });
 
@@ -233,6 +273,32 @@ function Terms({ kind }: { kind: TermKind }) {
           <PlusIcon className="size-4" />
           Create {labels.singular}
         </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-52 flex-1">
+          <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <Input
+            aria-label={`Search ${labels.plural}`}
+            placeholder={`Search ${labels.plural}…`}
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select
+          value={statusFilter}
+          onValueChange={(value) => setStatusFilter(value as "all" | "active" | "inactive")}
+        >
+          <SelectTrigger aria-label={`Filter ${labels.plural} by status`} className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-3">
@@ -263,9 +329,13 @@ function Terms({ kind }: { kind: TermKind }) {
               </Button>
             }
           />
+        ) : filteredTerms.length === 0 ? (
+          <div className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
+            No {labels.plural} match your filter.
+          </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {query.data?.map((term) => (
+            {filteredTerms.map((term) => (
               <div
                 key={term.id}
                 className="flex items-center justify-between gap-3 rounded-xl border p-4"
@@ -276,9 +346,30 @@ function Terms({ kind }: { kind: TermKind }) {
                   </p>
                   <p className="text-muted-foreground truncate text-xs">/{term.slug}</p>
                 </div>
-                <Button type="button" variant="outline" size="sm" onClick={() => openEdit(term)}>
-                  Edit
-                </Button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={() => openEdit(term)}>
+                    Edit
+                  </Button>
+                  {kind !== "authors" && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={deleteMutation.isPending}
+                      aria-label={`Delete ${term.name}`}
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => {
+                        void confirm(
+                          `Delete "${term.name}"? Items currently referenced by blog posts cannot be deleted.`,
+                        ).then((ok) => {
+                          if (ok) deleteMutation.mutate(term.id);
+                        });
+                      }}
+                    >
+                      <Trash2Icon className="size-4" />
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -406,6 +497,7 @@ function Terms({ kind }: { kind: TermKind }) {
           </FormWrapper>
         </SheetContent>
       </Sheet>
+      {confirmationDialog}
     </div>
   );
 }

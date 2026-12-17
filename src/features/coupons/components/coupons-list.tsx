@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
+import { formatMinorCurrency } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 
 import { useCoupons, useDeleteCoupon } from "../queries";
@@ -60,7 +61,10 @@ export function CouponsList() {
                     {t(coupon.isActive ? "coupons.active" : "coupons.inactive")} ·{" "}
                     {coupon.type === "PERCENT"
                       ? `${coupon.percentOff}%`
-                      : `${coupon.amountOffMinor} ${coupon.currency}`}{" "}
+                      : formatMinorCurrency(
+                          coupon.amountOffMinor ?? 0,
+                          coupon.currency ?? "INR",
+                        )}{" "}
                     · {t("coupons.usage")}: {coupon.redeemedCount}/{coupon.maxRedemptions ?? "∞"}
                   </p>
                 </div>

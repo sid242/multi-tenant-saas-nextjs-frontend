@@ -80,6 +80,7 @@ export function SocketProvider({
 
       const instance: AppSocket = io(ticket.url, {
         transports: ["websocket"],
+        reconnectionAttempts: 5,
         reconnectionDelayMax: 10_000,
         auth: (callback) => {
           if (firstToken) {
@@ -93,6 +94,10 @@ export function SocketProvider({
         },
       });
       socket = instance;
+
+      instance.io.on("reconnect_failed", () => {
+        if (!disposed) setStatus("unavailable");
+      });
 
       instance.on("connect", () => {
         authRetries = 0;

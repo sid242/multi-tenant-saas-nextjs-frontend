@@ -74,11 +74,7 @@ import {
 import { createStaffSchema, type CreateStaffInput, type StaffMember } from "../schemas";
 import { PlatformPermissionGate } from "./platform-permission-gate";
 import { ResetPasswordDialog } from "./reset-staff-password-dialog";
-import {
-  STAFF_COLUMN_LABELS,
-  STAFF_COLUMNS,
-  type StaffColumnId,
-} from "./staff-table.columns";
+import { STAFF_COLUMN_LABELS, STAFF_COLUMNS, type StaffColumnId } from "./staff-table.columns";
 
 const STAFF_STATUS_OPTIONS = [
   { label: "All Statuses", value: "ALL" },
@@ -337,7 +333,7 @@ export function StaffTable() {
               Total Internal Staff
             </CardDescription>
             <CardTitle className="flex items-center justify-between text-2xl font-bold tracking-tight">
-              {staffData?.total ?? 0}
+              {isLoading ? <Skeleton className="h-8 w-12" /> : (staffData?.total ?? 0)}
               <Users className="text-muted-foreground/60 size-5" />
             </CardTitle>
           </CardHeader>
@@ -349,7 +345,11 @@ export function StaffTable() {
               Active Operators
             </CardDescription>
             <CardTitle className="text-success flex items-center justify-between text-2xl font-bold tracking-tight">
-              {(staffData?.items ?? []).filter((s) => s?.status === "ACTIVE").length}
+              {isLoading ? (
+                <Skeleton className="h-8 w-12" />
+              ) : (
+                (staffData?.items ?? []).filter((s) => s?.status === "ACTIVE").length
+              )}
               <CheckCircle2 className="text-success/60 size-5" />
             </CardTitle>
           </CardHeader>
@@ -361,7 +361,7 @@ export function StaffTable() {
               Assigned Roles
             </CardDescription>
             <CardTitle className="text-warning flex items-center justify-between text-2xl font-bold tracking-tight">
-              {roles.length}
+              {isLoading ? <Skeleton className="h-8 w-12" /> : roles.length}
               <Shield className="text-warning/60 size-5" />
             </CardTitle>
           </CardHeader>

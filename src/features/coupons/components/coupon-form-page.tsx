@@ -19,6 +19,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { PLAN_CURRENCY_OPTIONS, usePlatformPlans } from "@/features/plans";
 import { getErrorMessage } from "@/lib/api/errors";
+import { formatMinorCurrency } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 
 import { useCoupon, useCouponHistory, useSaveCoupon } from "../queries";
@@ -205,7 +206,8 @@ export function CouponFormPage({ couponId }: { couponId?: string }) {
                 {row.tenantName
                   ? `${row.tenantName}${row.tenantSlug ? ` (${row.tenantSlug})` : ""}`
                   : row.tenantId}{" "}
-                · {row.status} · {row.discountMinor}
+                · {row.status} ·{" "}
+                {formatMinorCurrency(row.discountMinor, query.data?.currency ?? "INR")}
               </p>
             ))}
             {history.error ? <p role="alert">{getErrorMessage(history.error)}</p> : null}

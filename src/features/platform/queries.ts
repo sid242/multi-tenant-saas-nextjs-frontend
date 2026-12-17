@@ -23,6 +23,7 @@ import {
   createPlatformRole,
   createStaffMember,
   deletePlatformPolicy,
+  deletePlatformRole,
   detachPlatformPolicyFromRole,
   disablePlatformTwoFactor,
   enablePlatformTwoFactor,
@@ -352,6 +353,17 @@ export function useUpdatePlatformRole() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdatePlatformRoleInput }) =>
       updatePlatformRole(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: platformKeys.roles() });
+    },
+  });
+}
+
+/** React hook for deleting a platform role. */
+export function useDeletePlatformRole() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deletePlatformRole(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: platformKeys.roles() });
     },

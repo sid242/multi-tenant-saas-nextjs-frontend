@@ -125,8 +125,9 @@ function Editor({ postId }: { postId?: string }) {
   const mutation = useMutation({
     mutationFn: (values: EditorValues) =>
       savePost(values, query.data ? { id: query.data.id, version: query.data.version } : undefined),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: blogKeys.all });
+    onSuccess: (saved) => {
+      client.setQueryData(blogKeys.detail(saved.id), saved);
+      void client.invalidateQueries({ queryKey: blogKeys.all });
       router.replace(ROUTES.PLATFORM.BLOG);
     },
   });

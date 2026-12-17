@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { Children, isValidElement, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
 import { ColumnConfigDropdown } from "@/components/molecules/column-config-dropdown";
@@ -23,6 +23,21 @@ import {
 } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
 import { useTableColumns, type TableColumnDef, type UseTableColumnsReturn } from "@/lib/hooks";
+
+function extractHeadingText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node).trim();
+  if (Array.isArray(node)) {
+    return node.map(extractHeadingText).filter(Boolean).join(" ").trim();
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return Children.toArray(node.props.children)
+      .map(extractHeadingText)
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+  }
+  return "";
+}
 
 const mobileQuery = "(max-width: 767px)";
 const subscribeToViewport = (notify: () => void) => {
@@ -98,9 +113,11 @@ export function DataTable<Row>({
     () =>
       columns.map((col) => {
         const isAction = col.id === "actions" || col.id === "action";
+        const headingText = extractHeadingText(col.heading);
+        const fallbackLabel = isAction ? "Actions" : headingText || col.id;
         return {
           id: col.id,
-          label: col.label ?? (typeof col.heading === "string" ? col.heading : col.id),
+          label: col.label ?? (headingText || fallbackLabel),
           canHide: col.canHide ?? !isAction,
           defaultVisible: col.defaultVisible ?? true,
         };
@@ -276,7 +293,7 @@ export function DataTable<Row>({
                     <TableHead
                       key={column.id}
                       scope="col"
-                      className={column.className}
+                      className={`text-muted-foreground text-xs font-medium tracking-wider uppercase ${column.className ?? ""}`}
                       aria-sort={
                         column.sortable && sorting?.columnId === column.id
                           ? sorting.direction === "asc"

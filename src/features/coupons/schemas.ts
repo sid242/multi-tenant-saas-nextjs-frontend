@@ -31,7 +31,7 @@ export const couponFormSchema = z
       .toUpperCase()
       .regex(/^[A-Z0-9_-]{3,32}$/)
       .or(z.literal("")),
-    name: z.string().trim().min(2),
+    name: z.string().trim().min(2, "Internal name must be at least 2 characters"),
     type: z.enum(["PERCENT", "FIXED_AMOUNT"]),
     value: z.number().int().positive(),
     currency: z.string().length(3),

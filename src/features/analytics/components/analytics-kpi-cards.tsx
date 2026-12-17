@@ -1,15 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  HardDrive,
-  KeyRound,
-  ShieldAlert,
-  ShieldCheck,
-  TrendingUp,
-  UserCheck,
-  Users,
-} from "lucide-react";
+import { HardDrive, KeyRound, ShieldAlert, ShieldCheck, UserCheck, Users } from "lucide-react";
 
 import { ChartCard } from "@/components/organisms/chart-card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { useActiveTenant } from "@/features/tenants";
 import { formatBytes } from "@/lib/format";
 
@@ -102,7 +95,9 @@ export function AnalyticsKpiCards() {
             </div>
             <CardTitle className="flex items-baseline gap-2 text-2xl font-bold">
               <span>{activeMembers?.mau ?? 0}</span>
-              <span className="text-muted-foreground text-xs font-normal">MAU (30d)</span>
+              <span className="text-muted-foreground text-xs font-normal">
+                {range === "7d" ? "Active (7d)" : range === "90d" ? "Active (90d)" : "MAU (30d)"}
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5 pt-1">
@@ -203,76 +198,58 @@ export function AnalyticsKpiCards() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
         <ChartCard title="Role distribution" description="Memberships assigned to each role.">
-          <ul className="space-y-3">
-            {roleDistribution?.map((role) => (
-              <li key={role.roleName} className="space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span>{role.roleName}</span>
-                  <span className="tabular-nums">{role.count}</span>
-                </div>
-                <Progress
-                  value={
-                    (role.count /
-                      Math.max(
-                        1,
-                        roleDistribution.reduce((sum, item) => sum + item.count, 0),
-                      )) *
-                    100
-                  }
-                  aria-label={role.roleName}
-                />
-              </li>
-            ))}
-          </ul>
+          {roleDistribution?.length === 0 ? (
+            <Typography variant="muted" className="text-xs">
+              No role distributions available.
+            </Typography>
+          ) : (
+            <ul className="space-y-3">
+              {roleDistribution?.map((role) => (
+                <li key={role.roleName} className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span>{role.roleName}</span>
+                    <span className="tabular-nums">{role.count}</span>
+                  </div>
+                  <Progress
+                    value={
+                      (role.count /
+                        Math.max(
+                          1,
+                          roleDistribution.reduce((sum, item) => sum + item.count, 0),
+                        )) *
+                      100
+                    }
+                    aria-label={role.roleName}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </ChartCard>
         <ChartCard title="Storage by file type" description="Stored bytes grouped by content type.">
-          <ul className="space-y-3">
-            {storage?.topFileTypes?.map((fileType) => (
-              <li key={fileType.contentType} className="space-y-1">
-                <div className="flex flex-wrap justify-between gap-2 text-sm">
-                  <span className="break-all">{fileType.contentType}</span>
-                  <span className="tabular-nums">{formatBytes(fileType.bytes)}</span>
-                </div>
-                <Progress
-                  value={(fileType.bytes / Math.max(1, storage.totalBytes)) * 100}
-                  aria-label={fileType.contentType}
-                />
-              </li>
-            ))}
-          </ul>
-        </ChartCard>
-      </div>
-      {/* Role Breakdown & Security Details */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="border-border/60">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <TrendingUp className="text-primary size-4" /> Member Roles Distribution
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Assigned memberships across custom and default workspace roles.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {roleDistribution?.length === 0 ? (
-              <p className="text-muted-foreground text-xs">No role distributions available.</p>
-            ) : (
-              <div className="space-y-2.5">
-                {roleDistribution?.map((role) => (
-                  <div key={role.roleName} className="flex items-center justify-between text-xs">
-                    <span className="text-foreground font-medium">{role.roleName}</span>
-                    <Badge variant="secondary" className="font-mono text-xs">
-                      {role.count} member{role.count === 1 ? "" : "s"}
-                    </Badge>
+          {!storage?.topFileTypes?.length ? (
+            <Typography variant="muted" className="text-xs">
+              No stored files yet.
+            </Typography>
+          ) : (
+            <ul className="space-y-3">
+              {storage.topFileTypes.map((fileType) => (
+                <li key={fileType.contentType} className="space-y-1">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm">
+                    <span className="break-all">{fileType.contentType}</span>
+                    <span className="tabular-nums">{formatBytes(fileType.bytes)}</span>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
+                  <Progress
+                    value={(fileType.bytes / Math.max(1, storage.totalBytes)) * 100}
+                    aria-label={fileType.contentType}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </ChartCard>
         <Card className="border-border/60">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">

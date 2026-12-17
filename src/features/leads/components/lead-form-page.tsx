@@ -167,6 +167,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
           company: values.company?.trim() || undefined,
           status: values.status,
           value: Number(values.value ?? 0),
+          currency: activeTenant?.currency ?? undefined,
           departmentScopeId: values.departmentScopeId?.trim() || undefined,
           shiftId: values.shiftId?.trim() || undefined,
           countryGeoId: values.countryGeoId ?? undefined,
@@ -404,7 +405,7 @@ export function LeadFormPage({ leadId }: LeadFormPageProps) {
                   const parsed = raw === "" ? 0 : Math.max(0, Math.trunc(Number(raw) || 0));
                   methods.setValue("value", parsed, { shouldDirty: true, shouldValidate: true });
                 }}
-                label={`Deal Value (minor units${lead?.currency ? `, ${lead.currency}` : ""})`}
+                label={`Deal Value (minor units${lead?.currency || activeTenant?.currency ? `, ${lead?.currency ?? activeTenant?.currency}` : ""})`}
                 placeholder="0"
               />
               <ControlledSelect

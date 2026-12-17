@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { GripVerticalIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -13,6 +13,14 @@ import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/m
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -64,6 +72,10 @@ export function FaqManager() {
   const canPublish = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FAQ_PUBLISH);
 
   const [surfaceFilter, setSurfaceFilter] = useState<FaqSurface | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "published" | "archived">(
+    "all",
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<AdminFaq | null>(null);
   const [localeTab, setLocaleTab] = useState<"en" | "hi">("en");
@@ -123,7 +135,6 @@ export function FaqManager() {
 
   const closeDrawer = () => {
     setDrawerOpen(false);
-    resetForm();
   };
 
   const saveMutation = useAppMutation({
@@ -142,10 +153,11 @@ export function FaqManager() {
         ? api.patch(`/platform/faqs/${editing.id}`, { ...payload, version: editing.version })
         : api.post("/platform/faqs", payload);
     },
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: faqKeys.all });
-      toast.success(editing ? "FAQ updated." : "FAQ draft created.");
+    onSuccess: () => {
+      const wasEditing = Boolean(editing);
       closeDrawer();
+      toast.success(wasEditing ? "FAQ updated." : "FAQ draft created.");
+      void client.invalidateQueries({ queryKey: faqKeys.all });
     },
   });
 
@@ -211,6 +223,18 @@ export function FaqManager() {
     methods.setValue("surfaces", next, { shouldValidate: true });
   };
 
+  const filteredFaqs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return (faqsQuery.data ?? []).filter((item) => {
+      if (statusFilter !== "all" && item.status !== statusFilter) return false;
+      if (!q) return true;
+      const enQ = item.translations.en?.question?.toLowerCase() ?? "";
+      const enA = item.translations.en?.answer?.toLowerCase() ?? "";
+      const hiQ = item.translations.hi?.question?.toLowerCase() ?? "";
+      return enQ.includes(q) || enA.includes(q) || hiQ.includes(q);
+    });
+  }, [faqsQuery.data, searchQuery, statusFilter]);
+
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.FAQ_READ}>
       {confirmationDialog}
@@ -244,6 +268,35 @@ export function FaqManager() {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-52 flex-1">
+            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Input
+              aria-label="Search FAQs"
+              placeholder="Search questions or answers…"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(value as "all" | "draft" | "published" | "archived")
+            }
+          >
+            <SelectTrigger aria-label="Filter by status" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+              <SelectItem value="archived">Archived</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="space-y-3">
           {faqsQuery.isPending ? (
             <p role="status" className="text-muted-foreground text-sm">
@@ -253,14 +306,14 @@ export function FaqManager() {
             <p role="alert" className="text-destructive text-sm">
               {getErrorMessage(faqsQuery.error)}
             </p>
-          ) : (faqsQuery.data ?? []).length === 0 ? (
+          ) : filteredFaqs.length === 0 ? (
             <Card>
               <CardContent className="text-muted-foreground py-8 text-center text-sm">
                 No FAQs found for this filter.
               </CardContent>
             </Card>
           ) : (
-            (faqsQuery.data ?? []).map((item) => {
+            filteredFaqs.map((item) => {
               const isDragging = dragState.draggedId === item.id;
               const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
               return (

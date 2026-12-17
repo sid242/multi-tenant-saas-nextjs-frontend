@@ -187,6 +187,7 @@ export function useUpdateTaskStatus(taskApi: TaskApi, scopeId: string) {
       version: number;
     }) => taskApi.updateStatus(taskId, status, version),
     onSuccess: (updated) => {
+      queryClient.setQueryData(taskKeys(taskApi.scope, scopeId).detail(updated.id), updated);
       invalidateTaskScope(queryClient, taskApi.scope, scopeId, updated.id);
     },
     onError: (err, vars) => {

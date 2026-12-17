@@ -27,7 +27,11 @@ export const supportRequestSchema = z.object({
   kind: z.enum(["STAFF", "TENANT_CONSENT"]),
   scope: z.enum(["READ_ONLY", "ASSIST", "FULL_ADMIN"]),
   targetUserId: z.union([z.literal(""), z.string().uuid("Select a valid member")]),
-  reason: z.string().trim().min(5).max(500),
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Reason and ticket reference must be at least 5 characters")
+    .max(500),
   durationMinutes: z.number().int().min(5).max(120),
 });
 export type SupportRequest = z.infer<typeof supportRequestSchema>;

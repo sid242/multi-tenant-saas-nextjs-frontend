@@ -81,7 +81,7 @@ describe("Theme Engine & Color Calculations", () => {
     expect(css).toContain("--primary: #4F46E5;");
     expect(css).toContain("--secondary: #f4f4f5;");
     expect(css).toContain(
-      "--font-tenant: var(--font-geist), ui-sans-serif, system-ui, sans-serif;",
+      "--font-tenant: var(--font-geist), var(--font-devanagari), var(--font-tamil), ui-sans-serif, system-ui, sans-serif;",
     );
     expect(css).toContain(".dark :root");
     expect(css).toContain("--secondary: #27272a;");

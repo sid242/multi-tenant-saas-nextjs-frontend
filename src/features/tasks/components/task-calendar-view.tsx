@@ -533,7 +533,14 @@ function TaskCalendarViewInner({
             >
               <CalendarIcon className="size-3.5" />
             </Button>
-            <Button variant="ghost" size="icon" asChild aria-label="List view" className="size-7">
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              title="Table view"
+              aria-label="Table view"
+              className="size-7"
+            >
               <Link href={listHref}>
                 <ListChecksIcon className="size-3.5" />
               </Link>
@@ -653,6 +660,14 @@ function TaskCalendarViewInner({
             datesSet={(arg) => {
               setCurrentTitle(arg.view.title);
               setMiniMonth(arg.view.currentStart);
+              if (
+                (arg.view.type === "dayGridMonth" ||
+                  arg.view.type === "timeGridWeek" ||
+                  arg.view.type === "listWeek") &&
+                arg.view.type !== currentView
+              ) {
+                setParams({ view: arg.view.type === "dayGridMonth" ? null : arg.view.type });
+              }
               setRange({
                 start: arg.start.toISOString(),
                 end: arg.end.toISOString(),

@@ -15,6 +15,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
+import { useConfirmation } from "@/components/molecules/confirmation";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ErrorState } from "@/components/molecules/error-state";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
@@ -148,6 +149,7 @@ function TaskWorkspaceViewInner({
   const statusMutation = useUpdateTaskStatus(taskApi, scopeId);
   const duplicateMutation = useDuplicateTask(taskApi, scopeId);
   const deleteMutation = useDeleteTask(taskApi, scopeId);
+  const { confirm, confirmationDialog } = useConfirmation();
 
   const applyQuickFilter = (preset: "all" | "today" | "overdue" | "in_progress" | "completed") => {
     setParams({
@@ -285,7 +287,13 @@ function TaskWorkspaceViewInner({
               size="icon-sm"
               aria-label="Delete task"
               className="text-destructive hover:text-destructive"
-              onClick={() => void deleteMutation.mutateAsync(row.id)}
+              onClick={() => {
+                void confirm(
+                  `Delete "${row.title}"? This permanently removes the task and cannot be undone.`,
+                ).then((confirmed) => {
+                  if (confirmed) void deleteMutation.mutateAsync(row.id);
+                });
+              }}
             >
               <Trash2Icon className="size-4" />
             </Button>
@@ -586,6 +594,7 @@ function TaskWorkspaceViewInner({
         canAssign={canAssign}
         canComment={canComment}
       />
+      {confirmationDialog}
     </div>
   );
 }

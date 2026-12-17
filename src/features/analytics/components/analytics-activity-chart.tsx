@@ -103,16 +103,33 @@ export function AnalyticsActivityChart() {
               options={available.map((key) => ({ value: key, label: options[key] }))}
             />
           )}
-          <div aria-hidden="true" className="border-border flex h-44 items-end gap-0.5 border-b">
-            {bars.map(({ date, value }) => (
-              <div
-                key={date}
-                title={date + ": " + value}
-                className="bg-chart-1 flex-1 rounded-t-xs"
-                style={{ height: (value / maxValue) * 100 + "%" }}
-              />
-            ))}
+          <div className="flex items-stretch gap-2">
+            <div
+              aria-hidden="true"
+              className="text-muted-foreground flex h-44 flex-col justify-between py-0.5 text-right text-xs tabular-nums"
+            >
+              <span>{bars.some((b) => b.value > 0) ? maxValue.toLocaleString() : "1"}</span>
+              <span>0</span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="border-border flex h-44 flex-1 items-end gap-0.5 border-b"
+            >
+              {bars.map(({ date, value }) => (
+                <div
+                  key={date}
+                  title={date + ": " + value}
+                  className="bg-chart-1 flex-1 rounded-t-xs"
+                  style={{ height: (value / maxValue) * 100 + "%" }}
+                />
+              ))}
+            </div>
           </div>
+          {bars.every((b) => b.value === 0) ? (
+            <div className="text-muted-foreground text-xs">
+              No {options[current].toLowerCase()} activity recorded in this window.
+            </div>
+          ) : null}
           <div
             aria-hidden="true"
             className="text-muted-foreground flex justify-between text-xs tabular-nums"

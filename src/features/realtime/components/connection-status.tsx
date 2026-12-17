@@ -16,7 +16,7 @@ export function ConnectionStatus() {
     case "reconnecting":
       return <Badge variant="warning">Reconnecting…</Badge>;
     case "unavailable":
-      return <Badge variant="outline">Realtime unavailable</Badge>;
+      return null;
     default:
       return null; // idle, or unauthorized (the session flow redirects to /login)
   }
