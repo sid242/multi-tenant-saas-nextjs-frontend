@@ -77,8 +77,9 @@ const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
   {
     id: "provider",
     heading: "Provider",
-    className: "text-xs capitalize",
-    cell: (item) => item.subscription.provider ?? "manual",
+    cell: (item) => (
+      <span className="text-xs capitalize">{item.subscription.provider ?? "manual"}</span>
+    ),
   },
 ];
 

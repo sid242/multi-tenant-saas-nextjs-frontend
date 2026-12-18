@@ -374,6 +374,7 @@ export function useAddTenantMember(
         }
         void queryClient.invalidateQueries({ queryKey: tenantKeys.members(tenantId) });
         void queryClient.invalidateQueries({ queryKey: tenantKeys.orgChart(tenantId) });
+        void queryClient.invalidateQueries({ queryKey: ["plans"] });
       },
     },
     options,

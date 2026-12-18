@@ -116,6 +116,7 @@ export function GlobalSearch({ surface, scope, platformItems = [] }: GlobalSearc
       normalizedQuery.length > 0 &&
       !waitingForDebounce,
     staleTime: 30_000,
+    retry: false,
   });
 
   useEffect(() => {

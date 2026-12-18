@@ -144,7 +144,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
                 className="text-muted-foreground h-5 gap-1 font-mono text-xs"
               >
                 <Users className="size-2.5" /> {role?.assignedUsersCount ?? role?.usersCount ?? 0}{" "}
-                members
+                {(role?.assignedUsersCount ?? role?.usersCount ?? 0) === 1 ? "member" : "members"}
               </Badge>
 
               {role?.assignedGroupsCount !== undefined && role.assignedGroupsCount > 0 ? (
@@ -152,7 +152,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
                   variant="outline"
                   className="text-muted-foreground h-5 gap-1 font-mono text-xs"
                 >
-                  {role.assignedGroupsCount} groups
+                  {role.assignedGroupsCount} {role.assignedGroupsCount === 1 ? "group" : "groups"}
                 </Badge>
               ) : null}
             </div>

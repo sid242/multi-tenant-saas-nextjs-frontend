@@ -127,10 +127,21 @@ function MoveFolderDialogContent({
       </div>
 
       <DialogFooter className="gap-2 sm:gap-0">
-        <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={updateFolderMutation.isPending}
+          onClick={() => onOpenChange(false)}
+        >
           Cancel
         </Button>
-        <Button size="sm" disabled={updateFolderMutation.isPending} onClick={handleMove}>
+        <Button
+          size="sm"
+          loading={updateFolderMutation.isPending}
+          disabled={updateFolderMutation.isPending}
+          onClick={handleMove}
+        >
           {updateFolderMutation.isPending ? "Moving…" : "Move Folder"}
         </Button>
       </DialogFooter>

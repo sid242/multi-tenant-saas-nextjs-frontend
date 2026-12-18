@@ -27,6 +27,7 @@ interface GroupsTableProps {
   isLoading: boolean;
   filters: GroupFilters;
   onFiltersChange: (filters: GroupFilters) => void;
+  scope?: "TENANT" | "PLATFORM";
   createHref?: string;
   detailHref?: (group: UserGroup) => string;
   editHref?: (group: UserGroup) => string;
@@ -47,6 +48,7 @@ export function GroupsTable({
   isLoading,
   filters,
   onFiltersChange,
+  scope = "TENANT",
   createHref,
   detailHref,
   editHref,
@@ -132,13 +134,13 @@ export function GroupsTable({
             <Button asChild className="h-10 shrink-0 rounded-xl shadow-xs">
               <Link href={createHref}>
                 <Plus className="mr-2 h-4 w-4" />
-                Create Group
+                {scope === "PLATFORM" ? "Create Staff Group" : "Create User Group"}
               </Link>
             </Button>
           ) : onCreateClick ? (
             <Button onClick={onCreateClick} className="h-10 shrink-0 rounded-xl shadow-xs">
               <Plus className="mr-2 h-4 w-4" />
-              Create Group
+              {scope === "PLATFORM" ? "Create Staff Group" : "Create User Group"}
             </Button>
           ) : null)}
       </div>
@@ -156,11 +158,15 @@ export function GroupsTable({
               description={
                 <>
                   <Users className="text-muted-foreground/60 mx-auto h-8 w-8" />
-                  <h3 className="mt-2 text-base font-semibold">No user groups found</h3>
+                  <h3 className="mt-2 text-base font-semibold">
+                    {scope === "PLATFORM" ? "No staff groups found" : "No user groups found"}
+                  </h3>
                   <p className="text-muted-foreground mt-1 text-sm">
                     {filters.search
                       ? "No groups matched your search criteria."
-                      : "Create your first user group to organize members."}
+                      : scope === "PLATFORM"
+                        ? "Create your first staff group to organize operators."
+                        : "Create your first user group to organize members."}
                   </p>
                 </>
               }

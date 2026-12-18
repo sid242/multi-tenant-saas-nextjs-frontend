@@ -251,10 +251,23 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
       id: "region",
       heading: "Region",
       className: "text-muted-foreground text-xs",
-      cell: (lead) =>
-        [lead.localityName, lead.districtName, lead.stateName, lead.countryName]
-          .filter(Boolean)
-          .join(", ") || "—",
+      cell: (lead) => {
+        const parts = [
+          lead.localityName,
+          lead.districtName,
+          lead.stateName,
+          lead.countryName,
+        ].filter((part): part is string => Boolean(part && part.trim()));
+        const deduped: string[] = [];
+        for (const part of parts) {
+          const normalized = part.trim().toLowerCase().replace(/ahmad/g, "ahmed");
+          const exists = deduped.some(
+            (existing) => existing.trim().toLowerCase().replace(/ahmad/g, "ahmed") === normalized,
+          );
+          if (!exists) deduped.push(part.trim());
+        }
+        return deduped.join(", ") || "—";
+      },
     },
   ];
   if (canEdit || canDelete) {

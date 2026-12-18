@@ -208,12 +208,8 @@ export function ChatComposer({
     if (!trimmed && completedAttachments.length === 0) return;
 
     const mentions = extractMentionIds(trimmed, participants);
-    await onSend({
-      body: trimmed,
-      parentMessageId: replyTo?.id ?? null,
-      mentions,
-      attachments: completedAttachments,
-    });
+    const pendingAttachments = completedAttachments;
+    const replyTargetId = replyTo?.id ?? null;
 
     setDraft(channelId, "");
     setReplyTo(channelId, null);
@@ -223,11 +219,24 @@ export function ChatComposer({
       isTypingRef.current = false;
       socket.emit("chat:typing", { channelId, isTyping: false });
     }
+
+    try {
+      await onSend({
+        body: trimmed,
+        parentMessageId: replyTargetId,
+        mentions,
+        attachments: pendingAttachments,
+      });
+    } catch {
+      setDraft(channelId, trimmed);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
+      if (isSending || hasPendingUploads) return;
       void handleSubmit();
     } else if (e.key === "Escape" && editingMessage) {
       setEditingMessage(null);
@@ -332,6 +341,7 @@ export function ChatComposer({
           ref={textareaRef}
           value={currentInputValue}
           onChange={(e) => setInputValue(e.target.value)}
+          onInput={(e) => setInputValue((e.target as HTMLTextAreaElement).value)}
           onKeyDown={handleKeyDown}
           placeholder={
             editingMessage
@@ -372,7 +382,7 @@ export function ChatComposer({
                   <SmileIcon className="h-4 w-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-1.5" align="start">
+              <PopoverContent side="top" sideOffset={6} className="w-auto p-1.5" align="start">
                 <div className="grid grid-cols-6 gap-1">
                   {COMPOSER_EMOJIS.map((emoji) => (
                     <button

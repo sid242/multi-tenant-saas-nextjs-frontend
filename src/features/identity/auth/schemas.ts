@@ -21,7 +21,8 @@ export const acceptInviteNewUserSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
-      .max(128, "Password is too long"),
+      .max(128, "Password is too long")
+      .refine((val) => !val.includes("•"), "Enter actual password characters"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {

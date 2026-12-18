@@ -6,6 +6,7 @@ import {
   ArrowLeftIcon,
   BellIcon,
   BellOffIcon,
+  BookmarkIcon,
   HashIcon,
   LockIcon,
   MessageSquareIcon,
@@ -18,11 +19,13 @@ import {
 } from "lucide-react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConnectionStatus } from "@/features/realtime";
+import { useDebouncedValue } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 import {
@@ -72,6 +75,7 @@ export function ChatWorkspace({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [messageSearch, setMessageSearch] = useState("");
+  const debouncedMessageSearch = useDebouncedValue(messageSearch.trim(), 200);
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [mobileShowFeed, setMobileShowFeed] = useState(Boolean(initialChannelId));
 
@@ -125,15 +129,18 @@ export function ChatWorkspace({
 
   const msgFilters = useMemo(
     () => ({
-      q: messageSearch.trim() || undefined,
+      q: debouncedMessageSearch || undefined,
       pinnedOnly: pinnedOnly || undefined,
     }),
-    [messageSearch, pinnedOnly],
+    [debouncedMessageSearch, pinnedOnly],
   );
 
   const {
     data: messagesData,
     isLoading: messagesLoading,
+    isError: messagesError,
+    error: messagesErrorObj,
+    refetch: refetchMessages,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -162,13 +169,22 @@ export function ChatWorkspace({
     if (
       activeChannel &&
       activeChannel.isMember &&
+      !pinnedOnly &&
+      !debouncedMessageSearch &&
       (activeChannel.unreadCount > 0 ||
         (latestMessageId && activeChannel.lastReadMessageId !== latestMessageId))
     ) {
       markRead.mutate({ channelId: activeChannel.id, lastReadMessageId: latestMessageId });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Only trigger when channel or latest message ID changes
-  }, [activeChannel?.id, activeChannel?.isMember, activeChannel?.unreadCount, latestMessageId]);
+  }, [
+    activeChannel?.id,
+    activeChannel?.isMember,
+    activeChannel?.unreadCount,
+    latestMessageId,
+    pinnedOnly,
+    debouncedMessageSearch,
+  ]);
 
   // Smoothly scroll to bottom when new messages arrive at the end
   useEffect(() => {
@@ -287,6 +303,8 @@ export function ChatWorkspace({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Back to conversations"
+                  title="Back to conversations"
                   className="h-8 w-8 md:hidden"
                   onClick={() => setMobileShowFeed(false)}
                 >
@@ -336,6 +354,7 @@ export function ChatWorkspace({
                   variant={searchOpen ? "secondary" : "ghost"}
                   size="icon"
                   className="h-8 w-8"
+                  aria-label="Search messages"
                   title="Search messages"
                   onClick={() => setSearchOpen((prev) => !prev)}
                 >
@@ -347,10 +366,11 @@ export function ChatWorkspace({
                   variant={pinnedOnly ? "secondary" : "ghost"}
                   size="icon"
                   className="h-8 w-8"
+                  aria-label={pinnedOnly ? "Show all messages" : "Show pinned messages"}
                   title={pinnedOnly ? "Show all messages" : "Show pinned messages"}
                   onClick={() => setPinnedOnly((prev) => !prev)}
                 >
-                  <PinIcon className="h-4 w-4" />
+                  <BookmarkIcon className="h-4 w-4" />
                 </Button>
 
                 {activeChannel.isMember && (
@@ -360,6 +380,9 @@ export function ChatWorkspace({
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
+                      aria-label={
+                        activeChannel.isPinned ? "Unpin conversation" : "Pin conversation"
+                      }
                       title={activeChannel.isPinned ? "Unpin conversation" : "Pin conversation"}
                       onClick={() =>
                         void updatePrefs.mutateAsync({
@@ -379,6 +402,9 @@ export function ChatWorkspace({
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
+                      aria-label={
+                        activeChannel.isMuted ? "Unmute notifications" : "Mute notifications"
+                      }
                       title={activeChannel.isMuted ? "Unmute notifications" : "Mute notifications"}
                       onClick={() =>
                         void updatePrefs.mutateAsync({
@@ -401,6 +427,7 @@ export function ChatWorkspace({
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
+                  aria-label="Channel info & members"
                   title="Channel info & members"
                   onClick={() => setSettingsOpen(true)}
                 >
@@ -425,6 +452,8 @@ export function ChatWorkspace({
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label="Clear message search"
+                    title="Clear search"
                     className="h-7 w-7"
                     onClick={() => setMessageSearch("")}
                   >
@@ -451,7 +480,18 @@ export function ChatWorkspace({
                 </div>
               )}
 
-              {messagesLoading ? (
+              {messagesError ? (
+                <div className="p-4">
+                  <ErrorState
+                    message={
+                      messagesErrorObj instanceof Error
+                        ? messagesErrorObj.message
+                        : "Could not load messages."
+                    }
+                    onRetry={() => void refetchMessages()}
+                  />
+                </div>
+              ) : messagesLoading ? (
                 <div className="space-y-4 p-3">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div key={i} className="flex gap-3">

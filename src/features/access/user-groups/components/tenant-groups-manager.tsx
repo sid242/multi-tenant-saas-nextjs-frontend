@@ -130,7 +130,7 @@ export function TenantGroupsManager() {
         isLoading={isLoading}
         filters={filters}
         onFiltersChange={setFilters}
-        createHref={canCreate ? createHref : undefined}
+        scope="TENANT"
         detailHref={getDetailHref}
         editHref={canEdit ? getEditHref : undefined}
         onArchiveClick={(group) => setGroupToArchive(group)}

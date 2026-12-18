@@ -254,7 +254,13 @@ export function OrgManagementView() {
                     emptyState={
                       <EmptyState
                         title="No records to display"
-                        description={<>No departments configured yet.</>}
+                        description={
+                          <>
+                            {filters.search.trim()
+                              ? `No departments matching "${filters.search.trim()}".`
+                              : "No departments configured yet."}
+                          </>
+                        }
                       />
                     }
                     columns={[
@@ -378,7 +384,13 @@ export function OrgManagementView() {
                     emptyState={
                       <EmptyState
                         title="No records to display"
-                        description={<>No shifts configured yet.</>}
+                        description={
+                          <>
+                            {filters.search.trim()
+                              ? `No shifts matching "${filters.search.trim()}".`
+                              : "No shifts configured yet."}
+                          </>
+                        }
                       />
                     }
                     columns={[

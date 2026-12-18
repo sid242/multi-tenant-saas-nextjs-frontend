@@ -83,9 +83,11 @@ export function useCreateDepartment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateDepartmentInput) => createDepartment(input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.departments() });
-      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: orgKeys.departments() }),
+        qc.invalidateQueries({ queryKey: orgKeys.summary() }),
+      ]);
       toast.success("Department created");
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -98,8 +100,8 @@ export function useUpdateDepartment() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateDepartmentInput }) =>
       updateDepartment(id, input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.departments() });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: orgKeys.departments() });
       toast.success("Department updated");
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -111,10 +113,12 @@ export function useDeleteDepartment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteDepartment(id),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.departments() });
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: orgKeys.departments() }),
+        qc.invalidateQueries({ queryKey: orgKeys.summary() }),
+      ]);
       toast.success("Department archived");
-      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
@@ -134,10 +138,12 @@ export function useCreateShift() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateShiftInput) => createShift(input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.shifts() });
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: orgKeys.shifts() }),
+        qc.invalidateQueries({ queryKey: orgKeys.summary() }),
+      ]);
       toast.success("Shift created");
-      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
@@ -148,8 +154,8 @@ export function useUpdateShift() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateShiftInput }) => updateShift(id, input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.shifts() });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: orgKeys.shifts() });
       toast.success("Shift updated");
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -161,10 +167,12 @@ export function useDeleteShift() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteShift(id),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: orgKeys.shifts() });
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: orgKeys.shifts() }),
+        qc.invalidateQueries({ queryKey: orgKeys.summary() }),
+      ]);
       toast.success("Shift deleted");
-      void qc.invalidateQueries({ queryKey: orgKeys.summary() });
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
@@ -197,10 +205,12 @@ export function useUpdateMemberScopes(memberId: string) {
 }
 
 /** React hook for tenant geo access. */
-export function useTenantGeoAccess() {
+export function useTenantGeoAccess(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: orgKeys.geoAccess(),
     queryFn: ({ signal }) => getTenantGeoAccess(signal),
+    retry: false,
+    ...options,
   });
 }
 

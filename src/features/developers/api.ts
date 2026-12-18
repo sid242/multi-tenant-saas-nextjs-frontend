@@ -19,8 +19,14 @@ import type {
 /**
  * Lists api keys.
  */
-export const listApiKeys = (tenantId: string) =>
-  api.get<{ items: ApiKeyItem[]; total: number }>(`/tenants/${tenantId}/developers/api-keys`);
+export const listApiKeys = async (
+  tenantId: string,
+): Promise<{ items: ApiKeyItem[]; total: number }> => {
+  const res = await api.get<ApiKeyItem[] | { items: ApiKeyItem[]; total: number }>(
+    `/tenants/${tenantId}/developers/api-keys`,
+  );
+  return Array.isArray(res) ? { items: res, total: res.length } : res;
+};
 
 /**
  * Creates api key.
@@ -59,10 +65,14 @@ export const revokeApiKey = (tenantId: string, keyId: string) =>
 /**
  * Lists webhook endpoints.
  */
-export const listWebhookEndpoints = (tenantId: string) =>
-  api.get<{ items: WebhookEndpointItem[]; total: number }>(
-    `/tenants/${tenantId}/developers/webhooks`,
-  );
+export const listWebhookEndpoints = async (
+  tenantId: string,
+): Promise<{ items: WebhookEndpointItem[]; total: number }> => {
+  const res = await api.get<
+    WebhookEndpointItem[] | { items: WebhookEndpointItem[]; total: number }
+  >(`/tenants/${tenantId}/developers/webhooks`);
+  return Array.isArray(res) ? { items: res, total: res.length } : res;
+};
 
 /**
  * Creates webhook endpoint.

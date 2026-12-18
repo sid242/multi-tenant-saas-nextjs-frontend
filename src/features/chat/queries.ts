@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -104,6 +105,7 @@ export function useChatMessages(
       ),
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
+    placeholderData: keepPreviousData,
     enabled: Boolean(scopeId && channelId),
   });
 }
@@ -118,6 +120,16 @@ export function useCreateChannel(scope: ChatScope, scopeId: string) {
   return useMutation({
     mutationFn: chatApi.createChannel,
     onSuccess: (created) => {
+      for (const includeArchived of [false, true]) {
+        qc.setQueryData<ChatChannel[]>(
+          chatKeys.channels(scope, scopeId, includeArchived),
+          (old) => {
+            if (!old) return [created];
+            if (old.some((c) => c.id === created.id)) return old;
+            return [created, ...old];
+          },
+        );
+      }
       void qc.invalidateQueries({ queryKey: chatKeys.all(scope, scopeId) });
       useChatStore.getState().setActiveChannel(scope, scopeId, created.id);
       toast.success(`Created #${created.name ?? "channel"}`);
@@ -135,7 +147,17 @@ export function useCreateDirectChannel(scope: ChatScope, scopeId: string) {
   return useMutation({
     mutationFn: chatApi.createDirectChannel,
     onSuccess: (channel) => {
-      void qc.invalidateQueries({ queryKey: chatKeys.channels(scope, scopeId, false) });
+      for (const includeArchived of [false, true]) {
+        qc.setQueryData<ChatChannel[]>(
+          chatKeys.channels(scope, scopeId, includeArchived),
+          (old) => {
+            if (!old) return [channel];
+            if (old.some((c) => c.id === channel.id)) return old;
+            return [channel, ...old];
+          },
+        );
+      }
+      void qc.invalidateQueries({ queryKey: chatKeys.all(scope, scopeId) });
       useChatStore.getState().setActiveChannel(scope, scopeId, channel.id);
     },
   });
@@ -522,10 +544,23 @@ export function useChatRealtimeSync(
       chatKeys.messages(scope, scopeId, payload.channelId),
       (old) => appendMessageToCache(old, msg),
     );
+    for (const includeArchived of [false, true]) {
+      qc.setQueryData<ChatChannel[]>(chatKeys.channels(scope, scopeId, includeArchived), (old) =>
+        old?.map((c) =>
+          c.id === payload.channelId
+            ? {
+                ...c,
+                lastMessageAt: msg.createdAt,
+                lastMessagePreview: msg.body || "Attachment",
+              }
+            : c,
+        ),
+      );
+    }
     if (msg.senderId !== currentActorId) {
       useChatStore.getState().setActorTyping(payload.channelId, msg.senderId, false);
     }
-    void qc.invalidateQueries({ queryKey: chatKeys.channels(scope, scopeId, false) });
+    void qc.invalidateQueries({ queryKey: [...chatKeys.all(scope, scopeId), "channels"] });
   });
 
   useSocketEvent("chat:message:updated", (payload) => {
@@ -567,7 +602,7 @@ export function useChatRealtimeSync(
 
   useSocketEvent("chat:channel:updated", (payload) => {
     if (payload.scope !== scope) return;
-    void qc.invalidateQueries({ queryKey: chatKeys.channels(scope, scopeId, false) });
+    void qc.invalidateQueries({ queryKey: [...chatKeys.all(scope, scopeId), "channels"] });
     if (payload.channelId === activeChannelId) {
       void qc.invalidateQueries({ queryKey: chatKeys.channel(scope, scopeId, payload.channelId) });
     }
@@ -586,17 +621,19 @@ export function useChatRealtimeSync(
   useSocketEvent("chat:read", (payload) => {
     if (payload.scope !== scope) return;
     if (payload.actorId === currentActorId) {
-      qc.setQueryData<ChatChannel[]>(chatKeys.channels(scope, scopeId, false), (old) =>
-        old?.map((c) =>
-          c.id === payload.channelId
-            ? {
-                ...c,
-                unreadCount: 0,
-                lastReadMessageId: payload.lastReadMessageId ?? c.lastReadMessageId,
-              }
-            : c,
-        ),
-      );
+      for (const includeArchived of [false, true]) {
+        qc.setQueryData<ChatChannel[]>(chatKeys.channels(scope, scopeId, includeArchived), (old) =>
+          old?.map((c) =>
+            c.id === payload.channelId
+              ? {
+                  ...c,
+                  unreadCount: 0,
+                  lastReadMessageId: payload.lastReadMessageId ?? c.lastReadMessageId,
+                }
+              : c,
+          ),
+        );
+      }
     }
 
     qc.setQueryData<{ channel: ChatChannel; members: ChatMember[] }>(

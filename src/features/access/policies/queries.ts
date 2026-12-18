@@ -1,6 +1,12 @@
 "use client";
 
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import {
   attachPolicyToRole,
@@ -49,6 +55,7 @@ export const policiesListQueryOptions = (filters?: ListPoliciesFilter) =>
     queryKey: policiesKeys.list(filters),
     queryFn: ({ signal }) => getPolicies(filters, signal),
     staleTime: 30 * 1000,
+    placeholderData: keepPreviousData,
   });
 
 /**
@@ -85,8 +92,8 @@ export function useCreatePolicy() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreatePolicyInput) => createPolicy(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: policiesKeys.all });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: policiesKeys.all });
     },
   });
 }
@@ -97,9 +104,11 @@ export function useUpdatePolicy() {
   return useMutation({
     mutationFn: ({ policyId, input }: { policyId: string; input: UpdatePolicyInput }) =>
       updatePolicy(policyId, input),
-    onSuccess: (_, vars) => {
-      queryClient.invalidateQueries({ queryKey: policiesKeys.detail(vars.policyId) });
-      queryClient.invalidateQueries({ queryKey: policiesKeys.lists() });
+    onSuccess: async (_, vars) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: policiesKeys.detail(vars.policyId) }),
+        queryClient.invalidateQueries({ queryKey: policiesKeys.lists() }),
+      ]);
     },
   });
 }
@@ -109,8 +118,21 @@ export function useDeletePolicy() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (policyId: string) => deletePolicy(policyId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: policiesKeys.all });
+    onSuccess: async (_, deletedPolicyId) => {
+      queryClient.setQueriesData(
+        { queryKey: policiesKeys.lists() },
+        (old: { items?: Array<{ id: string }>; total?: number } | undefined) => {
+          if (!old?.items) return old;
+          const nextItems = old.items.filter((item) => item.id !== deletedPolicyId);
+          if (nextItems.length === old.items.length) return old;
+          return {
+            ...old,
+            items: nextItems,
+            total: typeof old.total === "number" ? Math.max(0, old.total - 1) : old.total,
+          };
+        },
+      );
+      await queryClient.invalidateQueries({ queryKey: policiesKeys.all });
     },
   });
 }

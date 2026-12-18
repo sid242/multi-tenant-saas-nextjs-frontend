@@ -96,8 +96,9 @@ export function useDeleteEmailTemplate() {
 
   return useMutation({
     mutationFn: (id: string) => deleteEmailTemplate(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: emailTemplatesKeys.all });
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: emailTemplatesKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: [...emailTemplatesKeys.all, "list"] });
       toast.success("Email template deleted successfully");
     },
     onError: (err: unknown) => {

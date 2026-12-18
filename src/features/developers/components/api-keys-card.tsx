@@ -58,7 +58,7 @@ export function ApiKeysCard() {
   const canRotatePolicy = useCan("api-keys", "update", tenantId);
   const canRevokePolicy = useCan("api-keys", "delete", tenantId);
 
-  const { data, isLoading } = useApiKeys(tenantId, { enabled: canRead });
+  const { data, isLoading, isError, error, refetch } = useApiKeys(tenantId, { enabled: canRead });
   const createMutation = useCreateApiKey(tenantId);
   const rotateMutation = useRotateApiKey(tenantId);
   const revokeMutation = useRevokeApiKey(tenantId);
@@ -160,6 +160,15 @@ export function ApiKeysCard() {
           ) : isLoading ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
               Loading API keys...
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+              <div className="text-destructive text-xs">
+                {error instanceof Error ? error.message : "Failed to load API keys."}
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+                Retry
+              </Button>
             </div>
           ) : items.length === 0 ? (
             <div className="border-border/60 flex flex-col items-center justify-center rounded-lg border border-dashed py-10 text-center">

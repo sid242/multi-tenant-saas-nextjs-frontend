@@ -10,9 +10,9 @@ import { useStorageStats } from "../queries";
 
 /** Renders the files summary component. */
 export function FilesSummary() {
-  const { data: stats, isPending, isError } = useStorageStats();
+  const { data: stats, isLoading, isError } = useStorageStats();
 
-  if (isPending) {
+  if (isLoading) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -50,7 +50,8 @@ export function FilesSummary() {
         <CardContent>
           <div className="text-2xl font-bold">{formatBytes(stats?.totalBytes ?? 0)}</div>
           <p className="text-muted-foreground text-xs">
-            {stats?.totalFiles ?? 0} active files ({stats?.deletedFiles ?? 0} in trash)
+            {stats?.totalFiles ?? 0} active {(stats?.totalFiles ?? 0) === 1 ? "file" : "files"} (
+            {stats?.deletedFiles ?? 0} in trash)
           </p>
         </CardContent>
       </Card>
@@ -66,7 +67,9 @@ export function FilesSummary() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{formatBytes(cat?.bytes ?? 0)}</div>
-              <p className="text-muted-foreground text-xs">{cat?.count ?? 0} files</p>
+              <p className="text-muted-foreground text-xs">
+                {cat?.count ?? 0} {(cat?.count ?? 0) === 1 ? "file" : "files"}
+              </p>
             </CardContent>
           </Card>
         );

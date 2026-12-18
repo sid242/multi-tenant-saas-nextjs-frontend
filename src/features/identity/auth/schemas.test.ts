@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  acceptInviteNewUserSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -94,5 +95,23 @@ describe("auth schemas", () => {
         code: "123456",
       }).success,
     ).toBe(false);
+  });
+
+  it("TEN-039: acceptInviteNewUserSchema rejects literal bullet masks as password characters", () => {
+    const masked = acceptInviteNewUserSchema.safeParse({
+      firstName: "QA",
+      lastName: "Invite",
+      password: "••••••••",
+      confirmPassword: "••••••••",
+    });
+    expect(masked.success).toBe(false);
+
+    const valid = acceptInviteNewUserSchema.safeParse({
+      firstName: "QA",
+      lastName: "Invite",
+      password: "StrongPassword!23",
+      confirmPassword: "StrongPassword!23",
+    });
+    expect(valid.success).toBe(true);
   });
 });

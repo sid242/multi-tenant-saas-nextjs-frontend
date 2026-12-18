@@ -86,7 +86,9 @@ export function WebhooksCard() {
   const canUpdatePolicy = useCan("webhooks", "update", tenantId);
   const canDeletePolicy = useCan("webhooks", "delete", tenantId);
 
-  const { data, isLoading } = useWebhookEndpoints(tenantId, { enabled: canRead });
+  const { data, isLoading, isError, error, refetch } = useWebhookEndpoints(tenantId, {
+    enabled: canRead,
+  });
   const createMutation = useCreateWebhookEndpoint(tenantId);
   const deleteMutation = useDeleteWebhookEndpoint(tenantId);
   const rotateSecretMutation = useRotateWebhookSecret(tenantId);
@@ -209,6 +211,15 @@ export function WebhooksCard() {
           ) : isLoading ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
               Loading webhook endpoints...
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+              <div className="text-destructive text-xs">
+                {error instanceof Error ? error.message : "Failed to load webhook endpoints."}
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+                Retry
+              </Button>
             </div>
           ) : items.length === 0 ? (
             <div className="border-border/60 flex flex-col items-center justify-center rounded-lg border border-dashed py-10 text-center">

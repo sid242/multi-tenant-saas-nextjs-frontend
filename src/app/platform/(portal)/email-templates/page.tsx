@@ -36,7 +36,7 @@ import {
   type PlatformEmailTemplate,
 } from "@/features/platform-messaging/email-templates.api";
 import { getErrorMessage } from "@/lib/api/errors";
-import { usePersistedTab } from "@/lib/hooks";
+import { useDebouncedValue, usePersistedTab } from "@/lib/hooks";
 
 const PLATFORM_EMAIL_TABS = ["platform", "delivery-logs"] as const;
 
@@ -48,6 +48,7 @@ export default function PlatformEmailTemplatesPage() {
     storageKey: "platform_email_templates_active_tab",
   });
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search.trim(), 250);
 
   const [studioTarget, setStudioTarget] = useState<{
     template: PlatformEmailTemplate | null;
@@ -59,14 +60,15 @@ export default function PlatformEmailTemplatesPage() {
   const [testEmail, setTestEmail] = useState("");
 
   const platformTemplatesQuery = useQuery({
-    queryKey: ["platform", "email-templates", search],
+    queryKey: ["platform", "email-templates", debouncedSearch],
     queryFn: ({ signal }) =>
-      listPlatformEmailTemplates({ search: search.trim() || undefined, limit: 50 }, signal),
+      listPlatformEmailTemplates({ search: debouncedSearch || undefined, limit: 50 }, signal),
   });
 
   const platformLogsQuery = useQuery({
-    queryKey: ["platform", "email-templates", "logs", "platform"],
-    queryFn: ({ signal }) => listPlatformEmailDeliveryLogs({ limit: 50 }, signal),
+    queryKey: ["platform", "email-templates", "logs", "platform", debouncedSearch],
+    queryFn: ({ signal }) =>
+      listPlatformEmailDeliveryLogs({ search: debouncedSearch || undefined, limit: 50 }, signal),
     enabled: activeTab === "delivery-logs",
   });
 
@@ -108,12 +110,22 @@ export default function PlatformEmailTemplatesPage() {
       return (
         <EmptyState
           icon={<MailIcon className="size-8" />}
-          title="No email templates found"
-          description="Create your first email template using the Visual Studio."
+          title={debouncedSearch ? "No matching templates" : "No email templates found"}
+          description={
+            debouncedSearch
+              ? "No templates match your search query."
+              : "Create your first email template using the Visual Studio."
+          }
           action={
-            <Button onClick={() => setStudioTarget({ template: null })} className="gap-2">
-              <Plus className="size-4" /> Create Template
-            </Button>
+            debouncedSearch ? (
+              <Button variant="outline" onClick={() => setSearch("")}>
+                Clear search
+              </Button>
+            ) : (
+              <Button onClick={() => setStudioTarget({ template: null })} className="gap-2">
+                <Plus className="size-4" /> Create Template
+              </Button>
+            )
           }
         />
       );
@@ -223,7 +235,11 @@ export default function PlatformEmailTemplatesPage() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Input
-              placeholder="Search templates by name, slug, or subject…"
+              placeholder={
+                activeTab === "delivery-logs"
+                  ? "Search delivery logs by recipient or subject…"
+                  : "Search templates by name, slug, or subject…"
+              }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="sm:max-w-sm"
@@ -243,9 +259,18 @@ export default function PlatformEmailTemplatesPage() {
             </TabsList>
 
             <TabsContent value="platform" className="mt-4">
-              {renderTemplateRows(
-                platformTemplatesQuery.data?.templates ?? [],
-                platformTemplatesQuery.isLoading,
+              {platformTemplatesQuery.isError ? (
+                <div
+                  role="alert"
+                  className="text-destructive rounded-xl border p-6 text-center text-sm"
+                >
+                  {getErrorMessage(platformTemplatesQuery.error)}
+                </div>
+              ) : (
+                renderTemplateRows(
+                  platformTemplatesQuery.data?.templates ?? [],
+                  platformTemplatesQuery.isLoading,
+                )
               )}
             </TabsContent>
 
@@ -262,12 +287,26 @@ export default function PlatformEmailTemplatesPage() {
                     </div>
                   );
                 }
+                if (q.isError) {
+                  return (
+                    <div
+                      role="alert"
+                      className="text-destructive rounded-xl border p-6 text-center text-sm"
+                    >
+                      {getErrorMessage(q.error)}
+                    </div>
+                  );
+                }
                 if (logs.length === 0) {
                   return (
                     <EmptyState
                       icon={<MailIcon className="size-8" />}
-                      title="No delivery logs yet"
-                      description="Sent emails will appear here with delivery statuses."
+                      title={debouncedSearch ? "No matching delivery logs" : "No delivery logs yet"}
+                      description={
+                        debouncedSearch
+                          ? "Try clearing your search query to view all delivery logs."
+                          : "Sent emails will appear here with delivery statuses."
+                      }
                     />
                   );
                 }

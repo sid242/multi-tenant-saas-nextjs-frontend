@@ -116,7 +116,7 @@ export function PlatformGroupsManager() {
         isLoading={isLoading}
         filters={filters}
         onFiltersChange={setFilters}
-        createHref={canCreate ? createHref : undefined}
+        scope="PLATFORM"
         detailHref={getDetailHref}
         editHref={canEdit ? getEditHref : undefined}
         onArchiveClick={(group) => setGroupToArchive(group)}

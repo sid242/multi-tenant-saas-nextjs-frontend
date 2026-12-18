@@ -405,6 +405,13 @@ export function PolicyFormPage({ policyId }: PolicyFormPageProps) {
                 type="number"
                 label="Evaluation Priority"
                 placeholder="0"
+                handleChange={(e) => {
+                  const parsed = Number(e?.target?.value ?? 0);
+                  methods.setValue("priority", Number.isFinite(parsed) ? Math.trunc(parsed) : 0, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
                 description="Higher priorities evaluate first. Deny wins within a priority; platform deny policies cannot be overridden."
               />
             </div>

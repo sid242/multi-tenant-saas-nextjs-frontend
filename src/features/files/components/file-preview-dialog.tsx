@@ -334,32 +334,28 @@ export function FilePreviewDialog({ file, open, onOpenChange }: FilePreviewDialo
 
               {/* 2. PDF Preview */}
               {isPdf ? (
-                <div className="h-[68vh] w-full rounded-md border">
-                  <object
-                    data={`${previewUrl}#toolbar=1`}
-                    type="application/pdf"
-                    className="h-full w-full rounded-md"
-                  >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground text-xs">
+                      If your browser blocks inline PDF rendering, open the document directly.
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openInNewTab(previewUrl)}
+                      className="h-7 shrink-0 text-xs"
+                    >
+                      <ExternalLinkIcon className="mr-1.5 size-3.5" />
+                      Open PDF in new tab
+                    </Button>
+                  </div>
+                  <div className="h-[64vh] w-full rounded-md border">
                     <iframe
                       src={`${previewUrl}#toolbar=1`}
                       title={filename}
                       className="h-full w-full rounded-md border-0"
-                    >
-                      <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-                        <p className="text-sm font-medium">
-                          Unable to preview PDF directly in this browser.
-                        </p>
-                        <Button
-                          size="sm"
-                          onClick={() => openInNewTab(previewUrl)}
-                          className="text-xs"
-                        >
-                          <ExternalLinkIcon className="mr-1.5 size-3.5" />
-                          Open PDF in new tab
-                        </Button>
-                      </div>
-                    </iframe>
-                  </object>
+                    />
+                  </div>
                 </div>
               ) : null}
 

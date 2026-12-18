@@ -28,9 +28,12 @@ export function RoleStatsCards({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{rolesCount ?? 0} Roles</div>
+          <div className="text-2xl font-bold">
+            {rolesCount ?? 0} {(rolesCount ?? 0) === 1 ? "Role" : "Roles"}
+          </div>
           <p className="text-muted-foreground mt-1 text-xs">
-            {customRolesCount ?? 0} custom workspace roles
+            {customRolesCount ?? 0} custom workspace{" "}
+            {(customRolesCount ?? 0) === 1 ? "role" : "roles"}
           </p>
         </CardContent>
       </Card>
@@ -45,9 +48,12 @@ export function RoleStatsCards({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{scopesCount ?? 0} Scopes</div>
+          <div className="text-2xl font-bold">
+            {scopesCount ?? 0} {(scopesCount ?? 0) === 1 ? "Scope" : "Scopes"}
+          </div>
           <p className="text-muted-foreground mt-1 text-xs">
-            Organized across {modulesCount ?? 0} application modules
+            Organized across {modulesCount ?? 0} application{" "}
+            {(modulesCount ?? 0) === 1 ? "module" : "modules"}
           </p>
         </CardContent>
       </Card>

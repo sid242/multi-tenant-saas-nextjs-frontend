@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, SettingsIcon, UserIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCapabilities } from "@/lib/auth/capabilities";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
 import { resetAllStores } from "@/lib/stores/reset";
@@ -35,6 +37,8 @@ export function UserMenu({
 }) {
   const queryClient = useQueryClient();
   const tenantHref = useTenantHref();
+  const { data: capabilities } = useCapabilities();
+  const roleLabel = capabilities?.roles?.[0];
 
   const signOut = useMutation({
     mutationFn: logout,
@@ -73,8 +77,15 @@ export function UserMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 shadow-lg">
-        <DropdownMenuLabel className="grid gap-0.5">
-          <span className="truncate font-semibold">{displayName}</span>
+        <DropdownMenuLabel className="grid gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate font-semibold">{displayName}</span>
+            {roleLabel ? (
+              <Badge variant="secondary" className="shrink-0 font-mono text-xs uppercase">
+                {roleLabel}
+              </Badge>
+            ) : null}
+          </div>
           <span className="text-muted-foreground truncate text-xs font-normal">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

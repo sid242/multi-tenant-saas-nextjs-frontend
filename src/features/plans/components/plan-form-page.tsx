@@ -257,14 +257,14 @@ export function PlanFormPage({ planId: propPlanId }: PlanFormPageProps) {
             <span
               className={cn(
                 "size-1.5 rounded-full",
-                previewIsActive ? "bg-success animate-pulse" : "bg-muted-foreground",
+                previewIsActive ? "bg-primary-foreground animate-pulse" : "bg-muted-foreground",
               )}
             />
             {previewIsActive ? "ACTIVE TIER" : "INACTIVE DRAFT"}
           </Badge>
           {previewIsPublic && (
             <Badge variant="outline" className="border-primary/30 text-primary h-6 text-xs">
-              PUBLIC CATALOGUE
+              PUBLIC CATALOG
             </Badge>
           )}
         </div>

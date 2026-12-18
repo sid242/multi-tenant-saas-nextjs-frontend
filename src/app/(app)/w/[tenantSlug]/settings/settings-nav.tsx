@@ -100,7 +100,7 @@ export function SettingsNav() {
       section: "Workspace & Brand",
       icon: Building2Icon,
       active: normalizedPathname === TENANT_PATHS.SETTINGS_WORKSPACE,
-      visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_READ),
+      visible: hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE),
     },
     {
       href: TENANT_PATHS.SETTINGS_BRANDING,

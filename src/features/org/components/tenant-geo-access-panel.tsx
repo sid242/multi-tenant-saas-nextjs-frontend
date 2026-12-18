@@ -37,7 +37,7 @@ const geoScopeFormSchema = z.object({
 type GeoScopeFormValues = z.infer<typeof geoScopeFormSchema>;
 
 export function TenantGeoAccessPanel() {
-  const { data: access, isLoading } = useTenantGeoAccess();
+  const { data: access, isLoading, isError, error, refetch } = useTenantGeoAccess();
   const updateAccess = useUpdateTenantGeoAccess();
   const form = useForm<GeoScopeFormValues>({
     resolver: zodResolver(geoScopeFormSchema),
@@ -161,6 +161,15 @@ export function TenantGeoAccessPanel() {
           </Can>
           {isLoading ? (
             <p className="text-muted-foreground text-sm">Loading regions...</p>
+          ) : isError ? (
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+              <span className="text-destructive">
+                {error instanceof Error ? error.message : "Failed to load geographic access."}
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+                Retry
+              </Button>
+            </div>
           ) : items.length === 0 ? (
             <p className="text-muted-foreground text-sm">No geographic access configured.</p>
           ) : (

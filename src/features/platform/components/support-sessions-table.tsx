@@ -22,6 +22,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -81,6 +89,8 @@ export function SupportSessionsTable() {
     type: null,
     session: null,
   });
+  const [searchInput, setSearchInput] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "ENDED" | "EXPIRED">("ALL");
   const { getNumber, setParam, setParams } = useSearchQueryParams();
   const rawPage = getNumber("page", 1) ?? 1;
   const page = Math.max(1, rawPage);
@@ -99,12 +109,28 @@ export function SupportSessionsTable() {
   const sessions = useMemo(() => sessionData?.items ?? [], [sessionData?.items]);
   const activeSessions = useMemo(() => sessions.filter((s) => s?.status === "ACTIVE"), [sessions]);
 
-  const totalPages = Math.max(1, Math.ceil(sessions.length / pageSize));
+  const filteredSessions = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    return sessions.filter((s) => {
+      if (statusFilter !== "ALL" && s.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        (s.staffDisplayName ?? "").toLowerCase().includes(q) ||
+        (s.staffEmail ?? "").toLowerCase().includes(q) ||
+        (s.tenantName ?? "").toLowerCase().includes(q) ||
+        (s.tenantSlug ?? "").toLowerCase().includes(q) ||
+        (s.reason ?? "").toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q)
+      );
+    });
+  }, [sessions, searchInput, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredSessions.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paginatedSessions = useMemo(() => {
     const start = (safePage - 1) * pageSize;
-    return sessions.slice(start, start + pageSize);
-  }, [sessions, safePage, pageSize]);
+    return filteredSessions.slice(start, start + pageSize);
+  }, [filteredSessions, safePage, pageSize]);
 
   const tableColumns = useTableColumns<SupportSessionColumnId>({
     columns: SUPPORT_SESSION_COLUMNS,
@@ -355,6 +381,35 @@ export function SupportSessionsTable() {
               Historical log of time-bound access tickets and operator justifications.
             </CardDescription>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              aria-label="Search support sessions"
+              placeholder="Search operator, workspace, or reason…"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setParam("page", null, { mode: "replace", scroll: false });
+              }}
+              className="h-9 w-full sm:w-64"
+            />
+            <Select
+              value={statusFilter}
+              onValueChange={(value) => {
+                setStatusFilter(value as "ALL" | "ACTIVE" | "ENDED" | "EXPIRED");
+                setParam("page", null, { mode: "replace", scroll: false });
+              }}
+            >
+              <SelectTrigger aria-label="Filter support sessions by status" className="h-9 w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Statuses</SelectItem>
+                <SelectItem value="ACTIVE">Active</SelectItem>
+                <SelectItem value="ENDED">Ended</SelectItem>
+                <SelectItem value="EXPIRED">Expired</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
 
         <CardContent className="p-0">
@@ -368,9 +423,9 @@ export function SupportSessionsTable() {
             <div className="text-destructive p-8 text-center text-sm">
               Failed to load support sessions: {getErrorMessage(error)}
             </div>
-          ) : (sessionData?.items ?? []).length === 0 ? (
+          ) : filteredSessions.length === 0 ? (
             <div className="text-muted-foreground p-12 text-center text-sm">
-              No support sessions have been initiated yet.
+              No support sessions match your filter.
             </div>
           ) : (
             <div>
@@ -395,7 +450,7 @@ export function SupportSessionsTable() {
               <TablePagination
                 currentPage={safePage}
                 totalPages={totalPages}
-                totalItems={sessions.length}
+                totalItems={filteredSessions.length}
                 pageSize={pageSize}
                 pageSizeOptions={[10, 20, 50]}
                 onPageSizeChange={handlePageSizeChange}

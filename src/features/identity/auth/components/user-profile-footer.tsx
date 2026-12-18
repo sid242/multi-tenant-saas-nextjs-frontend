@@ -4,8 +4,10 @@ import Link from "next/link";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useCapabilities } from "@/lib/auth/capabilities";
 import { useSidebar } from "@/lib/context/sidebar-context";
 import { initials } from "@/lib/format";
 import { resolveStorageUrl } from "@/lib/storage";
@@ -31,6 +33,8 @@ export function UserProfileFooter({
 }: UserProfileFooterProps) {
   const sidebar = useSidebar();
   const tenantHref = useTenantHref();
+  const { data: capabilities } = useCapabilities();
+  const roleLabel = capabilities?.roles?.[0];
   const collapsed = propCollapsed ?? sidebar.collapsed;
   const toggle = onToggleCollapse ?? sidebar.toggle;
   const displayName =
@@ -96,9 +100,16 @@ export function UserProfileFooter({
           </AvatarFallback>
         </Avatar>
         <div className="grid min-w-0 text-left leading-tight">
-          <span className="text-sidebar-foreground truncate text-xs font-semibold">
-            {displayName}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sidebar-foreground truncate text-xs font-semibold">
+              {displayName}
+            </span>
+            {roleLabel ? (
+              <Badge variant="secondary" className="h-4 px-1 font-mono text-xs uppercase">
+                {roleLabel}
+              </Badge>
+            ) : null}
+          </div>
           <span className="text-sidebar-foreground/60 truncate text-xs">{user?.email}</span>
         </div>
       </Link>

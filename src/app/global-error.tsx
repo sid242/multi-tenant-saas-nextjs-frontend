@@ -17,7 +17,7 @@ export default function GlobalError({
     <html lang={locale}>
       <body
         style={{
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: 'system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif',
           display: "grid",
           placeItems: "center",
           minHeight: "100vh",

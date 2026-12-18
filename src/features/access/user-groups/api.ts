@@ -14,7 +14,7 @@ import type {
 } from "./types";
 
 function buildQuery(filters?: GroupFilters): string {
-  return buildQueryString(filters);
+  return buildQueryString(filters, { excludeValues: ["all"] });
 }
 
 function normalizePaginatedResult<T>(raw: unknown, defaultLimit = 20): PaginatedResult<T> {

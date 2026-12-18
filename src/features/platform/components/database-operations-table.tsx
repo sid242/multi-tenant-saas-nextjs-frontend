@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { EmptyState } from "@/components/molecules/empty-state";
 import { FilterBar } from "@/components/molecules/filter-bar";
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
@@ -164,7 +165,7 @@ export function DatabaseOperationsTable() {
     healthStatusFilter,
   ]);
 
-  const { data, isLoading, isError, refetch } = useTenantDatabases(queryFilters);
+  const { data, isLoading, isFetching, isError, refetch } = useTenantDatabases(queryFilters);
   const executeMutation = useExecuteTenantDatabaseOperation();
 
   const totalItems = data?.total ?? 0;
@@ -534,10 +535,10 @@ export function DatabaseOperationsTable() {
               variant="outline"
               size="sm"
               onClick={() => refetch()}
-              disabled={isLoading}
+              disabled={isFetching}
               className="gap-1"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
               Refresh
             </Button>
           </div>
@@ -594,7 +595,7 @@ export function DatabaseOperationsTable() {
                     )
                   }
                 >
-                  <SelectTrigger className="h-9 w-full rounded-xl md:w-36">
+                  <SelectTrigger className="h-9 w-full rounded-xl md:w-44">
                     <SelectValue placeholder="Strategy" />
                   </SelectTrigger>
                   <SelectContent>
@@ -709,8 +710,13 @@ export function DatabaseOperationsTable() {
             tableColumns={tableColumns as UseTableColumnsReturn<string>}
             rows={data?.items ?? []}
             getRowId={(item) => String(item.id)}
-            loading={false}
-            emptyState={null}
+            loading={isLoading}
+            emptyState={
+              <EmptyState
+                title="No matching records"
+                description="No tenant databases match the active filters."
+              />
+            }
             columns={tableColumns.orderedVisibleColumns.map((colId) => {
               return {
                 id: colId,

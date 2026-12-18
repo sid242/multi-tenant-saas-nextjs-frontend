@@ -227,7 +227,9 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
             input: values,
           });
         }
-        toast.success(`User group "${values.name}" updated successfully.`);
+        toast.success(
+          `${scope === "PLATFORM" ? "Staff" : "User"} group "${values.name}" updated successfully.`,
+        );
       } else {
         let createdGroup;
         if (scope === "TENANT") {
@@ -253,7 +255,9 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
             });
           }
         }
-        toast.success(`User group "${values.name}" created successfully.`);
+        toast.success(
+          `${scope === "PLATFORM" ? "Staff" : "User"} group "${values.name}" created successfully.`,
+        );
       }
 
       router.push(defaultBackHref);
@@ -295,12 +299,18 @@ export function GroupFormPage({ scope, groupId, backHref }: GroupFormPageProps) 
           </Link>
         </Button>
         <span className="text-muted-foreground text-sm font-medium">/</span>
-        <span className="text-sm font-medium">{isEdit ? "Edit Group" : "New User Group"}</span>
+        <span className="text-sm font-medium">
+          {isEdit ? "Edit Group" : scope === "PLATFORM" ? "New Staff Group" : "New User Group"}
+        </span>
       </div>
 
       <div className="flex flex-col gap-1">
         <Typography variant="h1">
-          {isEdit ? `Edit Group: ${existingGroup?.name}` : "Create User Group"}
+          {isEdit
+            ? `Edit Group: ${existingGroup?.name}`
+            : scope === "PLATFORM"
+              ? "Create Staff Group"
+              : "Create User Group"}
         </Typography>
         <Typography variant="muted">
           {scope === "TENANT"

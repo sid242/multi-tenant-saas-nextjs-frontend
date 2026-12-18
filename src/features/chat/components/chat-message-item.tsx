@@ -366,7 +366,7 @@ export function ChatMessageItem({
                   <SmilePlusIcon className="h-3.5 w-3.5" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-1.5" align="end">
+              <PopoverContent side="top" sideOffset={6} className="w-auto p-1.5" align="end">
                 <div className="grid grid-cols-6 gap-1">
                   {QUICK_EMOJIS.map((emoji) => (
                     <button

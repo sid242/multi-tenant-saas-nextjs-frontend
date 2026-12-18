@@ -130,10 +130,9 @@ function EmailTemplateDetailContent({ id }: { id?: string }) {
     ) {
       try {
         await deleteMutation.mutateAsync(template.id);
-        toast.success(`Template "${template.name}" deleted`);
         router.push(tenantHref(TENANT_PATHS.EMAIL_TEMPLATES));
       } catch {
-        toast.error("Failed to delete template");
+        // Error toast handled by useDeleteEmailTemplate
       }
     }
   };

@@ -50,7 +50,11 @@ export function useTicketDetails(tenantId?: string | null, ticketId?: string | n
         ? api.getTicketDetails(tenantId, ticketId)
         : Promise.reject(new Error("Missing params")),
     enabled: Boolean(tenantId && ticketId),
-    refetchInterval: 5000, // poll for new messages while viewing ticket
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.status === "error" || query.state.data?.ticket?.status === "CLOSED"
+        ? false
+        : 5000,
   });
 }
 

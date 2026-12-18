@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -41,6 +42,7 @@ export const tenantGroupsQueryOptions = (tenantId?: string, filters?: GroupFilte
     queryKey: groupKeys.tenantList(tenantId, filters),
     queryFn: ({ signal }) => api.getTenantGroups(filters, signal),
     enabled: Boolean(tenantId),
+    placeholderData: keepPreviousData,
   });
 
 /**
@@ -99,8 +101,8 @@ export function useCreateTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateGroupValues) => api.createTenantGroup(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
     },
   });
 }
@@ -113,10 +115,12 @@ export function useUpdateTenantGroup(tenantId?: string) {
   return useMutation({
     mutationFn: ({ groupId, input }: { groupId: string; input: UpdateGroupValues }) =>
       api.updateTenantGroup(groupId, input),
-    onSuccess: (_, { groupId }) => {
-      void invalidateTenantAccess(queryClient, tenantId);
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantDetail(tenantId, groupId) });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        invalidateTenantAccess(queryClient, tenantId),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantDetail(tenantId, groupId) }),
+      ]);
     },
   });
 }
@@ -128,9 +132,11 @@ export function useArchiveTenantGroup(tenantId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (groupId: string) => api.archiveTenantGroup(groupId),
-    onSuccess: () => {
-      void invalidateTenantAccess(queryClient, tenantId);
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
+    onSuccess: async () => {
+      await Promise.all([
+        invalidateTenantAccess(queryClient, tenantId),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) }),
+      ]);
     },
   });
 }
@@ -143,10 +149,13 @@ export function useAddTenantGroupMembers(tenantId?: string) {
   return useMutation({
     mutationFn: ({ groupId, userIds }: { groupId: string; userIds: string[] }) =>
       api.addTenantGroupMembers(groupId, userIds),
-    onSuccess: (_, { groupId }) => {
-      void invalidateTenantAccess(queryClient, tenantId);
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) });
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        invalidateTenantAccess(queryClient, tenantId),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantDetail(tenantId, groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) }),
+      ]);
     },
   });
 }
@@ -159,10 +168,13 @@ export function useRemoveTenantGroupMember(tenantId?: string) {
   return useMutation({
     mutationFn: ({ groupId, userId }: { groupId: string; userId: string }) =>
       api.removeTenantGroupMember(groupId, userId),
-    onSuccess: (_, { groupId }) => {
-      void invalidateTenantAccess(queryClient, tenantId);
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) });
-      queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        invalidateTenantAccess(queryClient, tenantId),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantDetail(tenantId, groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantMembers(tenantId, groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) }),
+      ]);
     },
   });
 }
@@ -309,6 +321,7 @@ export const platformGroupsQueryOptions = (filters?: GroupFilters) =>
   queryOptions({
     queryKey: groupKeys.platformList(filters),
     queryFn: ({ signal }) => api.getPlatformGroups(filters, signal),
+    placeholderData: keepPreviousData,
   });
 
 /**
@@ -363,8 +376,8 @@ export function useCreatePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateGroupValues) => api.createPlatformGroup(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
     },
   });
 }
@@ -375,9 +388,11 @@ export function useUpdatePlatformGroup() {
   return useMutation({
     mutationFn: ({ groupId, input }: { groupId: string; input: UpdateGroupValues }) =>
       api.updatePlatformGroup(groupId, input),
-    onSuccess: (_, { groupId }) => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformDetail(groupId) });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformAll }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformDetail(groupId) }),
+      ]);
     },
   });
 }
@@ -387,8 +402,8 @@ export function useArchivePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (groupId: string) => api.archivePlatformGroup(groupId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
     },
   });
 }
@@ -399,9 +414,12 @@ export function useAddPlatformGroupMembers() {
   return useMutation({
     mutationFn: ({ groupId, staffIds }: { groupId: string; staffIds: string[] }) =>
       api.addPlatformGroupMembers(groupId, staffIds),
-    onSuccess: (_, { groupId }) => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformMembers(groupId) });
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformDetail(groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformMembers(groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformAll }),
+      ]);
     },
   });
 }
@@ -412,9 +430,12 @@ export function useRemovePlatformGroupMember() {
   return useMutation({
     mutationFn: ({ groupId, staffId }: { groupId: string; staffId: string }) =>
       api.removePlatformGroupMember(groupId, staffId),
-    onSuccess: (_, { groupId }) => {
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformMembers(groupId) });
-      queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
+    onSuccess: async (_, { groupId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformDetail(groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformMembers(groupId) }),
+        queryClient.invalidateQueries({ queryKey: groupKeys.platformAll }),
+      ]);
     },
   });
 }

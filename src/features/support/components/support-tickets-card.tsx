@@ -35,6 +35,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useActiveTenant } from "@/features/tenants";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
@@ -87,10 +88,12 @@ export function SupportTicketsCard() {
     enabled: canRead,
   });
 
-  const { data: ticketDetails, isLoading: isDetailsLoading } = useTicketDetails(
-    activeTenantId,
-    selectedTicketId,
-  );
+  const {
+    data: ticketDetails,
+    isLoading: isDetailsLoading,
+    isError: isDetailsError,
+    refetch: refetchDetails,
+  } = useTicketDetails(activeTenantId, selectedTicketId);
 
   const createMutation = useCreateTicket(activeTenantId);
   const addMessageMutation = useAddTicketMessage(activeTenantId, selectedTicketId);
@@ -389,6 +392,20 @@ export function SupportTicketsCard() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
+            </div>
+          ) : isDetailsError || !ticketDetails ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <Typography variant="muted" className="text-sm">
+                Could not load ticket conversation.
+              </Typography>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void refetchDetails()}
+              >
+                Retry
+              </Button>
             </div>
           ) : (
             <div className="flex-1 space-y-3 overflow-y-auto py-4 pr-1">

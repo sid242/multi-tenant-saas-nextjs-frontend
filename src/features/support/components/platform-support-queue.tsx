@@ -1,13 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { LifeBuoy, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { LifeBuoy, RefreshCw, Search } from "lucide-react";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import { ResponsiveFilterChips } from "@/components/molecules/responsive-filter-chips";
 import { DataTable } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
@@ -15,6 +24,7 @@ import { hasPlatformPermission, usePlatformMe } from "@/features/platform";
 import { formatDateTime } from "@/lib/format";
 
 import { usePlatformFeedback, usePlatformTickets } from "../queries";
+import type { SupportTicket } from "../types";
 
 /** Renders the platform support queue component. */
 export function PlatformSupportQueue() {
@@ -25,11 +35,34 @@ export function PlatformSupportQueue() {
   );
   const canReadFeedback = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.FEEDBACK_READ);
   const [ticketStatus, setTicketStatus] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
+  const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
+  const pageSize = 15;
   const {
     data: tickets = [],
     isLoading: isTicketsLoading,
+    isError: isTicketsError,
     refetch: refetchTickets,
   } = usePlatformTickets(ticketStatus || undefined, { enabled: canReadTickets });
+
+  const filteredTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return tickets;
+    return tickets.filter(
+      (t) =>
+        t.ticketRef.toLowerCase().includes(q) ||
+        t.subject.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q),
+    );
+  }, [tickets, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedTickets = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredTickets.slice(start, start + pageSize);
+  }, [filteredTickets, safePage]);
 
   const { data: feedback = [], isLoading: isFeedbackLoading } = usePlatformFeedback(20, {
     enabled: canReadFeedback,
@@ -48,13 +81,29 @@ export function PlatformSupportQueue() {
                 Review, triage, and resolve issues reported by customer organization members.
               </CardDescription>
             </div>
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
+                <Input
+                  aria-label="Search support tickets"
+                  placeholder="Search ticket ref or subject…"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  className="h-7 w-48 pl-7 text-xs sm:w-56"
+                />
+              </div>
               <ResponsiveFilterChips
                 label="Ticket status filters"
                 inactiveVariant="ghost"
                 buttonClassName="h-7 px-2 text-xs"
                 value={ticketStatus}
-                onChange={setTicketStatus}
+                onChange={(next) => {
+                  setTicketStatus(next);
+                  setPage(1);
+                }}
                 options={[
                   { value: "", label: "All" },
                   { value: "OPEN", label: "OPEN" },
@@ -79,7 +128,12 @@ export function PlatformSupportQueue() {
                   <Skeleton key={i} className="h-10 w-full" />
                 ))}
               </div>
-            ) : tickets.length === 0 ? (
+            ) : isTicketsError ? (
+              <ErrorState
+                message="Could not load support tickets."
+                onRetry={() => void refetchTickets()}
+              />
+            ) : filteredTickets.length === 0 ? (
               <Typography variant="help" className="py-8 text-center">
                 No tickets found matching the selected filter.
               </Typography>
@@ -87,10 +141,18 @@ export function PlatformSupportQueue() {
               <div className="border-border/60 overflow-hidden rounded-md border">
                 <DataTable
                   label="platform support queue"
-                  rows={tickets ?? []}
+                  rows={paginatedTickets}
                   getRowId={(t) => t.id}
                   loading={false}
                   emptyState={null}
+                  pagination={{
+                    currentPage: safePage,
+                    pageSize,
+                    totalPages,
+                    totalItems: filteredTickets.length,
+                    itemLabel: "tickets",
+                    onPageChange: setPage,
+                  }}
                   columns={[
                     {
                       id: "column-0",
@@ -174,6 +236,22 @@ export function PlatformSupportQueue() {
                         return <>{formatDateTime(t.createdAt)}</>;
                       },
                     },
+                    {
+                      id: "actions",
+                      heading: <>Actions</>,
+                      className: "text-right",
+                      cell: (t) => (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs"
+                          onClick={() => setSelectedTicket(t)}
+                        >
+                          View
+                        </Button>
+                      ),
+                    },
                   ]}
                 />
               </div>
@@ -230,6 +308,50 @@ export function PlatformSupportQueue() {
           </CardContent>
         </Card>
       )}
+      <Sheet
+        open={Boolean(selectedTicket)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedTicket(null);
+        }}
+      >
+        <SheetContent className="w-full overflow-y-auto p-6 sm:max-w-lg">
+          {selectedTicket ? (
+            <>
+              <SheetHeader className="p-0">
+                <div className="flex flex-wrap items-center gap-2 pr-8">
+                  <span className="text-primary font-mono text-xs font-semibold">
+                    {selectedTicket.ticketRef}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {selectedTicket.status}
+                  </Badge>
+                  <Badge
+                    variant={
+                      selectedTicket.priority === "URGENT" || selectedTicket.priority === "HIGH"
+                        ? "destructive"
+                        : "secondary"
+                    }
+                    className="font-mono text-xs"
+                  >
+                    {selectedTicket.priority}
+                  </Badge>
+                </div>
+                <SheetTitle className="pt-2 text-base font-semibold">
+                  {selectedTicket.subject}
+                </SheetTitle>
+                <SheetDescription className="text-xs">
+                  {selectedTicket.category} · Opened {formatDateTime(selectedTicket.createdAt)}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-4 space-y-3 text-sm">
+                <div className="bg-muted/30 rounded-lg border p-3 text-xs leading-relaxed">
+                  {selectedTicket.description || "No additional ticket description provided."}
+                </div>
+              </div>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

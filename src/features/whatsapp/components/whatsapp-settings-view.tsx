@@ -155,7 +155,7 @@ function WhatsAppSettingsTabs({ initialTab }: { initialTab?: WhatsAppTab }) {
       <Tabs value={activeTab} onValueChange={navigate} className="gap-6">
         <TabsList
           aria-label={t("whatsapp.title")}
-          className="bg-muted/60 w-full gap-1 rounded-2xl p-2"
+          className="bg-muted/60 h-auto w-full flex-wrap justify-start gap-1 rounded-2xl p-2"
         >
           {visibleTabs.map(({ id, label, icon: Icon }) => (
             <TabsTrigger

@@ -102,7 +102,7 @@ export function BlogFilters({ onApply }: { onApply: (value: BlogFiltersValue) =>
             priority: "primary",
             active: values.status !== "all",
             render: (
-              <div className="md:w-36">
+              <div className="md:w-44">
                 <ControlledSelect
                   name="status"
                   aria-label="Status"

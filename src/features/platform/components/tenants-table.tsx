@@ -201,6 +201,12 @@ export function TenantsTable() {
     tableId: "platform_tenants_table",
   });
 
+  const visiblePlanOptions = useMemo(() => {
+    const present = new Set(tenants.map((t) => t?.plan).filter((p): p is string => Boolean(p)));
+    if (present.size === 0) return TENANT_PLAN_OPTIONS;
+    return TENANT_PLAN_OPTIONS.filter((opt) => opt.value === "ALL" || present.has(opt.value));
+  }, [tenants]);
+
   const activeCount = tenants.filter((t) => t?.status === "ACTIVE").length;
   const suspendedCount = tenants.filter((t) => t?.status === "SUSPENDED").length;
   const dedicatedCount = tenants.filter((t) => t?.databaseMode === "dedicated").length;
@@ -579,7 +585,7 @@ export function TenantsTable() {
                       <SelectValue placeholder="Plan" />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      {TENANT_PLAN_OPTIONS.map((opt) => (
+                      {visiblePlanOptions.map((opt) => (
                         <SelectItem key={opt.value} value={opt.value} className="rounded-lg">
                           {opt.label}
                         </SelectItem>

@@ -102,9 +102,11 @@ export function ChannelSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{isDirect ? "Conversation Details" : `#${channel.name}`}</DialogTitle>
+      <DialogContent className="max-h-[85dvh] overflow-x-hidden overflow-y-auto sm:max-w-lg">
+        <DialogHeader className="min-w-0 pr-6">
+          <DialogTitle className="truncate">
+            {isDirect ? "Conversation Details" : `#${channel.name}`}
+          </DialogTitle>
           <DialogDescription>
             {channel.type} · {members.length} participant{members.length === 1 ? "" : "s"}
           </DialogDescription>
@@ -266,7 +268,7 @@ export function ChannelSettingsDialog({
                       key={person.id}
                       className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-xs"
                     >
-                      <span className="truncate">
+                      <span className="min-w-0 flex-1 truncate">
                         {person.displayName}{" "}
                         <span className="text-muted-foreground">({person.email})</span>
                       </span>
@@ -274,7 +276,7 @@ export function ChannelSettingsDialog({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-6 px-2 text-xs"
+                        className="h-6 shrink-0 px-2 text-xs"
                         disabled={addMembers.isPending}
                         onClick={() =>
                           void addMembers.mutateAsync({

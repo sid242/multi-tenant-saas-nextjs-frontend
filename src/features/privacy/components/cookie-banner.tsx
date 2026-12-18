@@ -40,7 +40,7 @@ export function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie preferences"
-      className="border-border/80 bg-popover text-popover-foreground fixed inset-x-3 bottom-20 z-40 max-h-[50dvh] overflow-y-auto rounded-2xl border p-4 shadow-md sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm lg:left-72"
+      className="border-border/80 bg-popover text-popover-foreground fixed inset-x-3 bottom-20 z-30 max-h-[50dvh] overflow-y-auto rounded-2xl border p-4 shadow-md sm:right-4 sm:bottom-4 sm:left-auto sm:max-w-sm"
     >
       <div className="flex items-start gap-3">
         <Cookie className="text-primary mt-0.5 h-5 w-5 shrink-0" />

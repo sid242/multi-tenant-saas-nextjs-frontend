@@ -50,7 +50,7 @@ function getFileIcon(filename: string, contentType: string) {
 /** Renders the recent files card component. */
 export function RecentFilesCard() {
   const tenantHref = useTenantHref();
-  const { data, isPending, isError } = useFiles();
+  const { data, isLoading, isError } = useFiles();
   const fileList = useMemo(() => {
     if (!data) return [];
     if (Array.isArray(data)) return data;
@@ -89,7 +89,7 @@ export function RecentFilesCard() {
         </CardHeader>
 
         <CardContent>
-          {isPending ? (
+          {isLoading ? (
             <div className="grid gap-2.5">
               {Array.from({ length: 3 }, (_, i) => (
                 <Skeleton key={i} className="h-12 w-full rounded-xl" />

@@ -117,7 +117,7 @@ function BrandingStudio({
           onValueChange={(value) => setSection(value as "theme" | "identity" | "assets")}
           className="space-y-4"
         >
-          <TabsList className="grid w-full grid-cols-3 rounded-xl">
+          <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-xl p-1">
             {(
               [
                 {
@@ -143,7 +143,7 @@ function BrandingStudio({
               <TabsTrigger
                 key={value}
                 value={value}
-                className="gap-1.5 rounded-lg text-xs sm:text-sm"
+                className="min-w-fit flex-1 gap-1.5 rounded-lg text-xs sm:text-sm"
               >
                 <Icon className="size-3.5 shrink-0" />
                 <span>{label}</span>

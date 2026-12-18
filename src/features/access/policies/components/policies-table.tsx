@@ -29,6 +29,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { TENANT_PERMISSIONS } from "@/config/permissions";
 import { useCan, usePermission } from "@/lib/auth/capabilities";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import { useDeletePolicy, usePolicies } from "../queries";
 import type { Policy } from "../types";
@@ -44,10 +45,11 @@ export function PoliciesTable() {
   const params = useParams<{ tenantSlug: string }>();
   const tenantSlug = params?.tenantSlug ?? "";
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search.trim(), 200);
   const [attachOpen, setAttachOpen] = useState(false);
   const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
 
-  const { data, isLoading } = usePolicies({ search: search || undefined });
+  const { data, isLoading } = usePolicies({ search: debouncedSearch || undefined });
   const deleteMutation = useDeletePolicy();
 
   const policies = data?.items ?? [];
@@ -78,12 +80,14 @@ export function PoliciesTable() {
               className="pl-8"
             />
           </div>
-          <Button asChild className="gap-2">
-            <Link href={`/w/${tenantSlug}/policies/new`}>
-              <PlusIcon className="h-4 w-4" />
-              Create Policy
-            </Link>
-          </Button>
+          {canCreatePolicy && canManagePolicy ? (
+            <Button asChild className="gap-2">
+              <Link href={`/w/${tenantSlug}/policies/new`}>
+                <PlusIcon className="h-4 w-4" />
+                Create Policy
+              </Link>
+            </Button>
+          ) : null}
         </div>
 
         <div className="bg-card rounded-md border">

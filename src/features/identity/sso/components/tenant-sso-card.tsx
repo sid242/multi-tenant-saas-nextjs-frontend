@@ -385,7 +385,7 @@ function TenantSsoCardInner({ tenantId, ssoConfig, subscription }: TenantSsoCard
         {!isEnterprise && (
           <Alert
             variant="default"
-            className="border-warning bg-warning dark:border-warning/40 dark:bg-warning/20"
+            className="border-warning/40 bg-warning/10 dark:border-warning/40 dark:bg-warning/20"
           >
             <AlertCircle className="text-warning dark:text-warning size-4" />
             <AlertTitle className="text-warning dark:text-warning">

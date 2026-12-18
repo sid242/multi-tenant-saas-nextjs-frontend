@@ -36,6 +36,7 @@ function AcceptInviteInner() {
 
   const methods = useForm<AcceptInviteNewUserValues>({
     resolver: zodResolver(acceptInviteNewUserSchema),
+    mode: "onTouched",
     defaultValues: {
       firstName: "",
       lastName: "",

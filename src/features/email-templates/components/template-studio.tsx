@@ -150,9 +150,12 @@ export function TemplateStudio({ initialTemplate }: TemplateStudioProps) {
     try {
       const visual =
         studioState.editorMode === "visual" && emailEditorRef.current?.editor
-          ? await new Promise<UnlayerExportData>((resolve) =>
-              emailEditorRef.current?.editor?.exportHtml(resolve),
-            )
+          ? await Promise.race([
+              new Promise<UnlayerExportData>((resolve) =>
+                emailEditorRef.current?.editor?.exportHtml(resolve),
+              ),
+              new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+            ])
           : null;
       const payload: CreateEmailTemplateInput = {
         ...input,

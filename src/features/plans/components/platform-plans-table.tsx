@@ -94,6 +94,11 @@ export function PlatformPlansTable() {
     return Math.max(...plans.map((p) => p.entitlements?.maxMembers ?? 0));
   }, [plans]);
 
+  const hasUnlimitedSeats = useMemo(
+    () => (plans ?? []).some((p) => p?.limits?.maxMembers === null),
+    [plans],
+  );
+
   const tableColumns = useTableColumns<PlanColumnId>({
     columns: PLAN_COLUMNS,
     tableId: "platform_plans_table",
@@ -289,7 +294,7 @@ export function PlatformPlansTable() {
               Peak Seat Offering
             </CardDescription>
             <CardTitle className="text-warning dark:text-warning flex items-center justify-between text-2xl font-bold">
-              {maxSeatOffering} Seats
+              {hasUnlimitedSeats ? "Unlimited" : `${maxSeatOffering} Seats`}
               <Users className="size-5 opacity-70" />
             </CardTitle>
           </CardHeader>
@@ -341,51 +346,78 @@ export function PlatformPlansTable() {
           </div>
 
           {/* Plan Filters Bar */}
-          <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-4">
-            <div className="relative">
+          <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div className="relative sm:col-span-2 lg:col-span-4">
               <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
               <Input
                 placeholder="Search plan name or code..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setParam("page", null, { mode: "replace", scroll: false });
+                }}
                 className="h-9 pl-8 text-xs"
               />
             </div>
 
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-9 text-xs">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="active">Active Tiers</SelectItem>
-                <SelectItem value="inactive">Inactive / Draft</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="lg:col-span-2">
+              <Select
+                value={statusFilter}
+                onValueChange={(value) => {
+                  setStatusFilter(value);
+                  setParam("page", null, { mode: "replace", scroll: false });
+                }}
+              >
+                <SelectTrigger className="h-9 w-full text-xs">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="active">Active Tiers</SelectItem>
+                  <SelectItem value="inactive">Inactive / Draft</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <Select value={intervalFilter} onValueChange={setIntervalFilter}>
-              <SelectTrigger className="h-9 text-xs">
-                <SelectValue placeholder="Billing cadence" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Cadences</SelectItem>
-                <SelectItem value="MONTHLY">Monthly</SelectItem>
-                <SelectItem value="ANNUAL">Annual</SelectItem>
-                <SelectItem value="LIFETIME">Lifetime</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="lg:col-span-3">
+              <Select
+                value={intervalFilter}
+                onValueChange={(value) => {
+                  setIntervalFilter(value);
+                  setParam("page", null, { mode: "replace", scroll: false });
+                }}
+              >
+                <SelectTrigger className="h-9 w-full text-xs">
+                  <SelectValue placeholder="Billing cadence" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Cadences</SelectItem>
+                  <SelectItem value="MONTHLY">Monthly</SelectItem>
+                  <SelectItem value="ANNUAL">Annual</SelectItem>
+                  <SelectItem value="LIFETIME">Lifetime</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <Select value={entitlementFilter} onValueChange={setEntitlementFilter}>
-              <SelectTrigger className="h-9 text-xs">
-                <SelectValue placeholder="Feature entitlement" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Feature Entitlements</SelectItem>
-                <SelectItem value="groups">Custom RBAC Enabled</SelectItem>
-                <SelectItem value="analytics">Analytics Enabled</SelectItem>
-                <SelectItem value="priority">Priority SLA Included</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="lg:col-span-3">
+              <Select
+                value={entitlementFilter}
+                onValueChange={(value) => {
+                  setEntitlementFilter(value);
+                  setParam("page", null, { mode: "replace", scroll: false });
+                }}
+              >
+                <SelectTrigger className="h-9 w-full text-xs">
+                  <SelectValue placeholder="Feature entitlement" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Feature Entitlements</SelectItem>
+                  <SelectItem value="groups">Custom RBAC Enabled</SelectItem>
+                  <SelectItem value="analytics">Analytics Enabled</SelectItem>
+                  <SelectItem value="priority">Priority SLA Included</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardHeader>
 
@@ -427,7 +459,7 @@ export function PlatformPlansTable() {
               <TablePagination
                 currentPage={safePage}
                 totalPages={totalPages}
-                totalItems={plans?.length ?? 0}
+                totalItems={filteredPlans.length}
                 pageSize={pageSize}
                 pageSizeOptions={[10, 20, 50]}
                 onPageSizeChange={handlePageSizeChange}
