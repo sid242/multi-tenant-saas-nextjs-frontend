@@ -24,6 +24,7 @@ export {
   useEndSupportSession,
   platformAuditLogsQueryOptions,
   usePlatformAuditLogs,
+  useVerifyPlatformAuditChain,
   platformTenantsQueryOptions,
   usePlatformTenants,
   usePlatformTenantOptions,

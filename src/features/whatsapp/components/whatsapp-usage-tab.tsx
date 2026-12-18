@@ -4,24 +4,57 @@ import { useQuery } from "@tanstack/react-query";
 import { BanknoteIcon, BarChart3Icon, GlobeIcon, MessageSquareIcon } from "lucide-react";
 
 import { DataTable } from "@/components/organisms/data-table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 
 import { whatsAppUsageMessagesQueryOptions, whatsAppUsageSummaryQueryOptions } from "../queries";
 
 /** Renders the WhatsApp usage tab component. */
 export function WhatsAppUsageTab() {
-  const { data: summary, isLoading: isLoadingSummary } = useQuery(
-    whatsAppUsageSummaryQueryOptions(),
-  );
-  const { data: usageRecords = [], isLoading: isLoadingRecords } = useQuery(
-    whatsAppUsageMessagesQueryOptions(50),
-  );
+  const {
+    data: summary,
+    isLoading: isLoadingSummary,
+    isError: isSummaryError,
+    error: summaryError,
+    refetch: refetchSummary,
+  } = useQuery(whatsAppUsageSummaryQueryOptions());
+  const {
+    data: usageRecords = [],
+    isLoading: isLoadingRecords,
+    isError: isRecordsError,
+    error: recordsError,
+    refetch: refetchRecords,
+  } = useQuery(whatsAppUsageMessagesQueryOptions(50));
 
   return (
     <div className="space-y-6">
+      {(isSummaryError || isRecordsError) && (
+        <Alert variant="destructive" className="rounded-xl">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {getErrorMessage(
+                isSummaryError ? summaryError : recordsError,
+                "Failed to load WhatsApp usage data.",
+              )}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                if (isSummaryError) void refetchSummary();
+                if (isRecordsError) void refetchRecords();
+              }}
+            >
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       {/* Metric Cards */}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

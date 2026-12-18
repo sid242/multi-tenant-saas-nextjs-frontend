@@ -11,6 +11,7 @@ import { z } from "zod";
 import { useConfirmation } from "@/components/molecules/confirmation";
 import { ControlledInput, ControlledTextarea, FormWrapper } from "@/components/molecules/forms";
 import { StatusBadge } from "@/components/molecules/status-badge";
+import { TablePagination } from "@/components/molecules/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -76,6 +77,8 @@ export function FaqManager() {
   const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "published" | "archived">(
     "all",
   );
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<AdminFaq | null>(null);
   const [localeTab, setLocaleTab] = useState<"en" | "hi">("en");
@@ -235,6 +238,13 @@ export function FaqManager() {
     });
   }, [faqsQuery.data, searchQuery, statusFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredFaqs.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedFaqs = useMemo(
+    () => filteredFaqs.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filteredFaqs, safePage, pageSize],
+  );
+
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.FAQ_READ}>
       {confirmationDialog}
@@ -253,7 +263,10 @@ export function FaqManager() {
                 type="button"
                 size="sm"
                 variant={surfaceFilter === surface ? "default" : "outline"}
-                onClick={() => setSurfaceFilter(surface)}
+                onClick={() => {
+                  setSurfaceFilter(surface);
+                  setPage(1);
+                }}
                 className="capitalize"
               >
                 {surface}
@@ -275,15 +288,19 @@ export function FaqManager() {
               aria-label="Search FAQs"
               placeholder="Search questions or answers…"
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setPage(1);
+              }}
               className="pl-9"
             />
           </div>
           <Select
             value={statusFilter}
-            onValueChange={(value) =>
-              setStatusFilter(value as "all" | "draft" | "published" | "archived")
-            }
+            onValueChange={(value) => {
+              setStatusFilter(value as "all" | "draft" | "published" | "archived");
+              setPage(1);
+            }}
           >
             <SelectTrigger aria-label="Filter by status" className="w-40">
               <SelectValue />
@@ -313,169 +330,184 @@ export function FaqManager() {
               </CardContent>
             </Card>
           ) : (
-            filteredFaqs.map((item) => {
-              const isDragging = dragState.draggedId === item.id;
-              const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
-              return (
-                <Card
-                  key={item.id}
-                  draggable={canDragReorder}
-                  onDragStart={(event) => {
-                    if (!canDragReorder) return;
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("text/plain", item.id);
-                    setDragState({ draggedId: item.id, overId: null });
-                  }}
-                  onDragOver={(event) => {
-                    if (!canDragReorder || !dragState.draggedId) return;
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = "move";
-                    if (dragState.overId !== item.id) {
-                      setDragState((prev) => ({ ...prev, overId: item.id }));
-                    }
-                  }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    handleDropReorder(item.id);
-                  }}
-                  onDragEnd={() => setDragState({ draggedId: null, overId: null })}
-                  className={cn(
-                    "transition-all",
-                    isDragging && "opacity-50",
-                    isDragOver && "border-primary ring-primary/40 ring-2",
-                  )}
-                >
-                  <CardContent className="space-y-3 pt-5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      {canUpdate && surfaceFilter === "all" && (
-                        <span
-                          title="Drag to reorder"
-                          aria-label="Drag to reorder"
-                          className="text-muted-foreground hover:text-foreground mt-0.5 cursor-grab active:cursor-grabbing"
-                        >
-                          <GripVerticalIcon className="size-4" />
-                        </span>
-                      )}
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusBadge
-                            tone={
-                              item.status === "published"
-                                ? "success"
-                                : item.status === "archived"
-                                  ? "neutral"
-                                  : "warning"
-                            }
-                            label={item.status}
-                          />
-                          {item.surfaces.map((s) => (
-                            <span
-                              key={s}
-                              className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                          {item.translations.hi?.question && (
-                            <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
-                              HI
-                            </span>
-                          )}
+            <>
+              {paginatedFaqs.map((item) => {
+                const isDragging = dragState.draggedId === item.id;
+                const isDragOver = dragState.overId === item.id && dragState.draggedId !== item.id;
+                return (
+                  <Card
+                    key={item.id}
+                    draggable={canDragReorder}
+                    onDragStart={(event) => {
+                      if (!canDragReorder) return;
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", item.id);
+                      setDragState({ draggedId: item.id, overId: null });
+                    }}
+                    onDragOver={(event) => {
+                      if (!canDragReorder || !dragState.draggedId) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      if (dragState.overId !== item.id) {
+                        setDragState((prev) => ({ ...prev, overId: item.id }));
+                      }
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      handleDropReorder(item.id);
+                    }}
+                    onDragEnd={() => setDragState({ draggedId: null, overId: null })}
+                    className={cn(
+                      "transition-all",
+                      isDragging && "opacity-50",
+                      isDragOver && "border-primary ring-primary/40 ring-2",
+                    )}
+                  >
+                    <CardContent className="space-y-3 pt-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        {canUpdate && surfaceFilter === "all" && (
+                          <span
+                            title="Drag to reorder"
+                            aria-label="Drag to reorder"
+                            className="text-muted-foreground hover:text-foreground mt-0.5 cursor-grab active:cursor-grabbing"
+                          >
+                            <GripVerticalIcon className="size-4" />
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge
+                              tone={
+                                item.status === "published"
+                                  ? "success"
+                                  : item.status === "archived"
+                                    ? "neutral"
+                                    : "warning"
+                              }
+                              label={item.status}
+                            />
+                            {item.surfaces.map((s) => (
+                              <span
+                                key={s}
+                                className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs capitalize"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                            {item.translations.hi?.question && (
+                              <span className="bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs font-medium">
+                                HI
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-semibold">{item.translations.en?.question}</p>
+                          <p className="text-muted-foreground line-clamp-2 text-xs">
+                            {item.translations.en?.answer}
+                          </p>
                         </div>
-                        <p className="font-semibold">{item.translations.en?.question}</p>
-                        <p className="text-muted-foreground line-clamp-2 text-xs">
-                          {item.translations.en?.answer}
-                        </p>
                       </div>
-                    </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {canUpdate && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openEditDrawer(item)}
-                        >
-                          Edit
-                        </Button>
-                      )}
-                      {canPublish && item.status !== "published" && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={statusMutation.isPending}
-                          onClick={() =>
-                            statusMutation.mutate({
-                              id: item.id,
-                              version: item.version,
-                              action: "publish",
-                            })
-                          }
-                        >
-                          Publish
-                        </Button>
-                      )}
-                      {canPublish && item.status === "published" && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={statusMutation.isPending}
-                          onClick={() =>
-                            statusMutation.mutate({
-                              id: item.id,
-                              version: item.version,
-                              action: "unpublish",
-                            })
-                          }
-                        >
-                          Unpublish
-                        </Button>
-                      )}
-                      {canPublish && item.status !== "archived" && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          disabled={statusMutation.isPending}
-                          onClick={() =>
-                            statusMutation.mutate({
-                              id: item.id,
-                              version: item.version,
-                              action: "archive",
-                            })
-                          }
-                        >
-                          Archive
-                        </Button>
-                      )}
-                      {canPublish && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive gap-1"
-                          disabled={deleteMutation.isPending}
-                          onClick={async () => {
-                            if (
-                              await confirm(
-                                "Delete this FAQ permanently? All translations will be removed.",
-                              )
-                            ) {
-                              deleteMutation.mutate(item.id);
+                      <div className="flex flex-wrap gap-2">
+                        {canUpdate && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEditDrawer(item)}
+                          >
+                            Edit
+                          </Button>
+                        )}
+                        {canPublish && item.status !== "published" && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={statusMutation.isPending}
+                            onClick={() =>
+                              statusMutation.mutate({
+                                id: item.id,
+                                version: item.version,
+                                action: "publish",
+                              })
                             }
-                          }}
-                        >
-                          <Trash2Icon className="size-3.5" />
-                          Delete
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })
+                          >
+                            Publish
+                          </Button>
+                        )}
+                        {canPublish && item.status === "published" && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={statusMutation.isPending}
+                            onClick={() =>
+                              statusMutation.mutate({
+                                id: item.id,
+                                version: item.version,
+                                action: "unpublish",
+                              })
+                            }
+                          >
+                            Unpublish
+                          </Button>
+                        )}
+                        {canPublish && item.status !== "archived" && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={statusMutation.isPending}
+                            onClick={() =>
+                              statusMutation.mutate({
+                                id: item.id,
+                                version: item.version,
+                                action: "archive",
+                              })
+                            }
+                          >
+                            Archive
+                          </Button>
+                        )}
+                        {canPublish && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive gap-1"
+                            disabled={deleteMutation.isPending}
+                            onClick={async () => {
+                              if (
+                                await confirm(
+                                  "Delete this FAQ permanently? All translations will be removed.",
+                                )
+                              ) {
+                                deleteMutation.mutate(item.id);
+                              }
+                            }}
+                          >
+                            <Trash2Icon className="size-3.5" />
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+              <TablePagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                totalItems={filteredFaqs.length}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 50]}
+                onPageSizeChange={(next) => {
+                  setPageSize(next);
+                  setPage(1);
+                }}
+                onPageChange={setPage}
+                itemLabel="FAQs"
+              />
+            </>
           )}
         </div>
 

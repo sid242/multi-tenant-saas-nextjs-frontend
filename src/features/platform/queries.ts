@@ -31,6 +31,7 @@ import {
   endSupportSession,
   evaluatePlatformPolicyDryRun,
   executeTenantDatabaseOperation,
+  exportPlatformAuditLogs,
   generatePlatformUserActivationLink,
   getPlatformAuditLogs,
   getPlatformGeoChildren,
@@ -83,8 +84,10 @@ import {
   updatePlatformTenantSubscription,
   updatePlatformUserStatus,
   updateStaffMember,
+  verifyPlatformAuditChain,
   verifyPlatformTwoFactor,
   type MigrateTenantDatabaseInput,
+  type PlatformAuditQueryParams,
 } from "./api";
 import { platformKeys } from "./keys";
 import type {
@@ -440,17 +443,7 @@ export function useEndSupportSession() {
 /**
  * Handles platform audit logs query options.
  */
-export const platformAuditLogsQueryOptions = (params?: {
-  page?: number;
-  limit?: number;
-  actorStaffId?: string;
-  action?: string;
-  targetType?: string;
-  targetId?: string;
-  tenantId?: string;
-  startDate?: string;
-  endDate?: string;
-}) =>
+export const platformAuditLogsQueryOptions = (params?: PlatformAuditQueryParams) =>
   queryOptions({
     queryKey: platformKeys.auditLogsList(params),
     queryFn: ({ signal }) => getPlatformAuditLogs(params, signal),
@@ -459,19 +452,18 @@ export const platformAuditLogsQueryOptions = (params?: {
 /**
  * React hook for platform audit logs.
  */
-export function usePlatformAuditLogs(params?: {
-  page?: number;
-  limit?: number;
-  actorStaffId?: string;
-  action?: string;
-  targetType?: string;
-  targetId?: string;
-  tenantId?: string;
-  startDate?: string;
-  endDate?: string;
-}) {
+export function usePlatformAuditLogs(params?: PlatformAuditQueryParams) {
   return useQuery(platformAuditLogsQueryOptions(params));
 }
+
+/** React hook to verify platform audit hash chain integrity. */
+export function useVerifyPlatformAuditChain() {
+  return useMutation({
+    mutationFn: () => verifyPlatformAuditChain(),
+  });
+}
+
+export { exportPlatformAuditLogs };
 
 // ==========================================
 // 5. Staff Authentication Hooks

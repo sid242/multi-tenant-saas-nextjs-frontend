@@ -16,7 +16,7 @@ import {
 } from "@/features/tenants";
 import { useCan } from "@/lib/auth/capabilities";
 
-import { useArchiveTenantGroup, useTenantGroups } from "../queries";
+import { useArchiveTenantGroup, useDeleteTenantGroupPermanent, useTenantGroups } from "../queries";
 import type { GroupFilters, UserGroup } from "../types";
 import { GroupStatsCards } from "./group-stats-cards";
 import { GroupsTable } from "./groups-table";
@@ -55,9 +55,11 @@ export function TenantGroupsManager() {
 
   // Mutations
   const archiveGroupMutation = useArchiveTenantGroup(activeTenantId);
+  const deleteGroupMutation = useDeleteTenantGroupPermanent(activeTenantId);
 
-  // Archive modal state
+  // Archive / delete modal state
   const [groupToArchive, setGroupToArchive] = useState<UserGroup | null>(null);
+  const [groupToDelete, setGroupToDelete] = useState<UserGroup | null>(null);
 
   // Permissions check
   const canCreate =
@@ -79,15 +81,11 @@ export function TenantGroupsManager() {
       ? `/w/${activeTenant.slug}/groups/${group.id}/edit`
       : `/groups/${group.id}/edit`;
 
-  const activeGroupsCount = useMemo(
-    () => groups.filter((g) => g.status === "ACTIVE").length,
-    [groups],
-  );
-
-  const totalMembershipsCount = useMemo(
-    () => groups.reduce((acc, g) => acc + (g.memberCount ?? 0), 0),
-    [groups],
-  );
+  const summaryTotalGroups = groupsData?.summary?.totalGroups ?? total;
+  const summaryActiveGroups =
+    groupsData?.summary?.activeGroups ?? groups.filter((g) => g.status === "ACTIVE").length;
+  const summaryTotalMembers =
+    groupsData?.summary?.totalMembers ?? groups.reduce((acc, g) => acc + (g.memberCount ?? 0), 0);
 
   const handleArchiveConfirm = async () => {
     if (!groupToArchive) return;
@@ -97,6 +95,18 @@ export function TenantGroupsManager() {
       setGroupToArchive(null);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Failed to archive user group.";
+      toast.error(message);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!groupToDelete) return;
+    try {
+      await deleteGroupMutation.mutateAsync(groupToDelete.id);
+      toast.success(`Group "${groupToDelete.name}" has been permanently deleted.`);
+      setGroupToDelete(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to delete user group.";
       toast.error(message);
     }
   };
@@ -118,9 +128,9 @@ export function TenantGroupsManager() {
       </div>
 
       <GroupStatsCards
-        totalGroups={total}
-        activeGroups={activeGroupsCount}
-        totalMembers={totalMembershipsCount}
+        totalGroups={summaryTotalGroups}
+        activeGroups={summaryActiveGroups}
+        totalMembers={summaryTotalMembers}
         scope="TENANT"
       />
 
@@ -134,6 +144,7 @@ export function TenantGroupsManager() {
         detailHref={getDetailHref}
         editHref={canEdit ? getEditHref : undefined}
         onArchiveClick={(group) => setGroupToArchive(group)}
+        onDeleteClick={(group) => setGroupToDelete(group)}
         canCreate={canCreate}
         canEdit={canEdit}
         canArchive={canArchive}
@@ -149,6 +160,17 @@ export function TenantGroupsManager() {
         destructive
         onConfirm={handleArchiveConfirm}
         pending={archiveGroupMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={Boolean(groupToDelete)}
+        onOpenChange={(open) => !open && !deleteGroupMutation.isPending && setGroupToDelete(null)}
+        title="Permanently Delete User Group"
+        description={`Permanently delete "${groupToDelete?.name}"? All member, role, and policy bindings for this group will be removed and cannot be undone.`}
+        confirmLabel="Delete Permanently"
+        destructive
+        onConfirm={handleDeleteConfirm}
+        pending={deleteGroupMutation.isPending}
       />
     </div>
   );

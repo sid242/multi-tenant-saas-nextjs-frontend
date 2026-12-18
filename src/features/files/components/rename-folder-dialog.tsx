@@ -58,7 +58,12 @@ export function RenameFolderDialog({ folder, open, onOpenChange }: RenameFolderD
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!updateFolderMutation.isPending) onOpenChange(next);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
@@ -82,7 +87,13 @@ export function RenameFolderDialog({ folder, open, onOpenChange }: RenameFolderD
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={updateFolderMutation.isPending}
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <SubmitButton

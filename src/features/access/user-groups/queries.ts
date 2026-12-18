@@ -142,6 +142,22 @@ export function useArchiveTenantGroup(tenantId?: string) {
 }
 
 /**
+ * React hook to permanently delete a tenant group.
+ */
+export function useDeleteTenantGroupPermanent(tenantId?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (groupId: string) => api.deleteTenantGroupPermanent(groupId),
+    onSuccess: async () => {
+      await Promise.all([
+        invalidateTenantAccess(queryClient, tenantId),
+        queryClient.invalidateQueries({ queryKey: groupKeys.tenantAll(tenantId) }),
+      ]);
+    },
+  });
+}
+
+/**
  * React hook for add tenant group members.
  */
 export function useAddTenantGroupMembers(tenantId?: string) {
@@ -402,6 +418,17 @@ export function useArchivePlatformGroup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (groupId: string) => api.archivePlatformGroup(groupId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
+    },
+  });
+}
+
+/** React hook to permanently delete a platform group. */
+export function useDeletePlatformGroupPermanent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (groupId: string) => api.deletePlatformGroupPermanent(groupId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: groupKeys.platformAll });
     },

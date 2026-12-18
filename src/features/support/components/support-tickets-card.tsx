@@ -255,7 +255,7 @@ export function SupportTicketsCard() {
               billing assistance.
             </p>
           ) : (
-            <div className="border-border/60 overflow-hidden rounded-md border">
+            <div className="border-border/60 overflow-x-auto rounded-md border">
               <DataTable
                 label="support tickets card"
                 rows={tickets ?? []}

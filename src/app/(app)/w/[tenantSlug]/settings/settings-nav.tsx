@@ -160,7 +160,9 @@ export function SettingsNav() {
       section: "Security & Access",
       icon: ShieldIcon,
       active: normalizedPathname === TENANT_PATHS.SETTINGS_SECURITY,
-      visible: true,
+      visible:
+        hasTenantPermission(permissions, TENANT_PERMISSIONS.TENANTS_UPDATE) ||
+        hasTenantPermission(permissions, TENANT_PERMISSIONS.ROLES_READ),
     },
     {
       href: TENANT_PATHS.SETTINGS_AUDIT,

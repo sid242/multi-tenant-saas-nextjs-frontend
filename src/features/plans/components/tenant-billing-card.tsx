@@ -300,7 +300,8 @@ export function TenantBillingCard() {
                   : "Standard Community"}
               </div>
               <p className="text-muted-foreground text-xs">
-                {plan?.entitlements?.hasAuditRetentionDays ?? 7}-day audit retention
+                {subscription?.auditRetentionDays ?? plan?.entitlements?.hasAuditRetentionDays ?? 7}
+                -day audit retention
               </p>
             </div>
           </div>

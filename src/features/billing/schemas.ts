@@ -76,6 +76,7 @@ export const listInvoicesQuerySchema = z.object({
   page: z.number().int().optional(),
   limit: z.number().int().optional(),
   status: invoiceStatusSchema.optional(),
+  search: z.string().optional(),
 });
 export type ListInvoicesQuery = z.infer<typeof listInvoicesQuerySchema>;
 
@@ -122,6 +123,7 @@ export const listPaymentsQuerySchema = z.object({
   limit: z.number().int().optional(),
   status: z.string().optional(),
   tenantId: z.string().uuid().optional(),
+  search: z.string().optional(),
 });
 export type ListPaymentsQuery = z.infer<typeof listPaymentsQuerySchema>;
 

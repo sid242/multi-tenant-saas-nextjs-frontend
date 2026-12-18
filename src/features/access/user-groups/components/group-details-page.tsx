@@ -57,6 +57,8 @@ import {
   useAddTenantGroupMembers,
   useArchivePlatformGroup,
   useArchiveTenantGroup,
+  useDeletePlatformGroupPermanent,
+  useDeleteTenantGroupPermanent,
   usePlatformGroup,
   usePlatformGroupMembers,
   usePlatformGroupPermissions,
@@ -194,6 +196,8 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
   // Mutations
   const archiveTenantGroupMutation = useArchiveTenantGroup(activeTenantId);
   const archivePlatformGroupMutation = useArchivePlatformGroup();
+  const deleteTenantGroupMutation = useDeleteTenantGroupPermanent(activeTenantId);
+  const deletePlatformGroupMutation = useDeletePlatformGroupPermanent();
   const addTenantMembersMutation = useAddTenantGroupMembers(activeTenantId);
   const addPlatformMembersMutation = useAddPlatformGroupMembers();
   const removeTenantMemberMutation = useRemoveTenantGroupMember(activeTenantId);
@@ -206,6 +210,7 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
 
   // Confirmation modals state
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<{ id: string; name: string } | null>(null);
   const [memberSearch, setMemberSearch] = useState("");
 
@@ -253,6 +258,21 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
       router.push(defaultBackHref);
     } catch {
       toast.error("Failed to archive user group.");
+    }
+  };
+
+  const handleDeletePermanent = async () => {
+    try {
+      if (scope === "TENANT") {
+        await deleteTenantGroupMutation.mutateAsync(groupId);
+      } else {
+        await deletePlatformGroupMutation.mutateAsync(groupId);
+      }
+      toast.success(`Group "${group?.name}" permanently deleted.`);
+      setDeleteDialogOpen(false);
+      router.push(defaultBackHref);
+    } catch {
+      toast.error("Failed to permanently delete group.");
     }
   };
 
@@ -496,6 +516,15 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
                   className="text-destructive hover:bg-destructive/10 gap-2"
                 >
                   <Archive className="h-4 w-4" /> Archive Group
+                </Button>
+              )}
+              {canArchive && (
+                <Button
+                  variant="destructive"
+                  onClick={() => setDeleteDialogOpen(true)}
+                  className="gap-2"
+                >
+                  <Trash2 className="h-4 w-4" /> Delete Permanently
                 </Button>
               )}
             </div>
@@ -1159,6 +1188,25 @@ export function GroupDetailsPage({ scope, groupId, backHref }: GroupDetailsPageP
           scope === "TENANT"
             ? archiveTenantGroupMutation.isPending
             : archivePlatformGroupMutation.isPending
+        }
+      />
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) =>
+          !deleteTenantGroupMutation.isPending &&
+          !deletePlatformGroupMutation.isPending &&
+          setDeleteDialogOpen(open)
+        }
+        title="Permanently Delete Group"
+        description={`Permanently delete "${group.name}"? All member, role, and policy bindings will be removed and cannot be undone.`}
+        confirmLabel="Delete Permanently"
+        destructive
+        onConfirm={handleDeletePermanent}
+        pending={
+          scope === "TENANT"
+            ? deleteTenantGroupMutation.isPending
+            : deletePlatformGroupMutation.isPending
         }
       />
 

@@ -5,18 +5,37 @@ import { useQuery } from "@tanstack/react-query";
 import { SearchIcon, ShieldCheckIcon } from "lucide-react";
 
 import { DataTable } from "@/components/organisms/data-table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Typography } from "@/components/ui/typography";
+import { TENANT_PERMISSIONS } from "@/config/permissions";
+import { getErrorMessage } from "@/lib/api/errors";
+import { useCan, usePermission } from "@/lib/auth/capabilities";
 import { formatDateOnly } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import { useUpdateConsentMutation, whatsAppContactsQueryOptions } from "../queries";
 
 /** Renders the WhatsApp contacts tab component. */
 export function WhatsAppContactsTab() {
+  const readPermission = usePermission(TENANT_PERMISSIONS.WHATSAPP_CONTACT_READ);
+  const readPolicy = useCan("whatsapp-contacts", "read");
+  const canRead = readPermission && readPolicy;
   const [searchTerm, setSearchTerm] = useState("");
-  const { data: contacts = [], isLoading } = useQuery(whatsAppContactsQueryOptions(searchTerm));
+  const debouncedSearch = useDebouncedValue(searchTerm, 300);
+  const {
+    data: contacts = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    ...whatsAppContactsQueryOptions(debouncedSearch),
+    enabled: canRead,
+  });
   const consentMutation = useUpdateConsentMutation();
 
   const handleToggleConsent = (contactId: string, currentStatus: "OPTED_IN" | "OPTED_OUT") => {
@@ -50,7 +69,20 @@ export function WhatsAppContactsTab() {
         </div>
       </CardHeader>
       <CardContent>
-        {isLoading ? (
+        {!canRead ? (
+          <Typography variant="small" className="text-muted-foreground p-4">
+            Access Restricted: you cannot view WhatsApp contacts.
+          </Typography>
+        ) : isError ? (
+          <Alert variant="destructive" className="rounded-xl">
+            <AlertDescription className="flex items-center justify-between gap-3">
+              <span>{getErrorMessage(error, "Could not load WhatsApp contacts.")}</span>
+              <Button size="sm" variant="outline" onClick={() => void refetch()}>
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : isLoading ? (
           <div className="text-muted-foreground p-8 text-center text-sm">Loading contacts...</div>
         ) : contacts.length === 0 ? (
           <div className="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">

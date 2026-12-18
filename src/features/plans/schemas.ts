@@ -163,6 +163,7 @@ export const tenantSubscriptionUsageSchema = z.object({
 
 export const tenantSubscriptionSchema = z.object({
   auditExportAllowed: z.boolean().optional(),
+  auditRetentionDays: z.number().int().nullable().optional(),
   isComplimentary: z.boolean().optional(),
   grantReason: z.string().nullable().optional(),
   id: z.string().uuid().nullable().optional(),
@@ -208,6 +209,10 @@ export const tenantBillingOverviewSchema = z
     return {
       ...details,
       auditExportAllowed: entitlements?.["audit.export"]?.value === true,
+      auditRetentionDays:
+        typeof entitlements?.["audit.retention_days"]?.value === "number"
+          ? entitlements["audit.retention_days"].value
+          : null,
       plan:
         plan &&
         catalogPlanSchema.parse({

@@ -67,9 +67,13 @@ interface TenantInspectorProps {
 /** Renders the tenant inspector component. */
 export function TenantInspector({ tenantId }: TenantInspectorProps) {
   const { data: staffMe } = usePlatformMe();
-  const canSuspendTenant = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND);
+  const canSuspendTenant =
+    hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND) &&
+    staffMe?.capabilities?.[PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND] !== false;
   const canStartSupport = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.SUPPORT_START);
-  const canManageTenants = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE);
+  const canManageTenants =
+    hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE) &&
+    staffMe?.capabilities?.[PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE] !== false;
   const canReadHealth = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.HEALTH_READ);
   const canOperateDb = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.DATABASE_OPERATE);
   const canReadBilling = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.BILLING_READ);

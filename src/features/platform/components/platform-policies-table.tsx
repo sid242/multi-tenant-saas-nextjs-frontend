@@ -82,7 +82,7 @@ export function PlatformPoliciesTable() {
           </Button>
         </div>
 
-        <div className="bg-card border-border/80 overflow-hidden rounded-xl border shadow-xs">
+        <div className="bg-card border-border/80 overflow-x-auto rounded-xl border shadow-xs">
           <DataTable
             label="platform policies table"
             rows={policies ?? []}

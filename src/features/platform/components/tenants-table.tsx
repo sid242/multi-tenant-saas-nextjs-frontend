@@ -167,9 +167,15 @@ export function TenantsTable() {
   const { data: staffMe } = usePlatformMe();
 
   const canStartSupport = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.SUPPORT_START);
-  const canSuspendTenant = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND);
-  const canManageTenants = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE);
-  const canDeleteTenant = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_DELETE);
+  const canSuspendTenant =
+    hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND) &&
+    staffMe?.capabilities?.[PLATFORM_PERMISSION_KEYS.TENANTS_SUSPEND] !== false;
+  const canManageTenants =
+    hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE) &&
+    staffMe?.capabilities?.[PLATFORM_PERMISSION_KEYS.TENANTS_MANAGE] !== false;
+  const canDeleteTenant =
+    hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.TENANTS_DELETE) &&
+    staffMe?.capabilities?.[PLATFORM_PERMISSION_KEYS.TENANTS_DELETE] !== false;
 
   const tenants = useMemo(() => tenantsData?.items ?? [], [tenantsData?.items]);
 

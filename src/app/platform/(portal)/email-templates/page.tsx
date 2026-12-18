@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader } from "@/components/molecules/page-header";
 import { StatusBadge } from "@/components/molecules/status-badge";
+import { TablePagination } from "@/components/molecules/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +49,10 @@ export default function PlatformEmailTemplatesPage() {
     storageKey: "platform_email_templates_active_tab",
   });
   const [search, setSearch] = useState("");
+  const [tplPage, setTplPage] = useState(1);
+  const [tplPageSize, setTplPageSize] = useState(10);
+  const [logsPage, setLogsPage] = useState(1);
+  const [logsPageSize, setLogsPageSize] = useState(10);
   const debouncedSearch = useDebouncedValue(search.trim(), 250);
 
   const [studioTarget, setStudioTarget] = useState<{
@@ -131,9 +136,13 @@ export default function PlatformEmailTemplatesPage() {
       );
     }
 
+    const tplTotalPages = Math.max(1, Math.ceil(items.length / tplPageSize));
+    const tplSafePage = Math.min(tplPage, tplTotalPages);
+    const pagedItems = items.slice((tplSafePage - 1) * tplPageSize, tplSafePage * tplPageSize);
+
     return (
       <div className="space-y-3">
-        {items.map((tpl) => (
+        {pagedItems.map((tpl) => (
           <Card key={tpl.id} className="border-border/80 rounded-xl">
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
@@ -204,6 +213,19 @@ export default function PlatformEmailTemplatesPage() {
             </CardContent>
           </Card>
         ))}
+        <TablePagination
+          currentPage={tplSafePage}
+          totalPages={tplTotalPages}
+          totalItems={items.length}
+          pageSize={tplPageSize}
+          pageSizeOptions={[10, 20, 50]}
+          onPageSizeChange={(next) => {
+            setTplPageSize(next);
+            setTplPage(1);
+          }}
+          onPageChange={setTplPage}
+          itemLabel="templates"
+        />
       </div>
     );
   };
@@ -241,7 +263,11 @@ export default function PlatformEmailTemplatesPage() {
                   : "Search templates by name, slug, or subject…"
               }
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setTplPage(1);
+                setLogsPage(1);
+              }}
               className="sm:max-w-sm"
             />
           </div>
@@ -310,6 +336,12 @@ export default function PlatformEmailTemplatesPage() {
                     />
                   );
                 }
+                const logsTotalPages = Math.max(1, Math.ceil(logs.length / logsPageSize));
+                const logsSafePage = Math.min(logsPage, logsTotalPages);
+                const pagedLogs = logs.slice(
+                  (logsSafePage - 1) * logsPageSize,
+                  logsSafePage * logsPageSize,
+                );
                 return (
                   <Card>
                     <CardHeader>
@@ -317,7 +349,7 @@ export default function PlatformEmailTemplatesPage() {
                       <CardDescription>Outbound email logs</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                      {logs.map((log) => (
+                      {pagedLogs.map((log) => (
                         <div
                           key={log.id}
                           className="flex flex-col justify-between gap-2 rounded-lg border p-3 sm:flex-row sm:items-center"
@@ -345,6 +377,19 @@ export default function PlatformEmailTemplatesPage() {
                           />
                         </div>
                       ))}
+                      <TablePagination
+                        currentPage={logsSafePage}
+                        totalPages={logsTotalPages}
+                        totalItems={logs.length}
+                        pageSize={logsPageSize}
+                        pageSizeOptions={[10, 20, 50]}
+                        onPageSizeChange={(next) => {
+                          setLogsPageSize(next);
+                          setLogsPage(1);
+                        }}
+                        onPageChange={setLogsPage}
+                        itemLabel="delivery logs"
+                      />
                     </CardContent>
                   </Card>
                 );

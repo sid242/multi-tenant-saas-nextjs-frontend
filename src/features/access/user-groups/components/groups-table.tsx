@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Archive, Edit, Eye, MoreVertical, Plus, Search, Users } from "lucide-react";
+import { Archive, Edit, Eye, MoreVertical, Plus, Search, Trash2, Users } from "lucide-react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
 import { DataTable } from "@/components/organisms/data-table";
@@ -34,6 +34,7 @@ interface GroupsTableProps {
   onCreateClick?: () => void;
   onEditClick?: (group: UserGroup) => void;
   onArchiveClick?: (group: UserGroup) => void;
+  onDeleteClick?: (group: UserGroup) => void;
   onManageMembersClick?: (group: UserGroup) => void;
   canCreate?: boolean;
   canEdit?: boolean;
@@ -55,6 +56,7 @@ export function GroupsTable({
   onCreateClick,
   onEditClick,
   onArchiveClick,
+  onDeleteClick,
   onManageMembersClick,
   canCreate = true,
   canEdit = true,
@@ -146,7 +148,7 @@ export function GroupsTable({
       </div>
 
       {/* Main Table */}
-      <div className="bg-card/40 overflow-hidden rounded-2xl border shadow-xs">
+      <div className="bg-card/40 overflow-x-auto rounded-2xl border shadow-xs">
         <DataTable
           label="groups table"
           rows={groups ?? []}
@@ -335,17 +337,27 @@ export function GroupsTable({
 
                         {canArchive &&
                           (group.scope === "PLATFORM" || group.canDelete === true) &&
-                          !isArchived &&
-                          onArchiveClick && (
+                          ((!isArchived && onArchiveClick) || onDeleteClick) && (
                             <>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => onArchiveClick(group)}
-                                className="text-destructive focus:text-destructive"
-                              >
-                                <Archive className="mr-2 h-4 w-4" />
-                                Archive Group
-                              </DropdownMenuItem>
+                              {!isArchived && onArchiveClick && (
+                                <DropdownMenuItem
+                                  onClick={() => onArchiveClick(group)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Archive className="mr-2 h-4 w-4" />
+                                  Archive Group
+                                </DropdownMenuItem>
+                              )}
+                              {onDeleteClick && (
+                                <DropdownMenuItem
+                                  onClick={() => onDeleteClick(group)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  Delete Permanently
+                                </DropdownMenuItem>
+                              )}
                             </>
                           )}
                       </DropdownMenuContent>

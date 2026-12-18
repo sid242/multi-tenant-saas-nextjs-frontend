@@ -62,7 +62,12 @@ export function CreateFolderDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!createFolderMutation.isPending) onOpenChange(next);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <FormWrapper methods={methods} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
@@ -88,7 +93,13 @@ export function CreateFolderDialog({
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={createFolderMutation.isPending}
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <SubmitButton

@@ -33,6 +33,7 @@ function normalizePaginatedResult<T>(raw: unknown, defaultLimit = 20): Paginated
     total: typeof obj?.total === "number" ? obj.total : items.length,
     page: obj?.page ?? 1,
     limit: obj?.limit ?? defaultLimit,
+    ...(obj?.summary ? { summary: obj.summary } : {}),
   };
 }
 
@@ -91,6 +92,13 @@ export async function updateTenantGroup(
  */
 export async function archiveTenantGroup(groupId: string): Promise<UserGroup> {
   return api.delete<UserGroup>(`/groups/${groupId}`);
+}
+
+/**
+ * Permanently deletes a tenant group.
+ */
+export async function deleteTenantGroupPermanent(groupId: string): Promise<UserGroup> {
+  return api.delete<UserGroup>(`/groups/${groupId}/permanent`);
 }
 
 /**
@@ -263,6 +271,13 @@ export async function updatePlatformGroup(
  */
 export async function archivePlatformGroup(groupId: string): Promise<UserGroup> {
   return api.delete<UserGroup>(`/platform/groups/${groupId}`);
+}
+
+/**
+ * Permanently deletes a platform group.
+ */
+export async function deletePlatformGroupPermanent(groupId: string): Promise<UserGroup> {
+  return api.delete<UserGroup>(`/platform/groups/${groupId}/permanent`);
 }
 
 /**

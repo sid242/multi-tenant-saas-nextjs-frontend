@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { LayersIcon } from "lucide-react";
+import { useMemo, useState } from "react";
+import { LayersIcon, SearchIcon } from "lucide-react";
 
 import { AccessRestrictedState } from "@/components/molecules/access-restricted-state";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/molecules/status-badge";
 import { DataTable, type DataTableColumn } from "@/components/organisms/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -17,9 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Typography } from "@/components/ui/typography";
 import { usePlatformSubscriptions, type PlatformSubscriptionItem } from "@/features/plans";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 
 import { SUBSCRIPTION_STATUS_META } from "../billing.constants";
@@ -86,17 +89,38 @@ const columns: DataTableColumn<PlatformSubscriptionItem>[] = [
 /** Renders the platform subscriptions table component. */
 export function PlatformSubscriptionsTable() {
   const { t } = useTranslation();
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 15, grantFilter: "all" });
-  const { page, pageSize, grantFilter } = pagination;
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 15,
+    grantFilter: "all",
+    statusFilter: "ALL" as "ALL" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "CANCELED" | "EXPIRED",
+    billingInterval: "ALL" as "ALL" | "MONTHLY" | "ANNUAL",
+  });
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 250);
+  const { page, pageSize, grantFilter, statusFilter, billingInterval } = pagination;
   const { data, isLoading, error, refetch } = usePlatformSubscriptions({
+    search: debouncedSearch || undefined,
     complimentary:
       grantFilter === "all" ? undefined : grantFilter === "complimentary" ? "true" : "false",
-    status: "ALL",
-    billingInterval: "ALL",
+    status: statusFilter,
+    billingInterval,
   });
 
-  const allRows = data?.subscriptions ?? [];
+  const allRows = useMemo(() => data?.subscriptions ?? [], [data?.subscriptions]);
   const total = data?.total ?? allRows.length;
+  const activeCount = useMemo(
+    () => allRows.filter((item) => item.subscription.status === "ACTIVE").length,
+    [allRows],
+  );
+  const trialingCount = useMemo(
+    () => allRows.filter((item) => item.subscription.status === "TRIALING").length,
+    [allRows],
+  );
+  const complimentaryCount = useMemo(
+    () => allRows.filter((item) => item.subscription.isComplimentary).length,
+    [allRows],
+  );
   const rows = allRows.slice((page - 1) * pageSize, page * pageSize);
   const forbidden = error instanceof ApiError && error.status === 403;
 
@@ -108,22 +132,107 @@ export function PlatformSubscriptionsTable() {
           Active, trialing, and past-due subscriptions across all tenant workspaces.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Select
-          value={grantFilter}
-          onValueChange={(value) =>
-            setPagination((current) => ({ ...current, grantFilter: value, page: 1 }))
-          }
-        >
-          <SelectTrigger aria-label={t("billingGrants.type")} className="mb-4 w-60">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="complimentary">{t("billingGrants.COMPLIMENTARY")}</SelectItem>
-            <SelectItem value="paid">Other subscriptions</SelectItem>
-          </SelectContent>
-        </Select>
+      <CardContent className="space-y-4">
+        {!forbidden && !error && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="bg-muted/30 rounded-xl border p-3">
+              <Typography variant="help" className="font-mono uppercase">
+                Total Subscriptions
+              </Typography>
+              <div className="mt-1 text-xl font-bold tabular-nums">{total}</div>
+            </div>
+            <div className="bg-muted/30 rounded-xl border p-3">
+              <Typography variant="help" className="font-mono uppercase">
+                Active
+              </Typography>
+              <div className="text-success mt-1 text-xl font-bold tabular-nums">{activeCount}</div>
+            </div>
+            <div className="bg-muted/30 rounded-xl border p-3">
+              <Typography variant="help" className="font-mono uppercase">
+                Trialing
+              </Typography>
+              <div className="text-info mt-1 text-xl font-bold tabular-nums">{trialingCount}</div>
+            </div>
+            <div className="bg-muted/30 rounded-xl border p-3">
+              <Typography variant="help" className="font-mono uppercase">
+                Complimentary Grants
+              </Typography>
+              <div className="mt-1 text-xl font-bold tabular-nums">{complimentaryCount}</div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-52 flex-1 sm:max-w-xs">
+            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Input
+              aria-label="Search subscriptions"
+              placeholder="Search workspace or slug…"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setPagination((current) => ({ ...current, page: 1 }));
+              }}
+              className="h-9 pl-9 text-xs"
+            />
+          </div>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setPagination((current) => ({
+                ...current,
+                statusFilter: value as typeof statusFilter,
+                page: 1,
+              }))
+            }
+          >
+            <SelectTrigger aria-label="Filter by subscription status" className="h-9 w-40 text-xs">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="TRIALING">Trialing</SelectItem>
+              <SelectItem value="PAST_DUE">Past Due</SelectItem>
+              <SelectItem value="CANCELED">Canceled</SelectItem>
+              <SelectItem value="EXPIRED">Expired</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={billingInterval}
+            onValueChange={(value) =>
+              setPagination((current) => ({
+                ...current,
+                billingInterval: value as typeof billingInterval,
+                page: 1,
+              }))
+            }
+          >
+            <SelectTrigger aria-label="Filter by billing interval" className="h-9 w-40 text-xs">
+              <SelectValue placeholder="All Intervals" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Cadences</SelectItem>
+              <SelectItem value="MONTHLY">Monthly</SelectItem>
+              <SelectItem value="ANNUAL">Annual</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={grantFilter}
+            onValueChange={(value) =>
+              setPagination((current) => ({ ...current, grantFilter: value, page: 1 }))
+            }
+          >
+            <SelectTrigger aria-label={t("billingGrants.type")} className="h-9 w-48 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Grant Types</SelectItem>
+              <SelectItem value="complimentary">{t("billingGrants.COMPLIMENTARY")}</SelectItem>
+              <SelectItem value="paid">Standard Paid</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {forbidden ? (
           <AccessRestrictedState description="Your platform role does not allow viewing subscriptions." />
         ) : error ? (

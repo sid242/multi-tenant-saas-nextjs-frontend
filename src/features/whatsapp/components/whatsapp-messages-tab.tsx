@@ -6,6 +6,7 @@ import { ArrowDownLeftIcon, ArrowUpRightIcon, RefreshCwIcon, SendIcon } from "lu
 import { toast } from "sonner";
 
 import { DataTable } from "@/components/organisms/data-table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,6 +73,8 @@ export function WhatsAppMessagesTab() {
   const {
     data: messages = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery(whatsAppMessagesQueryOptions({ limit: 100 }));
   const { data: phoneNumbers = [] } = useQuery({
@@ -220,7 +223,16 @@ export function WhatsAppMessagesTab() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {isError ? (
+            <Alert variant="destructive" className="rounded-xl">
+              <AlertDescription className="flex items-center justify-between gap-3">
+                <span>{getErrorMessage(error, "Could not load WhatsApp messages.")}</span>
+                <Button size="sm" variant="outline" onClick={() => void refetch()}>
+                  Retry
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : isLoading ? (
             <div className="text-muted-foreground p-8 text-center text-sm">
               Loading message records...
             </div>

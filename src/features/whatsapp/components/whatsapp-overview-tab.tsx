@@ -27,7 +27,11 @@ export function WhatsAppOverviewTab({ onNavigate, canAccess }: WhatsAppOverviewT
     data: account,
     isPending: isAccountPending,
     isError: isAccountError,
-  } = useQuery(whatsAppAccountQueryOptions());
+    refetch: refetchAccount,
+  } = useQuery({
+    ...whatsAppAccountQueryOptions(),
+    enabled: canAccess("account"),
+  });
   const { data: phoneNumbers } = useQuery({
     ...whatsAppPhoneNumbersQueryOptions(),
     enabled: canAccess("phone-numbers"),
@@ -95,6 +99,11 @@ export function WhatsAppOverviewTab({ onNavigate, canAccess }: WhatsAppOverviewT
           </Badge>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
+          {isAccountError && (
+            <Button type="button" variant="outline" onClick={() => void refetchAccount()}>
+              Retry status
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={() => onNavigate("account")}>
             View account
           </Button>

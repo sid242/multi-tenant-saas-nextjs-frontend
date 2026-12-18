@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -40,8 +40,8 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 const STORAGE_KEY = "app_locale";
 const COOKIE_KEY = "app_locale";
 
-function getInitialLocale(): SupportedLocale {
-  if (typeof window === "undefined") return DEFAULT_LOCALE;
+function getInitialLocale(fallback: SupportedLocale = DEFAULT_LOCALE): SupportedLocale {
+  if (typeof window === "undefined") return fallback;
 
   // 1. Cookie is single source of truth (aligns client and SSR)
   const cookieVal = clientCookie.get(COOKIE_KEY);
@@ -59,7 +59,36 @@ function getInitialLocale(): SupportedLocale {
     // ignore
   }
 
-  return DEFAULT_LOCALE;
+  return fallback;
+}
+
+const localeListeners = new Set<() => void>();
+let clientOverrideLocale: SupportedLocale | null = null;
+
+function subscribeToLocale(listener: () => void) {
+  localeListeners.add(listener);
+  if (typeof window !== "undefined") {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) {
+        clientOverrideLocale = null;
+        listener();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      localeListeners.delete(listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  }
+  return () => {
+    localeListeners.delete(listener);
+  };
+}
+
+function notifyLocaleChange() {
+  for (const listener of localeListeners) {
+    listener();
+  }
 }
 
 /**
@@ -89,9 +118,12 @@ export function I18nProvider({
   children: ReactNode;
   initialLocale?: SupportedLocale;
 }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
-    return initialLocale ?? getInitialLocale();
-  });
+  const ssrFallback = initialLocale ?? DEFAULT_LOCALE;
+  const locale = useSyncExternalStore(
+    subscribeToLocale,
+    () => clientOverrideLocale ?? getInitialLocale(ssrFallback),
+    () => ssrFallback,
+  );
 
   const currentLocaleInfo = useMemo(() => {
     return SUPPORTED_LOCALES.find((l) => l.code === locale) ?? SUPPORTED_LOCALES[0]!;
@@ -99,15 +131,12 @@ export function I18nProvider({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const isHttps = window.location.protocol === "https:";
-    clientStorage.setItem(STORAGE_KEY, locale);
-    clientCookie.set(COOKIE_KEY, locale, { maxAge: 31536000, sameSite: "Lax", secure: isHttps });
     document.documentElement.lang = locale;
     document.documentElement.dir = currentLocaleInfo.dir;
   }, [locale, currentLocaleInfo.dir]);
 
   const setLocale = useCallback((newLocale: SupportedLocale, syncWithProfile = false) => {
-    setLocaleState(newLocale);
+    clientOverrideLocale = newLocale;
     if (typeof window !== "undefined") {
       const isHttps = window.location.protocol === "https:";
       clientStorage.setItem(STORAGE_KEY, newLocale);
@@ -120,6 +149,7 @@ export function I18nProvider({
       const locInfo = SUPPORTED_LOCALES.find((l) => l.code === newLocale);
       if (locInfo) document.documentElement.dir = locInfo.dir;
     }
+    notifyLocaleChange();
     const isPlatformRoute =
       typeof window !== "undefined" && window.location.pathname.startsWith("/platform");
     if (syncWithProfile && !isPlatformRoute && typeof window !== "undefined") {

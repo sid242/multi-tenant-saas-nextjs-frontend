@@ -101,6 +101,8 @@ export interface NavDictionary {
   emailTemplates: string;
   policies: string;
   whatsapp: string;
+  tasks?: string;
+  calendar?: string;
 }
 
 export interface DashboardDictionary {
@@ -190,6 +192,7 @@ export interface WhatsAppDictionary {
 export interface TranslationSchema {
   billingGrants?: Record<string, string>;
   coupons?: Record<string, string>;
+  platformNav?: Record<string, string>;
   common: CommonDictionary;
   nav: NavDictionary;
   dashboard: DashboardDictionary;

@@ -297,6 +297,7 @@ export interface StaffAuthProfile {
   roleKey: string;
   roleName: string;
   permissions: string[];
+  capabilities?: Record<string, boolean>;
 }
 
 // ==========================================

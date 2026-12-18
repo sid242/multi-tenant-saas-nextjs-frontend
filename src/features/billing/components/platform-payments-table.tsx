@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreditCardIcon, ReceiptIcon, RotateCcwIcon } from "lucide-react";
+import { CreditCardIcon, ReceiptIcon, RotateCcwIcon, SearchIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -25,10 +25,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { hasPlatformPermission, usePlatformMe } from "@/features/platform";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { formatDate, formatMinorCurrency } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks";
 
 import { PAYMENT_STATUS_META } from "../billing.constants";
 import { useIssuePlatformRefund, usePlatformPayments } from "../queries";
@@ -136,8 +146,12 @@ function RefundDialog({
 /** Renders the platform payments & refunds table component. */
 export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
   const [pagination, setPagination] = useState({ page: 1, pageSize: 15 });
+  const [searchInput, setSearchInput] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [modeFilter, setModeFilter] = useState<"ALL" | "live" | "test">("ALL");
   const [refundTarget, setRefundTarget] = useState<Payment | null>(null);
   const { page, pageSize } = pagination;
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 250);
   const { data: staffMe } = usePlatformMe();
   const canManageBilling = hasPlatformPermission(staffMe, PLATFORM_PERMISSION_KEYS.BILLING_MANAGE);
 
@@ -145,10 +159,28 @@ export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
     page,
     limit: pageSize,
     ...(tenantId ? { tenantId } : {}),
+    ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
   });
 
-  const rows = data?.items ?? [];
+  const allRows = useMemo(() => data?.items ?? [], [data?.items]);
+  const rows = useMemo(
+    () => (modeFilter === "ALL" ? allRows : allRows.filter((p) => p.mode === modeFilter)),
+    [allRows, modeFilter],
+  );
   const total = data?.total ?? 0;
+  const paidCount = useMemo(() => rows.filter((p) => p.status === "PAID").length, [rows]);
+  const failedOrRefundedCount = useMemo(
+    () =>
+      rows.filter((p) => ["FAILED", "REFUNDED", "PARTIALLY_REFUNDED"].includes(p.status ?? ""))
+        .length,
+    [rows],
+  );
+  const paidVolumeMinor = useMemo(
+    () => rows.filter((p) => p.status === "PAID").reduce((sum, p) => sum + (p.amountMinor ?? 0), 0),
+    [rows],
+  );
+  const primaryCurrency = rows[0]?.currency ?? "INR";
   const forbidden = error instanceof ApiError && error.status === 403;
 
   const columns: DataTableColumn<Payment>[] = [
@@ -270,7 +302,99 @@ export function PlatformPaymentsTable({ tenantId }: { tenantId?: string }) {
               : "Monitor all workspace transactions, gateway modes, and issue Razorpay refunds."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          {!forbidden && !error && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="bg-muted/30 rounded-xl border p-3">
+                  <Typography variant="help" className="font-mono uppercase">
+                    Total Payments
+                  </Typography>
+                  <div className="mt-1 text-xl font-bold tabular-nums">{total}</div>
+                </div>
+                <div className="bg-muted/30 rounded-xl border p-3">
+                  <Typography variant="help" className="font-mono uppercase">
+                    Paid (Page)
+                  </Typography>
+                  <div className="text-success mt-1 text-xl font-bold tabular-nums">
+                    {paidCount}
+                  </div>
+                </div>
+                <div className="bg-muted/30 rounded-xl border p-3">
+                  <Typography variant="help" className="font-mono uppercase">
+                    Paid Volume (Page)
+                  </Typography>
+                  <div className="mt-1 text-xl font-bold tabular-nums">
+                    {formatMinorCurrency(paidVolumeMinor, primaryCurrency, {
+                      maximumFractionDigits: 2,
+                    })}
+                  </div>
+                </div>
+                <div className="bg-muted/30 rounded-xl border p-3">
+                  <Typography variant="help" className="font-mono uppercase">
+                    Refunded / Failed (Page)
+                  </Typography>
+                  <div className="text-warning mt-1 text-xl font-bold tabular-nums">
+                    {failedOrRefundedCount}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-52 flex-1 sm:max-w-xs">
+                  <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                  <Input
+                    aria-label="Search payments"
+                    placeholder="Search workspace, payment or order ID…"
+                    value={searchInput}
+                    onChange={(e) => {
+                      setSearchInput(e.target.value);
+                      setPagination((curr) => ({ ...curr, page: 1 }));
+                    }}
+                    className="h-9 pl-9 text-xs"
+                  />
+                </div>
+                <Select
+                  value={statusFilter}
+                  onValueChange={(value) => {
+                    setStatusFilter(value);
+                    setPagination((curr) => ({ ...curr, page: 1 }));
+                  }}
+                >
+                  <SelectTrigger
+                    aria-label="Filter payments by status"
+                    className="h-9 w-44 text-xs"
+                  >
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Statuses</SelectItem>
+                    <SelectItem value="PAID">Paid</SelectItem>
+                    <SelectItem value="CREATED">Created / Pending</SelectItem>
+                    <SelectItem value="FAILED">Failed</SelectItem>
+                    <SelectItem value="PARTIALLY_REFUNDED">Partially Refunded</SelectItem>
+                    <SelectItem value="REFUNDED">Refunded</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select
+                  value={modeFilter}
+                  onValueChange={(value) => setModeFilter(value as "ALL" | "live" | "test")}
+                >
+                  <SelectTrigger
+                    aria-label="Filter payments by gateway mode"
+                    className="h-9 w-36 text-xs"
+                  >
+                    <SelectValue placeholder="All Modes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Modes</SelectItem>
+                    <SelectItem value="live">Live Mode</SelectItem>
+                    <SelectItem value="test">Test Mode</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
           {forbidden ? (
             <AccessRestrictedState description="Your platform role does not allow viewing payments." />
           ) : error ? (

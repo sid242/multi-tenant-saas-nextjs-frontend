@@ -185,6 +185,10 @@ export function SidebarNav({
         return t("nav.administration");
       case "Platform Portal":
         return t("nav.platform");
+      case "Tasks":
+        return t("nav.tasks");
+      case "Calendar":
+        return t("nav.calendar");
       default:
         return title;
     }

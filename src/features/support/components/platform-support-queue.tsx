@@ -138,7 +138,7 @@ export function PlatformSupportQueue() {
                 No tickets found matching the selected filter.
               </Typography>
             ) : (
-              <div className="border-border/60 overflow-hidden rounded-md border">
+              <div className="border-border/60 overflow-x-auto rounded-md border">
                 <DataTable
                   label="platform support queue"
                   rows={paginatedTickets}

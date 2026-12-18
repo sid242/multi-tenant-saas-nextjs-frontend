@@ -34,12 +34,61 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AUTH_ROUTES, PLATFORM_ROUTES } from "@/config/routes";
 import { NotificationBell } from "@/features/notifications";
 import { useSidebar } from "@/lib/context/sidebar-context";
+import { useTranslation } from "@/lib/i18n";
 import { resolveStorageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 import { PLATFORM_NAV_GROUPS, type NavGroup, type NavItemConfig } from "../constants";
 import { hasPlatformPermission, PLATFORM_PERMISSION_KEYS } from "../permissions";
 import { usePlatformLogout, usePlatformMe, useSupportSessions } from "../queries";
+
+const PLATFORM_LABEL_KEYS: Record<string, string> = {
+  "Core & Telemetry": "platformNav.coreTelemetry",
+  Overview: "platformNav.overview",
+  Workspaces: "platformNav.workspaces",
+  "Team Chat": "platformNav.teamChat",
+  Tasks: "platformNav.tasks",
+  Calendar: "platformNav.calendar",
+  "Database Operations": "platformNav.databaseOps",
+  "Plans & Tiers": "platformNav.plansTiers",
+  "Geo Data": "platformNav.geoData",
+  "Billing & Revenue": "platformNav.billingRevenue",
+  "Payments & Refunds": "platformNav.paymentsRefunds",
+  Invoices: "platformNav.invoices",
+  Coupons: "platformNav.coupons",
+  Subscriptions: "platformNav.subscriptions",
+  CMS: "platformNav.cms",
+  Blog: "platformNav.blog",
+  "Blog Posts": "platformNav.blogPosts",
+  "Media Library": "platformNav.mediaLibrary",
+  Categories: "platformNav.categories",
+  Tags: "platformNav.tags",
+  Authors: "platformNav.authors",
+  "Dynamic FAQs": "platformNav.dynamicFaqs",
+  Announcements: "platformNav.announcements",
+  "Messaging & Templates": "platformNav.messagingTemplates",
+  "Email Templates": "platformNav.emailTemplates",
+  "WhatsApp Business": "platformNav.whatsapp",
+  "Governance & Access": "platformNav.governanceAccess",
+  "Staff Directory": "platformNav.staffDirectory",
+  "Staff Groups": "platformNav.staffGroups",
+  "User Accounts": "platformNav.userAccounts",
+  "Roles & Matrix": "platformNav.rolesMatrix",
+  "Access Policies": "platformNav.accessPolicies",
+  "Customer Support": "platformNav.customerSupport",
+  "Support & Feedback": "platformNav.supportFeedback",
+  "Support Sessions": "platformNav.supportSessions",
+  "Security & Auditing": "platformNav.securityAuditing",
+  "Audit Trail": "platformNav.auditTrail",
+  "Customer workspaces": "platformNav.customerWorkspaces",
+  "Sign Out": "platformNav.signOut",
+  "Profile & Identity": "platformNav.accountProfile",
+  "Password & Security": "platformNav.accountSecurity",
+  "Two-Factor Auth": "platformNav.accountTwoFactor",
+  "Notification Settings": "platformNav.notificationSettings",
+  "Notification Inbox": "platformNav.notificationInbox",
+  "Platform Console": "nav.platform",
+};
 
 function isPlatformHrefMatch(href: string, pathname: string, tabParam: string | null): boolean {
   const [basePath, queryStr] = href.split("?");
@@ -62,6 +111,9 @@ function PlatformNavigation({
   groups: NavGroup[];
   activeSupportCount: number;
 }) {
+  const { t } = useTranslation();
+  const translateLabel = (label: string) =>
+    PLATFORM_LABEL_KEYS[label] ? t(PLATFORM_LABEL_KEYS[label]) : label;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -81,6 +133,7 @@ function PlatformNavigation({
     const active = item.href === bestMatchHref;
     const live = item.href === PLATFORM_ROUTES.SUPPORT_SESSIONS && activeSupportCount > 0;
     const Icon = item.icon;
+    const translatedLabel = translateLabel(item.label);
     const link = (
       <Link
         href={item.href}
@@ -96,7 +149,7 @@ function PlatformNavigation({
         )}
       >
         <Icon aria-hidden="true" className="size-4 shrink-0" />
-        <span className={collapsed && !isChild ? "sr-only" : "truncate"}>{item.label}</span>
+        <span className={collapsed && !isChild ? "sr-only" : "truncate"}>{translatedLabel}</span>
         {live && (
           <StatusBadge
             tone="success"
@@ -111,7 +164,7 @@ function PlatformNavigation({
       <Tooltip key={item.href}>
         <TooltipTrigger asChild>{link}</TooltipTrigger>
         <TooltipContent side="right">
-          {item.label}
+          {translatedLabel}
           {live ? " · " + activeSupportCount + " live" : ""}
         </TooltipContent>
       </Tooltip>
@@ -123,9 +176,16 @@ function PlatformNavigation({
   return (
     <nav aria-label="Platform navigation" className="space-y-4">
       {groups.map((group) => (
-        <div key={group.title} className="space-y-1" role="group" aria-label={group.title}>
+        <div
+          key={group.title}
+          className="space-y-1"
+          role="group"
+          aria-label={translateLabel(group.title)}
+        >
           {!collapsed && (
-            <p className="text-sidebar-muted px-2 text-xs font-semibold">{group.title}</p>
+            <p className="text-sidebar-muted px-2 text-xs font-semibold">
+              {translateLabel(group.title)}
+            </p>
           )}
           {group.items.map((item) => {
             if (!item.items || item.items.length === 0) {
@@ -135,6 +195,7 @@ function PlatformNavigation({
             const hasActiveChild = item.items.some((child) => child.href === bestMatchHref);
             const isOpen = toggledItems[item.label] ?? hasActiveChild;
             const Icon = item.icon;
+            const translatedItemLabel = translateLabel(item.label);
 
             if (collapsed) {
               return (
@@ -144,7 +205,7 @@ function PlatformNavigation({
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
-                          aria-label={item.label}
+                          aria-label={translatedItemLabel}
                           className={cn(
                             "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-foreground flex h-10 w-full items-center justify-center rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-inset",
                             hasActiveChild
@@ -156,10 +217,10 @@ function PlatformNavigation({
                         </button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
-                    <TooltipContent side="right">{item.label}</TooltipContent>
+                    <TooltipContent side="right">{translatedItemLabel}</TooltipContent>
                   </Tooltip>
                   <DropdownMenuContent side="right" align="start" className="w-48">
-                    <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
+                    <DropdownMenuLabel>{translatedItemLabel}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {item.items.map((child) => {
                       const ChildIcon = child.icon;
@@ -167,7 +228,7 @@ function PlatformNavigation({
                         <DropdownMenuItem asChild key={child.href}>
                           <Link href={child.href} onClick={isMobile ? toggle : undefined}>
                             <ChildIcon aria-hidden="true" className="size-4" />
-                            {child.label}
+                            {translateLabel(child.label)}
                           </Link>
                         </DropdownMenuItem>
                       );
@@ -191,7 +252,7 @@ function PlatformNavigation({
                   )}
                 >
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
-                  <span className="flex-1 truncate text-left">{item.label}</span>
+                  <span className="flex-1 truncate text-left">{translatedItemLabel}</span>
                   <ChevronDown
                     aria-hidden="true"
                     className={cn(
@@ -216,6 +277,7 @@ function PlatformNavigation({
 
 function CustomerWorkspaceLink() {
   const { collapsed, isMobile, toggle } = useSidebar();
+  const { t } = useTranslation();
 
   return (
     <Link
@@ -227,7 +289,9 @@ function CustomerWorkspaceLink() {
       )}
     >
       <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
-      <span className={collapsed ? "sr-only" : "truncate"}>Customer workspaces</span>
+      <span className={collapsed ? "sr-only" : "truncate"}>
+        {t("platformNav.customerWorkspaces")}
+      </span>
     </Link>
   );
 }
@@ -249,6 +313,9 @@ const accountLinks = [
 ];
 
 export function PlatformShell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const translateLabel = (label: string) =>
+    PLATFORM_LABEL_KEYS[label] ? t(PLATFORM_LABEL_KEYS[label]) : label;
   const { data: staff } = usePlatformMe();
   const { mutate: logout, isPending: loggingOut } = usePlatformLogout();
   const visibleGroups = PLATFORM_NAV_GROUPS.map((group) => ({
@@ -283,7 +350,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const searchItems: SearchItem[] = pages.map((item) => ({
     id: item.href,
     href: item.href,
-    title: item.label,
+    title: translateLabel(item.label),
     subtitle: item.description,
     category: "Pages",
   }));
@@ -330,7 +397,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
         loading={loggingOut}
         onClick={() => logout()}
       >
-        {!loggingOut && <LogOut aria-hidden="true" />} Sign Out
+        {!loggingOut && <LogOut aria-hidden="true" />} {t("platformNav.signOut")}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -365,7 +432,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
             <DropdownMenuItem asChild key={href}>
               <Link href={href}>
                 <Icon aria-hidden="true" className="size-4" />
-                {label}
+                {translateLabel(label)}
               </Link>
             </DropdownMenuItem>
           ))}
@@ -402,7 +469,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
             <Shield aria-hidden="true" className="size-4" />
           </div>
-          <span className="truncate text-sm font-semibold">Platform Console</span>
+          <span className="truncate text-sm font-semibold">{t("nav.platform")}</span>
         </div>
       }
       navigationSlot={

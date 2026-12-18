@@ -377,7 +377,7 @@ export function PlatformUsersTable() {
         )}
 
         {/* Table */}
-        <div className="border-border/60 overflow-hidden rounded-xl border">
+        <div className="border-border/60 overflow-x-auto rounded-xl border">
           <DataTable<PlatformUser>
             label="users table"
             tableColumns={tableColumns as UseTableColumnsReturn<string>}

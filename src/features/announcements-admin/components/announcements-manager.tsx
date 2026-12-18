@@ -19,6 +19,7 @@ import {
   FormWrapper,
 } from "@/components/molecules/forms";
 import { StatusBadge } from "@/components/molecules/status-badge";
+import { TablePagination } from "@/components/molecules/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -140,6 +141,8 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
   const [statusFilter, setStatusFilter] = useState<
     "ALL" | "LIVE" | "DRAFT" | "SCHEDULED" | "ENDED"
   >("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { confirm, confirmationDialog } = useConfirmation();
   const query = useAppQuery(adminAnnouncementsQueryOptions());
 
@@ -244,6 +247,13 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
     });
   }, [query.data, searchQuery, statusFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredAnnouncements.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedAnnouncements = useMemo(
+    () => filteredAnnouncements.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filteredAnnouncements, safePage, pageSize],
+  );
+
   return (
     <div className="space-y-4">
       {canManage && (
@@ -265,15 +275,19 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
             aria-label="Search announcements"
             placeholder="Search announcements by title or body…"
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setPage(1);
+            }}
             className="pl-9"
           />
         </div>
         <Select
           value={statusFilter}
-          onValueChange={(value) =>
-            setStatusFilter(value as "ALL" | "LIVE" | "DRAFT" | "SCHEDULED" | "ENDED")
-          }
+          onValueChange={(value) => {
+            setStatusFilter(value as "ALL" | "LIVE" | "DRAFT" | "SCHEDULED" | "ENDED");
+            setPage(1);
+          }}
         >
           <SelectTrigger aria-label="Filter announcements by status" className="w-40">
             <SelectValue />
@@ -317,69 +331,84 @@ function AnnouncementsTab({ canManage }: { canManage: boolean }) {
             </CardContent>
           </Card>
         ) : (
-          filteredAnnouncements.map((item) => (
-            <Card key={item.id}>
-              <CardContent className="space-y-3 pt-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge
-                        tone={
-                          item.status === "LIVE"
-                            ? "success"
-                            : item.status === "ENDED"
-                              ? "neutral"
-                              : "warning"
-                        }
-                        label={item.status}
-                      />
-                      <Badge variant="outline" className="text-xs">
-                        {item.severity}
-                      </Badge>
-                      <Badge variant="secondary" className="text-xs">
-                        {item.audience}
-                        {item.audience !== "ALL" && item.audienceFilter?.length
-                          ? `: ${item.audienceFilter.join(", ")}`
-                          : ""}
-                      </Badge>
+          <>
+            {paginatedAnnouncements.map((item) => (
+              <Card key={item.id}>
+                <CardContent className="space-y-3 pt-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge
+                          tone={
+                            item.status === "LIVE"
+                              ? "success"
+                              : item.status === "ENDED"
+                                ? "neutral"
+                                : "warning"
+                          }
+                          label={item.status}
+                        />
+                        <Badge variant="outline" className="text-xs">
+                          {item.severity}
+                        </Badge>
+                        <Badge variant="secondary" className="text-xs">
+                          {item.audience}
+                          {item.audience !== "ALL" && item.audienceFilter?.length
+                            ? `: ${item.audienceFilter.join(", ")}`
+                            : ""}
+                        </Badge>
+                      </div>
+                      <p className="font-semibold">{item.title}</p>
+                      <p className="text-muted-foreground text-xs">{item.body}</p>
                     </div>
-                    <p className="font-semibold">{item.title}</p>
-                    <p className="text-muted-foreground text-xs">{item.body}</p>
                   </div>
-                </div>
 
-                {canManage && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditDrawer(item)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:text-destructive gap-1"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => {
-                        void confirm(
-                          `Delete announcement "${item.title}"? This banner will be removed from all matching workspaces.`,
-                        ).then((ok) => {
-                          if (ok) deleteMutation.mutate(item.id);
-                        });
-                      }}
-                    >
-                      <Trash2Icon className="size-3.5" />
-                      Delete
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))
+                  {canManage && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEditDrawer(item)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive gap-1"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          void confirm(
+                            `Delete announcement "${item.title}"? This banner will be removed from all matching workspaces.`,
+                          ).then((ok) => {
+                            if (ok) deleteMutation.mutate(item.id);
+                          });
+                        }}
+                      >
+                        <Trash2Icon className="size-3.5" />
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+            <TablePagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={filteredAnnouncements.length}
+              pageSize={pageSize}
+              pageSizeOptions={[10, 20, 50]}
+              onPageSizeChange={(next) => {
+                setPageSize(next);
+                setPage(1);
+              }}
+              onPageChange={setPage}
+              itemLabel="announcements"
+            />
+          </>
         )}
       </div>
 
@@ -494,8 +523,9 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
   const client = useQueryClient();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<ChangelogEntry | null>(null);
+  const [page, setPage] = useState(1);
   const { confirm, confirmationDialog } = useConfirmation();
-  const query = useAppQuery(adminChangelogQueryOptions(1));
+  const query = useAppQuery(adminChangelogQueryOptions(page));
 
   const emptyDefaults: ChangelogFormValues = {
     version: "",
@@ -570,6 +600,11 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
   });
 
   const entries = query.data?.items ?? [];
+  const changelogTotal = query.data?.pagination?.total ?? entries.length;
+  const changelogPageSize = query.data?.pagination?.limit ?? 20;
+  const changelogTotalPages =
+    query.data?.pagination?.totalPages ??
+    Math.max(1, Math.ceil(changelogTotal / changelogPageSize));
 
   return (
     <div className="space-y-4">
@@ -608,60 +643,70 @@ function ChangelogTab({ canManage }: { canManage: boolean }) {
             }
           />
         ) : (
-          entries.map((entry) => (
-            <Card key={entry.id}>
-              <CardContent className="space-y-3 pt-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="outline" className="font-mono text-xs">
-                    {entry.version}
-                  </Badge>
-                  <span className="text-muted-foreground text-xs">
-                    {formatDate(entry.publishedAt)}
-                  </span>
-                </div>
-                <p className="font-semibold">{entry.title}</p>
-                <p className="text-muted-foreground text-xs whitespace-pre-wrap">{entry.body}</p>
-                {entry.tags && entry.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {entry.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
+          <>
+            {entries.map((entry) => (
+              <Card key={entry.id}>
+                <CardContent className="space-y-3 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant="outline" className="font-mono text-xs">
+                      {entry.version}
+                    </Badge>
+                    <span className="text-muted-foreground text-xs">
+                      {formatDate(entry.publishedAt)}
+                    </span>
                   </div>
-                )}
-                {canManage && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditDrawer(entry)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:text-destructive gap-1"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => {
-                        void confirm(
-                          "Delete changelog entry? This release note will be removed from the What's New feed.",
-                        ).then((ok) => {
-                          if (ok) deleteMutation.mutate(entry.id);
-                        });
-                      }}
-                    >
-                      <Trash2Icon className="size-3.5" />
-                      Delete
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))
+                  <p className="font-semibold">{entry.title}</p>
+                  <p className="text-muted-foreground text-xs whitespace-pre-wrap">{entry.body}</p>
+                  {entry.tags && entry.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {entry.tags.map((tag) => (
+                        <Badge key={tag} variant="secondary" className="text-xs">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {canManage && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEditDrawer(entry)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive gap-1"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          void confirm(
+                            "Delete changelog entry? This release note will be removed from the What's New feed.",
+                          ).then((ok) => {
+                            if (ok) deleteMutation.mutate(entry.id);
+                          });
+                        }}
+                      >
+                        <Trash2Icon className="size-3.5" />
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+            <TablePagination
+              currentPage={page}
+              totalPages={changelogTotalPages}
+              totalItems={changelogTotal}
+              pageSize={changelogPageSize}
+              onPageChange={setPage}
+              itemLabel="entries"
+            />
+          </>
         )}
       </div>
 

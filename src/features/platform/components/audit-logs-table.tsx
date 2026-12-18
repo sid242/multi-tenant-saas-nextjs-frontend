@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState, type ChangeEvent } from "react";
-import { Code2, Search } from "lucide-react";
+import { Code2, Download, Search, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 
 import { TablePagination } from "@/components/molecules/table-pagination";
 import { DataTable } from "@/components/organisms/data-table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -33,7 +35,8 @@ import {
   type UseTableColumnsReturn,
 } from "@/lib/hooks";
 
-import { usePlatformAuditLogs } from "../queries";
+import { exportPlatformAuditLogs, type PlatformAuditVerifyResult } from "../api";
+import { usePlatformAuditLogs, useVerifyPlatformAuditChain } from "../queries";
 import type { PlatformAuditLog } from "../schemas";
 import {
   AUDIT_LOG_COLUMN_LABELS,
@@ -56,14 +59,26 @@ export function AuditLogsTable() {
   };
 
   const actionFilter = get("action") ?? "ALL";
+  const targetTypeFilter = get("targetType") ?? "ALL";
+  const startDate = get("startDate") ?? "";
+  const endDate = get("endDate") ?? "";
   const handleActionChange = (val: string) => {
     setParams(
       { action: val === "ALL" ? null : val, page: null },
       { mode: "replace", scroll: false },
     );
   };
+  const handleTargetTypeChange = (val: string) => {
+    setParams(
+      { targetType: val === "ALL" ? null : val, page: null },
+      { mode: "replace", scroll: false },
+    );
+  };
 
   const [inspectLog, setInspectLog] = useState<PlatformAuditLog | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<PlatformAuditVerifyResult | null>(null);
+  const verifyChainMutation = useVerifyPlatformAuditChain();
   const rawPage = getNumber("page", 1) ?? 1;
   const page = Math.max(1, rawPage);
   const rawLimit = getNumber("limit", 10) ?? 10;
@@ -76,28 +91,61 @@ export function AuditLogsTable() {
     );
   };
 
-  const { data: auditData, isLoading, error } = usePlatformAuditLogs({ limit: 100 });
+  const searchQuery = (get("q") ?? "").trim();
 
-  const filteredLogs = useMemo(() => {
-    const query = searchInput.toLowerCase();
-    return (auditData?.items ?? []).filter((log) => {
-      const matchesSearch =
-        (log?.action ?? "").toLowerCase().includes(query) ||
-        (log?.staffEmail ?? "").toLowerCase().includes(query) ||
-        (log?.targetType ?? "").toLowerCase().includes(query) ||
-        (log?.tenantId ?? "").toLowerCase().includes(query);
+  const queryParams = useMemo(
+    () => ({
+      page,
+      limit: pageSize,
+      ...(searchQuery ? { search: searchQuery } : {}),
+      ...(actionFilter !== "ALL" ? { action: actionFilter } : {}),
+      ...(targetTypeFilter !== "ALL" ? { targetType: targetTypeFilter } : {}),
+      ...(startDate ? { startDate } : {}),
+      ...(endDate ? { endDate } : {}),
+    }),
+    [page, pageSize, searchQuery, actionFilter, targetTypeFilter, startDate, endDate],
+  );
 
-      const matchesAction = actionFilter === "ALL" || log?.action === actionFilter;
-      return matchesSearch && matchesAction;
-    });
-  }, [auditData?.items, searchInput, actionFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
+  const { data: auditData, isLoading, error } = usePlatformAuditLogs(queryParams);
+  const filteredLogs = auditData?.items ?? [];
+  const totalItems = auditData?.total ?? filteredLogs.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(page, totalPages);
-  const paginatedLogs = useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return filteredLogs.slice(start, start + pageSize);
-  }, [filteredLogs, safePage, pageSize]);
+  const paginatedLogs = filteredLogs;
+
+  const handleVerifyChain = async () => {
+    try {
+      const result = await verifyChainMutation.mutateAsync();
+      setVerifyResult(result);
+      if (result.verified) {
+        toast.success(`Hash chain verified across ${result.totalChecked} platform audit events.`);
+      } else {
+        toast.error(result.error || "Platform audit hash chain integrity mismatch detected.");
+      }
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not verify platform audit hash chain."));
+    }
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      setIsExporting(true);
+      const blob = await exportPlatformAuditLogs(queryParams);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `platform-audit-logs-${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success("Platform audit logs exported to CSV.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to export platform audit logs."));
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const tableColumns = useTableColumns<AuditLogColumnId>({
     columns: AUDIT_LOG_COLUMNS,
@@ -108,6 +156,14 @@ export function AuditLogsTable() {
     const set = new Set<string>();
     for (const log of auditData?.items ?? []) {
       if (log?.action) set.add(log.action);
+    }
+    return Array.from(set);
+  }, [auditData?.items]);
+
+  const uniqueTargetTypes = useMemo(() => {
+    const set = new Set<string>(["tenant", "staff", "platform_role", "platform_group", "billing"]);
+    for (const log of auditData?.items ?? []) {
+      if (log?.targetType) set.add(log.targetType);
     }
     return Array.from(set);
   }, [auditData?.items]);
@@ -230,25 +286,60 @@ export function AuditLogsTable() {
             sessions.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleVerifyChain()}
+            disabled={verifyChainMutation.isPending}
+            className="h-9 gap-1.5 rounded-xl text-xs"
+          >
+            <ShieldCheck className="size-3.5" />
+            {verifyChainMutation.isPending ? "Verifying…" : "Verify Chain"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleExportCsv()}
+            disabled={isExporting}
+            className="h-9 gap-1.5 rounded-xl text-xs"
+          >
+            <Download className="size-3.5" />
+            {isExporting ? "Exporting…" : "Export CSV"}
+          </Button>
+        </div>
       </div>
+
+      {verifyResult && (
+        <Alert variant={verifyResult.verified ? "default" : "destructive"} className="rounded-xl">
+          <AlertDescription className="text-xs">
+            {verifyResult.verified
+              ? `Cryptographic SHA-256 hash chain verified across ${verifyResult.totalChecked} platform audit event(s).`
+              : verifyResult.error ||
+                `Hash chain verification failed at ${verifyResult.brokenAtId}.`}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Filter and Search Bar */}
       <Card className="border-border/80 rounded-2xl shadow-xs">
         <CardHeader className="pb-4">
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <div className="relative w-full sm:flex-1">
+          <div className="flex flex-col flex-wrap items-center justify-between gap-3 sm:flex-row">
+            <div className="relative w-full min-w-52 sm:flex-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
               <Input
-                placeholder="Search action, staff email, target ID…"
+                placeholder="Search action, staff email, tenant, target ID…"
                 value={searchInput}
                 onChange={handleSearchChange}
                 className="h-10 rounded-xl pl-9 text-xs"
               />
             </div>
 
-            <div className="flex w-full items-center gap-2 sm:w-auto">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <Select value={actionFilter} onValueChange={handleActionChange}>
-                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-56">
+                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-48">
                   <SelectValue placeholder="Action Type" />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -262,6 +353,47 @@ export function AuditLogsTable() {
                   ))}
                 </SelectContent>
               </Select>
+
+              <Select value={targetTypeFilter} onValueChange={handleTargetTypeChange}>
+                <SelectTrigger className="h-10 w-full rounded-xl text-xs sm:w-40">
+                  <SelectValue placeholder="Target Type" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="ALL" className="rounded-lg">
+                    All Targets
+                  </SelectItem>
+                  {uniqueTargetTypes.map((tt) => (
+                    <SelectItem key={tt} value={tt} className="rounded-lg">
+                      {tt}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Input
+                type="date"
+                aria-label="Start date"
+                value={startDate}
+                onChange={(e) =>
+                  setParams(
+                    { startDate: e.target.value || null, page: null },
+                    { mode: "replace", scroll: false },
+                  )
+                }
+                className="h-10 w-36 rounded-xl text-xs"
+              />
+              <Input
+                type="date"
+                aria-label="End date"
+                value={endDate}
+                onChange={(e) =>
+                  setParams(
+                    { endDate: e.target.value || null, page: null },
+                    { mode: "replace", scroll: false },
+                  )
+                }
+                className="h-10 w-36 rounded-xl text-xs"
+              />
             </div>
           </div>
         </CardHeader>
@@ -304,7 +436,7 @@ export function AuditLogsTable() {
               <TablePagination
                 currentPage={safePage}
                 totalPages={totalPages}
-                totalItems={filteredLogs.length}
+                totalItems={totalItems}
                 pageSize={pageSize}
                 pageSizeOptions={[10, 20, 50]}
                 onPageSizeChange={handlePageSizeChange}

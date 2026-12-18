@@ -13,6 +13,7 @@ import {
 import { useForm } from "react-hook-form";
 
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,6 +51,8 @@ export function WhatsAppAccountTab() {
   const {
     data: account,
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({ ...whatsAppAccountQueryOptions(), enabled: canRead });
   const completeMutation = useCompleteOnboardingMutation();
@@ -106,6 +109,19 @@ export function WhatsAppAccountTab() {
           </div>
         </CardContent>
       </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Alert variant="destructive" className="rounded-xl">
+        <AlertDescription className="flex items-center justify-between gap-3">
+          <span>{getErrorMessage(error, "Could not load WhatsApp account details.")}</span>
+          <Button size="sm" variant="outline" onClick={() => void refetch()}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   }
 

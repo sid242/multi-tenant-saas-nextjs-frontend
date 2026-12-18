@@ -5,7 +5,9 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GroupsTable } from "@/features/access/user-groups";
+import { tenantBillingOverviewSchema } from "@/features/plans";
 import { useServerSentEvents } from "@/lib/hooks/use-sse";
+import { I18nProvider, useTranslation } from "@/lib/i18n";
 import { clearResolveCache, resolveTenantBySlug } from "@/lib/tenancy/resolve";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -158,5 +160,52 @@ describe("QA Critical & High Frontend Fixes", () => {
       search: undefined,
     });
     await act(async () => root.unmount());
+  });
+
+  it("PLT-010 / TEN-042: I18nProvider restores saved hi locale on client mount and translates platformNav", async () => {
+    window.localStorage.setItem("app_locale", "hi");
+    document.cookie = "app_locale=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+
+    function Probe() {
+      const { locale, t } = useTranslation();
+      return createElement("div", { "data-locale": locale }, t("platformNav.overview"));
+    }
+
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <I18nProvider initialLocale="en">
+          <Probe />
+        </I18nProvider>,
+      );
+    });
+
+    const node = container.querySelector("div");
+    expect(node?.getAttribute("data-locale")).toBe("hi");
+    expect(node?.textContent).toBe("अवलोकन");
+
+    window.localStorage.removeItem("app_locale");
+    document.cookie = "app_locale=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    await act(async () => root.unmount());
+  });
+
+  it("TEN-026: tenantBillingOverviewSchema maps audit.retention_days entitlement onto subscription.auditRetentionDays", () => {
+    const parsed = tenantBillingOverviewSchema.parse({
+      subscription: {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        tenantId: "550e8400-e29b-41d4-a716-446655440001",
+        status: "ACTIVE",
+        seatCount: 5,
+        currentPeriodStart: "2026-12-01T00:00:00.000Z",
+        cancelAtPeriodEnd: false,
+      },
+      usage: {
+        members: 3,
+      },
+      entitlements: {
+        "audit.retention_days": { value: 90, source: "plan" },
+      },
+    });
+    expect(parsed?.auditRetentionDays).toBe(90);
   });
 });

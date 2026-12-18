@@ -52,11 +52,19 @@ export interface GroupFilters {
   sortOrder?: "asc" | "desc";
 }
 
+export interface GroupSummary {
+  totalGroups: number;
+  activeGroups: number;
+  archivedGroups: number;
+  totalMembers: number;
+}
+
 export interface PaginatedResult<T> {
   items: T[];
   total: number;
   page: number;
   limit: number;
+  summary?: GroupSummary;
 }
 
 export interface GroupRole {

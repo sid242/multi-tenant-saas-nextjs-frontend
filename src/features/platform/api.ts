@@ -401,24 +401,56 @@ export async function endSupportSession(
 /**
  * Retrieves platform audit logs.
  */
+export interface PlatformAuditQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  actorStaffId?: string;
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+  tenantId?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 export async function getPlatformAuditLogs(
-  params?: {
-    page?: number;
-    limit?: number;
-    actorStaffId?: string;
-    action?: string;
-    targetType?: string;
-    targetId?: string;
-    tenantId?: string;
-    startDate?: string;
-    endDate?: string;
-  },
+  params?: PlatformAuditQueryParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResult<PlatformAuditLog>> {
   const qs = buildQueryString(params);
   return api.get<PaginatedResult<PlatformAuditLog>>(`/platform/audit-logs${qs}`, {
     signal,
   });
+}
+
+export interface PlatformAuditVerifyResult {
+  verified: boolean;
+  totalChecked: number;
+  brokenAtId?: string;
+  error?: string;
+}
+
+/**
+ * Verifies the cryptographic SHA-256 hash chain over platform audit logs.
+ */
+export async function verifyPlatformAuditChain(): Promise<PlatformAuditVerifyResult> {
+  return api.get<PlatformAuditVerifyResult>("/platform/audit-logs/verify");
+}
+
+/**
+ * Exports filtered platform audit logs as CSV.
+ */
+export async function exportPlatformAuditLogs(params?: PlatformAuditQueryParams): Promise<Blob> {
+  const qs = buildQueryString(params);
+  const response = await fetch(`/api/proxy/platform/audit-logs/export${qs}`, {
+    method: "GET",
+    headers: { Accept: "text/csv" },
+  });
+  if (!response.ok) {
+    throw new Error(`Export failed with status ${response.status}`);
+  }
+  return response.blob();
 }
 
 // ==========================================
