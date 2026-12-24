@@ -154,9 +154,9 @@ function BlogList() {
             hideInsteadOfBanner
           >
             <Button asChild variant="outline" size="sm" className="gap-1.5">
-              <Link href={ROUTES.PLATFORM.BLOG_TAXONOMY}>
+              <Link href={`${ROUTES.PLATFORM.BLOG_TAXONOMY}?tab=categories`}>
                 <FolderTreeIcon aria-hidden="true" className="size-4" />
-                Categories, tags and authors
+                Categories
               </Link>
             </Button>
           </PlatformPermissionGate>

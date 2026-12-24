@@ -61,19 +61,19 @@ test("staff session can create, preview, publish, rename and delete an article",
     await page.getByLabel("SEO title", { exact: true }).fill("Browser category SEO");
     await page.getByLabel("Meta description", { exact: true }).fill("A verified category archive.");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByText("Browser category · Active", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Tags", exact: true }).click();
+    await expect(page.getByText("Browser category", { exact: true })).toBeVisible();
+    await page.goto(`${ROUTES.PLATFORM.BLOG_TAXONOMY}?tab=tags`);
     await page.getByRole("button", { name: "Create tag", exact: true }).first().click();
     await page.getByLabel("Name", { exact: true }).fill("Browser tag");
     await page.getByLabel("URL slug", { exact: true }).fill(`tag-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByText("Browser tag · Active", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Authors", exact: true }).click();
+    await expect(page.getByText("Browser tag", { exact: true })).toBeVisible();
+    await page.goto(`${ROUTES.PLATFORM.BLOG_TAXONOMY}?tab=authors`);
     await page.getByRole("button", { name: "Create author", exact: true }).first().click();
     await page.getByLabel("Name", { exact: true }).fill("Browser author");
     await page.getByLabel("URL slug", { exact: true }).fill(`author-${account.id}`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByText("Browser author · Active", { exact: true })).toBeVisible();
+    await expect(page.getByText("Browser author", { exact: true })).toBeVisible();
     await page.goto(ROUTES.PLATFORM.BLOG_MEDIA);
     await page.getByRole("button", { name: "Upload image", exact: true }).click();
     const mediaDrawer = page.getByRole("dialog");
@@ -235,10 +235,8 @@ test("staff session can create, preview, publish, rename and delete an article",
     await expect(publicPage.getByRole("dialog")).toBeHidden();
     await publicPage.screenshot({ path: "test-results/homepage-mobile.png" });
     await reader.close();
-    await page.goto(ROUTES.PLATFORM.BLOG_TAXONOMY);
-    const categoryRow = page
-      .locator("div.rounded-xl")
-      .filter({ hasText: "Browser category · Active" });
+    await page.goto(`${ROUTES.PLATFORM.BLOG_TAXONOMY}?tab=categories`);
+    const categoryRow = page.locator("article").filter({ hasText: "Browser category" });
     await categoryRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("URL slug", { exact: true }).fill(`category-${account.id}-new`);
     const categorySaved = page.waitForResponse(
@@ -256,8 +254,8 @@ test("staff session can create, preview, publish, rename and delete an article",
       ROUTES.MARKETING.BLOG_CATEGORY(`category-${account.id}-new`),
     );
     await page.screenshot({ path: "test-results/blog-admin-taxonomy.png", fullPage: true });
-    await page.getByRole("button", { name: "Tags", exact: true }).click();
-    const tagRow = page.locator("div.rounded-xl").filter({ hasText: "Browser tag · Active" });
+    await page.goto(`${ROUTES.PLATFORM.BLOG_TAXONOMY}?tab=tags`);
+    const tagRow = page.locator("article").filter({ hasText: "Browser tag" });
     await tagRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("URL slug", { exact: true }).fill(`tag-${account.id}-new`);
     const tagSaved = page.waitForResponse(

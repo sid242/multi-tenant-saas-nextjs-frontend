@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   FolderTreeIcon,
   GlobeIcon,
   PencilIcon,
@@ -54,7 +52,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
-import { ROUTES } from "@/config/routes";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
@@ -76,18 +73,24 @@ const TAXONOMY_FORM_SCHEMA = termFormSchema.extend({
 
 type TaxonomyFormValues = z.infer<typeof TAXONOMY_FORM_SCHEMA>;
 
-const TERM_LABELS: Record<TermKind, { singular: string; plural: string; hint: string }> = {
+const TERM_LABELS: Record<
+  TermKind,
+  { title: string; singular: string; plural: string; hint: string }
+> = {
   categories: {
+    title: "Categories",
     singular: "category",
     plural: "categories",
     hint: "Organize posts into structured topic hubs with display order and SEO metadata.",
   },
   tags: {
+    title: "Tags",
     singular: "tag",
     plural: "tags",
     hint: "Cross-link related articles using lightweight keyword tags.",
   },
   authors: {
+    title: "Authors",
     singular: "author",
     plural: "authors",
     hint: "Manage public bylines, avatars, job titles, and social profiles.",
@@ -126,7 +129,7 @@ function buildTermActivePayload(kind: TermKind, term: Term, isActive: boolean) {
 }
 
 export function TaxonomyManager() {
-  const [selectedKind, setKind] = usePersistedTab<TermKind>({
+  const [selectedKind] = usePersistedTab<TermKind>({
     paramName: "tab",
     defaultTab: "categories",
     allowedTabs: ["categories", "tags", "authors"],
@@ -135,63 +138,20 @@ export function TaxonomyManager() {
   const { data: staff } = usePlatformMe();
   const canTaxonomy = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY);
   const canAuthors = hasPlatformPermission(staff, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS);
-  const kind = canTaxonomy ? selectedKind : "authors";
-
-  const tabs = [
-    ...(canTaxonomy
-      ? [
-          { value: "categories" as const, label: "Categories", icon: FolderTreeIcon },
-          { value: "tags" as const, label: "Tags", icon: TagsIcon },
-        ]
-      : []),
-    ...(canAuthors ? [{ value: "authors" as const, label: "Authors", icon: UserRoundIcon }] : []),
-  ];
+  const kind = canTaxonomy ? selectedKind : canAuthors ? "authors" : "categories";
 
   return (
     <PlatformPermissionGate
       permission={[PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS]}
     >
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <Button asChild variant="ghost" size="sm" className="-ml-2">
-              <Link href={ROUTES.PLATFORM.BLOG}>
-                <ArrowLeft aria-hidden="true" className="size-4" /> Back to blog
-              </Link>
-            </Button>
-            <Typography variant="h1" weight="bold" className="text-2xl tracking-tight">
-              Categories, tags and authors
-            </Typography>
-            <Typography variant="muted" as="p" className="text-sm">
-              {TERM_LABELS[kind].hint}
-            </Typography>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Taxonomy sections"
-            className="bg-muted/60 border-border/80 inline-flex w-full items-center gap-1 overflow-x-auto rounded-xl border p-1 sm:w-auto"
-          >
-            {tabs.map((item) => {
-              const Icon = item.icon;
-              const isActive = kind === item.value;
-              return (
-                <Button
-                  key={item.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  variant={isActive ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setKind(item.value)}
-                  className="flex-1 gap-1.5 sm:flex-initial"
-                >
-                  <Icon aria-hidden="true" className="size-4" />
-                  {item.label}
-                </Button>
-              );
-            })}
-          </div>
+        <div className="space-y-1">
+          <Typography variant="h1" weight="bold" className="text-2xl tracking-tight">
+            {TERM_LABELS[kind].title}
+          </Typography>
+          <Typography variant="muted" as="p" className="text-sm">
+            {TERM_LABELS[kind].hint}
+          </Typography>
         </div>
 
         <PlatformPermissionGate
@@ -674,7 +634,7 @@ function Terms({ kind }: { kind: TermKind }) {
 
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <Typography variant="small" weight="semibold" as="p" className="truncate">
-                            {term.name} · {term.isActive ? "Active" : "Inactive"}
+                            {term.name}
                           </Typography>
                           <Typography variant="help" as="span" className="block truncate font-mono">
                             /{term.slug}
