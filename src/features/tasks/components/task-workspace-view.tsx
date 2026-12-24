@@ -46,6 +46,9 @@ import {
   type TaskVisibility,
 } from "../constants";
 import {
+  useBulkAssignTasks,
+  useBulkDeleteTasks,
+  useBulkUpdateTaskStatus,
   useDeleteTask,
   useDuplicateTask,
   useTasks,
@@ -113,6 +116,7 @@ function TaskWorkspaceViewInner({
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const detailTaskId = get("taskId") || null;
   const setDetailTaskId = (taskId: string | null) => setParams({ taskId });
 
@@ -149,7 +153,43 @@ function TaskWorkspaceViewInner({
   const statusMutation = useUpdateTaskStatus(taskApi, scopeId);
   const duplicateMutation = useDuplicateTask(taskApi, scopeId);
   const deleteMutation = useDeleteTask(taskApi, scopeId);
+  const bulkStatusMutation = useBulkUpdateTaskStatus(taskApi, scopeId);
+  const bulkAssignMutation = useBulkAssignTasks(taskApi, scopeId);
+  const bulkDeleteMutation = useBulkDeleteTasks(taskApi, scopeId);
   const { confirm, confirmationDialog } = useConfirmation();
+
+  const visibleTasks = tasksQuery.data?.items ?? [];
+  const selectedTasks = useMemo(() => {
+    const selectedSet = new Set(selectedIds);
+    return visibleTasks.filter((task) => selectedSet.has(task.id));
+  }, [selectedIds, visibleTasks]);
+  const bulkPending =
+    bulkStatusMutation.isPending || bulkAssignMutation.isPending || bulkDeleteMutation.isPending;
+
+  async function handleBulkStatusChange(nextStatus: TaskStatus) {
+    const items = selectedTasks.map((task) => ({ taskId: task.id, version: task.version }));
+    if (items.length === 0) return;
+    await bulkStatusMutation.mutateAsync({ items, status: nextStatus });
+    setSelectedIds([]);
+  }
+
+  async function handleBulkAssign(memberId: string) {
+    const taskIds = selectedTasks.map((task) => task.id);
+    if (taskIds.length === 0) return;
+    await bulkAssignMutation.mutateAsync({ taskIds, memberId });
+    setSelectedIds([]);
+  }
+
+  function handleBulkDelete() {
+    const taskIds = selectedTasks.map((task) => task.id);
+    if (taskIds.length === 0) return;
+    void confirm(
+      `Delete ${taskIds.length} selected ${taskIds.length === 1 ? "task" : "tasks"}? This permanently removes them and cannot be undone.`,
+    ).then((confirmed) => {
+      if (!confirmed) return;
+      void bulkDeleteMutation.mutateAsync(taskIds).then(() => setSelectedIds([]));
+    });
+  }
 
   const applyQuickFilter = (preset: "all" | "today" | "overdue" | "in_progress" | "completed") => {
     setParams({
@@ -539,10 +579,72 @@ function TaskWorkspaceViewInner({
         <DataTable<TaskRecord>
           label="Tasks"
           tableId={`${taskApi.scope}-tasks`}
-          rows={tasksQuery.data?.items ?? []}
+          rows={visibleTasks}
           columns={columns}
           loading={tasksQuery.isLoading}
           getRowId={(r) => r.id}
+          selection={
+            canUpdate || canAssign || canDelete
+              ? {
+                  selectedIds,
+                  onChange: setSelectedIds,
+                  actions: (
+                    <>
+                      {canUpdate ? (
+                        <Select
+                          value=""
+                          disabled={bulkPending || selectedTasks.length === 0}
+                          onValueChange={(value) =>
+                            void handleBulkStatusChange(value as TaskStatus)
+                          }
+                        >
+                          <SelectTrigger aria-label="Bulk update task status" className="h-8 w-40">
+                            <SelectValue placeholder="Set status…" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TASK_STATUSES.map((s) => (
+                              <SelectItem key={s} value={s}>
+                                {TASK_STATUS_META[s].label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : null}
+                      {canAssign && assigneeOptions.length > 0 ? (
+                        <Select
+                          value=""
+                          disabled={bulkPending || selectedTasks.length === 0}
+                          onValueChange={(memberId) => void handleBulkAssign(memberId)}
+                        >
+                          <SelectTrigger aria-label="Bulk assign tasks" className="h-8 w-44">
+                            <SelectValue placeholder="Assign to…" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {assigneeOptions.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {a.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : null}
+                      {canDelete ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={bulkPending || selectedTasks.length === 0}
+                          onClick={handleBulkDelete}
+                        >
+                          <Trash2Icon className="mr-1.5 size-3.5" />
+                          Delete selected
+                        </Button>
+                      ) : null}
+                    </>
+                  ),
+                }
+              : undefined
+          }
           emptyState={
             <EmptyState
               icon={<ListChecksIcon className="size-8" />}

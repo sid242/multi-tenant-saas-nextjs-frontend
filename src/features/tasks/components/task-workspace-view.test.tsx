@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   params: new URLSearchParams(),
   sheet: { taskId: null as string | null, open: false, onOpenChange: (_open: boolean) => {} },
   setParams: vi.fn(),
+  tableSelection: undefined as unknown,
 }));
 
 vi.mock("@/lib/hooks", () => ({
@@ -25,8 +26,16 @@ vi.mock("../queries", () => ({
   useDeleteTask: () => ({}),
   useDuplicateTask: () => ({}),
   useUpdateTaskStatus: () => ({}),
+  useBulkUpdateTaskStatus: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useBulkAssignTasks: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useBulkDeleteTasks: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
-vi.mock("@/components/organisms/data-table", () => ({ DataTable: () => null }));
+vi.mock("@/components/organisms/data-table", () => ({
+  DataTable: (props: { selection?: unknown }) => {
+    state.tableSelection = props.selection;
+    return null;
+  },
+}));
 vi.mock("./task-form-dialog", () => ({ TaskFormDialog: () => null }));
 vi.mock("./task-detail-sheet", () => ({
   TaskDetailSheet: (props: typeof state.sheet) => {
@@ -40,12 +49,13 @@ beforeEach(() => {
   state.setParams.mockReset();
 });
 
-function renderWorkspace() {
+function renderWorkspace(overrides?: Partial<Parameters<typeof TaskWorkspaceView>[0]>) {
   renderToStaticMarkup(
     createElement(TaskWorkspaceView, {
       taskApi: { scope: "tenant" } as Parameters<typeof TaskWorkspaceView>[0]["taskApi"],
       scopeId: "tenant-a",
       calendarHref: "/w/workspace-a/calendar",
+      ...overrides,
     }),
   );
 }
@@ -73,4 +83,12 @@ it("clears only the selected task parameter when the detail sheet closes", () =>
   renderWorkspace();
   state.sheet.onOpenChange(false);
   expect(state.setParams).toHaveBeenCalledExactlyOnceWith({ taskId: null });
+});
+
+it("passes DataTable selection only when batch task actions are permitted", () => {
+  renderWorkspace();
+  expect(state.tableSelection).toBeUndefined();
+
+  renderWorkspace({ canUpdate: true, canDelete: true });
+  expect(state.tableSelection).toBeDefined();
 });

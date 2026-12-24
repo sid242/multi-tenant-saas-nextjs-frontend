@@ -1,17 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   FolderTreeIcon,
+  GlobeIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
   TagsIcon,
   Trash2Icon,
   UserRoundIcon,
+  XIcon,
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +23,7 @@ import { z } from "zod";
 
 import { useConfirmation } from "@/components/molecules/confirmation";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { ErrorState } from "@/components/molecules/error-state";
 import {
   ControlledInput,
   ControlledSelect,
@@ -26,7 +31,11 @@ import {
   ControlledTextarea,
   FormWrapper,
 } from "@/components/molecules/forms";
+import { StatusBadge } from "@/components/molecules/status-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -50,8 +59,10 @@ import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
 import { usePersistedTab } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 import { getMedia } from "../media";
+import { suggestPostSlug } from "../slug.utils";
 import { getTerms, termFormSchema, type Term, type TermKind } from "../taxonomy";
 
 const TAXONOMY_FORM_SCHEMA = termFormSchema.extend({
@@ -65,11 +76,54 @@ const TAXONOMY_FORM_SCHEMA = termFormSchema.extend({
 
 type TaxonomyFormValues = z.infer<typeof TAXONOMY_FORM_SCHEMA>;
 
-const TERM_LABELS: Record<TermKind, { singular: string; plural: string }> = {
-  categories: { singular: "category", plural: "categories" },
-  tags: { singular: "tag", plural: "tags" },
-  authors: { singular: "author", plural: "authors" },
+const TERM_LABELS: Record<TermKind, { singular: string; plural: string; hint: string }> = {
+  categories: {
+    singular: "category",
+    plural: "categories",
+    hint: "Organize posts into structured topic hubs with display order and SEO metadata.",
+  },
+  tags: {
+    singular: "tag",
+    plural: "tags",
+    hint: "Cross-link related articles using lightweight keyword tags.",
+  },
+  authors: {
+    singular: "author",
+    plural: "authors",
+    hint: "Manage public bylines, avatars, job titles, and social profiles.",
+  },
 };
+
+function buildTermActivePayload(kind: TermKind, term: Term, isActive: boolean) {
+  const base = {
+    name: term.name,
+    slug: term.slug,
+    description: term.description ?? "",
+    isActive,
+  };
+  if (kind === "authors") {
+    return {
+      ...base,
+      staffId: term.staffId ?? null,
+      avatarMediaId: term.avatarMediaId ?? null,
+      jobTitle: term.jobTitle ?? "",
+      links: {
+        website: term.links?.website ?? "",
+        linkedin: term.links?.linkedin ?? "",
+        x: term.links?.x ?? "",
+      },
+    };
+  }
+  if (kind === "categories") {
+    return {
+      ...base,
+      seoTitle: term.seoTitle ?? "",
+      metaDescription: term.metaDescription ?? "",
+      displayOrder: term.displayOrder ?? 0,
+    };
+  }
+  return base;
+}
 
 export function TaxonomyManager() {
   const [selectedKind, setKind] = usePersistedTab<TermKind>({
@@ -86,11 +140,11 @@ export function TaxonomyManager() {
   const tabs = [
     ...(canTaxonomy
       ? [
-          { value: "categories" as const, label: "Categories" },
-          { value: "tags" as const, label: "Tags" },
+          { value: "categories" as const, label: "Categories", icon: FolderTreeIcon },
+          { value: "tags" as const, label: "Tags", icon: TagsIcon },
         ]
       : []),
-    ...(canAuthors ? [{ value: "authors" as const, label: "Authors" }] : []),
+    ...(canAuthors ? [{ value: "authors" as const, label: "Authors", icon: UserRoundIcon }] : []),
   ];
 
   return (
@@ -98,27 +152,48 @@ export function TaxonomyManager() {
       permission={[PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS]}
     >
       <div className="space-y-6">
-        <div>
-          <Button asChild variant="ghost" size="sm">
-            <Link href={ROUTES.PLATFORM.BLOG}>
-              <ArrowLeft aria-hidden="true" className="size-4" /> Back to blog
-            </Link>
-          </Button>
-        </div>
-        <Typography variant="h1" weight="bold" className="text-2xl">
-          Categories, tags and authors
-        </Typography>
-        <div className="flex flex-wrap gap-3">
-          {tabs.map((item) => (
-            <Button
-              key={item.value}
-              variant={kind === item.value ? "default" : "outline"}
-              onClick={() => setKind(item.value)}
-            >
-              {item.label}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <Button asChild variant="ghost" size="sm" className="-ml-2">
+              <Link href={ROUTES.PLATFORM.BLOG}>
+                <ArrowLeft aria-hidden="true" className="size-4" /> Back to blog
+              </Link>
             </Button>
-          ))}
+            <Typography variant="h1" weight="bold" className="text-2xl tracking-tight">
+              Categories, tags and authors
+            </Typography>
+            <Typography variant="muted" as="p" className="text-sm">
+              {TERM_LABELS[kind].hint}
+            </Typography>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Taxonomy sections"
+            className="bg-muted/60 border-border/80 inline-flex w-full items-center gap-1 overflow-x-auto rounded-xl border p-1 sm:w-auto"
+          >
+            {tabs.map((item) => {
+              const Icon = item.icon;
+              const isActive = kind === item.value;
+              return (
+                <Button
+                  key={item.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  variant={isActive ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setKind(item.value)}
+                  className="flex-1 gap-1.5 sm:flex-initial"
+                >
+                  <Icon aria-hidden="true" className="size-4" />
+                  {item.label}
+                </Button>
+              );
+            })}
+          </div>
         </div>
+
         <PlatformPermissionGate
           permission={
             kind === "authors"
@@ -139,8 +214,15 @@ function Terms({ kind }: { kind: TermKind }) {
   const { data: staff } = usePlatformMe();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<Term | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchPending, setBatchPending] = useState(false);
+  const [filters, setFilters] = useState<{
+    search: string;
+    status: "all" | "active" | "inactive";
+  }>({
+    search: "",
+    status: "all",
+  });
   const { confirm, confirmationDialog } = useConfirmation();
 
   const query = useQuery({
@@ -175,6 +257,7 @@ function Terms({ kind }: { kind: TermKind }) {
   });
 
   const currentStaffId = useWatch({ control: methods.control, name: "staffId" });
+  const currentAvatarMediaId = useWatch({ control: methods.control, name: "avatarMediaId" });
   const labels = TERM_LABELS[kind];
 
   const openCreate = () => {
@@ -220,14 +303,18 @@ function Terms({ kind }: { kind: TermKind }) {
   });
 
   const filteredTerms = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = filters.search.trim().toLowerCase();
     return (query.data ?? []).filter((term) => {
-      if (statusFilter === "active" && !term.isActive) return false;
-      if (statusFilter === "inactive" && term.isActive) return false;
+      if (filters.status === "active" && !term.isActive) return false;
+      if (filters.status === "inactive" && term.isActive) return false;
       if (!q) return true;
-      return term.name.toLowerCase().includes(q) || term.slug.toLowerCase().includes(q);
+      return (
+        term.name.toLowerCase().includes(q) ||
+        term.slug.toLowerCase().includes(q) ||
+        (term.jobTitle?.toLowerCase().includes(q) ?? false)
+      );
     });
-  }, [query.data, searchQuery, statusFilter]);
+  }, [query.data, filters]);
 
   const mutation = useMutation({
     mutationFn: (input: TaxonomyFormValues) => {
@@ -276,53 +363,227 @@ function Terms({ kind }: { kind: TermKind }) {
     },
   });
 
+  const activeCount = (query.data ?? []).filter((t) => t.isActive).length;
+  const selectedTerms = useMemo(() => {
+    const selectedSet = new Set(selectedIds);
+    return filteredTerms.filter((term) => selectedSet.has(term.id));
+  }, [filteredTerms, selectedIds]);
+  const allFilteredSelected =
+    filteredTerms.length > 0 && selectedTerms.length === filteredTerms.length;
+
+  function toggleSelection(id: string, checked: boolean) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return [...next];
+    });
+  }
+
+  async function runBatchToggleActive(nextActive: boolean) {
+    const targets = selectedTerms.filter((term) => term.isActive !== nextActive);
+    if (targets.length === 0) {
+      toast.info(
+        nextActive
+          ? `All selected ${labels.plural} are already active`
+          : `All selected ${labels.plural} are already inactive`,
+      );
+      return;
+    }
+
+    setBatchPending(true);
+    try {
+      const results = await Promise.allSettled(
+        targets.map((term) =>
+          api.patch(
+            `/platform/blog/${kind}/${term.id}`,
+            buildTermActivePayload(kind, term, nextActive),
+          ),
+        ),
+      );
+      const succeeded = results.filter((r) => r.status === "fulfilled").length;
+      const failed = results.length - succeeded;
+      void client.invalidateQueries({ queryKey: ["blog-admin", kind] });
+      setSelectedIds([]);
+      const verb = nextActive ? "Activated" : "Deactivated";
+      if (failed === 0) {
+        toast.success(`${verb} ${succeeded} ${succeeded === 1 ? labels.singular : labels.plural}`);
+      } else if (succeeded > 0) {
+        toast.warning(`${verb} ${succeeded} ${labels.plural}; ${failed} failed`);
+      } else {
+        toast.error(`Unable to update selected ${labels.plural}`);
+      }
+    } finally {
+      setBatchPending(false);
+    }
+  }
+
+  async function runBatchDelete() {
+    if (kind === "authors" || selectedTerms.length === 0) return;
+    setBatchPending(true);
+    try {
+      const results = await Promise.allSettled(
+        selectedTerms.map((term) => api.delete(`/platform/blog/${kind}/${term.id}`)),
+      );
+      const succeeded = results.filter((r) => r.status === "fulfilled").length;
+      const failed = results.length - succeeded;
+      void client.invalidateQueries({ queryKey: ["blog-admin", kind] });
+      setSelectedIds([]);
+      if (failed === 0) {
+        toast.success(`Deleted ${succeeded} ${succeeded === 1 ? labels.singular : labels.plural}`);
+      } else if (succeeded > 0) {
+        toast.warning(
+          `Deleted ${succeeded} ${labels.plural}; ${failed} in use could not be deleted`,
+        );
+      } else {
+        toast.error(`Could not delete selected ${labels.plural} (they may still be referenced)`);
+      }
+    } finally {
+      setBatchPending(false);
+    }
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">
-          Manage {labels.plural} used across published blog posts.
-        </p>
-        <Button type="button" onClick={openCreate} className="gap-1.5">
-          <PlusIcon className="size-4" />
-          Create {labels.singular}
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-52 flex-1">
-          <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-          <Input
-            aria-label={`Search ${labels.plural}`}
-            placeholder={`Search ${labels.plural}…`}
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="pl-9"
-          />
+    <div className="space-y-5">
+      {/* Responsive Toolbar */}
+      <div className="bg-card border-border/80 flex flex-col gap-3 rounded-2xl border p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Input
+              aria-label={`Search ${labels.plural}`}
+              placeholder={`Search ${labels.plural}…`}
+              value={filters.search}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, search: event?.target?.value ?? "" }))
+              }
+              className="pr-9 pl-9"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                aria-label={`Clear ${labels.singular} search`}
+                onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+              >
+                <XIcon className="size-4" />
+              </button>
+            )}
+          </div>
+          <Select
+            value={filters.status}
+            onValueChange={(value) =>
+              setFilters((prev) => ({
+                ...prev,
+                status: value as "all" | "active" | "inactive",
+              }))
+            }
+          >
+            <SelectTrigger
+              aria-label={`Filter ${labels.plural} by status`}
+              className="w-full sm:w-40"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Select
-          value={statusFilter}
-          onValueChange={(value) => setStatusFilter(value as "all" | "active" | "inactive")}
-        >
-          <SelectTrigger aria-label={`Filter ${labels.plural} by status`} className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
+
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          {filteredTerms.length > 0 && (
+            <label className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+              <Checkbox
+                checked={allFilteredSelected}
+                onCheckedChange={(checked) =>
+                  setSelectedIds(checked === true ? filteredTerms.map((term) => term.id) : [])
+                }
+                aria-label={`Select all visible ${labels.plural}`}
+              />
+              <span>Select all</span>
+            </label>
+          )}
+          <Typography variant="help" as="span" className="hidden md:inline">
+            {activeCount} active of {(query.data ?? []).length}
+          </Typography>
+          <Button type="button" onClick={openCreate} className="w-full gap-1.5 sm:w-auto">
+            <PlusIcon aria-hidden="true" className="size-4" />
+            Create {labels.singular}
+          </Button>
+        </div>
       </div>
 
-      <div className="space-y-3">
+      {selectedTerms.length > 0 && (
+        <div className="bg-muted/40 border-border/80 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3">
+          <Typography variant="small" as="p" role="status" className="font-medium tabular-nums">
+            {selectedTerms.length} {selectedTerms.length === 1 ? labels.singular : labels.plural}{" "}
+            selected
+          </Typography>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={batchPending || mutation.isPending}
+              onClick={() => void runBatchToggleActive(true)}
+            >
+              Activate
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={batchPending || mutation.isPending}
+              onClick={() => void runBatchToggleActive(false)}
+            >
+              Deactivate
+            </Button>
+            {kind !== "authors" && (
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={batchPending || deleteMutation.isPending}
+                onClick={() => {
+                  void confirm(
+                    `Delete ${selectedTerms.length} selected ${selectedTerms.length === 1 ? labels.singular : labels.plural}? Items currently referenced by blog posts will be skipped.`,
+                  ).then((ok) => {
+                    if (ok) void runBatchDelete();
+                  });
+                }}
+              >
+                <Trash2Icon className="mr-1.5 size-3.5" />
+                Delete
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={batchPending}
+              onClick={() => setSelectedIds([])}
+            >
+              Clear selection
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-4">
         {query.isPending ? (
-          <div className="space-y-2" role="status" aria-label={`Loading ${labels.plural}`}>
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-14 w-full rounded-lg" />
+          <div
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            role="status"
+            aria-label={`Loading ${labels.plural}`}
+          >
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-32 w-full rounded-2xl" />
             ))}
           </div>
         ) : query.isError ? (
-          <p role="alert">{getErrorMessage(query.error)}</p>
+          <ErrorState message={getErrorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : (query.data ?? []).length === 0 ? (
           <EmptyState
             icon={
@@ -343,67 +604,198 @@ function Terms({ kind }: { kind: TermKind }) {
             }
           />
         ) : filteredTerms.length === 0 ? (
-          <div className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
-            No {labels.plural} match your filter.
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {filteredTerms.map((term) => (
-              <div
-                key={term.id}
-                className="flex items-center justify-between gap-3 rounded-xl border p-4"
+          <EmptyState
+            icon={<SearchIcon />}
+            title={`No matching ${labels.plural}`}
+            description="Try clearing your search or status filter."
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setFilters({ search: "", status: "all" })}
               >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">
-                    {term.name} · {term.isActive ? "Active" : "Inactive"}
-                  </p>
-                  <p className="text-muted-foreground truncate text-xs">/{term.slug}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => openEdit(term)}>
-                    Edit
-                  </Button>
-                  {kind !== "authors" && (
+                Reset filters
+              </Button>
+            }
+          />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredTerms.map((term) => {
+              const hasSeo = Boolean(term.seoTitle?.trim() || term.metaDescription?.trim());
+              const initials = term.name
+                .split(/\s+/)
+                .map((part) => part[0] ?? "")
+                .join("")
+                .slice(0, 2)
+                .toUpperCase();
+              const linkCount = [term.links?.website, term.links?.linkedin, term.links?.x].filter(
+                Boolean,
+              ).length;
+
+              return (
+                <article
+                  key={term.id}
+                  className="bg-card border-border/80 flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-xs transition-shadow hover:shadow-sm"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <Checkbox
+                          checked={selectedIds.includes(term.id)}
+                          onCheckedChange={(checked) => toggleSelection(term.id, checked === true)}
+                          aria-label={`Select ${labels.singular} ${term.name}`}
+                          className="mt-2 shrink-0"
+                        />
+                        {kind === "authors" ? (
+                          term.avatarMediaId ? (
+                            <Image
+                              unoptimized
+                              src={`/api/blog/media/${term.avatarMediaId}?preview=1`}
+                              alt={term.name}
+                              width={40}
+                              height={40}
+                              className="border-border/80 size-10 shrink-0 rounded-full border object-cover"
+                            />
+                          ) : (
+                            <span className="bg-primary/10 text-primary border-primary/20 flex size-10 shrink-0 items-center justify-center rounded-full border text-xs font-semibold">
+                              {initials || "AU"}
+                            </span>
+                          )
+                        ) : (
+                          <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-xl">
+                            {kind === "categories" ? (
+                              <FolderTreeIcon aria-hidden="true" className="size-4" />
+                            ) : (
+                              <TagsIcon aria-hidden="true" className="size-4" />
+                            )}
+                          </span>
+                        )}
+
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <Typography variant="small" weight="semibold" as="p" className="truncate">
+                            {term.name} · {term.isActive ? "Active" : "Inactive"}
+                          </Typography>
+                          <Typography variant="help" as="span" className="block truncate font-mono">
+                            /{term.slug}
+                          </Typography>
+                        </div>
+                      </div>
+
+                      <StatusBadge
+                        tone={term.isActive ? "success" : "neutral"}
+                        label={term.isActive ? "Active" : "Inactive"}
+                      />
+                    </div>
+
+                    {kind === "authors" && term.jobTitle && (
+                      <Typography
+                        variant="help"
+                        as="span"
+                        className="text-foreground/80 block font-medium"
+                      >
+                        {term.jobTitle}
+                      </Typography>
+                    )}
+
+                    {term.description && (
+                      <Typography
+                        variant="muted"
+                        as="p"
+                        className="line-clamp-2 text-xs leading-relaxed"
+                      >
+                        {term.description}
+                      </Typography>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {kind === "categories" && (
+                        <>
+                          <Badge variant="outline" className="font-mono text-xs">
+                            Order #{term.displayOrder ?? 0}
+                          </Badge>
+                          <Badge variant={hasSeo ? "info" : "neutral"} className="text-xs">
+                            {hasSeo ? "SEO configured" : "Default SEO"}
+                          </Badge>
+                        </>
+                      )}
+                      {kind === "authors" && (
+                        <>
+                          {term.staffId && (
+                            <Badge variant="info" className="text-xs">
+                              Linked staff
+                            </Badge>
+                          )}
+                          {linkCount > 0 && (
+                            <Badge variant="outline" className="gap-1 text-xs">
+                              <GlobeIcon aria-hidden="true" className="size-3" />
+                              {linkCount} {linkCount === 1 ? "link" : "links"}
+                            </Badge>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="border-border/70 flex items-center justify-between gap-2 border-t pt-3">
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
-                      disabled={deleteMutation.isPending}
-                      aria-label={`Delete ${term.name}`}
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => {
-                        void confirm(
-                          `Delete "${term.name}"? Items currently referenced by blog posts cannot be deleted.`,
-                        ).then((ok) => {
-                          if (ok) deleteMutation.mutate(term.id);
-                        });
-                      }}
+                      onClick={() => openEdit(term)}
+                      className={cn("gap-1.5", kind === "authors" ? "w-full" : "flex-1")}
                     >
-                      <Trash2Icon className="size-4" />
+                      <PencilIcon aria-hidden="true" className="size-3.5" />
+                      Edit
                     </Button>
-                  )}
-                </div>
-              </div>
-            ))}
+                    {kind !== "authors" && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={deleteMutation.isPending}
+                        aria-label={`Delete ${term.name}`}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0"
+                        onClick={() => {
+                          void confirm(
+                            `Delete "${term.name}"? Items currently referenced by blog posts cannot be deleted.`,
+                          ).then((ok) => {
+                            if (ok) deleteMutation.mutate(term.id);
+                          });
+                        }}
+                      >
+                        <Trash2Icon className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
 
-        <div className="mt-4 flex items-center gap-3">
-          <Button
-            variant="outline"
-            disabled={pagination.page === 1 || query.isFetching}
-            onClick={() => setPagination((p) => ({ page: p.page - 1 }))}
-          >
-            Previous
-          </Button>
-          <span className="text-sm">Page {pagination.page}</span>
-          <Button
-            variant="outline"
-            disabled={(query.data?.length ?? 0) < 50 || query.isFetching}
-            onClick={() => setPagination((p) => ({ page: p.page + 1 }))}
-          >
-            Next
-          </Button>
+        <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-4">
+          <Typography variant="help" as="span">
+            Page {pagination.page}
+          </Typography>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pagination.page === 1 || query.isFetching}
+              onClick={() => setPagination((p) => ({ page: p.page - 1 }))}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={(query.data?.length ?? 0) < 50 || query.isFetching}
+              onClick={() => setPagination((p) => ({ page: p.page + 1 }))}
+            >
+              Next
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -431,25 +823,44 @@ function Terms({ kind }: { kind: TermKind }) {
           <FormWrapper
             methods={methods}
             onSubmit={(input) => mutation.mutate(input)}
-            className="mt-4 space-y-4"
+            className="mt-5 space-y-5"
           >
-            <ControlledInput name="name" label="Name" />
-            <ControlledInput name="slug" label="URL slug" />
-            <ControlledTextarea
-              name="description"
-              label={kind === "authors" ? "Public biography" : "Description"}
-            />
+            <div className="bg-muted/30 border-border/70 space-y-4 rounded-2xl border p-4">
+              <ControlledInput
+                name="name"
+                label="Name"
+                required
+                handleChange={(event) => {
+                  if (!editing && !methods.getFieldState("slug").isDirty) {
+                    methods.setValue("slug", suggestPostSlug(event?.target?.value ?? ""), {
+                      shouldValidate: false,
+                    });
+                  }
+                }}
+              />
+              <ControlledInput name="slug" label="URL slug" required />
+              <ControlledTextarea
+                name="description"
+                label={kind === "authors" ? "Public biography" : "Description"}
+              />
+            </div>
 
             {kind === "categories" && (
-              <>
+              <div className="bg-muted/30 border-border/70 space-y-4 rounded-2xl border p-4">
+                <Typography variant="small" weight="semibold" as="span" className="block">
+                  Ordering &amp; Search Metadata
+                </Typography>
                 <ControlledInput name="displayOrder" label="Display order" inputMode="numeric" />
                 <ControlledInput name="seoTitle" label="SEO title" />
                 <ControlledTextarea name="metaDescription" label="Meta description" />
-              </>
+              </div>
             )}
 
             {kind === "authors" && (
-              <>
+              <div className="bg-muted/30 border-border/70 space-y-4 rounded-2xl border p-4">
+                <Typography variant="small" weight="semibold" as="span" className="block">
+                  Profile &amp; Links
+                </Typography>
                 <ControlledInput name="jobTitle" label="Job title (optional)" />
                 <ControlledSelect
                   name="avatarMediaId"
@@ -463,11 +874,26 @@ function Terms({ kind }: { kind: TermKind }) {
                     })),
                   ]}
                 />
+                {currentAvatarMediaId && currentAvatarMediaId !== "none" && (
+                  <div className="flex items-center gap-3 rounded-xl border p-2.5">
+                    <Image
+                      unoptimized
+                      src={`/api/blog/media/${currentAvatarMediaId}?preview=1`}
+                      alt="Selected author avatar"
+                      width={40}
+                      height={40}
+                      className="size-10 rounded-full object-cover"
+                    />
+                    <Typography variant="help" as="span">
+                      Avatar preview
+                    </Typography>
+                  </div>
+                )}
                 <ControlledInput name="website" label="Website URL (optional)" />
                 <ControlledInput name="linkedin" label="LinkedIn URL (optional)" />
                 <ControlledInput name="x" label="X / Twitter URL (optional)" />
                 {staff?.id && (
-                  <div className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+                  <div className="bg-background flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs">
                     <span>
                       {currentStaffId === staff.id
                         ? "Linked to your staff account"
@@ -485,26 +911,27 @@ function Terms({ kind }: { kind: TermKind }) {
                     </Button>
                   </div>
                 )}
-              </>
+              </div>
             )}
 
             <ControlledSwitch name="isActive" label="Active" />
             {mutation.isError && (
-              <p role="alert" className="text-destructive text-sm">
-                {getErrorMessage(mutation.error)}
-              </p>
+              <Alert variant="destructive">
+                <AlertDescription>{getErrorMessage(mutation.error)}</AlertDescription>
+              </Alert>
             )}
-            <div className="flex gap-2 pt-2">
-              <Button disabled={mutation.isPending} type="submit">
-                {mutation.isPending ? "Saving…" : "Save"}
-              </Button>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
                 disabled={mutation.isPending}
                 onClick={closeDrawer}
+                className="w-full sm:w-auto"
               >
                 Cancel
+              </Button>
+              <Button disabled={mutation.isPending} type="submit" className="w-full sm:w-auto">
+                {mutation.isPending ? "Saving…" : "Save"}
               </Button>
             </div>
           </FormWrapper>

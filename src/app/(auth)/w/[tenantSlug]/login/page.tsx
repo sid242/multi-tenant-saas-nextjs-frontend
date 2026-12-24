@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Building2, Lock, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { AUTH_ROUTES } from "@/config/routes";
 import { LoginForm } from "@/features/identity/auth";
@@ -52,33 +52,30 @@ export default async function TenantLoginPage({
     (tenantName ? `Sign in to ${tenantName}` : "Welcome back");
   const description: string =
     (resolved.branding?.authSubtitle as string | undefined) ||
-    "Use your workspace credentials to access team resources.";
+    "Enter your workspace credentials to access your team tools and permissions.";
 
   const primaryColor = resolved.branding?.primaryColor || undefined;
 
   return (
     <TenantThemeProvider overrideBranding={resolved?.branding ?? null}>
-      <div className="w-full space-y-4">
-        {/* Workspace Switcher / Back header link */}
-        <div className="flex items-center justify-between text-xs">
+      <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 w-full space-y-4 duration-500">
+        {/* Workspace Switcher / Verification Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <Link
             href={AUTH_ROUTES.LOGIN}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-medium transition-colors"
           >
             <ArrowLeft className="size-3.5" />
             All Workspaces
           </Link>
-          <span className="text-muted-foreground/70 inline-flex items-center gap-1 font-mono text-xs">
-            <ShieldCheck className="text-success size-3" />
+          <Badge variant="success" className="gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs">
+            <ShieldCheck className="size-3" />
             Verified Workspace
-          </span>
+          </Badge>
         </div>
 
-        <Card
-          className="border-border/80 bg-card/80 shadow-lg backdrop-blur-sm"
-          style={{ borderRadius: "var(--radius)" }}
-        >
-          <CardHeader className="space-y-3 pb-4 text-center">
+        <Card className="border-border/80 bg-card/95 shadow-specular rounded-3xl border shadow-xl backdrop-blur-md">
+          <CardHeader className="space-y-4 pt-7 pb-4 text-center">
             {/* Logo / Brand Icon Badge */}
             <div className="flex justify-center">
               {resolved.branding?.logoUrl ? (
@@ -87,14 +84,13 @@ export default async function TenantLoginPage({
                   branding={resolved.branding}
                   tenant={resolved.tenant}
                   showName={false}
-                  className="h-11 w-auto max-w-45 object-contain"
+                  className="h-12 w-auto max-w-45 object-contain"
                 />
               ) : (
                 <div
-                  className="shadow-primary/20 text-primary-foreground flex size-12 items-center justify-center shadow-md"
+                  className="shadow-specular text-primary-foreground flex size-13 items-center justify-center rounded-2xl shadow-md"
                   style={{
-                    backgroundColor: primaryColor || "var(--primary, #09090b)",
-                    borderRadius: "var(--radius)",
+                    backgroundColor: primaryColor || "var(--primary)",
                   }}
                 >
                   <Building2 className="text-primary-foreground size-6" />
@@ -102,25 +98,30 @@ export default async function TenantLoginPage({
               )}
             </div>
 
-            <div className="space-y-1">
-              <CardTitle className="text-xl font-bold tracking-tight text-balance">
-                <Typography variant="h1" className="text-xl font-bold lg:text-xl">
-                  {headline}
-                </Typography>
-              </CardTitle>
-              <CardDescription className="mx-auto max-w-xs text-xs">{description}</CardDescription>
-            </div>
-
-            {/* Tenant Badge */}
-            <div className="flex justify-center">
-              <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 font-mono text-xs">
-                <span className="bg-success size-1.5 rounded-full" />
-                {resolved.tenant?.slug}
-              </Badge>
+            <div className="space-y-1.5">
+              <div className="flex justify-center">
+                <Badge
+                  variant="outline"
+                  className="bg-muted/50 border-border/80 gap-1.5 rounded-full px-3 py-0.5 font-mono text-xs"
+                >
+                  <span className="bg-success size-1.5 rounded-full motion-safe:animate-pulse" />
+                  {resolved.tenant?.slug}
+                </Badge>
+              </div>
+              <Typography
+                variant="h1"
+                weight="bold"
+                className="text-2xl tracking-tight text-balance lg:text-2xl"
+              >
+                {headline}
+              </Typography>
+              <CardDescription className="mx-auto max-w-xs text-xs leading-relaxed sm:text-sm">
+                {description}
+              </CardDescription>
             </div>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="px-6 pb-7 sm:px-8">
             <LoginForm
               next={typeof next === "string" ? next : undefined}
               targetTenant={resolved.tenant}
@@ -131,7 +132,7 @@ export default async function TenantLoginPage({
         {/* Security / Trust Footer */}
         <div className="text-muted-foreground flex items-center justify-center gap-2 text-center font-mono text-xs">
           <Lock className="size-3" />
-          <span>Row-Level Isolated &bull; TLS 1.3 Encrypted Session</span>
+          <span>Tenant Isolated &bull; Encrypted Session</span>
         </div>
       </div>
     </TenantThemeProvider>

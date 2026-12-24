@@ -50,6 +50,8 @@ import { useDebouncedValue } from "@/lib/hooks";
 import { useTenantHref, useTenantUrl } from "@/lib/tenancy";
 
 import {
+  useBulkDeleteLeads,
+  useBulkUpdateLeadStatus,
   useDeleteLead,
   useLeadAssigneeOptions,
   useLeadOrgOptions,
@@ -102,6 +104,8 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     sorting: { sortBy: "createdAt", sortOrder: "desc" },
   });
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const search = useDebouncedValue(view.search.trim(), 200);
   const selectedStateId = view.stateGeoId !== "all" ? Number(view.stateGeoId) : undefined;
   const selectedDistrictId = view.districtGeoId !== "all" ? Number(view.districtGeoId) : undefined;
@@ -135,6 +139,8 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     districtGeoId: selectedDistrictId,
   });
   const deleteMutation = useDeleteLead();
+  const bulkStatusMutation = useBulkUpdateLeadStatus();
+  const bulkDeleteMutation = useBulkDeleteLeads();
 
   const { data: capabilities } = useCapabilities(tenantScopeId);
   const isOwner = capabilities?.roles?.includes("OWNER") === true;
@@ -188,6 +194,34 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
+  }
+
+  async function handleBulkStatusChange(nextStatus: LeadStatus) {
+    const editableIds = leads
+      .filter((lead) => selectedIds.includes(lead.id) && (isOwner || lead.canUpdate !== false))
+      .map((lead) => lead.id);
+    if (editableIds.length === 0) {
+      toast.error("None of the selected leads can be updated with your current policy scope");
+      return;
+    }
+    await bulkStatusMutation.mutateAsync({ leadIds: editableIds, status: nextStatus });
+    setSelectedIds([]);
+  }
+
+  async function confirmBulkDelete() {
+    if (bulkDeleteMutation.isPending || !canDelete) return;
+    const deletableIds = leads
+      .filter((lead) => selectedIds.includes(lead.id) && (isOwner || lead.canDelete === true))
+      .map((lead) => lead.id);
+    if (deletableIds.length === 0) {
+      setBulkDeleteOpen(false);
+      toast.error("None of the selected leads can be deleted with your current policy scope");
+      return;
+    }
+    await bulkDeleteMutation.mutateAsync(deletableIds);
+    setBulkDeleteOpen(false);
+    setSelectedIds([]);
+    if (deletableIds.length >= leads.length && page > 1) goToPage(page - 1);
   }
 
   const columns: DataTableColumn<Lead>[] = [
@@ -510,6 +544,52 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
           rows={leads}
           getRowId={(lead) => lead.id}
           loading={loading}
+          selection={
+            canEdit || canDelete
+              ? {
+                  selectedIds,
+                  onChange: setSelectedIds,
+                  canSelect: (lead) =>
+                    isOwner || Boolean(lead.canUpdate) || Boolean(lead.canDelete),
+                  actions: (
+                    <>
+                      {canEdit ? (
+                        <Select
+                          value=""
+                          disabled={bulkStatusMutation.isPending || bulkDeleteMutation.isPending}
+                          onValueChange={(value) =>
+                            void handleBulkStatusChange(value as LeadStatus)
+                          }
+                        >
+                          <SelectTrigger aria-label="Bulk update lead stage" className="h-8 w-40">
+                            <SelectValue placeholder="Set stage…" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {leadStatusSchema.options.map((value) => (
+                              <SelectItem key={value} value={value}>
+                                {statusDisplay[value].label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : null}
+                      {canDelete ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={bulkStatusMutation.isPending || bulkDeleteMutation.isPending}
+                          onClick={() => setBulkDeleteOpen(true)}
+                        >
+                          <Trash2Icon className="mr-1.5 size-3.5" />
+                          Delete selected
+                        </Button>
+                      ) : null}
+                    </>
+                  ),
+                }
+              : undefined
+          }
           sorting={{
             columnId: view.sorting.sortBy === "name" ? "contact" : "createdAt",
             direction: view.sorting.sortOrder ?? "desc",
@@ -585,6 +665,17 @@ export function LeadsTable({ initialSearch = "" }: { initialSearch?: string }) {
         destructive
         pending={deleteMutation.isPending}
         onConfirm={() => void confirmDelete()}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen && canDelete}
+        onOpenChange={setBulkDeleteOpen}
+        title="Delete selected leads?"
+        description={`Delete ${selectedIds.length} selected ${selectedIds.length === 1 ? "lead" : "leads"} from this workspace?`}
+        confirmLabel="Delete Selected"
+        destructive
+        pending={bulkDeleteMutation.isPending}
+        onConfirm={() => void confirmBulkDelete()}
       />
     </div>
   );

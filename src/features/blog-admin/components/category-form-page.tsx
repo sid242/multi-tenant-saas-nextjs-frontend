@@ -7,21 +7,27 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
+import { ErrorState } from "@/components/molecules/error-state";
 import {
   ControlledInput,
   ControlledSwitch,
   ControlledTextarea,
   FormWrapper,
 } from "@/components/molecules/forms";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
 import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
 
+import { suggestPostSlug } from "../slug.utils";
 import { getTerms, termFormSchema } from "../taxonomy";
 
 const schema = termFormSchema.extend({
@@ -29,6 +35,7 @@ const schema = termFormSchema.extend({
   metaDescription: z.string().max(320),
   displayOrder: z.string().regex(/^\d{1,6}$/),
 });
+
 export function CategoryFormPage({ id }: { id?: string }) {
   return (
     <PlatformPermissionGate permission={PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY}>
@@ -36,6 +43,7 @@ export function CategoryFormPage({ id }: { id?: string }) {
     </PlatformPermissionGate>
   );
 }
+
 function CategoryForm({ id }: { id?: string }) {
   const router = useRouter();
   const client = useQueryClient();
@@ -44,7 +52,7 @@ function CategoryForm({ id }: { id?: string }) {
     enabled: !!id,
     queryFn: async ({ signal }) => {
       const rows = await getTerms("categories", signal);
-      const row = rows.find((row) => row.id === id);
+      const row = rows.find((item) => item.id === id);
       if (!row) throw new Error("Category not found");
       return row;
     },
@@ -73,6 +81,7 @@ function CategoryForm({ id }: { id?: string }) {
       });
     }
   }, [query.data, methods]);
+
   const mutation = useMutation({
     mutationFn: (values: z.infer<typeof schema>) => {
       const body = { ...values, displayOrder: Number(values.displayOrder) };
@@ -82,20 +91,36 @@ function CategoryForm({ id }: { id?: string }) {
     },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["blog-admin"] });
+      toast.success(id ? "Category updated." : "Category created.");
       router.replace(ROUTES.PLATFORM.BLOG_TAXONOMY);
     },
   });
-  if (id && query.isPending) return <p role="status">Loading category…</p>;
-  if (query.isError) return <p role="alert">{getErrorMessage(query.error)}</p>;
+
+  if (id && query.isPending) {
+    return (
+      <div role="status" aria-label="Loading category" className="mx-auto max-w-3xl space-y-6">
+        <Skeleton className="h-9 w-36 rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
+  if (query.isError) {
+    return (
+      <ErrorState message={getErrorMessage(query.error)} onRetry={() => void query.refetch()} />
+    );
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Button asChild variant="ghost">
+      <Button asChild variant="ghost" size="sm" className="-ml-2">
         <Link href={ROUTES.PLATFORM.BLOG_TAXONOMY}>
-          <ArrowLeft />
+          <ArrowLeft aria-hidden="true" className="size-4" />
           Back to taxonomy
         </Link>
       </Button>
-      <h1 className="text-2xl font-bold">{id ? "Edit category" : "Create category"}</h1>
+      <Typography variant="h1" weight="bold" className="text-2xl">
+        {id ? "Edit category" : "Create category"}
+      </Typography>
       <FormWrapper
         methods={methods}
         onSubmit={(value) => mutation.mutate(value)}
@@ -103,30 +128,45 @@ function CategoryForm({ id }: { id?: string }) {
       >
         <fieldset
           disabled={mutation.isPending}
-          className="bg-card grid gap-4 rounded-2xl border p-6"
+          className="bg-card border-border/80 grid gap-4 rounded-2xl border p-6 shadow-xs"
         >
-          <legend>Category</legend>
-          <ControlledInput name="name" label="Name" />
-          <ControlledInput name="slug" label="URL slug" />
+          <legend className="px-2 text-sm font-semibold">Category</legend>
+          <ControlledInput
+            name="name"
+            label="Name"
+            required
+            handleChange={(event) => {
+              if (!id && !methods.getFieldState("slug").isDirty) {
+                methods.setValue("slug", suggestPostSlug(event?.target?.value ?? ""), {
+                  shouldValidate: false,
+                });
+              }
+            }}
+          />
+          <ControlledInput name="slug" label="URL slug" required />
           <ControlledTextarea name="description" label="Description" />
           <ControlledInput name="displayOrder" label="Display order" inputMode="numeric" />
           <ControlledSwitch name="isActive" label="Active" />
         </fieldset>
         <fieldset
           disabled={mutation.isPending}
-          className="bg-card grid gap-4 rounded-2xl border p-6"
+          className="bg-card border-border/80 grid gap-4 rounded-2xl border p-6 shadow-xs"
         >
-          <legend>Search metadata</legend>
+          <legend className="px-2 text-sm font-semibold">Search metadata</legend>
           <ControlledInput name="seoTitle" label="SEO title" />
           <ControlledTextarea name="metaDescription" label="Meta description" />
         </fieldset>
-        {mutation.isError && <p role="alert">{getErrorMessage(mutation.error)}</p>}
-        <div className="flex gap-3">
-          <Button type="submit" disabled={mutation.isPending}>
-            Save
-          </Button>
-          <Button asChild variant="outline">
+        {mutation.isError && (
+          <Alert variant="destructive">
+            <AlertDescription>{getErrorMessage(mutation.error)}</AlertDescription>
+          </Alert>
+        )}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href={ROUTES.PLATFORM.BLOG_TAXONOMY}>Cancel</Link>
+          </Button>
+          <Button type="submit" disabled={mutation.isPending} className="w-full sm:w-auto">
+            {mutation.isPending ? "Saving…" : "Save"}
           </Button>
         </div>
       </FormWrapper>

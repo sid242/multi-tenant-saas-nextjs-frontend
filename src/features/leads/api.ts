@@ -2,7 +2,7 @@ import { api, http } from "@/lib/api/http";
 import { buildQueryString } from "@/lib/utils";
 
 import { leadSummarySchema } from "./schemas";
-import type { CreateLeadInput, Lead, ListLeadsFilter, UpdateLeadInput } from "./types";
+import type { CreateLeadInput, Lead, LeadStatus, ListLeadsFilter, UpdateLeadInput } from "./types";
 
 /**
  * Retrieves leads.
@@ -125,4 +125,27 @@ export async function updateLead(leadId: string, input: UpdateLeadInput): Promis
  */
 export async function deleteLead(leadId: string): Promise<void> {
   await api.delete(`/leads/${leadId}`);
+}
+
+export interface BulkLeadResult {
+  leadId: string;
+  success: boolean;
+  error?: string;
+}
+
+/**
+ * Batch updates status across selected leads.
+ */
+export async function bulkUpdateLeadStatus(
+  leadIds: string[],
+  status: LeadStatus,
+): Promise<{ results: BulkLeadResult[] }> {
+  return api.post<{ results: BulkLeadResult[] }>("/leads/bulk/status", { leadIds, status });
+}
+
+/**
+ * Batch deletes selected leads.
+ */
+export async function bulkDeleteLeads(leadIds: string[]): Promise<{ results: BulkLeadResult[] }> {
+  return api.post<{ results: BulkLeadResult[] }>("/leads/bulk/delete", { leadIds });
 }

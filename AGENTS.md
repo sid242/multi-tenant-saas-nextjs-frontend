@@ -217,10 +217,14 @@ Load the relevant skill body only when the task matches:
 | Skill                              | Use for                                         |
 | ---------------------------------- | ----------------------------------------------- |
 | `design-system`                    | BrixUI, Tailwind and UI patterns                |
+| `anti-slop-ui`                     | High-craft SaaS UI, mobile ergonomics & polish  |
+| `animation-and-3d`                 | GSAP ScrollTrigger & Three.js WebGL scenes      |
+| `token-efficient-workflow`         | Lean search, sliced reads & targeted checks     |
 | `scaffold-feature`                 | New feature slices                              |
 | `scaffold-bff-route`               | Next.js BFF routes                              |
 | `verify-platform-and-tenant-flows` | Cross-repository authentication and integration |
 | `run-verification`                 | Tests, lint, build and final gates              |
+| `testing-workflow`                 | Vitest jsdom & Playwright E2E test patterns     |
 | `bounded-debugging`                | Focused failure investigation                   |
 | `tenant-session-and-cache-review`  | Tenant cache, session and permissions           |
 | `api-contract-review`              | BFF/API compatibility                           |

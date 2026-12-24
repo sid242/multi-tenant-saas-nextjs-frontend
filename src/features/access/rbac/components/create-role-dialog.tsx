@@ -347,7 +347,7 @@ function RoleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-2xl sm:p-6">
         <DialogHeader>
           <DialogTitle>
             {isEdit
@@ -500,14 +500,20 @@ function RoleFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="border-border/50 border-t pt-3">
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+          <DialogFooter className="border-border/50 flex-col-reverse gap-2 border-t pt-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
             <SubmitButton
               pending={methods.formState.isSubmitting || isSubmitting}
               pendingText={isEdit ? "Saving Changes…" : "Creating Role…"}
               disabled={selectedPermissions.length === 0}
+              className="w-full sm:w-auto"
             >
               {isEdit ? "Save Changes" : "Create Role"} ({selectedPermissions.length}{" "}
               {selectedPermissions.length === 1 ? "scope" : "scopes"})

@@ -1,10 +1,14 @@
 "use client";
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
+import { getErrorMessage } from "@/lib/api/errors";
 import { useTenantUrl } from "@/lib/tenancy";
 
 import {
+  bulkDeleteLeads,
+  bulkUpdateLeadStatus,
   createLead,
   deleteLead,
   getLead,
@@ -14,7 +18,7 @@ import {
   getLeadSummary,
   updateLead,
 } from "./api";
-import type { CreateLeadInput, ListLeadsFilter, UpdateLeadInput } from "./types";
+import type { CreateLeadInput, LeadStatus, ListLeadsFilter, UpdateLeadInput } from "./types";
 
 export const leadsKeys = {
   all: ["leads"] as const,
@@ -121,5 +125,50 @@ export function useDeleteLead() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadsKeys.workspace(slug) });
     },
+  });
+}
+
+/** React hook for batch updating lead status. */
+export function useBulkUpdateLeadStatus() {
+  const queryClient = useQueryClient();
+  const slug = useTenantUrl()?.slug ?? "";
+  return useMutation({
+    mutationFn: ({ leadIds, status }: { leadIds: string[]; status: LeadStatus }) =>
+      bulkUpdateLeadStatus(leadIds, status),
+    onSuccess: ({ results }) => {
+      void queryClient.invalidateQueries({ queryKey: leadsKeys.workspace(slug) });
+      const succeeded = results.filter((r) => r.success).length;
+      const failed = results.length - succeeded;
+      if (failed === 0) {
+        toast.success(`Updated stage for ${succeeded} ${succeeded === 1 ? "lead" : "leads"}`);
+      } else if (succeeded > 0) {
+        toast.warning(`Updated ${succeeded} leads; ${failed} could not be updated`);
+      } else {
+        toast.error(results[0]?.error ?? "No selected leads could be updated");
+      }
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
+/** React hook for batch deleting leads. */
+export function useBulkDeleteLeads() {
+  const queryClient = useQueryClient();
+  const slug = useTenantUrl()?.slug ?? "";
+  return useMutation({
+    mutationFn: (leadIds: string[]) => bulkDeleteLeads(leadIds),
+    onSuccess: ({ results }) => {
+      void queryClient.invalidateQueries({ queryKey: leadsKeys.workspace(slug) });
+      const succeeded = results.filter((r) => r.success).length;
+      const failed = results.length - succeeded;
+      if (failed === 0) {
+        toast.success(`Deleted ${succeeded} ${succeeded === 1 ? "lead" : "leads"}`);
+      } else if (succeeded > 0) {
+        toast.warning(`Deleted ${succeeded} leads; ${failed} could not be deleted`);
+      } else {
+        toast.error(results[0]?.error ?? "No selected leads could be deleted");
+      }
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
   });
 }

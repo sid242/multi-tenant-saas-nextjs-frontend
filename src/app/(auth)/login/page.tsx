@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Building2, Lock } from "lucide-react";
+import { Building2, Lock, ShieldCheck } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { LoginForm } from "@/features/identity/auth";
 import { resolvePublicTenant } from "@/lib/server/tenant-resolver";
@@ -41,30 +42,39 @@ export default async function LoginPage({
     "Enter your credentials to access your workspace.";
 
   return (
-    <div className="w-full space-y-4">
-      <Card
-        className="border-border/80 bg-card/80 shadow-lg backdrop-blur-sm"
-        style={{ borderRadius: "var(--radius)" }}
-      >
-        <CardHeader className="space-y-3 pb-4 text-center">
+    <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 w-full space-y-4 duration-500">
+      <Card className="border-border/80 bg-card/95 shadow-specular rounded-3xl border shadow-xl backdrop-blur-md">
+        <CardHeader className="space-y-4 pt-7 pb-4 text-center">
           <div className="flex justify-center">
-            <div
-              className="bg-primary/10 text-primary border-primary/20 flex size-12 items-center justify-center border shadow-xs"
-              style={{ borderRadius: "var(--radius)" }}
-            >
+            <div className="bg-primary/10 text-primary border-primary/20 flex size-13 items-center justify-center rounded-2xl border shadow-xs">
               <Building2 className="size-6" />
             </div>
           </div>
-          <div className="space-y-1">
-            <CardTitle className="text-xl font-bold tracking-tight text-balance">
-              <Typography variant="h1" className="text-xl font-bold lg:text-xl">
-                {headline}
-              </Typography>
-            </CardTitle>
-            <CardDescription className="mx-auto max-w-xs text-xs">{description}</CardDescription>
+          <div className="space-y-1.5">
+            {resolved?.tenant?.slug && (
+              <div className="flex justify-center">
+                <Badge
+                  variant="outline"
+                  className="bg-muted/50 border-border/80 gap-1.5 rounded-full px-3 py-0.5 font-mono text-xs"
+                >
+                  <ShieldCheck className="text-success size-3" />
+                  {resolved.tenant.slug}
+                </Badge>
+              </div>
+            )}
+            <Typography
+              variant="h1"
+              weight="bold"
+              className="text-2xl tracking-tight text-balance lg:text-2xl"
+            >
+              {headline}
+            </Typography>
+            <CardDescription className="mx-auto max-w-xs text-xs leading-relaxed sm:text-sm">
+              {description}
+            </CardDescription>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pb-7 sm:px-8">
           <LoginForm
             next={typeof next === "string" ? next : undefined}
             notice={notice}

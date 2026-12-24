@@ -22,7 +22,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_ROUTES } from "@/config/routes";
 import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -180,7 +188,11 @@ export function RolesMatrix() {
           permission={PLATFORM_PERMISSION_KEYS.ROLES_MANAGE}
           hideInsteadOfBanner
         >
-          <Button asChild size="sm" className="h-9 gap-2 rounded-xl text-xs shadow-xs">
+          <Button
+            asChild
+            size="sm"
+            className="h-9 w-full gap-2 rounded-xl text-xs shadow-xs sm:w-auto"
+          >
             <Link href={PLATFORM_ROUTES.ROLE_NEW}>
               <Plus className="size-3.5" />
               Create Custom Platform Role
@@ -258,8 +270,63 @@ export function RolesMatrix() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Roles Selector Column (4 cols) */}
-          <div className="space-y-3 lg:col-span-4">
+          {/* Mobile / Tablet Role Switcher */}
+          <div className="bg-card border-border/80 space-y-3 rounded-2xl border p-4 shadow-xs lg:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Typography
+                variant="small"
+                weight="semibold"
+                as="span"
+                className="text-muted-foreground font-mono text-xs tracking-wider uppercase"
+              >
+                Select Staff Role ({filteredRoles.length})
+              </Typography>
+              <div
+                className="flex items-center gap-1"
+                role="group"
+                aria-label="Filter staff roles on mobile"
+              >
+                {(["ALL", "SYSTEM", "CUSTOM"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={roleTypeFilter === t}
+                    onClick={() => setRoleTypeFilter(t)}
+                    className={cn(
+                      "cursor-pointer rounded-md px-2 py-1 font-mono text-xs transition-all",
+                      roleTypeFilter === t
+                        ? "bg-foreground text-background font-bold"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Select
+              value={activeRole?.id ?? ""}
+              onValueChange={(value) => {
+                const match = roles.find((r) => r.id === value);
+                if (match) setSelectedRole(match);
+              }}
+            >
+              <SelectTrigger aria-label="Choose staff role to inspect" className="w-full">
+                <SelectValue placeholder="Choose a staff role…" />
+              </SelectTrigger>
+              <SelectContent>
+                {filteredRoles.map((role) => (
+                  <SelectItem key={role.id} value={role.id}>
+                    {role.name} ({role.isSystem ? "System" : "Custom"})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Desktop Roles Selector Column (4 cols) */}
+          <div className="hidden space-y-3 lg:col-span-4 lg:block">
             <div className="flex items-center justify-between">
               <h2 className="text-muted-foreground font-mono text-xs font-semibold tracking-wider uppercase">
                 Staff Roles ({filteredRoles.length})
@@ -521,7 +588,7 @@ export function RolesMatrix() {
 
                       {/* Status Filter Chips */}
                       <div
-                        className="flex items-center gap-1.5"
+                        className="flex flex-wrap items-center gap-1.5"
                         role="group"
                         aria-label="Filter permissions by grant status"
                       >
@@ -539,7 +606,7 @@ export function RolesMatrix() {
                             aria-pressed={permStatusFilter === tab.key}
                             onClick={() => setPermStatusFilter(tab.key)}
                             className={cn(
-                              "cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors",
+                              "cursor-pointer rounded-md px-2.5 py-1 text-xs transition-colors",
                               permStatusFilter === tab.key
                                 ? "bg-muted text-foreground font-semibold"
                                 : "text-muted-foreground hover:text-foreground",

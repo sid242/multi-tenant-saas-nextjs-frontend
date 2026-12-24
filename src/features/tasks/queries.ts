@@ -315,6 +315,72 @@ export function useUnassignTask(taskApi: TaskApi, scopeId: string) {
   });
 }
 
+function reportBulkTaskResults(
+  results: Array<{ taskId: string; success: boolean; error?: string }>,
+  pastVerb: string,
+  failureFallback: string,
+) {
+  const succeeded = results.filter((r) => r.success).length;
+  const failed = results.length - succeeded;
+  if (failed === 0) {
+    toast.success(`${pastVerb} ${succeeded} ${succeeded === 1 ? "task" : "tasks"}`);
+  } else if (succeeded > 0) {
+    toast.warning(`${pastVerb} ${succeeded} tasks; ${failed} could not be processed`);
+  } else {
+    toast.error(results[0]?.error ?? failureFallback);
+  }
+}
+
+export function useBulkUpdateTaskStatus(taskApi: TaskApi, scopeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      items,
+      status,
+    }: {
+      items: Array<{ taskId: string; version: number }>;
+      status: TaskStatus;
+    }) => taskApi.bulkUpdateStatus(items, status),
+    onSuccess: ({ results }) => {
+      invalidateTaskScope(queryClient, taskApi.scope, scopeId);
+      reportBulkTaskResults(results, "Updated", "No selected tasks could be updated");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
+export function useBulkAssignTasks(taskApi: TaskApi, scopeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      taskIds,
+      memberId,
+      role,
+    }: {
+      taskIds: string[];
+      memberId: string;
+      role?: "PRIMARY" | "COLLABORATOR";
+    }) => taskApi.bulkAssign(taskIds, memberId, role),
+    onSuccess: ({ results }) => {
+      invalidateTaskScope(queryClient, taskApi.scope, scopeId);
+      reportBulkTaskResults(results, "Assigned", "No selected tasks could be assigned");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
+export function useBulkDeleteTasks(taskApi: TaskApi, scopeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (taskIds: string[]) => taskApi.bulkDelete(taskIds),
+    onSuccess: ({ results }) => {
+      invalidateTaskScope(queryClient, taskApi.scope, scopeId);
+      reportBulkTaskResults(results, "Deleted", "No selected tasks could be deleted");
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
 export function useAddTaskComment(taskApi: TaskApi, scopeId: string) {
   const queryClient = useQueryClient();
   return useMutation({

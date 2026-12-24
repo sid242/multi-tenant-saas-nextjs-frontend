@@ -106,6 +106,18 @@ export interface TaskApi {
     taskId: string,
     memberId: string,
   ) => Promise<{ taskId: string; assignees: TaskAssignee[] }>;
+  bulkUpdateStatus: (
+    items: Array<{ taskId: string; version: number }>,
+    status: TaskStatus,
+  ) => Promise<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>;
+  bulkAssign: (
+    taskIds: string[],
+    memberId: string,
+    role?: "PRIMARY" | "COLLABORATOR",
+  ) => Promise<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>;
+  bulkDelete: (
+    taskIds: string[],
+  ) => Promise<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>;
   listComments: (taskId: string, signal?: AbortSignal) => Promise<TaskCommentRecord[]>;
   addComment: (taskId: string, body: string) => Promise<TaskCommentRecord>;
   deleteComment: (taskId: string, commentId: string) => Promise<{ deleted: boolean; id: string }>;
@@ -199,6 +211,21 @@ export function createTaskApi(scope: "tenant" | "platform", basePath: string): T
     unassignTask: (taskId, memberId) =>
       api.delete<{ taskId: string; assignees: TaskAssignee[] }>(
         `${basePath}/${taskId}/assignees/${memberId}`,
+      ),
+    bulkUpdateStatus: (items, status) =>
+      api.post<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>(
+        `${basePath}/bulk/status`,
+        { items, status },
+      ),
+    bulkAssign: (taskIds, memberId, role = "PRIMARY") =>
+      api.post<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>(
+        `${basePath}/bulk/assign`,
+        { taskIds, memberId, role },
+      ),
+    bulkDelete: (taskIds) =>
+      api.post<{ results: Array<{ taskId: string; success: boolean; error?: string }> }>(
+        `${basePath}/bulk/delete`,
+        { taskIds },
       ),
     listComments: (taskId, signal) =>
       api.get<TaskCommentRecord[]>(`${basePath}/${taskId}/comments`, { signal }),

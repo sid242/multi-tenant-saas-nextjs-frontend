@@ -70,7 +70,7 @@ export function ModulePermissionCard({
   return (
     <div className="border-border/70 bg-card/60 hover:border-border rounded-xl border p-3.5 shadow-xs transition-all">
       {/* Module Header */}
-      <div className="border-border/50 mb-3 flex items-center justify-between border-b pb-2.5">
+      <div className="border-border/50 mb-3 flex flex-col gap-2 border-b pb-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className="bg-muted/60 flex size-7 items-center justify-center rounded-md">
             {getModuleIcon(module?.key)}

@@ -452,8 +452,8 @@ export function RoleFormPage({ roleId, templateRoleId }: RoleFormPageProps) {
                 const allCatSelected = catKeys.every((k) => selectedPermissions.includes(k));
 
                 return (
-                  <div key={resource} className="space-y-3 rounded-lg border p-4">
-                    <div className="flex items-center justify-between border-b pb-2">
+                  <div key={resource} className="space-y-3 rounded-lg border p-3.5 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-xs font-bold tracking-wider uppercase">
                           {resource.replace(/_/g, " ")}
@@ -520,9 +520,9 @@ export function RoleFormPage({ roleId, templateRoleId }: RoleFormPageProps) {
         </Card>
 
         {/* Action Bar */}
-        <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
+        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button asChild variant="outline" className="w-full sm:w-auto">
               <Link href={PLATFORM_ROUTES.ROLES}>Cancel</Link>
             </Button>
             {isEdit && existingRole && !existingRole.isSystem && (
@@ -530,7 +530,7 @@ export function RoleFormPage({ roleId, templateRoleId }: RoleFormPageProps) {
                 type="button"
                 variant="outline"
                 disabled={isPending || isDeleting}
-                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full sm:w-auto"
                 onClick={() => {
                   void confirm(
                     `Delete custom platform role "${existingRole.name}"? Roles still assigned to staff members cannot be deleted.`,
@@ -557,6 +557,7 @@ export function RoleFormPage({ roleId, templateRoleId }: RoleFormPageProps) {
               pending={isPending}
               pendingText={isEdit ? "Saving Role…" : "Creating Role…"}
               disabled={selectedPermissions.length === 0}
+              className="w-full sm:w-auto"
             >
               <Check className="mr-2 size-4" />
               {isEdit ? "Save Role Changes" : "Create Platform Role"}

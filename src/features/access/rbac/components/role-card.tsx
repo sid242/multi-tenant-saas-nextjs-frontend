@@ -95,7 +95,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
 
   return (
     <Card className="border-border/70 bg-card/60 hover:border-border rounded-2xl shadow-xs transition-all hover:shadow-sm">
-      <CardHeader className="flex flex-row items-start justify-between pb-3">
+      <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <div
             className={cn(
@@ -165,12 +165,12 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-end gap-1 self-end sm:self-start">
           {!role?.isSystem && onEdit && (
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-foreground size-8 rounded-lg"
+              className="text-muted-foreground hover:text-foreground size-9 rounded-lg sm:size-8"
               onClick={() => onEdit(role)}
               aria-label={`Edit ${role?.name}`}
               title="Edit custom role"
@@ -183,7 +183,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-foreground size-8 rounded-lg"
+              className="text-muted-foreground hover:text-foreground size-9 rounded-lg sm:size-8"
               onClick={() => onClone(role)}
               aria-label={`Clone ${role?.name}`}
               title="Clone this role"
@@ -196,7 +196,7 @@ export function RoleCard({ role, onEdit, onDelete, onClone }: RoleCardProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 size-8 rounded-lg"
+              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 size-9 rounded-lg sm:size-8"
               onClick={() => onDelete(role?.id, role?.name)}
               aria-label={`Delete ${role?.name}`}
               title="Delete role"
