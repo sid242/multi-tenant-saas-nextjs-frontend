@@ -1,98 +1,270 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, LayoutDashboard, LockKeyhole, Users } from "lucide-react";
+import gsap from "gsap";
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  FileClock,
+  Layers,
+  LockKeyhole,
+  Network,
+  ShieldCheck,
+} from "lucide-react";
 
 import { SectionWrapper } from "@/components/molecules/section-wrapper";
+import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { ROUTES } from "@/config/routes";
+import { cn } from "@/lib/utils";
+
+import { getTopologyNodeById, TOPOLOGY_NODES, type TopologyNodeId } from "../marketing.data";
+import { WorkspaceTopologyCanvas } from "./workspace-topology-canvas";
+
+const NODE_ICONS: Record<TopologyNodeId, typeof Building2> = {
+  tenancy: Building2,
+  access: LockKeyhole,
+  organization: Network,
+  operations: Layers,
+  governance: FileClock,
+};
 
 export function HeroSection() {
+  const [activeNodeId, setActiveNodeId] = useState<TopologyNodeId>("tenancy");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inspectorRef = useRef<HTMLDivElement>(null);
+
+  const activeNode = getTopologyNodeById(activeNodeId);
+  const ActiveIcon = NODE_ICONS[activeNode.id];
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from("[data-hero-enter]", {
+        y: 22,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const inspector = inspectorRef.current;
+    if (!inspector) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        inspector,
+        { y: 8, opacity: 0.45 },
+        { y: 0, opacity: 1, duration: 0.32, ease: "power2.out", clearProps: "transform,opacity" },
+      );
+    }, inspector);
+
+    return () => ctx.revert();
+  }, [activeNodeId]);
+
   return (
     <SectionWrapper
-      wrapperClassName="px-4 sm:px-6"
-      containerClassName="grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-16 lg:py-28"
+      wrapperClassName="relative overflow-hidden border-b border-border/70 px-4 sm:px-6"
+      containerClassName="py-12 md:py-16 lg:py-20"
     >
-      <Box className="space-y-6">
-        <Typography
-          variant="small"
-          weight="semibold"
-          color="primary"
-          as="p"
-          className="leading-normal tracking-wide uppercase"
-        >
-          A workspace platform for teams
-        </Typography>
-        <Typography
-          variant="h1"
-          weight="bold"
-          className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl"
-        >
-          Bring your teams and workspaces together
-        </Typography>
-        <Typography
-          variant="p"
-          color="muted"
-          className="max-w-xl text-lg leading-relaxed text-pretty"
-        >
-          Manage workspaces, people, access and everyday operations with a shared foundation for
-          your organization.
-        </Typography>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
-            <Link href={ROUTES.AUTH.REGISTER}>
-              Create an account <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <a href="#platform">Explore the platform</a>
-          </Button>
-        </div>
-        <Typography variant="muted" as="p">
-          Already have a workspace?{" "}
-          <Link href={ROUTES.AUTH.LOGIN} className="text-primary underline underline-offset-4">
-            Sign in
-          </Link>
-        </Typography>
-      </Box>
-      <Box
-        aria-label="Illustration of workspace management capabilities"
-        className="bg-muted/50 border-border/80 rounded-4xl border p-5 shadow-xs sm:p-8"
-      >
-        <div className="bg-card border-border/80 rounded-2xl border p-5 shadow-xs sm:p-6">
-          <div className="border-border/80 flex items-center gap-3 border-b pb-5">
-            <span className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl">
-              <LayoutDashboard className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Workspace overview</p>
-              <p className="text-muted-foreground text-xs">Your team&apos;s tools and settings</p>
-            </div>
+      {/* Subtle grid texture & ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1px)] opacity-45"
+        style={{ backgroundSize: "24px 24px" }}
+      />
+      <div
+        aria-hidden="true"
+        className="bg-primary/10 pointer-events-none absolute -top-28 right-0 -z-10 size-96 rounded-full blur-3xl"
+      />
+
+      <div ref={rootRef} className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left Copy Column */}
+        <Box className="space-y-6 lg:col-span-6 lg:pt-4">
+          <div data-hero-enter="">
+            <Badge
+              variant="outline"
+              className="border-primary/30 bg-primary/8 text-primary rounded-full px-3.5 py-1 text-xs font-semibold"
+            >
+              <ShieldCheck aria-hidden="true" className="size-3.5" />
+              Multi-Tenant SaaS Foundation · RBAC + PBAC
+            </Badge>
           </div>
-          <div className="grid gap-3 pt-5 sm:grid-cols-2">
+
+          <Typography
+            data-hero-enter=""
+            variant="h1"
+            weight="bold"
+            className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl"
+          >
+            One workspace architecture for teams, access, and daily operations
+          </Typography>
+
+          <Typography
+            data-hero-enter=""
+            variant="p"
+            color="muted"
+            className="max-w-xl text-base leading-relaxed text-pretty sm:text-lg"
+          >
+            Give every organization an isolated workspace with verified domain routing, layered role
+            and policy boundaries, org hierarchy, and auditable everyday tools—engineered from a
+            single unified platform.
+          </Typography>
+
+          <div data-hero-enter="" className="flex flex-wrap items-center gap-3 pt-1">
+            <Button asChild size="lg">
+              <Link href={ROUTES.AUTH.REGISTER}>
+                Create an account <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href="#platform">Explore live blueprint</a>
+            </Button>
+            <Button asChild size="lg" variant="ghost">
+              <Link href={ROUTES.AUTH.PRICING}>View plans</Link>
+            </Button>
+          </div>
+
+          <Typography data-hero-enter="" variant="muted" as="p">
+            Already belong to a workspace?{" "}
+            <Link
+              href={ROUTES.AUTH.LOGIN}
+              className="text-primary font-medium underline underline-offset-4"
+            >
+              Sign in to continue
+            </Link>
+          </Typography>
+
+          {/* Compact verified platform pillars */}
+          <div
+            data-hero-enter=""
+            className="border-border/80 grid grid-cols-2 gap-3 border-t pt-6 sm:grid-cols-4"
+          >
             {[
-              { icon: Users, title: "People and teams", text: "Members, groups and roles" },
-              {
-                icon: LockKeyhole,
-                title: "Access controls",
-                text: "Permissions for your workspace",
-              },
-            ].map(({ icon: Icon, title, text }) => (
-              <div key={title} className="bg-background border-border/80 rounded-xl border p-4">
-                <Icon aria-hidden="true" className="text-primary mb-4 size-5" />
-                <p className="text-sm font-semibold">{title}</p>
-                <p className="text-muted-foreground mt-1 text-xs">{text}</p>
+              { label: "Isolation", value: "Tenant-scoped" },
+              { label: "Authorization", value: "RBAC + PBAC" },
+              { label: "Org Model", value: "Depts & Shifts" },
+              { label: "Visibility", value: "Audit Trail" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-card/70 border-border/70 rounded-xl border p-3 shadow-xs"
+              >
+                <Typography variant="help" as="span" className="block">
+                  {stat.label}
+                </Typography>
+                <Typography variant="small" weight="semibold" as="span" className="mt-1 block">
+                  {stat.value}
+                </Typography>
               </div>
             ))}
           </div>
-          <div className="bg-muted/50 mt-3 rounded-xl p-4">
-            <p className="text-sm font-medium">Manage with visibility</p>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Review workspace settings and administrative activity.
-            </p>
+        </Box>
+
+        {/* Right Interactive Three.js Stage + Live Node Inspector */}
+        <Box data-hero-enter="" className="space-y-3 lg:col-span-6">
+          <WorkspaceTopologyCanvas activeNodeId={activeNodeId} onSelectNode={setActiveNodeId} />
+
+          {/* Interactive layer pills synced bidirectionally with 3D nodes */}
+          <div
+            role="tablist"
+            aria-label="Inspect architecture layers"
+            className="flex flex-wrap gap-1.5"
+          >
+            {TOPOLOGY_NODES.map((node) => {
+              const Icon = NODE_ICONS[node.id];
+              const isSelected = node.id === activeNodeId;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveNodeId(node.id)}
+                  className={cn(
+                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:outline-none",
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                      : "bg-card border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  {node.shortLabel}
+                </button>
+              );
+            })}
           </div>
-        </div>
-      </Box>
+
+          {/* Live Inspector Panel */}
+          <div
+            ref={inspectorRef}
+            role="tabpanel"
+            aria-label={activeNode.label}
+            className="bg-card border-border/80 shadow-specular rounded-2xl border p-5"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+                  <ActiveIcon aria-hidden="true" className="size-5" />
+                </span>
+                <div>
+                  <Typography
+                    variant="help"
+                    as="span"
+                    className="text-primary font-semibold uppercase"
+                  >
+                    {activeNode.layerTag}
+                  </Typography>
+                  <Typography
+                    variant="h3"
+                    weight="semibold"
+                    as="h2"
+                    className="text-base lg:text-base"
+                  >
+                    {activeNode.label}
+                  </Typography>
+                </div>
+              </div>
+              <Badge variant="neutral" className="font-mono text-xs">
+                {activeNode.surfacePath}
+              </Badge>
+            </div>
+
+            <Typography variant="muted" as="p" className="mt-3 text-sm leading-relaxed">
+              {activeNode.summary}
+            </Typography>
+
+            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+              {activeNode.capabilities.map((cap) => (
+                <li
+                  key={cap}
+                  className="bg-muted/50 border-border/70 flex items-start gap-2 rounded-xl border p-2.5 text-xs leading-snug"
+                >
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="text-primary mt-0.5 size-3.5 shrink-0"
+                  />
+                  <span>{cap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Box>
+      </div>
     </SectionWrapper>
   );
 }
