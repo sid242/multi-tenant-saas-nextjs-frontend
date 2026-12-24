@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImageIcon, ImagePlusIcon } from "lucide-react";
+import { ArrowLeft, CopyIcon, ImageIcon, ImagePlusIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -20,7 +22,9 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { ROUTES } from "@/config/routes";
 import { PlatformPermissionGate } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 
@@ -70,12 +74,21 @@ function MediaContent() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <Button asChild variant="ghost" size="sm">
+          <Link href={ROUTES.PLATFORM.BLOG}>
+            <ArrowLeft aria-hidden="true" className="size-4" /> Back to blog
+          </Link>
+        </Button>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Blog media</h1>
-          <p className="text-muted-foreground text-sm">
+          <Typography variant="h1" weight="bold" className="text-2xl">
+            Blog media
+          </Typography>
+          <Typography variant="muted" as="p" className="text-sm">
             Upload and manage verified images for articles and author avatars.
-          </p>
+          </Typography>
         </div>
         <Button type="button" onClick={() => setDrawerOpen(true)} className="gap-1.5">
           <ImagePlusIcon className="size-4" />
@@ -127,8 +140,14 @@ function MediaContent() {
               <p className="text-muted-foreground text-xs break-all">/api/blog/media/{media.id}</p>
               <Button
                 variant="outline"
-                onClick={() => navigator.clipboard.writeText(`/api/blog/media/${media.id}`)}
+                size="sm"
+                className="gap-1.5"
+                onClick={() => {
+                  void navigator.clipboard.writeText(`/api/blog/media/${media.id}`);
+                  toast.success("Image URL copied to clipboard");
+                }}
               >
+                <CopyIcon aria-hidden="true" className="size-3.5" />
                 Copy image URL
               </Button>
             </article>

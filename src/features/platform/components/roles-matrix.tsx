@@ -2,10 +2,22 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Lock, Plus, Search, Shield, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Lock,
+  Plus,
+  Search,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useConfirmation } from "@/components/molecules/confirmation";
+import { ErrorState } from "@/components/molecules/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,8 +71,20 @@ function PermissionActionChip({ action }: { action: string }) {
 
 /** Renders the roles matrix component. */
 export function RolesMatrix() {
-  const { data: roles = [], isLoading: rolesLoading } = usePlatformRoles();
-  const { data: permissions = [], isLoading: permsLoading } = usePlatformPermissions();
+  const {
+    data: roles = [],
+    isLoading: rolesLoading,
+    isError: rolesError,
+    error: rolesErrorObj,
+    refetch: refetchRoles,
+  } = usePlatformRoles();
+  const {
+    data: permissions = [],
+    isLoading: permsLoading,
+    isError: permsError,
+    error: permsErrorObj,
+    refetch: refetchPerms,
+  } = usePlatformPermissions();
   const { mutateAsync: deleteRole, isPending: isDeletingRole } = useDeletePlatformRole();
   const { confirm, confirmationDialog } = useConfirmation();
 
@@ -221,6 +245,17 @@ export function RolesMatrix() {
           <Skeleton className="h-150 rounded-2xl lg:col-span-4" />
           <Skeleton className="h-150 rounded-2xl lg:col-span-8" />
         </div>
+      ) : rolesError || permsError ? (
+        <ErrorState
+          message={getErrorMessage(
+            rolesError ? rolesErrorObj : permsErrorObj,
+            "Unable to load platform roles and permissions.",
+          )}
+          onRetry={() => {
+            void refetchRoles();
+            void refetchPerms();
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Roles Selector Column (4 cols) */}
@@ -230,14 +265,15 @@ export function RolesMatrix() {
                 Staff Roles ({filteredRoles.length})
               </h2>
               {/* Type Filter Chips */}
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1" role="group" aria-label="Filter staff roles">
                 {(["ALL", "SYSTEM", "CUSTOM"] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
+                    aria-pressed={roleTypeFilter === t}
                     onClick={() => setRoleTypeFilter(t)}
                     className={cn(
-                      "rounded px-1.5 py-0.5 font-mono text-xs transition-all",
+                      "cursor-pointer rounded px-1.5 py-0.5 font-mono text-xs transition-all",
                       roleTypeFilter === t
                         ? "bg-foreground text-background font-bold"
                         : "text-muted-foreground hover:text-foreground",
@@ -253,6 +289,7 @@ export function RolesMatrix() {
             <div className="relative">
               <Search className="text-muted-foreground absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
               <Input
+                aria-label="Search platform roles"
                 placeholder="Search roles by name or key…"
                 value={roleSearch}
                 onChange={(e) => setRoleSearch(e?.target?.value ?? "")}
@@ -261,6 +298,7 @@ export function RolesMatrix() {
               {roleSearch && (
                 <button
                   type="button"
+                  aria-label="Clear role search"
                   onClick={() => setRoleSearch("")}
                   className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2"
                 >
@@ -410,7 +448,20 @@ export function RolesMatrix() {
                       </CardDescription>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <PlatformPermissionGate
+                        permission={PLATFORM_PERMISSION_KEYS.ROLES_MANAGE}
+                        hideInsteadOfBanner
+                      >
+                        <Button asChild variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+                          <Link
+                            href={`${PLATFORM_ROUTES.ROLE_NEW}?template=${encodeURIComponent(activeRole.id)}`}
+                          >
+                            <Copy className="size-3.5" />
+                            Use as template
+                          </Link>
+                        </Button>
+                      </PlatformPermissionGate>
                       {!activeRole.isSystem && (
                         <PlatformPermissionGate
                           permission={PLATFORM_PERMISSION_KEYS.ROLES_MANAGE}
@@ -418,7 +469,7 @@ export function RolesMatrix() {
                         >
                           <div className="flex items-center gap-2">
                             <Button asChild size="sm" className="h-8 gap-1.5 text-xs shadow-xs">
-                              <Link href={`/platform/roles/${activeRole.id}/edit`}>
+                              <Link href={PLATFORM_ROUTES.ROLE_EDIT(activeRole.id)}>
                                 Edit Role Scopes
                               </Link>
                             </Button>
@@ -469,7 +520,11 @@ export function RolesMatrix() {
                       </div>
 
                       {/* Status Filter Chips */}
-                      <div className="flex items-center gap-1.5">
+                      <div
+                        className="flex items-center gap-1.5"
+                        role="group"
+                        aria-label="Filter permissions by grant status"
+                      >
                         <span className="text-muted-foreground mr-1 text-xs">Show:</span>
                         {(
                           [
@@ -481,9 +536,10 @@ export function RolesMatrix() {
                           <button
                             key={tab.key}
                             type="button"
+                            aria-pressed={permStatusFilter === tab.key}
                             onClick={() => setPermStatusFilter(tab.key)}
                             className={cn(
-                              "rounded-md px-2 py-0.5 text-xs transition-colors",
+                              "cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors",
                               permStatusFilter === tab.key
                                 ? "bg-muted text-foreground font-semibold"
                                 : "text-muted-foreground hover:text-foreground",
@@ -499,6 +555,7 @@ export function RolesMatrix() {
                     <div className="relative">
                       <Search className="text-muted-foreground absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
                       <Input
+                        aria-label="Search platform permissions"
                         placeholder="Search permissions by name, action (e.g. read, write), or category…"
                         value={permSearch}
                         onChange={(e) => setPermSearch(e?.target?.value ?? "")}
@@ -507,6 +564,7 @@ export function RolesMatrix() {
                       {permSearch && (
                         <button
                           type="button"
+                          aria-label="Clear permission search"
                           onClick={() => setPermSearch("")}
                           className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2"
                         >

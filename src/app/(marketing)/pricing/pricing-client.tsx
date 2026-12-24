@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import gsap from "gsap";
 import { Check, HelpCircle, Shield, Sparkles, Zap } from "lucide-react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -26,7 +27,28 @@ import { formatMinorCurrency, formatStorageLimit } from "@/lib/format";
 /** Renders the pricing page component. */
 export function PricingClient({ hasSession = false }: { hasSession?: boolean }) {
   const [isAnnual, setIsAnnual] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const { data: plans = [], isLoading, isError, refetch } = usePublicPlans();
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || isLoading || isError) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from("[data-pricing-animate]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: "power2.out",
+        immediateRender: false,
+        clearProps: "transform,opacity",
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [isLoading, isError, plans.length]);
   const { data: userTenants } = useQuery({
     queryKey: ["pricing", "user-tenants"],
     queryFn: ({ signal }) => getTenants(signal),
@@ -41,9 +63,9 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
   const filteredPlans = plans?.filter((p) => p?.isPublic !== false) ?? [];
 
   return (
-    <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <div ref={rootRef} className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       {/* Hero Header */}
-      <div className="mx-auto max-w-2xl space-y-4 text-center">
+      <div data-pricing-animate="" className="mx-auto max-w-2xl space-y-4 text-center">
         <Badge variant="outline" className="border-primary/30 text-primary px-3 py-1 text-xs">
           Predictable Pricing
         </Badge>
@@ -151,7 +173,8 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
             return (
               <Card
                 key={plan?.id}
-                className={`relative flex flex-col justify-between transition-all duration-200 ${
+                data-pricing-animate=""
+                className={`relative flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
                   isEnterprise
                     ? "border-primary/60 ring-primary/20 bg-card shadow-lg ring-1"
                     : "border-border hover:border-border/80 bg-card/60"
@@ -252,9 +275,21 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                 <CardFooter className="border-border/50 border-t pt-4">
                   {isEnterprise ? (
                     <Button asChild className="w-full text-xs font-medium" variant="default">
-                      <a href="mailto:sales@example.com?subject=Enterprise%20Plan%20Inquiry">
-                        Contact Sales
-                      </a>
+                      <Link
+                        href={
+                          activeWorkspace?.slug
+                            ? appendPlanHintParams(ROUTES.tenant(activeWorkspace.slug).BILLING, {
+                                planKey: plan.key,
+                                interval: selectedInterval,
+                              })
+                            : appendPlanHintParams(AUTH_ROUTES.REGISTER, {
+                                planKey: plan.key,
+                                interval: selectedInterval,
+                              })
+                        }
+                      >
+                        {activeWorkspace?.slug ? "Request Upgrade" : "Get Started with Enterprise"}
+                      </Link>
                     </Button>
                   ) : (
                     <Button asChild className="w-full text-xs font-medium" variant="outline">

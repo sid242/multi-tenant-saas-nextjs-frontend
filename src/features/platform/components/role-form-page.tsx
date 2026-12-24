@@ -46,10 +46,58 @@ import {
 
 interface RoleFormPageProps {
   roleId?: string;
+  templateRoleId?: string;
+}
+
+function suggestPlatformRoleKey(name: string): string {
+  return name
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 50);
+}
+
+type PlatformActionFilter = "ALL" | "READ" | "CREATE" | "UPDATE" | "DELETE" | "MANAGE";
+
+const PLATFORM_ACTION_FILTERS: readonly { id: PlatformActionFilter; label: string }[] = [
+  { id: "ALL", label: "All" },
+  { id: "READ", label: "Read" },
+  { id: "CREATE", label: "Create" },
+  { id: "UPDATE", label: "Update" },
+  { id: "DELETE", label: "Delete" },
+  { id: "MANAGE", label: "Manage" },
+];
+
+function matchesPlatformAction(action: string, filter: PlatformActionFilter): boolean {
+  if (filter === "ALL") return true;
+  const act = action.toUpperCase();
+  if (filter === "READ")
+    return act.includes("READ") || act.includes("VIEW") || act.includes("LIST");
+  if (filter === "CREATE")
+    return act.includes("CREATE") || act.includes("WRITE") || act.includes("PROVISION");
+  if (filter === "UPDATE")
+    return act.includes("UPDATE") || act.includes("EDIT") || act.includes("STATUS");
+  if (filter === "DELETE")
+    return act.includes("DELETE") || act.includes("REVOKE") || act.includes("PURGE");
+  return (
+    !act.includes("READ") &&
+    !act.includes("VIEW") &&
+    !act.includes("LIST") &&
+    !act.includes("CREATE") &&
+    !act.includes("WRITE") &&
+    !act.includes("PROVISION") &&
+    !act.includes("UPDATE") &&
+    !act.includes("EDIT") &&
+    !act.includes("STATUS") &&
+    !act.includes("DELETE") &&
+    !act.includes("REVOKE") &&
+    !act.includes("PURGE")
+  );
 }
 
 /** Renders the role form page component. */
-export function RoleFormPage({ roleId }: RoleFormPageProps) {
+export function RoleFormPage({ roleId, templateRoleId }: RoleFormPageProps) {
   const router = useRouter();
   const isEdit = Boolean(roleId);
 
@@ -64,9 +112,14 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
     () => (roleId ? roles.find((r) => r.id === roleId) : null),
     [roles, roleId],
   );
+  const templateRole = useMemo(
+    () => (!roleId && templateRoleId ? roles.find((r) => r.id === templateRoleId) : null),
+    [roles, roleId, templateRoleId],
+  );
 
   const [formError, setFormError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [actionFilter, setActionFilter] = useState<PlatformActionFilter>("ALL");
 
   const methods = useForm<CreatePlatformRoleInput>({
     resolver: zodResolver(createPlatformRoleSchema),
@@ -78,7 +131,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
     },
   });
 
-  // Populate form in edit mode once role data is loaded
+  // Populate form in edit mode or template mode once role data is loaded
   useEffect(() => {
     if (existingRole) {
       methods.reset({
@@ -87,8 +140,19 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
         description: existingRole.description ?? "",
         permissionKeys: existingRole.permissions ?? [],
       });
+    } else if (templateRole && permissions.length > 0) {
+      const validKeys = new Set(permissions.map((p) => p.key));
+      const seededPerms = templateRole.permissions.includes("*")
+        ? permissions.map((p) => p.key)
+        : templateRole.permissions.filter((k) => validKeys.has(k));
+      methods.reset({
+        name: `Copy of ${templateRole.name}`,
+        key: suggestPlatformRoleKey(`${templateRole.key}_COPY`),
+        description: templateRole.description ?? "",
+        permissionKeys: seededPerms,
+      });
     }
-  }, [existingRole, methods]);
+  }, [existingRole, templateRole, permissions, methods]);
 
   const selectedPermissions = useWatch({ control: methods.control, name: "permissionKeys" }) ?? [];
 
@@ -96,6 +160,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
   const groupedPermissions = useMemo(() => {
     const groups: Record<string, PlatformPermission[]> = {};
     for (const perm of permissions) {
+      if (!matchesPlatformAction(perm.action, actionFilter)) continue;
       if (
         searchQuery &&
         !perm.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
@@ -110,7 +175,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
       groups[perm.resource]!.push(perm);
     }
     return groups;
-  }, [permissions, searchQuery]);
+  }, [permissions, searchQuery, actionFilter]);
 
   const togglePermission = (key: string) => {
     const current = new Set(methods.getValues("permissionKeys") ?? []);
@@ -270,6 +335,13 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
                 placeholder="e.g. Compliance Auditor"
                 required
                 disabled={existingRole?.isSystem}
+                handleChange={(event) => {
+                  if (!isEdit && !methods.getFieldState("key").isDirty) {
+                    methods.setValue("key", suggestPlatformRoleKey(event?.target?.value ?? ""), {
+                      shouldValidate: false,
+                    });
+                  }
+                }}
               />
 
               <ControlledInput
@@ -326,17 +398,47 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
             </div>
 
             {/* Live Filter Bar */}
-            <div className="pt-2">
+            <div className="space-y-2.5 pt-2">
               <div className="relative">
                 <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
+                  aria-label="Filter platform permissions"
                   placeholder="Filter permissions by name, key, or resource category…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e?.target?.value ?? "")}
                   className="pl-9 text-xs"
                 />
               </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by action">
+                {PLATFORM_ACTION_FILTERS.map((item) => {
+                  const active = actionFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActionFilter(item.id)}
+                      className={cn(
+                        "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-background border-border/80 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            {methods.formState.errors.permissionKeys?.message && (
+              <Alert variant="destructive" className="mt-3">
+                <ShieldAlert className="size-4" />
+                <AlertDescription className="text-xs">
+                  {methods.formState.errors.permissionKeys.message}
+                </AlertDescription>
+              </Alert>
+            )}
           </CardHeader>
 
           <CardContent className="space-y-6">
@@ -454,6 +556,7 @@ export function RoleFormPage({ roleId }: RoleFormPageProps) {
             <SubmitButton
               pending={isPending}
               pendingText={isEdit ? "Saving Role…" : "Creating Role…"}
+              disabled={selectedPermissions.length === 0}
             >
               <Check className="mr-2 size-4" />
               {isEdit ? "Save Role Changes" : "Create Platform Role"}

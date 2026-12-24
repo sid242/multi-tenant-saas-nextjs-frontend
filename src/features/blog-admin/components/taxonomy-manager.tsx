@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeft,
   FolderTreeIcon,
   PlusIcon,
   SearchIcon,
@@ -41,7 +43,9 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
 import { PLATFORM_PERMISSION_KEYS } from "@/config/permissions";
+import { ROUTES } from "@/config/routes";
 import { hasPlatformPermission, PlatformPermissionGate, usePlatformMe } from "@/features/platform";
 import { getErrorMessage } from "@/lib/api/errors";
 import { api } from "@/lib/api/http";
@@ -94,7 +98,16 @@ export function TaxonomyManager() {
       permission={[PLATFORM_PERMISSION_KEYS.BLOG_TAXONOMY, PLATFORM_PERMISSION_KEYS.BLOG_AUTHORS]}
     >
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Categories, tags and authors</h1>
+        <div>
+          <Button asChild variant="ghost" size="sm">
+            <Link href={ROUTES.PLATFORM.BLOG}>
+              <ArrowLeft aria-hidden="true" className="size-4" /> Back to blog
+            </Link>
+          </Button>
+        </div>
+        <Typography variant="h1" weight="bold" className="text-2xl">
+          Categories, tags and authors
+        </Typography>
         <div className="flex flex-wrap gap-3">
           {tabs.map((item) => (
             <Button

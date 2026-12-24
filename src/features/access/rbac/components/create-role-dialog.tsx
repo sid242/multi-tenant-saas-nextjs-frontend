@@ -7,6 +7,7 @@ import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 
 import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +19,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getErrorMessage } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 
 import {
   createRoleSchema,
@@ -28,6 +31,47 @@ import {
   type UpdateRoleInput,
 } from "../schemas";
 import { ModulePermissionCard } from "./module-permission-card";
+
+type ActionFilter = "all" | "read" | "create" | "update" | "delete" | "manage";
+
+const ACTION_FILTERS: readonly { id: ActionFilter; label: string }[] = [
+  { id: "all", label: "All actions" },
+  { id: "read", label: "Read" },
+  { id: "create", label: "Create" },
+  { id: "update", label: "Update" },
+  { id: "delete", label: "Delete" },
+  { id: "manage", label: "Manage" },
+];
+
+function matchesActionFilter(perm: Permission, filter: ActionFilter): boolean {
+  if (filter === "all") return true;
+  const act = (perm.action ?? perm.key.split(":")[1] ?? "").toLowerCase();
+  if (filter === "read") return act === "read" || act === "view" || act === "list";
+  if (filter === "create") return act === "create" || act === "write" || act === "upload";
+  if (filter === "update") return act === "update" || act === "edit";
+  if (filter === "delete") return act === "delete" || act === "remove";
+  return ![
+    "read",
+    "view",
+    "list",
+    "create",
+    "write",
+    "upload",
+    "update",
+    "edit",
+    "delete",
+    "remove",
+  ].includes(act);
+}
+
+function suggestRoleCode(name: string): string {
+  return name
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 50);
+}
 
 interface CreateRoleDialogProps {
   open: boolean;
@@ -129,6 +173,8 @@ function RoleFormDialog({
   isSubmitting = false,
 }: RoleFormDialogProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [actionFilter, setActionFilter] = useState<ActionFilter>("all");
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const isEdit = mode === "edit";
 
   const methods = useForm<CreateRoleInput>({
@@ -153,6 +199,15 @@ function RoleFormDialog({
         scope: "TENANT",
         isActive: role.isActive ?? true,
       });
+    } else if (open && !isEdit) {
+      methods.reset({
+        name: "",
+        code: "",
+        description: "",
+        permissions: [],
+        scope: "TENANT",
+        isActive: true,
+      });
     }
   }, [open, isEdit, role, methods]);
 
@@ -160,6 +215,8 @@ function RoleFormDialog({
     if (!isOpen) {
       methods.reset();
       setSearchQuery("");
+      setActionFilter("all");
+      setSubmitError(null);
     }
     onOpenChange(isOpen);
   };
@@ -176,7 +233,6 @@ function RoleFormDialog({
     if (rawModules && rawModules.length > 0) {
       return rawModules;
     }
-    // Fallback: group flat permissions by key prefix
     const groups = new Map<string, Permission[]>();
     for (const p of rawPermissions) {
       const prefix = p?.key?.split(":")[0] ?? "general";
@@ -209,29 +265,28 @@ function RoleFormDialog({
     return list;
   }, [modulesWithPermissions]);
 
-  // Filter modules and permissions according to search
+  // Filter modules and permissions by search query and action filter
   const filteredModules = useMemo(() => {
     const query = searchQuery?.trim().toLowerCase();
-    if (!query) return modulesWithPermissions;
 
     return modulesWithPermissions
       .map((mod) => {
         const modMatches =
+          !query ||
           mod?.name?.toLowerCase().includes(query) ||
           mod?.description?.toLowerCase().includes(query) ||
           mod?.key?.toLowerCase().includes(query);
 
-        const matchingPerms = (mod?.permissions ?? []).filter(
-          (p) =>
+        const matchingPerms = (mod?.permissions ?? []).filter((p) => {
+          if (!matchesActionFilter(p, actionFilter)) return false;
+          if (!query || modMatches) return true;
+          return (
             p?.name?.toLowerCase().includes(query) ||
             p?.key?.toLowerCase().includes(query) ||
             p?.description?.toLowerCase().includes(query) ||
-            p?.action?.toLowerCase().includes(query),
-        );
-
-        if (modMatches) {
-          return mod;
-        }
+            p?.action?.toLowerCase().includes(query)
+          );
+        });
 
         if (matchingPerms.length > 0) {
           return {
@@ -243,7 +298,7 @@ function RoleFormDialog({
         return null;
       })
       .filter((m): m is AppModule => m !== null);
-  }, [modulesWithPermissions, searchQuery]);
+  }, [modulesWithPermissions, searchQuery, actionFilter]);
 
   const togglePermission = (key: string) => {
     const next = selectedPermissions.includes(key)
@@ -270,14 +325,22 @@ function RoleFormDialog({
   };
 
   const handleFormSubmit: SubmitHandler<CreateRoleInput> = async (data) => {
-    await onSubmit({
-      name: data.name.trim(),
-      code: data.code?.trim() || undefined,
-      description: data.description?.trim() || undefined,
-      permissions: data.permissions,
-    });
-    methods.reset();
-    setSearchQuery("");
+    setSubmitError(null);
+    try {
+      await onSubmit({
+        name: data.name.trim(),
+        code: data.code?.trim() || undefined,
+        description: data.description?.trim() || undefined,
+        permissions: data.permissions,
+      });
+      methods.reset();
+      setSearchQuery("");
+      setActionFilter("all");
+    } catch (err) {
+      setSubmitError(
+        getErrorMessage(err, "Unable to save role. Please check your permissions and try again."),
+      );
+    }
   };
 
   const permissionsError = methods.formState.errors.permissions?.message;
@@ -299,6 +362,13 @@ function RoleFormDialog({
         </DialogHeader>
 
         <FormWrapper methods={methods} onSubmit={handleFormSubmit} className="grid gap-5 py-2">
+          {submitError && (
+            <Alert variant="destructive">
+              <ShieldAlertIcon className="size-4" />
+              <AlertDescription className="text-xs">{submitError}</AlertDescription>
+            </Alert>
+          )}
+
           {/* Role Metadata Inputs */}
           <div className={isEdit ? "grid gap-3 sm:grid-cols-2" : "grid gap-3 sm:grid-cols-3"}>
             <ControlledInput
@@ -306,6 +376,13 @@ function RoleFormDialog({
               label="Role Name"
               placeholder="e.g. Storage Manager"
               required
+              handleChange={(event) => {
+                if (!isEdit && !methods.getFieldState("code").isDirty) {
+                  methods.setValue("code", suggestRoleCode(event?.target?.value ?? ""), {
+                    shouldValidate: false,
+                  });
+                }
+              }}
             />
 
             {!isEdit && (
@@ -358,22 +435,55 @@ function RoleFormDialog({
               </div>
             )}
 
-            {/* Search input for permissions */}
-            <div className="relative">
-              <SearchIcon className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
-              <Input
-                placeholder="Search modules, scopes, or actions (e.g. files, invite, delete)…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e?.target?.value ?? "")}
-                className="pl-9 text-xs"
-              />
+            {/* Search input + Action filter */}
+            <div className="space-y-2">
+              <div className="relative">
+                <SearchIcon className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
+                <Input
+                  placeholder="Search modules, scopes, or actions (e.g. files, invite, delete)…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e?.target?.value ?? "")}
+                  className="pr-8 pl-9 text-xs"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear permission search"
+                    onClick={() => setSearchQuery("")}
+                    className="text-muted-foreground hover:text-foreground absolute top-2.5 right-2.5"
+                  >
+                    <XIcon className="size-4" />
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by action">
+                {ACTION_FILTERS.map((item) => {
+                  const active = actionFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActionFilter(item.id)}
+                      className={cn(
+                        "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-background border-border/80 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Module Cards */}
             <div className="grid max-h-[50vh] gap-4 overflow-y-auto pr-1">
               {filteredModules.length === 0 ? (
                 <div className="border-border/80 text-muted-foreground rounded-lg border border-dashed p-8 text-center text-xs">
-                  No matching permissions or modules found for &ldquo;{searchQuery}&rdquo;.
+                  No matching permissions or modules found.
                 </div>
               ) : (
                 filteredModules.map((mod) => (
@@ -391,7 +501,7 @@ function RoleFormDialog({
           </div>
 
           <DialogFooter className="border-border/50 border-t pt-3">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
             <SubmitButton
