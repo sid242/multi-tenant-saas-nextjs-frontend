@@ -135,7 +135,7 @@ export function InteractiveBlueprint() {
           <div
             role="group"
             aria-label="Simulated role perspective"
-            className="bg-card border-border/80 inline-flex flex-wrap gap-1.5 rounded-2xl border p-1.5 shadow-xs"
+            className="bg-card border-border/80 grid w-full grid-cols-3 gap-1 rounded-2xl border p-1.5 shadow-xs sm:inline-flex sm:w-auto sm:flex-wrap sm:gap-1.5"
           >
             {SIMULATED_ROLE_PROFILES.map((profile) => {
               const isSelected = profile.id === selectedRoleId;
@@ -146,24 +146,65 @@ export function InteractiveBlueprint() {
                   aria-pressed={isSelected}
                   onClick={() => setSelectedRoleId(profile.id)}
                   className={cn(
-                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:outline-none",
+                    "focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:outline-none sm:px-3.5",
                     isSelected
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/70",
                   )}
                 >
-                  <UserCheck aria-hidden="true" className="size-3.5" />
-                  {profile.label}
+                  <UserCheck aria-hidden="true" className="hidden size-3.5 shrink-0 sm:inline" />
+                  <span className="truncate">{profile.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 12-Col Blueprint Explorer */}
-        <Box className="grid items-start gap-6 xl:grid-cols-12">
-          {/* Left: 5 Architecture Layers */}
-          <div className="space-y-3 xl:col-span-5">
+        {/* 12-Col Blueprint Explorer (Mobile compact switcher + Desktop master/detail) */}
+        <Box className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+          {/* Mobile / Tablet Compact Layer Tabs (< lg) */}
+          <div
+            role="tablist"
+            aria-label="Architecture layers"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:hidden"
+          >
+            {TOPOLOGY_NODES.map((layer) => {
+              const Icon = LAYER_ICONS[layer.id];
+              const decision = roleProfile.decisions[layer.id];
+              const isSelected = layer.id === selectedLayerId;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedLayerId(layer.id)}
+                  className={cn(
+                    "focus-visible:ring-ring flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-all focus-visible:ring-2 focus-visible:outline-none",
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                      : "bg-card border-border/80 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span className="truncate">{layer.shortLabel}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-xs font-semibold",
+                      isSelected ? "bg-primary-foreground/20" : "bg-muted text-foreground",
+                    )}
+                  >
+                    {decision.verdict}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop Left: 5 Architecture Layers */}
+          <div className="hidden space-y-3 lg:col-span-5 lg:block">
             {TOPOLOGY_NODES.map((layer) => {
               const Icon = LAYER_ICONS[layer.id];
               const decision = roleProfile.decisions[layer.id];
@@ -221,7 +262,7 @@ export function InteractiveBlueprint() {
           <div
             ref={tracePanelRef}
             data-blueprint-card=""
-            className="bg-card border-border/80 shadow-specular rounded-3xl border p-6 sm:p-8 xl:col-span-7"
+            className="bg-card border-border/80 shadow-specular rounded-3xl border p-5 sm:p-8 lg:col-span-7"
           >
             {/* Active Persona Banner */}
             <div className="border-border/80 flex flex-wrap items-center justify-between gap-3 border-b pb-5">

@@ -42,12 +42,13 @@ export default async function LoginPage({
     "Enter your credentials to access your workspace.";
 
   return (
-    <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 w-full space-y-4 duration-500">
-      <Card className="border-border/80 bg-card/95 shadow-specular rounded-3xl border shadow-xl backdrop-blur-md">
-        <CardHeader className="space-y-4 pt-7 pb-4 text-center">
+    <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 w-full duration-500">
+      <Card className="border-border/80 bg-card/95 shadow-specular overflow-hidden rounded-3xl border shadow-xl backdrop-blur-md">
+        <div aria-hidden="true" className="bg-primary h-1 w-full" />
+        <CardHeader className="space-y-3 px-6 pt-5 pb-2 text-center sm:px-7">
           <div className="flex justify-center">
-            <div className="bg-primary/10 text-primary border-primary/20 flex size-13 items-center justify-center rounded-2xl border shadow-xs">
-              <Building2 className="size-6" />
+            <div className="bg-primary/10 text-primary border-primary/20 flex size-11 items-center justify-center rounded-xl border shadow-xs">
+              <Building2 className="size-5" />
             </div>
           </div>
           <div className="space-y-1.5">
@@ -65,28 +66,27 @@ export default async function LoginPage({
             <Typography
               variant="h1"
               weight="bold"
-              className="text-2xl tracking-tight text-balance lg:text-2xl"
+              className="text-xl tracking-tight text-balance sm:text-2xl lg:text-2xl"
             >
               {headline}
             </Typography>
-            <CardDescription className="mx-auto max-w-xs text-xs leading-relaxed sm:text-sm">
+            <CardDescription className="mx-auto max-w-xs text-xs leading-relaxed">
               {description}
             </CardDescription>
           </div>
         </CardHeader>
-        <CardContent className="px-6 pb-7 sm:px-8">
+        <CardContent className="px-6 pt-2 pb-5 sm:px-7">
           <LoginForm
             next={typeof next === "string" ? next : undefined}
             notice={notice}
             targetTenant={resolved?.tenant}
           />
         </CardContent>
+        <div className="bg-muted/35 border-border/60 text-muted-foreground flex items-center justify-center gap-2 border-t px-6 py-2.5 text-center font-mono text-xs">
+          <Lock className="size-3" />
+          <span>End-to-End Encrypted &bull; Tenant Isolation</span>
+        </div>
       </Card>
-
-      <div className="text-muted-foreground flex items-center justify-center gap-2 text-center font-mono text-xs">
-        <Lock className="size-3" />
-        <span>End-to-End Encrypted &bull; Tenant Isolation</span>
-      </div>
     </div>
   );
 }

@@ -99,6 +99,7 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
   const selectedInterval: BillingInterval = isAnnual ? "yearly" : "monthly";
 
   const filteredPlans = plans?.filter((p) => p?.isPublic !== false) ?? [];
+  const spotlightKey = filteredPlans.some((p) => p?.key === "PRO") ? "PRO" : "ENTERPRISE";
 
   useEffect(() => {
     const root = rootRef.current;
@@ -160,37 +161,37 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
           </Typography>
 
           {/* Segmented Billing Interval Toggle */}
-          <div className="flex justify-center pt-3">
+          <div className="flex flex-col items-center gap-2 pt-3">
             <div
               role="group"
               aria-label="Billing interval"
-              className="bg-card border-border/80 shadow-specular inline-flex items-center gap-1 rounded-2xl border p-1.5"
+              className="bg-card border-border/80 shadow-specular inline-flex w-full max-w-sm items-center gap-1 rounded-2xl border p-1.5 sm:w-auto sm:max-w-none"
             >
               <button
                 type="button"
                 aria-pressed={!isAnnual}
                 onClick={() => setIsAnnual(false)}
                 className={cn(
-                  "cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-all sm:text-sm",
+                  "flex-1 cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:flex-initial sm:px-4 sm:text-sm",
                   !isAnnual
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                Monthly Billing
+                Monthly
               </button>
               <button
                 type="button"
                 aria-pressed={isAnnual}
                 onClick={() => setIsAnnual(true)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all sm:text-sm",
+                  "inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:flex-initial sm:px-4 sm:text-sm",
                   isAnnual
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span>Annual Billing</span>
+                <span>Annual</span>
                 <Badge
                   variant={isAnnual ? "secondary" : "success"}
                   className="rounded-full px-2 py-0 text-xs"
@@ -199,6 +200,11 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                 </Badge>
               </button>
             </div>
+            <Typography variant="help" as="span">
+              {isAnnual
+                ? "Billed annually — 20% discount applied across tiers."
+                : "Monthly billing — switch to Annual anytime to save 20%."}
+            </Typography>
           </div>
         </div>
 
@@ -235,8 +241,10 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                   <Skeleton className="h-11 w-full rounded-xl" />
                 </Card>
               ))
-            : filteredPlans.map((plan) => {
-                const isSpotlight = plan?.key === "ENTERPRISE" || plan?.key === "PRO";
+            : filteredPlans.map((plan, index) => {
+                const isSpotlight = plan?.key === spotlightKey;
+                const isLastOddCard =
+                  filteredPlans.length % 2 === 1 && index === filteredPlans.length - 1;
                 const monthlyBaseMinor =
                   plan?.priceMonthlyMinor ??
                   (plan?.billingInterval === "ANNUAL"
@@ -280,6 +288,7 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                     data-pricing-animate=""
                     className={cn(
                       "relative flex flex-col justify-between overflow-hidden rounded-3xl transition-all duration-200 hover:-translate-y-1",
+                      isLastOddCard && "md:col-span-2 lg:col-span-1",
                       isSpotlight
                         ? "border-primary bg-card ring-primary/20 shadow-xl ring-2"
                         : "border-border/80 bg-card shadow-specular hover:shadow-md",
@@ -522,6 +531,9 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
               <Typography variant="muted" as="p" className="text-sm">
                 Quotas, custom roles, analytics, and audit retention across all public tiers.
               </Typography>
+              <Typography variant="help" as="span" className="block md:hidden">
+                Swipe horizontally to compare all plan columns
+              </Typography>
             </div>
 
             <div
@@ -530,11 +542,14 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
               tabIndex={0}
               className="focus-visible:ring-ring border-border/80 bg-card shadow-specular overflow-x-auto rounded-3xl border focus-visible:ring-2"
             >
-              <table className="w-full min-w-150 text-sm">
+              <table className="w-full min-w-140 text-sm">
                 <caption className="sr-only">Live plan feature comparison</caption>
                 <thead>
                   <tr className="bg-muted/40 border-b">
-                    <th scope="col" className="p-4 text-left font-semibold">
+                    <th
+                      scope="col"
+                      className="bg-muted/95 border-border/60 sticky left-0 z-10 border-r p-4 text-left font-semibold backdrop-blur-sm"
+                    >
                       Capability
                     </th>
                     {filteredPlans.map((plan) => (
@@ -543,7 +558,7 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                         key={plan.id}
                         className={cn(
                           "p-4 text-center font-semibold",
-                          plan.key === "ENTERPRISE" && "bg-primary/5 text-primary",
+                          plan.key === spotlightKey && "bg-primary/5 text-primary",
                         )}
                       >
                         {plan.name}
@@ -592,7 +607,10 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                       key={row.label}
                       className="hover:bg-muted/30 border-b transition-colors last:border-0"
                     >
-                      <th scope="row" className="p-4 text-left font-medium">
+                      <th
+                        scope="row"
+                        className="bg-card border-border/60 sticky left-0 z-10 border-r p-4 text-left font-medium"
+                      >
                         {row.label}
                       </th>
                       {filteredPlans.map((plan) => (
@@ -600,7 +618,7 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                           key={plan.id}
                           className={cn(
                             "p-4 text-center tabular-nums",
-                            plan.key === "ENTERPRISE" && "bg-primary/5",
+                            plan.key === spotlightKey && "bg-primary/5",
                           )}
                         >
                           {"booleanValue" in row && row.booleanValue ? (
@@ -666,6 +684,28 @@ export function PricingClient({ hasSession = false }: { hasSession?: boolean }) 
                 </Typography>
               </details>
             ))}
+          </div>
+        </div>
+
+        {/* Closing Workspace Provisioning CTA */}
+        <div className="bg-card border-border/80 shadow-specular mt-16 flex flex-col justify-between gap-6 rounded-3xl border p-8 sm:flex-row sm:items-center">
+          <div className="max-w-xl space-y-2">
+            <Typography variant="h2" weight="bold" className="text-xl sm:text-2xl">
+              Ready to provision a workspace or switch tiers?
+            </Typography>
+            <Typography variant="muted" as="p" className="text-sm leading-relaxed">
+              Sign in to manage an existing subscription or create an account to get started.
+            </Typography>
+          </div>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link href={AUTH_ROUTES.LOGIN}>Sign in</Link>
+            </Button>
+            <Button asChild className="w-full sm:w-auto">
+              <Link href={AUTH_ROUTES.REGISTER}>
+                Create account <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

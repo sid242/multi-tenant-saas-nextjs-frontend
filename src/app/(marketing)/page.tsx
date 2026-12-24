@@ -48,7 +48,12 @@ export default function HomePage() {
                   Create an account <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="text-foreground">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-primary-foreground/35 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20"
+              >
                 <Link href={ROUTES.AUTH.LOGIN}>Sign in</Link>
               </Button>
             </Box>

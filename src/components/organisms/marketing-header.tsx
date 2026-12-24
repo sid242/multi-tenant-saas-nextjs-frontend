@@ -52,7 +52,7 @@ export function MarketingHeader() {
             FAQ
           </Link>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <MobileNavigation
             items={[
@@ -62,13 +62,17 @@ export function MarketingHeader() {
               { href: ROUTES.MARKETING.BLOG, label: "Blog" },
               { href: `${ROUTES.MARKETING.HOME}#faq`, label: "FAQ" },
               { href: ROUTES.AUTH.LOGIN, label: "Sign in" },
+              { href: ROUTES.AUTH.REGISTER, label: "Create account" },
             ]}
           />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href={ROUTES.AUTH.LOGIN}>Sign in</Link>
           </Button>
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href={ROUTES.AUTH.REGISTER}>Create account</Link>
+          </Button>
+          <Button asChild size="sm" className="px-2.5 sm:hidden">
+            <Link href={ROUTES.AUTH.REGISTER}>Start</Link>
           </Button>
         </div>
       </div>

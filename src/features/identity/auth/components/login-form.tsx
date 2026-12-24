@@ -13,6 +13,8 @@ import { ControlledInput, FormWrapper } from "@/components/molecules/forms";
 import { SubmitButton } from "@/components/molecules/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Typography } from "@/components/ui/typography";
 import { AUTH_ROUTES, ROUTES } from "@/config/routes";
 import { initiateSso } from "@/features/identity/sso";
 import { readPlanHintFromSearchParams, readSessionPlanHint } from "@/features/plans/plan-hint";
@@ -41,10 +43,12 @@ export function LoginForm({
   next,
   notice,
   targetTenant,
+  hideWorkspaceSwitcher = false,
 }: {
   next?: string;
   notice?: string;
   targetTenant?: { id: string; name: string; slug: string; ssoConfigured?: boolean };
+  hideWorkspaceSwitcher?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -141,14 +145,14 @@ export function LoginForm({
   const busy = !hydrated || ssoLoading || loginMutation?.isPending || redirecting;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-3.5">
       <FormWrapper
         methods={methods}
         onSubmit={(values) => {
           if (busy) return;
           loginMutation?.mutate(values);
         }}
-        className="grid gap-4"
+        className="grid gap-3.5"
       >
         {notice && !loginMutation?.isError ? (
           <Alert
@@ -217,18 +221,32 @@ export function LoginForm({
           required
         />
 
-        <ControlledInput
-          name="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••••••"
-          prefix={<KeyRound className="text-muted-foreground size-4" />}
-          className="h-10 rounded-[var(--radius)]"
-          style={{ borderRadius: "var(--radius)" }}
-          disabled={busy}
-          required
-        />
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password" className="text-sm leading-none font-medium">
+              Password <span className="text-destructive ml-0.5">*</span>
+            </Label>
+            <Link
+              href={authRoutes.FORGOT_PASSWORD}
+              className="text-primary text-xs font-medium underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <ControlledInput
+            id="password"
+            name="password"
+            aria-label="Password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••••••"
+            prefix={<KeyRound className="text-muted-foreground size-4" />}
+            className="h-10 rounded-[var(--radius)]"
+            style={{ borderRadius: "var(--radius)" }}
+            disabled={busy}
+            required
+          />
+        </div>
 
         <SubmitButton
           className="h-10 w-full gap-2 rounded-[var(--radius)] font-medium shadow-xs"
@@ -240,15 +258,6 @@ export function LoginForm({
           Sign in
           <ArrowRight className="size-4" />
         </SubmitButton>
-
-        <div className="text-center">
-          <Link
-            href={authRoutes.FORGOT_PASSWORD}
-            className="text-primary text-sm font-medium underline-offset-4 hover:underline"
-          >
-            Forgot password?
-          </Link>
-        </div>
       </FormWrapper>
 
       {(!targetTenant || targetTenant.ssoConfigured) && (
@@ -271,8 +280,8 @@ export function LoginForm({
         </>
       )}
 
-      <div className="flex flex-col gap-2 pt-1 text-center text-sm">
-        <p className="text-muted-foreground">
+      <div className="flex flex-col gap-1.5 pt-0.5 text-center text-sm">
+        <Typography variant="muted" as="div" className="text-sm">
           No account?{" "}
           <Link
             href={authRoutes.REGISTER}
@@ -280,10 +289,10 @@ export function LoginForm({
           >
             Create an account
           </Link>
-        </p>
+        </Typography>
 
-        {targetTenant?.slug ? (
-          <p className="text-muted-foreground text-xs">
+        {targetTenant?.slug && !hideWorkspaceSwitcher ? (
+          <Typography variant="muted" as="div" className="text-xs">
             Not your workspace?{" "}
             <Link
               href={AUTH_ROUTES.SELECT_WORKSPACE}
@@ -291,7 +300,7 @@ export function LoginForm({
             >
               Switch workspace
             </Link>
-          </p>
+          </Typography>
         ) : null}
       </div>
     </div>

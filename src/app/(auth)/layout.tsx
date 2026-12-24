@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { Building2, CheckCircle2, Layers, LockKeyhole, Shield } from "lucide-react";
+import { Building2, CheckCircle2, Layers, LockKeyhole, Shield, Sparkles } from "lucide-react";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
 import { Typography } from "@/components/ui/typography";
@@ -53,8 +53,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             <div
               className={
                 coverUrl
-                  ? "relative hidden flex-col justify-between gap-6 overflow-hidden bg-slate-950 p-10 text-white lg:col-span-5 lg:flex"
-                  : "bg-sidebar border-sidebar-border text-sidebar-foreground relative hidden flex-col justify-between gap-6 overflow-hidden border-r p-10 lg:col-span-5 lg:flex"
+                  ? "relative hidden flex-col justify-between gap-6 overflow-hidden bg-slate-950 p-8 text-white lg:col-span-5 lg:flex xl:p-10"
+                  : "bg-sidebar border-sidebar-border text-sidebar-foreground relative hidden flex-col justify-between gap-6 overflow-hidden border-r p-8 lg:col-span-5 lg:flex xl:p-10"
               }
             >
               {coverUrl ? (
@@ -73,7 +73,14 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 <>
                   <div
                     aria-hidden="true"
-                    className="from-primary/15 via-primary/5 pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent"
+                    className="from-primary/18 via-primary/6 pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full opacity-20 blur-3xl"
+                    style={{
+                      background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
+                    }}
                   />
                   <div
                     aria-hidden="true"
@@ -83,7 +90,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 </>
               )}
 
-              <div className="relative z-10">
+              <div className="relative z-10 flex items-center justify-between gap-3">
                 <Link
                   href={ROUTES.MARKETING.HOME}
                   className="inline-flex items-center gap-2.5 font-semibold"
@@ -96,36 +103,53 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                   />
                   <span>{tenantName}</span>
                 </Link>
+                <span
+                  className={
+                    coverUrl
+                      ? "rounded-full border border-current/25 bg-current/10 px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm"
+                      : "bg-background/80 border-border/80 text-muted-foreground rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                  }
+                >
+                  Portal
+                </span>
               </div>
 
-              <div className="relative z-10 my-auto max-w-md space-y-6 py-8">
+              <div className="relative z-10 my-auto max-w-md space-y-5 py-4">
                 {!coverUrl && (
-                  <div className="border-primary/20 bg-primary/10 relative flex size-32 items-center justify-center rounded-full border">
-                    <div className="border-primary/30 bg-background/90 flex size-20 items-center justify-center rounded-2xl border shadow-lg backdrop-blur">
+                  <div className="bg-background/85 border-border/80 shadow-specular inline-flex items-center gap-3 rounded-2xl border p-2.5 pr-4 backdrop-blur-md">
+                    <div className="bg-primary/12 text-primary flex size-11 items-center justify-center rounded-xl">
                       {resolved.branding?.logoUrl ? (
-                        <Building2 aria-hidden="true" className="text-primary size-9" />
+                        <Building2 aria-hidden="true" className="size-5" />
                       ) : (
-                        <LockKeyhole aria-hidden="true" className="text-primary size-9" />
+                        <LockKeyhole aria-hidden="true" className="size-5" />
                       )}
+                    </div>
+                    <div className="min-w-0">
+                      <Typography variant="small" weight="semibold" as="div" className="truncate">
+                        Dedicated Tenant Environment
+                      </Typography>
+                      <Typography variant="help" as="div" className="truncate font-mono text-xs">
+                        {resolved.tenant.slug}
+                      </Typography>
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div
                     className={
                       coverUrl
-                        ? "inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md"
-                        : "border-primary/30 bg-primary/10 text-primary inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold"
+                        ? "inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md"
+                        : "border-primary/25 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
                     }
                   >
                     <Shield aria-hidden="true" className="size-3.5" />
-                    <span>Secure Tenant Workspace</span>
+                    <span>Zero-Trust Tenant Access</span>
                   </div>
                   <Typography
                     variant="h2"
                     color={coverUrl ? "white" : "default"}
-                    className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-4xl"
+                    className="text-3xl font-bold tracking-tight text-balance xl:text-4xl"
                   >
                     {headline}
                   </Typography>
@@ -143,95 +167,115 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 </div>
 
                 {!coverUrl && (
-                  <ul className="space-y-2.5 pt-2 text-xs">
-                    {[
-                      "Tenant-scoped session & role boundaries",
-                      "Enterprise SSO & two-factor authentication ready",
-                      "Audited workspace activity & team collaboration",
-                    ].map((item) => (
-                      <li
-                        key={item}
-                        className="text-muted-foreground flex items-center gap-2.5 font-medium"
-                      >
-                        <CheckCircle2 aria-hidden="true" className="text-primary size-4 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="bg-background/70 border-border/70 space-y-2.5 rounded-2xl border p-4 backdrop-blur-sm">
+                    <div className="text-foreground flex items-center gap-2 text-xs font-semibold">
+                      <Sparkles aria-hidden="true" className="text-primary size-3.5" />
+                      <span>Workspace safeguards active</span>
+                    </div>
+                    <ul className="space-y-2 text-xs">
+                      {[
+                        "Scoped member roles & PBAC resource boundaries",
+                        "Enterprise SSO & hardware/TOTP two-factor security",
+                        "Tamper-evident audit logs & isolated workspace data",
+                      ].map((item) => (
+                        <li
+                          key={item}
+                          className="text-muted-foreground flex items-center gap-2 font-medium"
+                        >
+                          <CheckCircle2
+                            aria-hidden="true"
+                            className="text-primary size-3.5 shrink-0"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
 
-              {/* Bottom Footer */}
+              {/* Bottom Footer inside Showcase Panel */}
               <div
                 className={
                   coverUrl
-                    ? "relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-white/80"
-                    : "text-muted-foreground relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    ? "relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-white/80"
+                    : "text-muted-foreground relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs"
                 }
               >
-                <span>
-                  &copy; {new Date().getFullYear()} {tenantName}
-                </span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
+                    &copy; {new Date().getFullYear()} {tenantName}
+                  </span>
+                  {!branding?.hideWatermark && (
+                    <>
+                      <span>&bull;</span>
+                      <span>Powered by {siteConfig.name}</span>
+                    </>
+                  )}
+                </div>
                 {supportEmail && (
                   <a href={`mailto:${supportEmail}`} className="underline underline-offset-2">
-                    Contact Support
+                    Contact support
                   </a>
                 )}
               </div>
             </div>
 
-            {/* Form Side (Desktop: 7 cols, Mobile: full) */}
-            <div className="relative flex flex-1 flex-col overflow-hidden lg:col-span-7">
+            {/* Form Side (Desktop: 7 cols cleanly centered in 100dvh, Mobile: compact header) */}
+            <div className="relative flex flex-1 flex-col lg:col-span-7">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-28 right-0 size-80 rounded-full opacity-15 blur-3xl"
+                className="pointer-events-none absolute -top-24 right-0 size-72 rounded-full opacity-15 blur-3xl"
                 style={{
                   background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
                 }}
               />
 
-              {/* Header with mobile logo & theme toggle */}
-              <header className="border-border/50 bg-background/80 relative z-10 flex h-16 items-center justify-between border-b px-4 backdrop-blur-sm sm:px-6">
-                <div className="flex items-center gap-2 lg:hidden">
-                  <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
-                    <TenantLogo
-                      variant="full"
-                      branding={resolved.branding}
-                      tenant={resolved.tenant}
-                      showName
-                    />
-                  </Link>
-                </div>
-                <div className="ml-auto flex items-center gap-3">
-                  <ThemeToggle />
-                </div>
+              {/* Compact Mobile Header */}
+              <header className="border-border/50 bg-background/85 relative z-10 flex h-14 items-center justify-between border-b px-4 backdrop-blur-sm lg:hidden">
+                <Link href={ROUTES.MARKETING.HOME} className="flex items-center gap-2">
+                  <TenantLogo
+                    variant="full"
+                    branding={resolved.branding}
+                    tenant={resolved.tenant}
+                    showName
+                  />
+                </Link>
+                <ThemeToggle />
               </header>
+
+              {/* Floating Desktop Theme Toggle (saves 64px top bar height on desktop) */}
+              <div className="hidden lg:absolute lg:top-5 lg:right-6 lg:z-20 lg:block">
+                <ThemeToggle />
+              </div>
 
               {/* Main Form Center */}
               <main
                 id="main"
-                className="relative z-10 flex flex-1 items-center justify-center p-4 sm:p-8 lg:p-10"
+                className="relative z-10 flex flex-1 items-center justify-center px-4 py-5 sm:px-8 lg:px-10 lg:py-6"
               >
-                <div className="w-full max-w-md space-y-5">
+                <div className="w-full max-w-md space-y-3">
                   {children}
 
-                  {supportEmail && (
-                    <Typography variant="help" className="text-center">
-                      Having trouble signing in?{" "}
-                      <a
-                        href={`mailto:${supportEmail}`}
-                        className="text-foreground font-medium underline underline-offset-2"
-                      >
-                        Contact organization admin
-                      </a>
-                    </Typography>
-                  )}
-
-                  {!branding?.hideWatermark && (
-                    <Typography variant="help" className="text-center">
-                      Powered by{" "}
-                      <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
-                    </Typography>
+                  {(supportEmail || !branding?.hideWatermark) && (
+                    <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs lg:hidden">
+                      {supportEmail && (
+                        <a
+                          href={`mailto:${supportEmail}`}
+                          className="text-foreground font-medium underline underline-offset-2"
+                        >
+                          Contact support
+                        </a>
+                      )}
+                      {!branding?.hideWatermark && (
+                        <span>
+                          Powered by{" "}
+                          <span className="text-foreground/80 font-semibold">
+                            {siteConfig.name}
+                          </span>
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </main>
@@ -245,7 +289,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   // Centered Card Layout (Default & Platform)
   return (
     <TenantThemeProvider overrideBranding={resolved?.branding ?? null}>
-      <div className="bg-background selection:bg-primary/20 relative flex min-h-dvh flex-col overflow-hidden">
+      <div className="bg-background selection:bg-primary/20 relative flex min-h-dvh flex-col overflow-x-hidden">
         {resolved?.tenant && coverUrl ? (
           <>
             <div
@@ -267,7 +311,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 h-96 w-full max-w-7xl -translate-x-1/2 rounded-full opacity-15 blur-3xl"
+              className="pointer-events-none absolute top-0 left-1/2 h-80 w-full max-w-6xl -translate-x-1/2 rounded-full opacity-15 blur-3xl"
               style={{
                 background: "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
               }}
@@ -275,7 +319,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           </>
         )}
 
-        <header className="border-border/50 bg-background/80 relative z-10 flex h-16 items-center justify-between border-b px-4 backdrop-blur-sm sm:px-6">
+        <header className="border-border/50 bg-background/80 relative z-10 flex h-14 items-center justify-between border-b px-4 backdrop-blur-sm sm:px-6">
           <Link href={ROUTES.MARKETING.HOME} className="inline-flex items-center gap-2.5">
             {resolved?.tenant ? (
               <TenantLogo
@@ -296,25 +340,29 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           <ThemeToggle />
         </header>
 
-        <main id="main" className="relative z-10 grid flex-1 place-items-center p-4 sm:p-8 lg:p-10">
-          <div className="w-full max-w-md space-y-4">
+        <main
+          id="main"
+          className="relative z-10 flex flex-1 items-center justify-center p-4 sm:p-6"
+        >
+          <div className="w-full max-w-md space-y-3">
             {children}
-            {supportEmail && (
-              <Typography variant="help" className="text-center">
-                Having trouble?{" "}
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="text-foreground font-medium underline underline-offset-2"
-                >
-                  Contact {tenantName} support
-                </a>
-              </Typography>
-            )}
-            {!branding?.hideWatermark && (
-              <Typography variant="help" className="text-center">
-                Powered by{" "}
-                <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
-              </Typography>
+            {(supportEmail || !branding?.hideWatermark) && (
+              <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs">
+                {supportEmail && (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="text-foreground font-medium underline underline-offset-2"
+                  >
+                    Contact {tenantName} support
+                  </a>
+                )}
+                {!branding?.hideWatermark && (
+                  <span>
+                    Powered by{" "}
+                    <span className="text-foreground/80 font-semibold">{siteConfig.name}</span>
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </main>

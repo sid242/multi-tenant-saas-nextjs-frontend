@@ -462,7 +462,10 @@ export function FeatureShowcase() {
 
         <Box className="lg:col-span-7">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList aria-label="Workspace capability areas">
+            <TabsList
+              aria-label="Workspace capability areas"
+              className="flex h-auto w-full flex-wrap justify-start gap-1 sm:inline-flex sm:w-auto"
+            >
               {WORKSPACE_EXPERIENCE_TABS.map((tab) => (
                 <TabsTrigger key={tab.id} value={tab.id}>
                   {tab.label}

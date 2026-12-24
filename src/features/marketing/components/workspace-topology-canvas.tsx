@@ -648,7 +648,7 @@ export function WorkspaceTopologyCanvas({
     <div
       ref={containerRef}
       className={cn(
-        "bg-card/85 border-border/80 shadow-specular relative min-h-96 w-full overflow-hidden rounded-3xl border backdrop-blur-sm sm:min-h-110",
+        "bg-card/85 border-border/80 shadow-specular relative min-h-72 w-full overflow-hidden rounded-3xl border backdrop-blur-sm sm:min-h-96 lg:min-h-110",
         className,
       )}
     >
@@ -685,11 +685,14 @@ export function WorkspaceTopologyCanvas({
       <canvas
         ref={canvasRef}
         aria-label="Interactive 3D multi-tenant workspace architecture diagram"
-        className="absolute inset-0 h-full w-full touch-none"
+        className="absolute inset-0 h-full w-full touch-pan-y sm:touch-none"
       />
 
       {/* Projected 3D node labels */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block"
+      >
         {STATIC_MARKERS.map((marker) => {
           const isActive = marker.id === activeNodeId;
           const isHovered = marker.id === hoveredNodeId;
@@ -722,7 +725,8 @@ export function WorkspaceTopologyCanvas({
           as="span"
           className="bg-background/80 border-border/70 rounded-full border px-2.5 py-1 backdrop-blur-sm"
         >
-          Drag to orbit · Click any 3D node to inspect
+          <span className="sm:hidden">Tap layer tabs below to inspect</span>
+          <span className="hidden sm:inline">Drag to orbit · Click any 3D node to inspect</span>
         </Typography>
       </div>
     </div>

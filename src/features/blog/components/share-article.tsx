@@ -1,29 +1,45 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 
 export function ShareArticle({ url }: { url: string }) {
-  const [status, setStatus] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [fallbackMessage, setFallbackMessage] = useState("");
+
   return (
-    <div className="my-6 flex items-center gap-3">
+    <div className="my-6 flex flex-wrap items-center gap-3">
       <Button
+        type="button"
         variant="outline"
+        size="sm"
+        className="gap-2 rounded-xl"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(url);
-            setStatus("Link copied");
+            setCopied(true);
+            setFallbackMessage("Link copied to clipboard");
           } catch {
-            setStatus("Copy this page URL from the address bar");
+            setCopied(false);
+            setFallbackMessage("Copy this page URL from your browser bar");
           }
         }}
       >
-        Copy article link
+        {copied ? (
+          <CheckIcon aria-hidden="true" className="text-success size-4" />
+        ) : (
+          <CopyIcon aria-hidden="true" className="size-4" />
+        )}
+        {copied ? "Copied link" : "Copy article link"}
       </Button>
-      <span role="status" className="text-muted-foreground text-sm">
-        {status}
-      </span>
+      {fallbackMessage && (
+        <Typography variant="help" as="span" role="status">
+          {fallbackMessage}
+        </Typography>
+      )}
     </div>
   );
 }

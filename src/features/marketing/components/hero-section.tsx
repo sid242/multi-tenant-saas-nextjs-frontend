@@ -92,16 +92,16 @@ export function HeroSection() {
         className="bg-primary/10 pointer-events-none absolute -top-28 right-0 -z-10 size-96 rounded-full blur-3xl"
       />
 
-      <div ref={rootRef} className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left Copy Column */}
-        <Box className="space-y-6 lg:col-span-6 lg:pt-4">
+        <Box className="space-y-5 sm:space-y-6 lg:col-span-6 lg:pt-4">
           <div data-hero-enter="">
             <Badge
               variant="outline"
-              className="border-primary/30 bg-primary/8 text-primary rounded-full px-3.5 py-1 text-xs font-semibold"
+              className="border-primary/30 bg-primary/8 text-primary rounded-full px-3 py-1 text-xs font-semibold sm:px-3.5"
             >
-              <ShieldCheck aria-hidden="true" className="size-3.5" />
-              Multi-Tenant SaaS Foundation · RBAC + PBAC
+              <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">Multi-Tenant SaaS Foundation · RBAC + PBAC</span>
             </Badge>
           </div>
 
@@ -109,7 +109,7 @@ export function HeroSection() {
             data-hero-enter=""
             variant="h1"
             weight="bold"
-            className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl"
+            className="text-3xl leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl"
           >
             One workspace architecture for teams, access, and daily operations
           </Typography>
@@ -118,23 +118,26 @@ export function HeroSection() {
             data-hero-enter=""
             variant="p"
             color="muted"
-            className="max-w-xl text-base leading-relaxed text-pretty sm:text-lg"
+            className="max-w-xl text-sm leading-relaxed text-pretty sm:text-lg"
           >
             Give every organization an isolated workspace with verified domain routing, layered role
             and policy boundaries, org hierarchy, and auditable everyday tools—engineered from a
             single unified platform.
           </Typography>
 
-          <div data-hero-enter="" className="flex flex-wrap items-center gap-3 pt-1">
-            <Button asChild size="lg">
+          <div
+            data-hero-enter=""
+            className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+          >
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href={ROUTES.AUTH.REGISTER}>
                 Create an account <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
               <a href="#platform">Explore live blueprint</a>
             </Button>
-            <Button asChild size="lg" variant="ghost">
+            <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
               <Link href={ROUTES.AUTH.PRICING}>View plans</Link>
             </Button>
           </div>
